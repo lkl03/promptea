@@ -1,0 +1,36 @@
+
+> prompt-evaluator@1.9.1 test:firestore
+> firebase emulators:exec --only firestore --project demo-promptea "vitest run lib/__tests__/firestore.emulator.spec.ts"
+
+i  emulators: Starting emulators: firestore
+i  emulators: Detected demo project ID "demo-promptea", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+!  firestore: Did not find a Cloud Firestore rules file specified in a firebase.json config file.
+!  firestore: The emulator will default to allowing all reads and writes. Learn more about this option: https://firebase.google.com/docs/emulator-suite/install_and_configure#security_rules_configuration.
+i  firestore: Firestore Emulator logging to firestore-debug.log
++  firestore: Firestore Emulator UI websocket is running on 9150.
+i  Running script: vitest run lib/__tests__/firestore.emulator.spec.ts
+
+ RUN  v4.0.17 D:/Claude/promptea/.claude/worktrees/vigorous-lederberg-f678ae
+
+stdout | lib/__tests__/firestore.emulator.spec.ts > Firestore through firebase-admin (emulator) > the SDK in use
+[firestore-emulator] firebase-admin 14.5.1
+
+stderr | lib/__tests__/firestore.emulator.spec.ts > Firestore through firebase-admin (emulator) > subscribers: add, dedupe by hash, count(), paginated active list, unsubscribe by token
+The `credentials` option is deprecated. Please use the `auth` object constructor instead. For more details, see https://cloud.google.com/docs/authentication/external/externally-sourced-credentials.
+
+ ✓ lib/__tests__/firestore.emulator.spec.ts (8 tests) 7123ms
+     ✓ subscribers: add, dedupe by hash, count(), paginated active list, unsubscribe by token  490ms
+     ✓ AI ledger: concurrent reservations never cross the cap (transactions)  3563ms
+     ✓ v1.9.0 Agent-Ready: sessions (create-once, Timestamp expiry, transactional update) and the scan quota  881ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  17:15:47
+   Duration  7.52s (transform 297ms, setup 0ms, import 114ms, tests 7.12s, environment 0ms)
+
++  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+!  Firestore Emulator has exited upon receiving signal: SIGINT
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

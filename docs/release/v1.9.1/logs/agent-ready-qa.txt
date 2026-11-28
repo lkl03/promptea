@@ -1,0 +1,40 @@
+ok   the ring that fills during the scan is the one that shows the score (not remounted)
+ok   canvas → scan → result shifts no layout (CLS ≤ 0.01)
+ok   the audit was saved and is addressable (?s=)
+ok   aqua 375px: no horizontal overflow
+ok   aqua 375px: opening a saved audit shifts no layout (CLS ≤ 0.01)
+ok   aqua 768px: no horizontal overflow
+ok   aqua 768px: opening a saved audit shifts no layout (CLS ≤ 0.01)
+ok   aqua 1280px: no horizontal overflow
+ok   aqua 1280px: opening a saved audit shifts no layout (CLS ≤ 0.01)
+ok   aqua 1920px: no horizontal overflow
+ok   aqua 1920px: opening a saved audit shifts no layout (CLS ≤ 0.01)
+ok   metro 375px: no horizontal overflow
+ok   metro 375px: opening a saved audit shifts no layout (CLS ≤ 0.01)
+ok   metro 768px: no horizontal overflow
+ok   metro 768px: opening a saved audit shifts no layout (CLS ≤ 0.01)
+ok   metro 1280px: no horizontal overflow
+ok   metro 1280px: opening a saved audit shifts no layout (CLS ≤ 0.01)
+ok   metro 1920px: no horizontal overflow
+ok   metro 1920px: opening a saved audit shifts no layout (CLS ≤ 0.01)
+ok   glass 375px: no horizontal overflow
+ok   glass 375px: opening a saved audit shifts no layout (CLS ≤ 0.01)
+ok   glass 768px: no horizontal overflow
+ok   glass 768px: opening a saved audit shifts no layout (CLS ≤ 0.01)
+ok   glass 1280px: no horizontal overflow
+ok   glass 1280px: opening a saved audit shifts no layout (CLS ≤ 0.01)
+ok   glass 1920px: no horizontal overflow
+ok   glass 1920px: opening a saved audit shifts no layout (CLS ≤ 0.01)
+ok   ring: 21 labelled segments and one tab stop
+ok   ring: the arrow keys move between segments and the caption names the check
+ok   ring: Enter on an open check focuses its card, opened
+ok   lens: rests at the middle once seen
+ok   lens: ArrowLeft, End and Home move it (role=slider)
+ok   lens: the three presets set it to 100 / 50 / 0
+ok   lens: the agent's text is reachable and scrollable from the keyboard
+ok   board: a card's details open on demand and its button adds it to the plan
+ok   reduced motion: the score is final at once
+ok   reduced motion: the lens is at its resting position without travelling
+ok   reduced motion: nothing in the stage animates
+
+agent-ready-qa: 38 passed, 0 failed
