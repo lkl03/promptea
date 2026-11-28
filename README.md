@@ -5,13 +5,26 @@ A prompt utility with an AI news desk. The homepage (`/[lang]`) says what Prompt
 - **Improve Prompt** (`/[lang]/analyzer`, the homepage until v1.7.0 — old `/[lang]?prompt=…` links are redirected with their parameters) — analyze your prompt, detect issues, score it, and generate a genuinely personalized improved version tailored to each AI (GPT, Claude, Gemini, Grok, Kimi, DeepSeek, Perplexity) and your goal (text, study, code, data/JSON, image, marketing, translation, summarization).
 - **Find the Best AI** (`/[lang]/best-ai`) — paste a prompt and get a deterministic, explainable recommendation of which AI, model, or working environment (e.g. Claude Code vs. plain chat) fits it best, with ranked alternatives and concrete adaptation advice.
 - **Prompt flow** (`/[lang]/flow`, v1.8.9) — write a big task and get it split into a tree of ready-to-paste prompts: the main task on top, steps below in the order to run them, parallel branches on the same row, and the best AI for each step (routed by the deterministic matcher). Claude plans it within a hard spend cap; without AI the engine builds a basic plan.
-- **Agent-Ready** (`/[lang]/agent-ready`, v1.9.0) — drop a site in and see how ready it is for AI agents: what an agent reads without JavaScript, markdown, structured data, API and MCP discovery, bot access. A score out of 100 from 21 deterministic checks, and a fix plan the owner's coding agent implements through Promptea's MCP server.
+- **Agent-Ready** (`/[lang]/agent-ready`, v1.9.0; redone in v1.9.1) — drop a site in and see how ready it is for AI agents: what an agent reads without JavaScript, markdown, structured data, API and MCP discovery, bot access. A score out of 100 from 21 deterministic checks, a fix plan the owner's coding agent implements through Promptea's MCP server, and an executive report saved as a PDF.
 - **How Promptea works** (`/[lang]/how-it-works`, v1.8.1) — what it is, how a prompt is scored, supported AIs and prompt types, the FAQ and the product tour video. The long explanation that used to sit at the bottom of the home page, with its `HowTo` + `FAQPage` JSON-LD, a markdown twin and a place in `llms.txt`.
 - **Benchmarks** (`/[lang]/benchmarks`) — leaders per benchmark, frontier models, an explorable ranking table and what each benchmark measures, from OpenRouter's benchmarks API (server-side, cached, honest fallbacks).
 
 Available in English, Spanish, Brazilian Portuguese and Simplified Chinese (`/en`, `/es`, `/pt` since v1.8.2, `/zh` since v1.8.7). AI Daily and the newsletter are written in English and Spanish. Voice dictation in both modes.
 
-## Latest update — v1.9.0 (2026-11-27)
+## Latest update — v1.9.1 (2026-11-28)
+
+**Agent-Ready as one journey, an executive report you save as a PDF, and what production showed after v1.9.0.** One PR per topic; the release went last.
+
+- **Agent-Ready, redone** (lkl03/promptea#72): the scan fills a ring of 21 checks that becomes the score; the live site and what an agent reads share one stage with a lens between them; findings are one-line cards; a terminal closes the journey. Same function and data, no new dependency (JS +3 KB, CSS +3 KB).
+- **Executive report** (lkl03/promptea#73): `/[lang]/agent-ready/report`, a printable sheet saved as a PDF from the browser. The summary is written by Claude behind the spend cap from derived facts only, and by rules whenever AI is not available.
+- **On the home page** (lkl03/promptea#74): Agent-Ready has a block of its own, with the frame its walkthrough video goes in.
+- **From production** (lkl03/promptea#70): the MCP Server Card at `/.well-known/mcp/server-card.json`, an Agent Skills index, WebMCP on the home form, decorative images no longer counted as missing alt text, a markdown twin of the AI Daily index, and a 404 fixed for markdown requests to `/blog/tech` and `/blog/weekly`.
+- **Fixed** (lkl03/promptea#69): the home page kept scrolling about 2,300 px past the footer.
+- **Operations** (lkl03/promptea#71): the steps for a Firestore TTL policy, documented and not applied.
+
+Report, what was not verified and the owner's steps: [`docs/release/v1.9.1/release-report.md`](./docs/release/v1.9.1/release-report.md). Details in [CHANGELOG.md](./CHANGELOG.md).
+
+## v1.9.0 (2026-11-27)
 
 **Agent-Ready, Promptea's MCP server, and Promptea itself easier for agents to read.** Built as stacked PRs by topic; the release went last.
 
@@ -179,7 +192,9 @@ A weekly email digest of AI Daily. Since v1.7.0 every published edition lives in
 4. **Save** (`session.ts`, `store.ts`): `agent_audits/{id}` in Firestore — a 128-bit id, 14 days, no IP or user agent. `agent_audit_quota/*` holds the daily scan counts (hashed IP). Both carry `expiresAt` for a TTL policy; expiry is also checked on read.
 5. **Serve to agents** (`mcp.ts`, `app/api/mcp/[session]/route.ts`): a stateless Streamable HTTP MCP server per session with `get_audit`, `list_fixes`, `get_fix`, `mark_fix_done` and `recheck`. The session id in the URL is the credential; no tool takes a URL. Nothing from the audited page's text leaves through MCP.
 
-Connect a coding agent: `claude mcp add --transport http promptea-audit https://www.promptea.me/api/mcp/<session id>`. Discovery: `/api/mcp/server-card` and `/.well-known/ard.json`.
+Connect a coding agent: `claude mcp add --transport http promptea-audit https://www.promptea.me/api/mcp/<session id>`. Discovery: `/api/mcp/server-card`, `/.well-known/mcp/server-card.json` (v1.9.1), `/.well-known/ard.json` and the Agent Skills index at `/.well-known/agent-skills/index.json` (v1.9.1).
+
+**v1.9.1 — the interface and the report.** The result is one journey (`components/agentReady/`): `StageRail` (five steps), `ScoreStage` + `ScoreRing` (the scan and the score in one block; geometry in `lib/agentReady/ring.ts`), `DualView` (two readers, one stage, a lens), `FindingsBoard` (one-line cards, `@dnd-kit`), `ConnectAgent` (a terminal). `ReportView` is the printable executive report at `/[lang]/agent-ready/report?s=<session id>`; its summary comes from `POST /api/agent-ready/report` (`lib/agentReady/report.ts` for the facts, the rules and the validation; `reportAi.ts` for the call to Claude). The model receives derived facts only, never the audited page's text. Checks for this section: `scripts/release/agent-ready-qa.mjs`, `agent-ready-report.mjs` and `agent-ready-shots.mjs` (local servers only: each runs a real scan).
 
 Without Firestore a scan still runs but is not saved (no "connect your agent" step). Outside production without credentials, sessions live in memory.
 
@@ -264,6 +279,7 @@ npm run build      # production build (works offline — fonts are local)
 | `AI_BUDGET_SAFETY_RATIO` | optional | v1.8.9. Share of the budget where calls stop (default `0.9` → $90). |
 | `AI_DAILY_BUDGET_USD` | optional | v1.8.9. Per UTC day (default: the monthly stop ÷ 15, $6). |
 | `AI_USER_DAILY_LIMIT` / `AI_REFINE_USER_DAILY_LIMIT` | optional | v1.8.9. Claude requests per visitor (hashed IP) per UTC day: prompt flows (default `12`) and analyzer rewrites (default `40`). |
+| `AI_REPORT_USER_DAILY_LIMIT` / `AI_REPORT_MODEL` | optional | v1.9.1. Executive summaries of the Agent-Ready report: per visitor per UTC day (default `6`) and the model (default `claude-sonnet-5-5`, about USD 0.01 per report). `AI_REPORT_MAX_TOKENS` and `AI_REPORT_TIMEOUT_MS` also exist. |
 | `AI_FEATURES_ENABLED` | optional | v1.8.9. `0`/`off` turns every Claude call off without removing the key. |
 | `AI_FLOW_MODEL` / `AI_FLOW_MAX_TOKENS` / `AI_FLOW_EFFORT` / `AI_FLOW_TIMEOUT_MS` | optional | v1.8.9. Prompt flow planner: model (default `claude-haiku-5-5`), output cap (`3500`, clamped 1000–8000), effort (`low`), timeout (`25000` ms). |
 | `AGENT_AUDIT_STORE` | optional | v1.9.0. `memory` keeps Agent-Ready sessions in memory instead of Firestore. Local development only (refused in production); without Firestore credentials outside production it is already the default. |
