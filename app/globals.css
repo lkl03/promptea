@@ -2881,6 +2881,168 @@ html[data-ar-restoring] .ar-stage > .ar-idle {
   padding: 0 1.1rem 1.1rem;
 }
 
+/* ── Agent-Ready on the home page — v1.9.1 ───────────────────────────────────
+   A block of its own: copy on one side, a 16:10 frame on the other. The frame
+   holds the walkthrough video once it exists, an illustration until then; its
+   size is the same with either. */
+.ar-feature {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  overflow: hidden;
+  padding: 1.25rem;
+}
+.ar-feature::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(90% 120% at 100% 0%, var(--accent-soft), transparent 60%);
+  pointer-events: none;
+}
+@media (min-width: 900px) {
+  .ar-feature {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 2.5rem;
+    padding: 2.25rem;
+  }
+}
+.ar-feature-copy {
+  min-width: 0;
+}
+.ar-feature-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ar-feature-eyebrow::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.ar-feature-points {
+  display: grid;
+  gap: 0.45rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.ar-feature-points > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+.ar-feature-points > li::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: 0.42em;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--success);
+}
+.ar-feature-media {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid var(--line);
+  background: linear-gradient(var(--surface-raised), var(--surface-raised)), var(--canvas);
+}
+.ar-feature-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--canvas-deep);
+}
+.ar-feature-art {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 5%;
+  padding: 6%;
+}
+.ar-feature-ring {
+  position: relative;
+  aspect-ratio: 1;
+}
+.ar-feature-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ar-feature-ring .ar-ring-number {
+  font-size: clamp(1.75rem, 5.5vw, 3.25rem);
+}
+@media (min-width: 900px) {
+  .ar-feature-ring .ar-ring-number {
+    font-size: clamp(1.75rem, 3.2vw, 3.25rem);
+  }
+}
+.ar-feature-readers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6%;
+  height: 78%;
+}
+.ar-feature-reader {
+  display: flex;
+  flex-direction: column;
+  gap: 7%;
+  min-width: 0;
+  padding: 12% 10%;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+}
+.ar-feature-reader-agent {
+  border-color: var(--accent);
+}
+.ar-feature-tag {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.ar-feature-block {
+  border-radius: 0.4rem;
+  background: var(--line);
+}
+.ar-feature-pill {
+  width: 46%;
+  height: 0.6rem;
+  margin-top: auto;
+  border-radius: 9999px;
+  background: var(--accent);
+}
+.ar-feature-code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
 /* ── Motion ── */
 @media (prefers-reduced-motion: no-preference) {
   .ar-radar > span {
@@ -2914,7 +3076,8 @@ html[data-ar-restoring] .ar-stage > .ar-idle {
     animation: ar-seg 520ms var(--ease-out-strong) backwards;
   }
   /* A saved audit opens with every status known: the ring fills clockwise. */
-  .ar-hero[data-phase="result"] .ar-ring-seg[data-status] {
+  .ar-hero[data-phase="result"] .ar-ring-seg[data-status],
+  .ar-feature .ar-ring-seg[data-status] {
     animation-delay: calc(var(--i, 0) * 26ms);
   }
   .ar-hero[data-phase="result"] .ar-ring {

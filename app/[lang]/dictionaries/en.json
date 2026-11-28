@@ -411,11 +411,23 @@
       "flow": {
         "title": "Split a task into steps",
         "body": "Describe the task and get back a chain of prompts, with the best AI for each step."
-      },
-      "agentReady": {
-        "title": "Check if agents can read your site",
-        "body": "Score it, see what an agent reads and hand the fixes to your coding agent."
       }
+    },
+    "agentReady": {
+      "eyebrow": "New · Agent-Ready",
+      "title": "Can AI agents read your site?",
+      "body": "Drop an address and see your page the way an agent reads it: a score out of 100, what it finds and what it misses, and a fix plan your coding agent implements on its own.",
+      "points": [
+        "21 deterministic checks, no AI involved",
+        "The same page, as a person sees it and as an agent reads it",
+        "Your agent connects through MCP and fixes it"
+      ],
+      "cta": "Audit my site",
+      "note": "Free. No account.",
+      "artHuman": "Person",
+      "artAgent": "Agent",
+      "artOutOf": "out of 100",
+      "videoTitle": "Agent-Ready walkthrough"
     },
     "howItWorks": "How this works",
     "sideAria": "Follow Promptea"

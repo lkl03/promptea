@@ -15,40 +15,16 @@
 
 import { useMemo, useRef, useState } from "react";
 
-import { CHECK_WEIGHTS } from "@/lib/agentReady/weights";
-import { CHECK_IDS, type Category, type CheckId, type CheckStatus } from "@/lib/agentReady/types";
+import { RING_RADIUS, RING_SIZE, ringArc, ringSegments } from "@/lib/agentReady/ring";
+import type { Category, CheckId, CheckStatus } from "@/lib/agentReady/types";
 
-const SIZE = 200;
+const SIZE = RING_SIZE;
 const C = SIZE / 2;
-const R = 84;
-/** Gap between two segments, in points of the 100. */
-const GAP = 0.5;
+const R = RING_RADIUS;
+const arc = ringArc;
 
-function point(angle: number): string {
-  const a = ((angle - 90) * Math.PI) / 180;
-  return `${(C + R * Math.cos(a)).toFixed(3)} ${(C + R * Math.sin(a)).toFixed(3)}`;
-}
-
-function arc(from: number, to: number): string {
-  return `M ${point(from)} A ${R} ${R} 0 ${to - from > 180 ? 1 : 0} 1 ${point(to)}`;
-}
-
-type Segment = { id: CheckId; d: string };
-
-/** One arc per check, in catalogue order, each as long as its weight. Pure. */
-export function ringSegments(): Segment[] {
-  const out: Segment[] = [];
-  let at = 0;
-  for (const id of CHECK_IDS) {
-    const w = CHECK_WEIGHTS[id];
-    out.push({
-      id,
-      d: arc(((at + GAP / 2) / 100) * 360, ((at + w - GAP / 2) / 100) * 360),
-    });
-    at += w;
-  }
-  return out;
-}
+// The geometry is in lib/agentReady/ring.ts (the home page draws a static ring with it).
+export { ringSegments };
 
 type Props = {
   statuses: Partial<Record<CheckId, CheckStatus>>;

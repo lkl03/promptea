@@ -411,11 +411,23 @@
       "flow": {
         "title": "Dividir uma tarefa em etapas",
         "body": "Descreva a tarefa e receba uma cadeia de prompts, com a melhor IA para cada etapa."
-      },
-      "agentReady": {
-        "title": "Veja se os agentes conseguem ler o seu site",
-        "body": "Dê uma nota, veja o que um agente lê e passe as correções ao seu agente de programação."
       }
+    },
+    "agentReady": {
+      "eyebrow": "Novo · Agent-Ready",
+      "title": "Os agentes de IA conseguem ler seu site?",
+      "body": "Solte um endereço e veja sua página como um agente a lê: uma pontuação de 0 a 100, o que ele encontra e o que falta, e um plano de correções que seu agente de programação implementa sozinho.",
+      "points": [
+        "21 verificações determinísticas, sem IA no meio",
+        "A mesma página, como uma pessoa vê e como um agente lê",
+        "Seu agente se conecta por MCP e corrige"
+      ],
+      "cta": "Auditar meu site",
+      "note": "Grátis. Sem conta.",
+      "artHuman": "Pessoa",
+      "artAgent": "Agente",
+      "artOutOf": "de 100",
+      "videoTitle": "Tour do Agent-Ready"
     },
     "howItWorks": "Como funciona",
     "sideAria": "Siga o Promptea"
