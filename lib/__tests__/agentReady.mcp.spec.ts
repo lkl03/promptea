@@ -15,7 +15,8 @@ import { GET as cardGet } from "@/app/api/mcp/server-card/route";
 import { GET as ardGet } from "@/app/.well-known/ard.json/route";
 import { GET as aiCatalogGet } from "@/app/.well-known/ai-catalog.json/route";
 import { CHECK_WEIGHTS } from "@/lib/agentReady/checks";
-import { SERVER_CARD_SCHEMA, aiCatalog, serverCard } from "@/lib/agentReady/discovery";
+import { MCP_TOOLS, SERVER_CARD_SCHEMA, aiCatalog, serverCard, wellKnownServerCard } from "@/lib/agentReady/discovery";
+import { GET as wellKnownCardGet } from "@/app/.well-known/mcp/server-card.json/route";
 import { ToolError, getAudit, getFixTool, listFixes, markFixDone, recheck, type ToolDeps } from "@/lib/agentReady/mcp";
 import { categoryScores, levelOf, totalScore } from "@/lib/agentReady/score";
 import { RECHECK_LIMITS, createSession, newSessionId } from "@/lib/agentReady/session";
@@ -217,6 +218,33 @@ describe("discovery", () => {
     expect(card.remotes[0]).toMatchObject({ type: "streamable-http", url: "https://www.promptea.me/api/mcp/{session_id}" });
     expect(card.remotes[0].url).toMatch(/^(https?:\/\/[^\s]+|\{[a-zA-Z_][a-zA-Z0-9_]*\}[^\s]*)$/);
     expect(Object.keys(card.remotes[0].variables)).toEqual(["session_id"]);
+  });
+
+  it("the well-known card carries the SEP-2127 fields and the shape scanners validate (v1.9.1)", async () => {
+    const res = wellKnownCardGet();
+    expect(res.headers.get("content-type")).toMatch(/^application\/json/);
+    expect(res.headers.get("access-control-allow-origin")).toBe("*");
+    const served = await res.json();
+    const card = serverCard("https://www.promptea.me");
+    const wk = wellKnownServerCard("https://www.promptea.me");
+    expect(served).toMatchObject({ name: card.name, serverInfo: { name: "Promptea Agent-Ready" } });
+    // Everything the canonical card says, unchanged.
+    expect(wk).toMatchObject(card);
+    // What isitagentready.com reads: serverInfo (name + version), a transport endpoint, capabilities.
+    expect(wk.serverInfo.version).toBe(card.version);
+    expect(wk.transport).toEqual({ type: "streamable-http", endpoint: "https://www.promptea.me/api/mcp/{session_id}" });
+    expect(wk.url).toBe(wk.transport.endpoint);
+    expect(wk.capabilities.tools).toBeDefined();
+    // Promptea's own audit accepts it too (lib/agentReady/checks.ts → apiMcp).
+    expect(typeof wk.name === "string" || typeof wk.serverInfo === "object").toBe(true);
+  });
+
+  it("the card lists exactly the tools the server registers (v1.9.1)", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const route = await readFile("app/api/mcp/[session]/route.ts", "utf8");
+    const registered = [...route.matchAll(/registerTool\(\s*"([a-z_]+)"/g)].map((m) => m[1]);
+    expect(registered.length).toBeGreaterThan(0);
+    expect(MCP_TOOLS.map((t) => t.name)).toEqual(registered);
   });
 
   it("the AI catalog is served at both paths and points at the card", async () => {

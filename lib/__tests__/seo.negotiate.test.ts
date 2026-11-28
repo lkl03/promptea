@@ -58,10 +58,12 @@ describe("negotiatedTwinPath", () => {
     expect(negotiatedTwinPath("/zh/flow")).toBe("/md/zh/flow");
     expect(negotiatedTwinPath("/es/guides/prompt-chaining")).toBe("/md/es/guides/prompt-chaining");
     expect(negotiatedTwinPath("/pt/models/claude")).toBe("/md/pt/models/claude");
+    // v1.9.1: the AI Daily index, where it is a page of its own.
+    expect(negotiatedTwinPath("/es/blog")).toBe("/md/es/blog");
   });
 
   it("leaves alone what has no twin, or only has one in some languages", () => {
-    for (const p of ["/en/blog", "/en/changelog", "/en/privacy", "/en/guides", "/pt/guides/prompt-chaining", "/zh/guides/prompt-chaining", "/pt/blog/some-story", "/zh/blog/some-story", "/en/blog/weekly/2026-11-14", "/fr", "/", "/en/guides/Bad_Slug"]) {
+    for (const p of ["/pt/blog", "/zh/blog", "/en/blog/tech", "/es/blog/weekly", "/en/changelog", "/en/privacy", "/en/guides", "/pt/guides/prompt-chaining", "/zh/guides/prompt-chaining", "/pt/blog/some-story", "/zh/blog/some-story", "/en/blog/weekly/2026-11-14", "/fr", "/", "/en/guides/Bad_Slug"]) {
       expect(negotiatedTwinPath(p), p).toBeNull();
     }
   });
@@ -74,7 +76,7 @@ describe("negotiatedTwinPath", () => {
         ...glossary.map((g) => ["glossary", g.slug]),
         ...modelPages.map((m) => ["models", m.slug]),
         ...landings.map((p) => ["landing", p.slug]),
-        ...(lang === "es" || lang === "en" ? guides.map((g) => ["guides", g.slug]) : []),
+        ...(lang === "es" || lang === "en" ? [["blog"], ...guides.map((g) => ["guides", g.slug])] : []),
       ];
       for (const segs of paths) {
         const path = `/${[lang, ...segs].join("/")}`;

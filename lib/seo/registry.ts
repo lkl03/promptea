@@ -275,6 +275,8 @@ export const CORE_PAGES: readonly CorePage[] = [
     updated: CONTENT_UPDATED.blogIndex,
     changeFrequency: "daily",
     priority: 0.8,
+    // v1.9.1: the index has a markdown twin (the newest stories, one line each).
+    markdown: true,
   },
   {
     // v1.8.3 — how AI Daily chooses and verifies its sources (all three locales).

@@ -16,12 +16,12 @@ import { aboutDoc, homeAboutDoc, howItWorksDoc, methodologyDoc } from "./content
 import { sourcesDoc } from "./content/sourcesPage";
 import { TOOL_PAGE_IDS, isToolPageId, toolPageDoc } from "./content/toolPages";
 import { CONTENT_UPDATED } from "./dates";
-import { loadBenchmarksSnapshot } from "./dynamic";
+import { loadArticles, loadBenchmarksSnapshot } from "./dynamic";
 import { articleUpdated } from "./dynamicUrls";
-import { articleMarkdown, benchmarksMarkdown, docMarkdown, glossaryMarkdown, guideMarkdown, landingMarkdown, modelMarkdown } from "./markdown";
-import { modelPageUpdated } from "./registry";
+import { articleMarkdown, benchmarksMarkdown, blogIndexMarkdown, BLOG_INDEX_MARKDOWN_MAX, docMarkdown, glossaryMarkdown, guideMarkdown, landingMarkdown, modelMarkdown } from "./markdown";
+import { modelPageUpdated, staticSeoUrls } from "./registry";
 import { absUrl, type Locale } from "./site";
-import { isArticleLang } from "@/lib/domain";
+import { blogLangFor, isArticleLang } from "@/lib/domain";
 
 export type ResolvedMarkdown = {
   body: string;
@@ -72,6 +72,23 @@ export async function resolveMarkdown(lang: Locale, segments: string[]): Promise
     if (kind === "benchmarks") {
       // Always exists (llms.txt and the sitemap link to it); without data it says so.
       return { htmlPath, body: benchmarksMarkdown(await loadBenchmarksSnapshot(), lang, url, CONTENT_UPDATED.benchmarks) };
+    }
+    if (kind === "blog") {
+      // v1.9.1 — the AI Daily index, in the languages AI Daily is written in (es, en, and zh
+      // story by story): /pt/blog is a view of the English index and has no twin, like its
+      // stories. The list comes from the same memoised listing as llms.txt, which degrades to none.
+      if (!isArticleLang(lang)) return null;
+      const entry = staticSeoUrls(lang).find((u) => u.path === htmlPath);
+      const articles = await loadArticles(blogLangFor(lang), BLOG_INDEX_MARKDOWN_MAX);
+      return {
+        htmlPath,
+        body: blogIndexMarkdown(articles, lang, url, {
+          title: entry?.title ?? "AI Daily",
+          description: entry?.description ?? "",
+          fallbackUpdated: CONTENT_UPDATED.blogIndex,
+          updatedOf: articleUpdated,
+        }),
+      };
     }
     return null;
   }

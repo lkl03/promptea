@@ -418,9 +418,31 @@ async function checkAgents() {
   }
   const optOut = await get("/en/about?format=html", { headers: { accept: "text/markdown" } });
   record("?format=html opts out of negotiation", mime(optOut) === "text/html", mime(optOut));
-  for (const p of ["/en/changelog", "/pt/blog", "/zh/guides/prompt-chaining"]) {
+  // v1.9.1 — section indexes under /blog look like story slugs; before, a markdown request for them got a 404.
+  for (const p of ["/en/changelog", "/pt/blog", "/zh/guides/prompt-chaining", "/en/blog/tech", "/es/blog/weekly"]) {
     const r = await get(p, { headers: { accept: "text/markdown" } });
     record(`${p} (no twin in this language) answers HTML even when markdown is asked for`, r.status === 200 && mime(r) === "text/html", `status ${r.status}, ${mime(r)}`);
+  }
+
+  // v1.9.1 — the AI Daily index has a twin where it is a page of its own.
+  for (const lang of ["en", "es"]) {
+    const r = await get(`/${lang}/blog`, { headers: { accept: "text/markdown" } });
+    record(`Accept: text/markdown on /${lang}/blog returns the index twin`, r.status === 200 && mime(r) === "text/markdown" && r.body.startsWith("# "), `status ${r.status}, ${mime(r)}`);
+  }
+
+  // v1.9.1 — the MCP Server Card at the well-known path, with the shape scanners validate.
+  {
+    const r = await get("/.well-known/mcp/server-card.json");
+    let card = null;
+    try { card = JSON.parse(r.body); } catch {}
+    const problems = [];
+    if (r.status !== 200) problems.push(`status ${r.status}`);
+    if (!/application\/json/.test(r.headers.get("content-type") || "")) problems.push(`content-type ${r.headers.get("content-type")}`);
+    if (!card?.serverInfo?.name || !card?.serverInfo?.version) problems.push("no serverInfo name/version");
+    if (!card?.transport?.endpoint) problems.push("no transport endpoint");
+    if (!card?.capabilities) problems.push("no capabilities");
+    if (typeof card?.name !== "string" || !Array.isArray(card?.remotes)) problems.push("SEP-2127 fields missing");
+    record("GET /.well-known/mcp/server-card.json is a server card", problems.length === 0, problems.join("; "));
   }
 
   const cat = await get("/.well-known/api-catalog");
