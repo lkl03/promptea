@@ -3043,6 +3043,244 @@ html[data-ar-restoring] .ar-stage > .ar-idle {
   white-space: nowrap;
 }
 
+/* ── The report (/[lang]/agent-ready/report) — v1.9.1 ────────────────────────
+   A sheet that reads on screen in the three themes and prints as a clean
+   document. "Save as PDF" is the browser's print dialog. */
+.ar-report-wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 52rem;
+}
+.ar-report-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.ar-report {
+  padding: 1.5rem;
+  border-radius: 1.25rem;
+  border: 1px solid var(--line);
+  background: linear-gradient(var(--surface-raised), var(--surface-raised)), var(--canvas);
+  color: var(--ink);
+}
+@media (min-width: 640px) {
+  .ar-report {
+    padding: 2.5rem;
+  }
+}
+.ar-report-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.ar-report-score {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 1.25rem;
+  padding-block: 1.5rem;
+}
+.ar-report-ring {
+  width: min(11rem, 60vw);
+}
+.ar-report-ring .ar-ring-number {
+  font-size: 3rem;
+}
+@media (min-width: 560px) {
+  .ar-report-score {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    justify-items: stretch;
+    gap: 2rem;
+  }
+}
+.ar-report .ar-level[data-level="invisible"] {
+  color: var(--danger);
+}
+.ar-report .ar-level[data-level="readable"] {
+  color: var(--warning);
+}
+.ar-report .ar-level[data-level="friendly"] {
+  color: var(--info-ink);
+}
+.ar-report .ar-level[data-level="ready"] {
+  color: var(--success);
+}
+.ar-report-block {
+  min-width: 0;
+  padding-block: 1rem;
+  border-top: 1px solid var(--line);
+}
+.ar-report-block > h2 {
+  margin: 0 0 0.6rem;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.ar-report-headline {
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ar-report-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 2rem;
+}
+@media (min-width: 640px) {
+  .ar-report-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.ar-report-list {
+  margin: 0;
+  padding-inline-start: 1.1rem;
+  font-size: 14px;
+  line-height: 1.55;
+}
+ul.ar-report-list {
+  list-style: disc;
+}
+ol.ar-report-list {
+  list-style: decimal;
+}
+.ar-report-list > li + li {
+  margin-top: 0.35rem;
+}
+.ar-report-prio {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ar-report-prio > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+.ar-report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.ar-report-table th,
+.ar-report-table td {
+  padding: 0.4rem 0.5rem 0.4rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+  font-weight: 400;
+}
+.ar-report-table thead th {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-faint);
+}
+.ar-report-table tbody th {
+  color: var(--ink-muted);
+}
+.ar-report-table td:last-child,
+.ar-report-table th:last-child {
+  padding-inline-end: 0;
+  text-align: end;
+  white-space: nowrap;
+}
+.ar-report-foot {
+  display: grid;
+  gap: 0.35rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-faint);
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  /* Only the sheet prints: the site's bar, footer, backgrounds and prompts stay out. */
+  body:has(.ar-report) > :not(main),
+  body:has(.ar-report) [data-noprint] {
+    display: none !important;
+  }
+  html:has(.ar-report),
+  body:has(.ar-report) {
+    background: #fff !important;
+  }
+  .ar-report-page {
+    padding: 0 !important;
+  }
+  .ar-report-wrap {
+    max-width: none;
+  }
+  /* Ink on paper whatever the theme on screen (Metro is dark): the sheet takes its own values. */
+  .ar-report {
+    --ink: #111111;
+    --ink-muted: #3d3d3d;
+    --ink-faint: #6b6b6b;
+    --line: #d9d9d9;
+    --line-strong: #a8a8a8;
+    --surface-raised: #ffffff;
+    --surface-soft: #f4f4f4;
+    --canvas: #ffffff;
+    --accent: #0b5cad;
+    --accent-ink: #0b5cad;
+    --accent-soft: #e6f0fa;
+    --success: #157a43;
+    --success-soft: #e3f3ea;
+    --warning: #8a5200;
+    --warning-soft: #f8eeda;
+    --danger: #b4232c;
+    --danger-soft: #fae6e7;
+    --info-ink: #0b5cad;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    color: #111;
+    font-size: 11pt;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .ar-report * {
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  .ar-report .brand-logo-dark {
+    display: none !important;
+  }
+  .ar-report .brand-logo-light {
+    display: block !important;
+  }
+  .ar-report-score,
+  .ar-report-block,
+  .ar-report-prio > li,
+  .ar-report-table tr {
+    break-inside: avoid;
+  }
+  .ar-report-block > h2 {
+    break-after: avoid;
+  }
+  .ar-report-break {
+    break-before: page;
+    border-top: 0;
+  }
+}
+
 /* ── Motion ── */
 @media (prefers-reduced-motion: no-preference) {
   .ar-radar > span {

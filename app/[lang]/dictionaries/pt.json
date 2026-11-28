@@ -1076,6 +1076,59 @@
       "servicesCta": "Falar com a eterlab",
       "terminalTitle": "seu projeto"
     },
+    "report": {
+      "cta": "Relatório PDF",
+      "title": "Relatório Agent-Ready",
+      "metaTitle": "Relatório Agent-Ready",
+      "save": "Salvar como PDF",
+      "printHint": "Na janela de impressão, escolha “Salvar como PDF”.",
+      "back": "Voltar à auditoria",
+      "loading": "Carregando a auditoria…",
+      "writing": "Escrevendo o resumo…",
+      "summary": "Resumo executivo",
+      "strengths": "O que já funciona",
+      "priorities": "Prioridades",
+      "nextSteps": "Próximos passos",
+      "categories": "Pontuação por categoria",
+      "cost": "Quanto custa para um agente ler a página",
+      "plan": "Plano de correções",
+      "planNote": "Na ordem do seu plano; sem plano, primeiro o que dá mais pontos.",
+      "planEmpty": "Nada a corrigir: todas as verificações passam.",
+      "done": "feito",
+      "checks": "As 21 verificações",
+      "colCheck": "Verificação",
+      "colStatus": "Estado",
+      "colPoints": "Pontos",
+      "pointsOf": "{points} de {max}",
+      "gain": "+{n} pontos",
+      "sourceAi": "Resumo escrito com IA ({model}) apenas a partir dos dados da auditoria. Todos os números vêm da varredura, não da IA.",
+      "sourceRules": "Resumo montado por regras, sem IA.",
+      "notice": {
+        "no_ai": "O resumo com IA não está disponível agora.",
+        "quota": "Você atingiu o limite de resumos com IA de hoje.",
+        "budget": "O orçamento de IA deste período acabou.",
+        "error": "Desta vez não foi possível escrever o resumo com IA."
+      },
+      "footer": "Gerado pelo Promptea em {date} · {url}",
+      "unsaved": "Esta auditoria não foi salva, então o relatório não pode ser reaberto depois.",
+      "rules": {
+        "headline": "{score} de 100: {level}",
+        "overview": "{pass} das 21 verificações passam. {open} estão abertas e valem até {gain} pontos a mais.",
+        "overviewAll": "As 21 verificações passam.",
+        "strength": "{category}: {points} de {max} pontos.",
+        "noStrength": "Nenhuma categoria passa de 80% ainda.",
+        "priority": "Soma {n} pontos. Esforço: {effort}.",
+        "steps": [
+          "Conecte seu agente de programação a esta auditoria pelo servidor MCP do Promptea.",
+          "Implemente as correções na ordem do plano e rode o teste de aceitação de cada uma.",
+          "Publique e faça a varredura de novo para confirmar a pontuação."
+        ],
+        "stepsAll": [
+          "Faça a varredura de novo a cada versão para detectar regressões.",
+          "Audite suas outras páginas principais: a pontuação é por página."
+        ]
+      }
+    },
     "howTitle": "Como funciona",
     "how": [
       "O Promptea busca a página do jeito que um agente faz: sem JavaScript, mais os arquivos que os agentes procuram (robots.txt, sitemap, llms.txt, catálogos de API e de MCP).",
