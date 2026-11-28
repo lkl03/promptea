@@ -17,6 +17,9 @@ import { GET as aiCatalogGet } from "@/app/.well-known/ai-catalog.json/route";
 import { CHECK_WEIGHTS } from "@/lib/agentReady/checks";
 import { MCP_TOOLS, SERVER_CARD_SCHEMA, aiCatalog, serverCard, wellKnownServerCard } from "@/lib/agentReady/discovery";
 import { GET as wellKnownCardGet } from "@/app/.well-known/mcp/server-card.json/route";
+import { GET as skillsIndexGet } from "@/app/.well-known/agent-skills/index.json/route";
+import { GET as skillGet, generateStaticParams as skillParams } from "@/app/.well-known/agent-skills/[name]/SKILL.md/route";
+import { SKILLS_SCHEMA, skillDigest } from "@/lib/agentReady/skills";
 import { ToolError, getAudit, getFixTool, listFixes, markFixDone, recheck, type ToolDeps } from "@/lib/agentReady/mcp";
 import { categoryScores, levelOf, totalScore } from "@/lib/agentReady/score";
 import { RECHECK_LIMITS, createSession, newSessionId } from "@/lib/agentReady/session";
@@ -245,6 +248,36 @@ describe("discovery", () => {
     const registered = [...route.matchAll(/registerTool\(\s*"([a-z_]+)"/g)].map((m) => m[1]);
     expect(registered.length).toBeGreaterThan(0);
     expect(MCP_TOOLS.map((t) => t.name)).toEqual(registered);
+  });
+
+  it("the Agent Skills index follows the discovery RFC v0.2.0 and its digests match the files served (v1.9.1)", async () => {
+    const res = skillsIndexGet();
+    expect(res.headers.get("content-type")).toMatch(/^application\/json/);
+    const index = (await res.json()) as { $schema: string; skills: Array<{ name: string; type: string; description: string; url: string; digest: string }> };
+    expect(index.$schema).toBe(SKILLS_SCHEMA);
+    expect(index.skills.length).toBeGreaterThan(0);
+    expect(skillParams().map((p) => p.name)).toEqual(index.skills.map((s) => s.name));
+    for (const s of index.skills) {
+      expect(s.name).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+      expect(s.name.length).toBeLessThanOrEqual(64);
+      expect(s.type).toBe("skill-md");
+      expect(s.description.length).toBeGreaterThan(20);
+      expect(s.description.length).toBeLessThanOrEqual(1024);
+      expect(new URL(s.url).pathname).toBe(`/.well-known/agent-skills/${s.name}/SKILL.md`);
+      expect(s.digest).toMatch(/^sha256:[0-9a-f]{64}$/);
+
+      const file = await skillGet(new Request(s.url), { params: Promise.resolve({ name: s.name }) });
+      expect(file.status).toBe(200);
+      expect(file.headers.get("content-type")).toMatch(/^text\/markdown/);
+      const body = await file.text();
+      // The digest is of the exact bytes served, and the frontmatter repeats the index.
+      expect(skillDigest(body)).toBe(s.digest);
+      expect(body.startsWith(`---\nname: ${s.name}\ndescription: ${s.description}\n---\n`)).toBe(true);
+      // Every tool the skill names is one the server registers.
+      for (const t of MCP_TOOLS) expect(body).toContain("`" + t.name + "`");
+    }
+    const missing = await skillGet(new Request("https://x/.well-known/agent-skills/nope/SKILL.md"), { params: Promise.resolve({ name: "nope" }) });
+    expect(missing.status).toBe(404);
   });
 
   it("the AI catalog is served at both paths and points at the card", async () => {

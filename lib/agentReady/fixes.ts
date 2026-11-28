@@ -745,7 +745,8 @@ export default function SearchForm() {
         instructions: [
           "Write the skill as a `SKILL.md` (name, description, when to use it, steps) and put it under `public/.well-known/agent-skills/`.",
           "Publish the index next to it. `digest` is the SHA-256 of the skill file; recompute it whenever the file changes.",
-          "Take the exact `$schema` URL and the allowed `type` values from the Agent Skills Discovery spec (github.com/cloudflare/agent-skills-discovery-rfc) before writing the file: the format is still a draft.",
+          "The index follows the Agent Skills Discovery RFC v0.2.0 (github.com/cloudflare/agent-skills-discovery-rfc): `type` is `skill-md` for a single SKILL.md or `archive` for a .tar.gz/.zip, and `name` is lowercase letters, digits and single hyphens. The format is still a draft: check the spec if this file is rejected.",
+          "Start the SKILL.md with YAML frontmatter carrying the same `name` and `description` as the index.",
         ],
         files: [
           {
@@ -753,11 +754,11 @@ export default function SearchForm() {
             action: "create",
             language: "json",
             code: `{
-  "$schema": "SCHEMA_URL_FROM_THE_SPEC",
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
   "skills": [
     {
       "name": "use-SITE_NAME",
-      "type": "TYPE_FROM_THE_SPEC",
+      "type": "skill-md",
       "description": "WHEN_AN_AGENT_SHOULD_USE_THIS_SKILL",
       "url": "${O}/.well-known/agent-skills/use-SITE_NAME/SKILL.md",
       "digest": "sha256:REPLACE_WITH_THE_FILE_DIGEST"
