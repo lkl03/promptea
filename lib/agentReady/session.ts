@@ -17,6 +17,7 @@
 // Pure helpers here (no Node-only imports: the page uses the ordering too); the storage is in store.ts.
 
 import { CHECK_IDS, type Audit, type CheckId } from "./types";
+import type { StoredReport } from "./report";
 
 export const SESSION_TTL_DAYS = 14;
 export const SESSION_ID_RE = /^[A-Za-z0-9_-]{22}$/;
@@ -37,6 +38,12 @@ export type AuditSession = {
   expiresAt: string;
   rechecks: number;
   lastRecheckAt: string | null;
+  /**
+   * v1.9.1 — executive summaries written by AI for the printable report, one per interface
+   * language. Kept so reopening the report does not call the model again. Each names the scan
+   * it was written for; a re-scan drops them all.
+   */
+  reports?: Partial<Record<string, StoredReport>>;
 };
 
 /** 128 random bits as base64url (22 characters). Web Crypto, so this module also loads in the browser. */
@@ -130,6 +137,8 @@ export function applyRecheck(session: AuditSession, audit: Audit, now: Date = ne
     audit,
     plan: session.plan.filter((id) => open.has(id)),
     progress,
+    // The summaries described the previous scan.
+    reports: {},
     updatedAt: now.toISOString(),
     rechecks: session.rechecks + 1,
     lastRecheckAt: now.toISOString(),
