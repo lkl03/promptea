@@ -574,6 +574,16 @@
     "about": "About Promptea"
   },
   "changelog": {
+    "v191": {
+      "released": "Released: 2026-11-28",
+      "items": [
+        "Agent-Ready, redone: the scan fills a ring of 21 checks that becomes your score, the live site and what an agent reads share one stage with a lens you drag, and the findings are compact cards.",
+        "New: an executive report of your audit that you save as a PDF, with a summary, the priorities and the fix plan.",
+        "Agent-Ready has its own place on the home page.",
+        "Fixed: the home page kept scrolling past the footer.",
+        "The audit no longer counts decorative images as images without alt text."
+      ]
+    },
     "v190": {
       "released": "Released: 2026-11-27",
       "items": [

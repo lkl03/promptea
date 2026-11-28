@@ -574,6 +574,16 @@
     "about": "Acerca de Promptea"
   },
   "changelog": {
+    "v191": {
+      "released": "Publicado: 2026-11-28",
+      "items": [
+        "Agent-Ready, renovado: el escaneo llena un anillo de 21 chequeos que se convierte en tu puntaje, el sitio en vivo y lo que lee un agente comparten un mismo escenario con una lente que arrastrás, y los hallazgos son cartas compactas.",
+        "Nuevo: un informe ejecutivo de tu auditoría que guardás como PDF, con un resumen, las prioridades y el plan de arreglos.",
+        "Agent-Ready tiene su propio lugar en la página de inicio.",
+        "Arreglado: la página de inicio seguía scrolleando después del pie.",
+        "La auditoría ya no cuenta las imágenes decorativas como imágenes sin texto alternativo."
+      ]
+    },
     "v190": {
       "released": "Publicado: 2026-11-27",
       "items": [
