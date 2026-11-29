@@ -282,7 +282,7 @@ async function checkSitemap() {
   record("the sitemap lists Chinese pages", zhCount > 20, `${zhCount} /zh URL(s)`);
   // v1.8.8: AI Daily stories the routines wrote in Chinese are pages of their own
   // (listed, with es/en/zh alternates); the weekly digest has no Chinese edition.
-  record("no /zh/blog/weekly URL is listed (the digest has no Chinese edition)", !urls.some((u) => pathOf(u.loc).startsWith("/zh/blog/weekly")));
+  record("no /zh/blog/weekly URL is listed (the digest has no Chinese edition)", !urls.some((u) => pathOf(u.loc) === "/zh/blog/weekly" || pathOf(u.loc).startsWith("/zh/blog/weekly/")));
   const zhStories = urls.filter((u) => pathOf(u.loc).startsWith("/zh/blog/"));
   record("every listed /zh/blog page names its es and en originals", zhStories.every((u) => u.alts.es && u.alts.en), `${zhStories.length} /zh/blog URL(s)`);
   record("alternates are reciprocal (each counterpart lists this URL back)", nonRecip.length === 0, nonRecip.slice(0, 5).map((u) => u.loc).join("\n"));

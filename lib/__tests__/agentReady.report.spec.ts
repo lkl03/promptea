@@ -8,7 +8,7 @@ vi.mock("server-only", () => ({}));
 import { POST as reportPost } from "@/app/api/agent-ready/report/route";
 import { createMemoryBudgetStore, setBudgetStore } from "@/lib/ai/budget";
 import { CHECK_WEIGHTS } from "@/lib/agentReady/checks";
-import { REPORT_JSON_SCHEMA, REPORT_LIMITS, isFreshReport, parseAiSummary, reportFacts, reportOrder, ruleSummary, type ReportSummary } from "@/lib/agentReady/report";
+import { REPORT_JSON_SCHEMA, REPORT_LIMITS, checkAiSummary, isFreshReport, parseAiSummary, reportFacts, reportOrder, ruleSummary, type ReportSummary } from "@/lib/agentReady/report";
 import { REPORT_DEFAULT_MODEL, REPORT_SYSTEM, buildReport, reportCopy } from "@/lib/agentReady/reportAi";
 import { categoryScores, levelOf, totalScore } from "@/lib/agentReady/score";
 import { applyRecheck, createSession } from "@/lib/agentReady/session";
@@ -124,18 +124,43 @@ describe("what is accepted from the model", () => {
     const bad = (patch: Partial<ReportSummary> | string) => parseAiSummary(typeof patch === "string" ? patch : JSON.stringify({ ...AI, ...patch }), audit);
     expect(bad("not json")).toBeNull();
     expect(bad("{}")).toBeNull();
-    // A priority that is not an open check of this audit (it passes, or it does not exist).
+    // Open checks, and no usable priority: none named, or only ones that pass or do not exist.
+    expect(bad({ priorities: [] })).toBeNull();
     expect(bad({ priorities: [{ id: "content.text", why: "This one already passes here." }] })).toBeNull();
     expect(bad({ priorities: [{ id: "made.up" as CheckId, why: "Not a check at all." }] })).toBeNull();
-    // Open checks, and no priority named.
-    expect(bad({ priorities: [] })).toBeNull();
-    // Links and markup.
+    // Links.
     expect(bad({ overview: "See https://evil.example for details." })).toBeNull();
     expect(bad({ strengths: ["Click [here](x) now."] })).toBeNull();
-    expect(bad({ nextSteps: ["<script>alert(1)</script> then deploy."] })).toBeNull();
-    // Too long.
-    expect(bad({ headline: "x".repeat(REPORT_LIMITS.headline + 1) })).toBeNull();
+    expect(bad({ nextSteps: ["Open www.evil.example then deploy."] })).toBeNull();
+    // Nothing to show.
     expect(bad({ nextSteps: [] })).toBeNull();
+    expect(bad({ headline: "  " })).toBeNull();
+    expect(checkAiSummary("nope", audit)).toEqual({ ok: false, reason: "not_json" });
+    expect(checkAiSummary(JSON.stringify({ ...AI, priorities: [] }), audit)).toEqual({ ok: false, reason: "no_priority" });
+    expect(checkAiSummary(JSON.stringify({ ...AI, overview: "See https://x.example" }), audit)).toEqual({ ok: false, reason: "link" });
+  });
+
+  it("repairs what is only untidy: long strings are cut, stray priorities dropped (v1.9.1, from production)", () => {
+    const long = "This sentence is about the audit and it goes on. ".repeat(12);
+    const s = parseAiSummary(
+      JSON.stringify({
+        ...AI,
+        headline: long,
+        overview: long.repeat(3),
+        strengths: [long, "The page declares a <main> landmark and one h1."],
+        priorities: [{ id: "content.text", why: "Already passes: keep it that way." }, ...AI.priorities, { id: "nope.nope", why: "Not a check." }],
+      }),
+      audit,
+    )!;
+    expect(s.headline.length).toBeLessThanOrEqual(REPORT_LIMITS.headline);
+    expect(s.headline.endsWith(".")).toBe(true);
+    expect(s.overview.length).toBeLessThanOrEqual(REPORT_LIMITS.overview);
+    expect(s.strengths[0].length).toBeLessThanOrEqual(REPORT_LIMITS.item);
+    // Naming an HTML element is not markup to refuse: the sheet renders plain text.
+    expect(s.strengths[1]).toContain("<main>");
+    expect(s.priorities.map((p) => p.id)).toEqual(["markdown.negotiation", "bots.signals"]);
+    // One long word is cut with an ellipsis rather than refused.
+    expect(parseAiSummary(JSON.stringify({ ...AI, headline: "x".repeat(400) }), audit)!.headline).toMatch(/^x+…$/);
   });
 
   it("accepts no priorities when nothing is open, and drops a repeated one", () => {

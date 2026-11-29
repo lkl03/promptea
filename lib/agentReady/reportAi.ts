@@ -18,7 +18,7 @@ import { callClaudeJson, type AiFailure } from "@/lib/ai/claude";
 import type { BudgetStore } from "@/lib/ai/budget";
 import { LANG_NAME, type Lang } from "@/lib/domain";
 import { agentReadyCopy } from "@/lib/seo/content/agentReadyContent";
-import { REPORT_JSON_SCHEMA, REPORT_LIMITS, parseAiSummary, reportFacts, ruleSummary, type ReportCopy, type ReportNotice, type StoredReport } from "./report";
+import { REPORT_JSON_SCHEMA, REPORT_LIMITS, checkAiSummary, reportFacts, ruleSummary, type ReportCopy, type ReportNotice, type StoredReport } from "./report";
 import { CATEGORIES, CHECK_IDS, type Audit, type CheckId } from "./types";
 import { CHECK_WEIGHTS } from "./weights";
 
@@ -132,7 +132,11 @@ export async function buildReport(args: BuildReportArgs): Promise<StoredReport> 
   });
   if (!outcome.ok) return byRules(noticeFor(outcome.reason));
 
-  const summary = parseAiSummary(outcome.text, audit);
-  if (!summary) return byRules("error");
-  return { summary, source: "ai", model: outcome.model, auditAt: audit.scannedAt, createdAt };
+  const verdict = checkAiSummary(outcome.text, audit);
+  if (!verdict.ok) {
+    // The call was paid for and its answer is not used: say why (the reason only, never the text).
+    console.warn("[agent-ready] report_answer_rejected", { reason: verdict.reason, model: outcome.model, lang, chars: outcome.text.length });
+    return byRules("error");
+  }
+  return { summary: verdict.summary, source: "ai", model: outcome.model, auditAt: audit.scannedAt, createdAt };
 }
