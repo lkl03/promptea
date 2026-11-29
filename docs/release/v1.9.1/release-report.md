@@ -166,3 +166,31 @@ Corridas anteriores, por rama: `scroll-end.mjs` en las cuatro homes más `/bench
 - El cupo de escaneos todavía puede fallar abierto si la ráfaga llega repartida entre varias instancias a la vez (#75 lo explica).
 - Detalle chico: la línea "0/3 imágenes con texto alternativo" de la vista de lectores sigue contando las decorativas como si les faltara alt; el puntaje ya no.
 - `scroll-end.mjs` tarda unos 17 s por página contra un build de producción; convendría que no espere a que la red quede en silencio.
+
+## 7. Después del merge: resultados en producción (29/11/2026)
+
+El dueño pidió mergear todo, probar en producción y correr los pasos pendientes. Los ocho PRs se mergearon en el orden de la sección 0 (#73 y #74 necesitaron traer `main` a su rama después del squash del anterior; se verificaron con lint, typecheck y tests antes de mergear). Producción quedó en la 1.9.1.
+
+| Prueba en producción | Resultado |
+| --- | --- |
+| `seo:check` | 1.522 de 1.522 (la primera corrida dio 1.521: un falso positivo del chequeo, corregido en #77) |
+| `scroll-end.mjs` (4 homes, `/blog`, `/agent-ready`; 3 temas; 375 y 1280 px) | 42 de 42 |
+| Auditoría propia de promptea.me | **100 de 100**, los 21 chequeos pasan (antes 94) |
+| isitagentready.com | **Nivel 4, Agent-Integrated**. Pasan server card, Agent Skills, WebMCP, catálogo ARD, catálogo de API, markdown, señales de contenido. No pasan DNS-AID, A2A, OAuth, `auth.md` y búsqueda para agentes (ninguno aplica hoy a Promptea) |
+| `/blog/tech` y `/blog/weekly` pidiendo markdown | 200 con HTML (antes 404) |
+| Informe con IA | Funciona: Sonnet 5.5, resumen coherente con los datos. Costo medido de la primera llamada: USD 0,015 (sin caché; 2.491 tokens de sistema, 1.593 de entrada, 587 de salida) |
+| Servidor MCP | Claude Code lo agrega y conecta; `get_audit` y `list_fixes` responden por JSON-RPC; se sacó de la configuración |
+
+**Un problema encontrado y corregido (#77):** en la primera prueba Claude respondió bien y la validación rechazó la respuesta, así que el informe salió con el resumen por reglas. La validación ahora recorta lo que es solo largo y descarta prioridades sueltas en lugar de tirar toda la respuesta, y deja en el log el motivo cuando rechaza. Después del deploy el informe salió escrito por la IA.
+
+**Pasos pendientes, hechos:**
+
+- **Política TTL de Firestore** (proyecto `promptea-d9d73`): `ai_quota` y `telemetry_events` ya la tenían activa; se crearon las de `agent_audits` y `agent_audit_quota` (quedaron en estado `CREATING`, pasan a `ACTIVE` solas).
+- **Worktree `D:\Claude\promptea-v190`**: borrado. Su único archivo propio, `.env.prod.off`, era una copia idéntica del `.env.local` del checkout principal.
+
+**Sigue pendiente:**
+
+- La llamada a las herramientas del MCP conducida por Claude Code: el login de la CLI sigue vencido (`claude`, después `/login`).
+- Confirmar en uno o dos días que las dos políticas TTL nuevas figuran `ACTIVE` (`gcloud firestore fields ttls list --project=promptea-d9d73`).
+- Detalles del texto que escribe la IA en español: trata de "usted" (el sitio usa voseo) y en una frase escribió "La site". Se puede ajustar en el prompt de sistema.
+- El costo real por informe quedó arriba de la estimación (USD 0,015 la primera llamada, contra USD 0,014 estimado; con caché debería bajar a unos USD 0,01).
