@@ -71,7 +71,7 @@ Con el tráfico real de noviembre (~400 visitantes por semana, ~25 análisis por
 1. **Crear la clave** en console.anthropic.com → API keys, idealmente en un **workspace propio para Promptea**.
 2. **Segunda barrera:** en la consola de Anthropic, poner un **límite de gasto mensual** a ese workspace (por ejemplo USD 100) y, si está disponible, una alerta de uso al 50 % y al 80 %. Así, aunque hubiera un error en el código, Anthropic corta antes.
 3. **Cargar en Vercel** (Settings → Environment Variables, entorno Production, tipo Sensitive): `ANTHROPIC_API_KEY`. Opcionales, con sus valores por defecto: `AI_MONTHLY_BUDGET_USD=100`, `AI_BUDGET_SAFETY_RATIO=0.9`. Después, **Redeploy**.
-4. **Opcional:** en Firestore, una política TTL sobre el campo `expiresAt` de la colección `ai_quota` (Firestore → TTL policies), para que los contadores diarios por visitante se borren solos.
+4. **Opcional:** en Firestore, una política TTL sobre el campo `expiresAt` de la colección `ai_quota`, para que los contadores diarios por visitante se borren solos. Pasos exactos, junto con las colecciones de Agent-Ready: [firestore-ttl.md](./firestore-ttl.md).
 5. **Mirar el gasto:** `curl -H "Authorization: Bearer <ROUTINE_HEALTH_SECRET>" https://www.promptea.me/api/internal/ai/usage`. La factura real está en la consola de Anthropic; el número de Promptea es igual o mayor.
 
 ## 6. Datos que se guardan

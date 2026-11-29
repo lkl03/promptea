@@ -142,6 +142,29 @@ describe("html reading", () => {
     expect(webMcpSignals("<script>document.modelContext.registerTool({})</script>").imperative).toBe(true);
   });
 
+  it("tells decorative images from images that lack a description (v1.9.1)", () => {
+    const body = bodyFacts(
+      '<body><main><h1>T</h1><img src="a.png" alt=""><img src="b.png" role="presentation"><img src="c.png" aria-hidden="true"><img src="d.png"><img src="e.png" alt="A chart"></main></body>',
+    );
+    // Three decorative (empty alt, presentation role, aria-hidden), one described, one with no alt at all.
+    expect(body).toMatchObject({ images: 5, imagesWithAlt: 1, decorativeImages: 3 });
+    // A described image is never decorative, whatever else it carries.
+    expect(bodyFacts('<img src="a.png" alt="Logo" aria-hidden="true">').decorativeImages).toBe(0);
+  });
+
+  it("does not fault a page for its decorative images, and still faults missing alt text (v1.9.1)", async () => {
+    const withImages = (imgs: string) => GOOD_HTML.replace('<img src="/a.png" alt="The dashboard">', imgs);
+    const semantics = async (html: string) => {
+      const { fetcher } = site({ "https://d.example.com/": { body: html } });
+      const audit = await runAudit("https://d.example.com/", { fetcher });
+      return audit.checks.find((c) => c.id === "content.semantics");
+    };
+    const decorative = await semantics(withImages('<img src="/logo.png" alt=""><img src="/logo-dark.png" alt=""><img src="/mascot.png" alt="">'));
+    expect(decorative).toMatchObject({ status: "pass", code: "semantic_ok", evidence: { decorativeImages: 3 } });
+    const missing = await semantics(withImages('<img src="/a.png"><img src="/b.png"><img src="/c.png" alt="">'));
+    expect(missing).toMatchObject({ status: "warn", code: "semantic_gaps", evidence: { issues: ["images_without_alt"] } });
+  });
+
   it("detects the stack", () => {
     expect(detectStack('<script>self.__next_f.push([1,"x"])</script>', {})).toBe("next-app");
     expect(detectStack('<script id="__NEXT_DATA__" type="application/json">{}</script>', {})).toBe("next-pages");

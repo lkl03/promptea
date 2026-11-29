@@ -47,6 +47,7 @@ import { getDictionary, hasLocale } from "./dictionaries";
 import BrandLogo from "@/components/BrandLogo";
 import NewsMarquee from "@/components/home/NewsMarquee";
 import HomePromptBox from "@/components/home/HomePromptBox";
+import WebMcpTools from "@/components/home/WebMcpTools";
 import LatestDaily, { type LatestArticle } from "@/components/home/LatestDaily";
 import BenchmarksTeaser from "@/components/home/BenchmarksTeaser";
 import AgentReadyFeature from "@/components/home/AgentReadyFeature";
@@ -230,6 +231,8 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       {/* 3. Main action: paste a prompt, land in the analyzer with it loaded */}
       <div className="mt-6 sm:mt-8">
         <HomePromptBox lang={l} dict={t.promptBox} />
+        {/* v1.9.1: the same action as a WebMCP tool for in-browser agents (renders nothing). */}
+        <WebMcpTools lang={l} />
       </div>
 
       {/* 3b. v1.9.1 — Agent-Ready, featured: its own block, with the frame the walkthrough video goes in. */}
