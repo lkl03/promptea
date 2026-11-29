@@ -180,11 +180,24 @@ export type BodyFacts = {
   links: number;
   images: number;
   imagesWithAlt: number;
+  /**
+   * v1.9.1 — images declared decorative: an explicit empty alt (alt=""), role="presentation" /
+   * "none", or aria-hidden="true". That is the correct markup for an image that carries no
+   * information (WCAG technique H67), so they are not "images without alt".
+   */
+  decorativeImages: number;
   forms: number;
   scripts: number;
   /** A root element a client-side framework mounts into, found with almost no text around it. */
   appShellRoot: string;
 };
+
+function isDecorativeImage(img: { attrs: Record<string, string> }): boolean {
+  const a = img.attrs;
+  if ((a.alt ?? "").trim().length > 0) return false;
+  const role = (a.role ?? "").trim().toLowerCase();
+  return "alt" in a || role === "presentation" || role === "none" || (a["aria-hidden"] ?? "").trim().toLowerCase() === "true";
+}
 
 export function bodyFacts(html: string): BodyFacts {
   const visible = stripInvisible(html);
@@ -203,6 +216,7 @@ export function bodyFacts(html: string): BodyFacts {
     links: tags(visible, "a").filter((a) => a.attrs.href).length,
     images: imgs.length,
     imagesWithAlt: imgs.filter((i) => (i.attrs.alt ?? "").trim().length > 0).length,
+    decorativeImages: imgs.filter(isDecorativeImage).length,
     forms: tags(visible, "form").length,
     scripts: tags(html, "script").filter((s) => (s.attrs.type ?? "").toLowerCase() !== "application/ld+json").length,
     appShellRoot: root,

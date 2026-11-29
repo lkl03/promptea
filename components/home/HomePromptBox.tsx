@@ -43,6 +43,20 @@ export function stashPromptForAnalyzer(prompt: string, storage: Pick<Storage, "s
   }
 }
 
+/**
+ * v1.9.1 — WebMCP (webmachinelearning.github.io/webmcp), declarative form: the form is a tool
+ * named `analyze_prompt` whose one parameter is the textarea. Submitting it does what a person's
+ * submit does: it opens the analyzer with the prompt loaded. Agent-facing, so English only.
+ * The same tool is registered through the script API in components/home/WebMcpTools.tsx.
+ */
+export const WEBMCP_TOOL = {
+  name: "analyze_prompt",
+  description: "Open Promptea's analyzer with a prompt loaded. The analyzer scores the prompt from 0 to 100, lists what is missing and writes an improved version for the AI the person picks.",
+  param: "The prompt to analyze, as plain text.",
+} as const;
+const WEBMCP_FORM = { toolname: WEBMCP_TOOL.name, tooldescription: WEBMCP_TOOL.description } as Record<string, string>;
+const WEBMCP_PROMPT_PARAM = { toolparamdescription: WEBMCP_TOOL.param } as Record<string, string>;
+
 export default function HomePromptBox({ lang, dict }: { lang: Lang; dict: Dict }) {
   const router = useRouter();
   const id = useId();
@@ -64,7 +78,16 @@ export default function HomePromptBox({ lang, dict }: { lang: Lang; dict: Dict }
   }
 
   return (
-    <form action={`/${lang}/analyzer`} method="get" onSubmit={onSubmit} className="surface mx-auto w-full max-w-3xl p-4 sm:p-5" aria-labelledby={`${id}-title`}>
+    <form
+      action={`/${lang}/analyzer`}
+      method="get"
+      onSubmit={onSubmit}
+      className="surface mx-auto w-full max-w-3xl p-4 sm:p-5"
+      aria-labelledby={`${id}-title`}
+      // v1.9.1 — WebMCP, declarative: a browser agent can call this form as a tool.
+      // The attributes are not in React's types yet; they reach the HTML as written.
+      {...WEBMCP_FORM}
+    >
       <h2 id={`${id}-title`} className="font-title text-lg font-semibold sm:text-xl">
         {dict.title}
       </h2>
@@ -83,6 +106,7 @@ export default function HomePromptBox({ lang, dict }: { lang: Lang; dict: Dict }
         placeholder={dict.placeholder}
         className="field mt-3 block w-full resize-y p-3 text-base sm:text-sm"
         aria-describedby={`${id}-explain ${id}-hint`}
+        {...WEBMCP_PROMPT_PARAM}
       />
       <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p id={`${id}-hint`} className="text-xs text-ink-muted" aria-live="polite">

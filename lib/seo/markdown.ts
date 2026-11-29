@@ -366,6 +366,53 @@ export function benchmarksMarkdown(snapshot: BenchmarksSnapshot | null, lang: Lo
   return out.join("\n").trimEnd() + "\n";
 }
 
+/** How many stories the markdown twin of the AI Daily index lists. */
+export const BLOG_INDEX_MARKDOWN_MAX = 30;
+
+/**
+ * v1.9.1 — the markdown twin of the AI Daily index (`/{lang}/blog.md`): the
+ * newest stories, one line each (date, title linked to the story's own twin,
+ * deck). Portuguese lists the English stories and Chinese falls back to
+ * English story by story, exactly like the HTML index, and the line says which
+ * language a story is in when it is not the page's. With no stories (no
+ * database, or it did not answer) it says so instead of listing nothing.
+ */
+export function blogIndexMarkdown(
+  articles: PublicArticle[],
+  lang: Locale,
+  url: string,
+  i: { title: string; description: string; fallbackUpdated: string; updatedOf: (a: PublicArticle) => string },
+): string {
+  const t = tr(lang);
+  const shown = articles.slice(0, BLOG_INDEX_MARKDOWN_MAX);
+  const updated = shown.map(i.updatedOf).sort().pop() ?? i.fallbackUpdated;
+  const out = [header({ title: i.title, description: i.description, url, lang, updated })];
+  if (shown.length === 0) {
+    out.push(
+      t(
+        "The stories are not available right now. The live page lists them as soon as the data source answers.",
+        "Las notas no están disponibles ahora. La página en vivo las lista apenas la fuente de datos responda.",
+        "As notícias não estão disponíveis agora. A página as lista assim que a fonte de dados responde.",
+        "报道目前无法显示。数据源一旦响应，实时页面就会列出它们。",
+      ),
+      "",
+    );
+  } else {
+    out.push(`## ${t("Latest stories", "Últimas notas", "Últimas notícias", "最新报道")}`, "");
+    for (const a of shown) {
+      const day = a.publishedAt ? toDay(a.publishedAt) : a.eventDate;
+      const other = a.lang !== lang ? ` (${LANG_NAME[a.lang]})` : "";
+      out.push(`- ${day} — [${oneLine(a.title).replace(/[[\]]/g, "")}](${absUrl(`/${a.lang}/blog/${a.slug}.md`)})${other}: ${oneLine(a.deck)}`);
+    }
+    out.push("");
+  }
+  out.push(
+    `[${t("How we choose and verify sources", "Cómo elegimos y verificamos las fuentes", "Como escolhemos e verificamos as fontes", "我们如何选择和核实来源")}](${absUrl(`/${lang}/sources.md`)}) · [RSS](${absUrl(`/${lang}/blog/feed.xml`)})`,
+    "",
+  );
+  return out.join("\n").trimEnd() + "\n";
+}
+
 export const MARKDOWN_CONTENT_TYPE = "text/markdown; charset=utf-8";
 
 /**
