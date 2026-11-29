@@ -2,22 +2,35 @@
 
 // components/agentReady/DualView.tsx
 //
-// v1.9.0 — the same page for two readers. Left: what a person gets — a
-// schematic of the page drawn from its HTML, with the option of loading the
-// real site in a sandboxed frame when it allows being embedded. Right: what a
-// non-rendering agent gets — the text that is in the HTML, or the page's own
-// markdown — and what each costs it in tokens.
+// The same page for two readers.
 //
-// The text on the right comes from the audited page. It is rendered as plain
-// text (React escapes it; nothing is injected as HTML) and labelled as such.
+// v1.9.1 — the two readers share ONE stage, full width. Underneath, what a
+// person gets: the live site in a sandboxed frame when it allows being
+// embedded (it loads when the stage comes into view), or a schematic of the
+// page drawn from its HTML when it does not. On top, from the right, what a
+// non-rendering agent gets: the text that is in the HTML, or the page's own
+// markdown. A lens between them is dragged (or moved with the arrow keys, or
+// set with the three buttons) to give either reader more of the stage. The
+// first time the stage is seen, the agent's view is uncovered from the right
+// (a clip and a transform: the lens itself never animates its position, which
+// would be a layout shift).
+//
+// Under the stage, the cost of reading the page three ways, as the one number
+// that matters: how many tokens an agent spends. The outline and the
+// structured data are one click away.
+//
+// The agent's text comes from the audited page. It is rendered as plain text
+// (React escapes it; nothing is injected as HTML) and labelled as such.
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import type { Audit } from "@/lib/agentReady/types";
 import type { AgentReadyDict } from "@/lib/uiDict";
 import { fmt, hostOf } from "./shared";
 
 const LANDMARKS = ["header", "nav", "main", "footer"] as const;
+/** The width the framed site is laid out at, so it shows its desktop layout whatever the stage measures. */
+const FRAME_WIDTH = 1280;
 
 function Wireframe({ audit, dict }: { audit: Audit; dict: AgentReadyDict }) {
   const h = audit.humanView;
@@ -54,131 +67,246 @@ function Wireframe({ audit, dict }: { audit: Audit; dict: AgentReadyDict }) {
   );
 }
 
+function LensIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m9 7-5 5 5 5M15 7l5 5-5 5" />
+    </svg>
+  );
+}
+
 export default function DualView({ dict, audit }: { dict: AgentReadyDict; audit: Audit }) {
   const t = dict.views;
   const a = audit.agentView;
   const h = audit.humanView;
-  const [split, setSplit] = useState(50);
+  // How much of the stage the person's view gets, in percent.
+  const [lens, setLens] = useState(50);
   const [dragging, setDragging] = useState(false);
-  const [live, setLive] = useState(false);
+  const [seen, setSeen] = useState(false);
+  const [scale, setScale] = useState(0.5);
   const [tab, setTab] = useState<"html" | "markdown">(a.markdown ? "markdown" : "html");
-  const wrapRef = useRef<HTMLDivElement | null>(null);
-  const tabsId = useId();
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const id = useId();
   const site = hostOf(audit.pageUrl);
-  const clamp = (v: number) => Math.min(72, Math.max(28, v));
+  const clamp = (v: number) => Math.min(100, Math.max(0, v));
 
-  const onPointerMove = (e: React.PointerEvent) => {
-    if (!dragging || !wrapRef.current) return;
-    const box = wrapRef.current.getBoundingClientRect();
-    setSplit(clamp(((e.clientX - box.left) / box.width) * 100));
+  // First sight: load the frame and bring the agent's view in.
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const reveal = () => setSeen(true);
+    if (typeof IntersectionObserver === "undefined") {
+      reveal();
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          reveal();
+          io.disconnect();
+        }
+      },
+      { threshold: 0.3 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Keep the framed site at its desktop layout, scaled to the stage.
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => setScale(Math.min(1, el.clientWidth / FRAME_WIDTH)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const fromPointer = (e: React.PointerEvent) => {
+    const box = stageRef.current?.getBoundingClientRect();
+    if (box && box.width > 0) setLens(clamp(((e.clientX - box.left) / box.width) * 100));
   };
 
-  const maxTokens = Math.max(a.htmlTokens, 1);
-  const bars: Array<{ key: "html" | "text" | "markdown"; tokens: number | null }> = [
+  const nf = new Intl.NumberFormat();
+  const costs: Array<{
+    key: "html" | "text" | "markdown";
+    tokens: number | null;
+  }> = [
     { key: "html", tokens: a.htmlTokens },
     { key: "text", tokens: a.textTokens },
     { key: "markdown", tokens: a.markdownTokens },
   ];
+  const maxTokens = Math.max(a.htmlTokens, 1);
+  const known = costs.filter((c): c is { key: "html" | "text" | "markdown"; tokens: number } => c.tokens !== null);
+  const cheapest = known.reduce((m, c) => (c.tokens < m.tokens ? c : m), known[0]);
+  const best = a.markdownTokens ?? a.textTokens;
+  const saved = a.htmlTokens > 0 ? Math.round((1 - best / a.htmlTokens) * 100) : 0;
   const shownText = tab === "markdown" && a.markdown ? a.markdown : a.text;
-  const nf = new Intl.NumberFormat();
+  const presets: Array<{ value: number; label: string }> = [
+    { value: 100, label: t.presetHuman },
+    { value: 50, label: t.presetBoth },
+    { value: 0, label: t.presetAgent },
+  ];
 
   return (
-    <section className="surface ar-reveal p-4 sm:p-6" style={{ ["--i" as string]: 1 }} aria-labelledby={`${tabsId}-title`}>
-      <h2 id={`${tabsId}-title`} className="font-title text-xl font-semibold">
-        {t.title}
-      </h2>
+    <section id="ar-readers" className="surface ar-reveal scroll-mt-20 p-4 sm:p-6" style={{ ["--i" as string]: 1 }} aria-labelledby={`${id}-title`}>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h2 id={`${id}-title`} className="font-title text-xl font-semibold sm:text-2xl">
+          {t.title}
+        </h2>
+        <div role="group" aria-label={t.presetsAria} className="ar-seg">
+          {presets.map((p) => (
+            <button key={p.value} type="button" className="ar-tab" aria-pressed={Math.round(lens) === p.value} onClick={() => setLens(p.value)}>
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </div>
 
-      <div ref={wrapRef} className="ar-split mt-4" style={{ ["--split" as string]: split }} onPointerMove={onPointerMove} onPointerUp={() => setDragging(false)} onPointerCancel={() => setDragging(false)}>
-        <div className="ar-pane">
-          <div className="mb-2 flex min-h-8 items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold">{t.human}</h3>
-            {h.frameable && !live ? (
-              <button type="button" className="pill" onClick={() => setLive(true)}>
-                {fmt(t.livePreview, { site })}
-              </button>
-            ) : null}
-          </div>
-          <div className="ar-pane-body" style={{ overflow: live ? "hidden" : undefined }}>
-            {live ? (
-              // No allow-same-origin: the framed site runs in an opaque origin and cannot navigate this page.
-              <iframe className="ar-frame" src={audit.pageUrl} title={fmt(t.livePreview, { site })} sandbox="allow-scripts" referrerPolicy="no-referrer" loading="lazy" />
-            ) : (
+      <div
+        ref={stageRef}
+        className="ar-lens mt-4"
+        data-dragging={dragging}
+        data-seen={seen ? "true" : undefined}
+        style={{
+          ["--lens" as string]: `${lens}%`,
+          ["--frame-scale" as string]: scale,
+        }}
+      >
+        {/* Underneath: what a person sees. */}
+        <div className="ar-lens-human">
+          {h.frameable ? (
+            <>
               <Wireframe audit={audit} dict={dict} />
-            )}
-          </div>
-          <p className="mt-2 text-xs text-ink-faint">
-            {!h.frameable ? `${t.blockedPreview} ` : ""}
-            {Math.round(h.textRatio * 100)}% {t.wire.textShare}
-            {h.images > 0 ? ` · ${h.imagesWithAlt}/${h.images} ${t.wire.images} ${t.wire.withAlt}` : ""}
-          </p>
+              {seen ? (
+                // No allow-same-origin: the framed site runs in an opaque origin and cannot navigate this page.
+                <iframe className="ar-frame" src={audit.pageUrl} title={fmt(t.livePreview, { site })} sandbox="allow-scripts" referrerPolicy="no-referrer" loading="lazy" tabIndex={-1} />
+              ) : null}
+            </>
+          ) : (
+            <Wireframe audit={audit} dict={dict} />
+          )}
+          <span className="ar-lens-tag ar-lens-tag-human">{t.human}</span>
         </div>
 
-        <div
-          className="ar-split-handle"
-          role="separator"
-          aria-orientation="vertical"
-          aria-label={t.resize}
-          aria-valuemin={28}
-          aria-valuemax={72}
-          aria-valuenow={Math.round(split)}
-          tabIndex={0}
-          data-dragging={dragging}
-          onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture(e.pointerId);
-            setDragging(true);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowLeft") setSplit((v) => clamp(v - 4));
-            else if (e.key === "ArrowRight") setSplit((v) => clamp(v + 4));
-            else if (e.key === "Home") setSplit(28);
-            else if (e.key === "End") setSplit(72);
-            else return;
-            e.preventDefault();
-          }}
-        />
-
-        <div className="ar-pane">
-          <div className="mb-2 flex min-h-8 items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold">{t.agent}</h3>
-            <div role="tablist" aria-label={t.tabsAria} className="flex gap-1 rounded-xl border border-line bg-surface-soft p-0.5">
-              <button type="button" role="tab" id={`${tabsId}-html`} aria-selected={tab === "html"} aria-controls={`${tabsId}-panel`} className="ar-tab" onClick={() => setTab("html")}>
+        {/* On top, from the lens to the right edge: what an agent reads. */}
+        <div className="ar-lens-agent" aria-hidden={lens >= 100 ? true : undefined}>
+          <div className="ar-lens-agent-head">
+            <h3 className="min-w-0 truncate text-sm font-semibold">{t.agent}</h3>
+            <div role="tablist" aria-label={t.tabsAria} className="ar-seg shrink-0">
+              <button type="button" role="tab" id={`${id}-html`} aria-selected={tab === "html"} aria-controls={`${id}-panel`} className="ar-tab" onClick={() => setTab("html")}>
                 {t.tabHtml}
               </button>
-              <button type="button" role="tab" id={`${tabsId}-markdown`} aria-selected={tab === "markdown"} aria-controls={`${tabsId}-panel`} className="ar-tab" disabled={!a.markdown} onClick={() => setTab("markdown")}>
+              <button
+                type="button"
+                role="tab"
+                id={`${id}-markdown`}
+                aria-selected={tab === "markdown"}
+                aria-controls={`${id}-panel`}
+                className="ar-tab"
+                disabled={!a.markdown}
+                onClick={() => setTab("markdown")}
+              >
                 {t.tabMarkdown}
               </button>
             </div>
           </div>
-          <div id={`${tabsId}-panel`} role="tabpanel" aria-labelledby={`${tabsId}-${tab}`} className="ar-pane-body" tabIndex={0}>
+          <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-${tab}`} className="ar-lens-agent-body" tabIndex={lens >= 100 ? -1 : 0}>
             {shownText.trim() ? <pre className="ar-agent-text">{shownText}</pre> : <p className="p-4 text-sm text-ink-muted">{t.noText}</p>}
           </div>
-          <p className="mt-2 text-xs text-ink-faint">
-            {fmt(t.words, { n: nf.format(a.words) })} · {t.untrusted}
-          </p>
+        </div>
+
+        <div
+          className="ar-lens-handle"
+          role="slider"
+          aria-orientation="horizontal"
+          aria-label={t.resize}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(lens)}
+          aria-valuetext={`${Math.round(lens)}% ${t.human} · ${100 - Math.round(lens)}% ${t.agent}`}
+          tabIndex={0}
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            setDragging(true);
+            fromPointer(e);
+          }}
+          onPointerMove={(e) => {
+            if (dragging) fromPointer(e);
+          }}
+          onPointerUp={() => setDragging(false)}
+          onPointerCancel={() => setDragging(false)}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowLeft" || e.key === "ArrowDown") setLens((v) => clamp(v - 5));
+            else if (e.key === "ArrowRight" || e.key === "ArrowUp") setLens((v) => clamp(v + 5));
+            else if (e.key === "Home") setLens(0);
+            else if (e.key === "End") setLens(100);
+            else return;
+            e.preventDefault();
+          }}
+        >
+          <span className="ar-lens-knob">
+            <LensIcon />
+          </span>
         </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
-        <div className="min-w-0">
+      <p className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-ink-faint">
+        <span>
+          {!h.frameable ? `${t.blockedPreview} ` : ""}
+          {Math.round(h.textRatio * 100)}% {t.wire.textShare}
+          {h.images > 0 ? ` · ${h.imagesWithAlt}/${h.images} ${t.wire.images} ${t.wire.withAlt}` : ""}
+        </span>
+        <span>
+          {fmt(t.words, { n: nf.format(a.words) })} · {t.untrusted}
+        </span>
+      </p>
+
+      {/* What it costs to read: the same three numbers, as the headline. */}
+      <div className="mt-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h3 className="text-sm font-semibold">{t.tokensTitle}</h3>
-          <ul className="m-0 mt-2 list-none space-y-2.5 p-0">
-            {bars.map((b) => (
-              <li key={b.key}>
-                <div className="flex items-baseline justify-between gap-2 text-xs">
-                  <span>{t.tokens[b.key]}</span>
-                  <span className="text-ink-muted tabular-nums">{b.tokens === null ? t.noMarkdown : fmt(t.tokensUnit, { n: nf.format(b.tokens) })}</span>
-                </div>
-                <div className="ar-bar mt-1" aria-hidden="true">
-                  <span style={{ ["--v" as string]: `${b.tokens === null ? 0 : Math.max(2, (b.tokens / maxTokens) * 100)}%`, ["--bar" as string]: b.key === "html" ? "var(--danger)" : "var(--success)" }} />
-                </div>
-              </li>
-            ))}
-          </ul>
+          {saved > 0 ? (
+            <p className="ar-savings">
+              {fmt(a.markdownTokens !== null ? t.savings : t.savingsText, {
+                pct: saved,
+              })}
+            </p>
+          ) : null}
         </div>
-        <div className="min-w-0">
-          <h3 className="text-sm font-semibold">{t.outline}</h3>
+        <ul className="ar-costs m-0 mt-3 list-none p-0">
+          {costs.map((c) => (
+            <li
+              key={c.key}
+              className="ar-cost"
+              data-kind={c.key}
+              data-best={c.tokens !== null && c.key === cheapest.key && known.length > 1 ? "true" : undefined}
+              data-missing={c.tokens === null ? "true" : undefined}
+            >
+              <span className="ar-cost-label">
+                {t.tokens[c.key]}
+                {c.tokens !== null && c.key === cheapest.key && known.length > 1 ? <span className="badge badge-success">{t.cheapest}</span> : null}
+              </span>
+              <span className="ar-cost-value font-title tabular-nums">{c.tokens === null ? t.noMarkdown : fmt(t.tokensUnit, { n: nf.format(c.tokens) })}</span>
+              <span className="ar-bar" aria-hidden="true">
+                <span
+                  style={{
+                    ["--v" as string]: `${c.tokens === null ? 0 : Math.max(1.5, (c.tokens / maxTokens) * 100)}%`,
+                    ["--bar" as string]: c.key === "html" ? "var(--danger)" : "var(--success)",
+                  }}
+                />
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+        <details className="ar-more">
+          <summary>
+            {t.outline} <span className="font-normal text-ink-faint tabular-nums">({a.headings.length})</span>
+          </summary>
           {a.headings.length > 0 ? (
-            <ul className="m-0 mt-2 max-h-40 list-none space-y-1 overflow-auto p-0 text-xs" tabIndex={0} aria-label={t.outline}>
+            <ul className="m-0 mt-2 max-h-48 list-none space-y-1 overflow-auto p-0 text-xs" tabIndex={0} aria-label={t.outline}>
               {a.headings.slice(0, 14).map((hd, i) => (
                 <li key={i} className="flex gap-2" style={{ paddingInlineStart: `${(hd.level - 1) * 10}px` }}>
                   <span className="shrink-0 font-mono text-ink-faint">h{hd.level}</span>
@@ -189,13 +317,23 @@ export default function DualView({ dict, audit }: { dict: AgentReadyDict; audit:
           ) : (
             <p className="mt-2 text-xs text-ink-muted">{t.noOutline}</p>
           )}
-        </div>
-        <div className="min-w-0">
-          <h3 className="text-sm font-semibold">{t.types}</h3>
+        </details>
+        <details className="ar-more">
+          <summary>
+            {t.types} <span className="font-normal text-ink-faint tabular-nums">({a.jsonLdTypes.length})</span>
+          </summary>
           <div className="mt-2 flex flex-wrap gap-1.5">
-            {a.jsonLdTypes.length > 0 ? a.jsonLdTypes.map((ty) => <span key={ty} className="badge badge-accent">{ty}</span>) : <span className="badge badge-neutral">{t.noTypes}</span>}
+            {a.jsonLdTypes.length > 0 ? (
+              a.jsonLdTypes.map((ty) => (
+                <span key={ty} className="badge badge-accent">
+                  {ty}
+                </span>
+              ))
+            ) : (
+              <span className="badge badge-neutral">{t.noTypes}</span>
+            )}
           </div>
-        </div>
+        </details>
       </div>
     </section>
   );

@@ -411,11 +411,23 @@
       "flow": {
         "title": "Dividir uma tarefa em etapas",
         "body": "Descreva a tarefa e receba uma cadeia de prompts, com a melhor IA para cada etapa."
-      },
-      "agentReady": {
-        "title": "Veja se os agentes conseguem ler o seu site",
-        "body": "Dê uma nota, veja o que um agente lê e passe as correções ao seu agente de programação."
       }
+    },
+    "agentReady": {
+      "eyebrow": "Novo · Agent-Ready",
+      "title": "Os agentes de IA conseguem ler seu site?",
+      "body": "Solte um endereço e veja sua página como um agente a lê: uma pontuação de 0 a 100, o que ele encontra e o que falta, e um plano de correções que seu agente de programação implementa sozinho.",
+      "points": [
+        "21 verificações determinísticas, sem IA no meio",
+        "A mesma página, como uma pessoa vê e como um agente lê",
+        "Seu agente se conecta por MCP e corrige"
+      ],
+      "cta": "Auditar meu site",
+      "note": "Grátis. Sem conta.",
+      "artHuman": "Pessoa",
+      "artAgent": "Agente",
+      "artOutOf": "de 100",
+      "videoTitle": "Tour do Agent-Ready"
     },
     "howItWorks": "Como funciona",
     "sideAria": "Siga o Promptea"
@@ -783,6 +795,14 @@
       "chipAria": "Escanear {site}. Arraste para a área ou pressione Enter.",
       "note": "Grátis. Sem conta. O escaneamento faz 12 requisições ao site e não usa IA."
     },
+    "rail": {
+      "aria": "Etapas da auditoria",
+      "scan": "Varredura",
+      "score": "Pontuação",
+      "readers": "Leitores",
+      "findings": "Achados",
+      "agent": "Agente"
+    },
     "errors": {
       "invalid_url": "Isso não parece um endereço web.",
       "blocked": "Esse endereço não pode ser escaneado: apenas sites públicos nas portas padrão.",
@@ -850,7 +870,15 @@
       "newScan": "Outro site",
       "share": "Copiar link",
       "linkCopied": "Link copiado",
-      "shareHint": "Qualquer pessoa com o link pode ver esta auditoria por 14 dias."
+      "shareHint": "Qualquer pessoa com o link pode ver esta auditoria por 14 dias.",
+      "ringAria": "As 21 verificações. Use as setas para percorrê-las.",
+      "ringHint": "Cada segmento é uma verificação. O tamanho são os pontos que ela vale.",
+      "segment": "{title}: {status}, {points} de {max} pontos",
+      "count": {
+        "pass": "{n} passam",
+        "warn": "{n} parciais",
+        "fail": "{n} faltam"
+      }
     },
     "categories": {
       "content": "Conteúdo",
@@ -982,7 +1010,15 @@
       "noTypes": "nenhum",
       "words": "{n} palavras",
       "untrusted": "Texto tirado da página auditada, mostrado como está.",
-      "resize": "Redimensionar as duas visões"
+      "resize": "Redimensionar as duas visões",
+      "lensHint": "Arraste a lente",
+      "presetsAria": "Quanto aparece de cada leitor",
+      "presetHuman": "Pessoa",
+      "presetBoth": "Metade",
+      "presetAgent": "Agente",
+      "savings": "{pct}% menos tokens com markdown",
+      "savingsText": "{pct}% menos tokens lendo só o texto",
+      "cheapest": "o mais barato"
     },
     "board": {
       "title": "Achados e plano de correções",
@@ -1020,7 +1056,9 @@
         "removed": "{title} retirado do plano.",
         "dropped": "Você soltou {title}.",
         "cancelled": "Movimento cancelado."
-      }
+      },
+      "details": "Detalhe",
+      "detailsAria": "Detalhe de {title}"
     },
     "connect": {
       "title": "Deixe o seu agente corrigir",
@@ -1045,7 +1083,61 @@
       "fallbackBody": "As mesmas correções, na ordem do seu plano, como um único prompt em markdown para colar em qualquer IA.",
       "copyPrompt": "Copiar o prompt de correções",
       "services": "Prefere que alguém faça? A eterlab, o estúdio por trás do Promptea, implementa para você.",
-      "servicesCta": "Falar com a eterlab"
+      "servicesCta": "Falar com a eterlab",
+      "terminalTitle": "seu projeto"
+    },
+    "report": {
+      "cta": "Relatório PDF",
+      "title": "Relatório Agent-Ready",
+      "metaTitle": "Relatório Agent-Ready",
+      "save": "Salvar como PDF",
+      "printHint": "Na janela de impressão, escolha “Salvar como PDF”.",
+      "back": "Voltar à auditoria",
+      "loading": "Carregando a auditoria…",
+      "writing": "Escrevendo o resumo…",
+      "summary": "Resumo executivo",
+      "strengths": "O que já funciona",
+      "priorities": "Prioridades",
+      "nextSteps": "Próximos passos",
+      "categories": "Pontuação por categoria",
+      "cost": "Quanto custa para um agente ler a página",
+      "plan": "Plano de correções",
+      "planNote": "Na ordem do seu plano; sem plano, primeiro o que dá mais pontos.",
+      "planEmpty": "Nada a corrigir: todas as verificações passam.",
+      "done": "feito",
+      "checks": "As 21 verificações",
+      "colCheck": "Verificação",
+      "colStatus": "Estado",
+      "colPoints": "Pontos",
+      "pointsOf": "{points} de {max}",
+      "gain": "+{n} pontos",
+      "sourceAi": "Resumo escrito com IA ({model}) apenas a partir dos dados da auditoria. Todos os números vêm da varredura, não da IA.",
+      "sourceRules": "Resumo montado por regras, sem IA.",
+      "notice": {
+        "no_ai": "O resumo com IA não está disponível agora.",
+        "quota": "Você atingiu o limite de resumos com IA de hoje.",
+        "budget": "O orçamento de IA deste período acabou.",
+        "error": "Desta vez não foi possível escrever o resumo com IA."
+      },
+      "footer": "Gerado pelo Promptea em {date} · {url}",
+      "unsaved": "Esta auditoria não foi salva, então o relatório não pode ser reaberto depois.",
+      "rules": {
+        "headline": "{score} de 100: {level}",
+        "overview": "{pass} das 21 verificações passam. {open} estão abertas e valem até {gain} pontos a mais.",
+        "overviewAll": "As 21 verificações passam.",
+        "strength": "{category}: {points} de {max} pontos.",
+        "noStrength": "Nenhuma categoria passa de 80% ainda.",
+        "priority": "Soma {n} pontos. Esforço: {effort}.",
+        "steps": [
+          "Conecte seu agente de programação a esta auditoria pelo servidor MCP do Promptea.",
+          "Implemente as correções na ordem do plano e rode o teste de aceitação de cada uma.",
+          "Publique e faça a varredura de novo para confirmar a pontuação."
+        ],
+        "stepsAll": [
+          "Faça a varredura de novo a cada versão para detectar regressões.",
+          "Audite suas outras páginas principais: a pontuação é por página."
+        ]
+      }
     },
     "howTitle": "Como funciona",
     "how": [

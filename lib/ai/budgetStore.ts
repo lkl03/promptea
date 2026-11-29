@@ -25,11 +25,13 @@ import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { getAdminFirestore } from "@/lib/firebase/admin";
 import {
   createMemoryBudgetStore,
+  AI_FEATURES,
   currentBudgetStore,
   decide,
   periodKeys,
   quotaDocId,
   setBudgetStore,
+  type AiFeature,
   type BudgetStore,
   type LedgerState,
   type UsageSnapshot,
@@ -142,7 +144,7 @@ export function createFirestoreBudgetStore(): BudgetStore {
       const byFeatureRaw = (m.get("byFeature") ?? {}) as Record<string, { spentMicros?: number; requests?: number }>;
       const byFeature: UsageSnapshot["byFeature"] = {};
       for (const [k, v] of Object.entries(byFeatureRaw)) {
-        if (k === "flow" || k === "refine") byFeature[k] = { spentMicros: num(v?.spentMicros), requests: num(v?.requests) };
+        if ((AI_FEATURES as readonly string[]).includes(k)) byFeature[k as AiFeature] = { spentMicros: num(v?.spentMicros), requests: num(v?.requests) };
       }
       const tokens = (m.get("tokens") ?? {}) as Record<string, number>;
       return {

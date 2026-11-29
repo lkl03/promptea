@@ -14,6 +14,9 @@
 //      prompt" and "Find the best AI" — and a clear "How this works" link;
 //   3. the main action: paste a prompt -> the analyzer with it loaded, with a
 //      short explanation of what comes back;
+//   3b. (v1.9.1) Agent-Ready, featured: a block of its own with one call to
+//      action and a 16:10 frame for its walkthrough video (an illustration of
+//      the result until the video exists);
 //   4. two columns from `lg` up:
 //        main   "Latest in AI Daily" (the newest stories) and, under it, the
 //               compact Benchmarks teaser (the top of one real ranking);
@@ -44,8 +47,10 @@ import { getDictionary, hasLocale } from "./dictionaries";
 import BrandLogo from "@/components/BrandLogo";
 import NewsMarquee from "@/components/home/NewsMarquee";
 import HomePromptBox from "@/components/home/HomePromptBox";
+import WebMcpTools from "@/components/home/WebMcpTools";
 import LatestDaily, { type LatestArticle } from "@/components/home/LatestDaily";
 import BenchmarksTeaser from "@/components/home/BenchmarksTeaser";
+import AgentReadyFeature from "@/components/home/AgentReadyFeature";
 import XFeed from "@/components/home/XFeed";
 import SubscribeForm from "@/components/newsletter/SubscribeForm";
 import JsonLd from "@/components/seo/JsonLd";
@@ -158,8 +163,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
     { href: `/${l}/analyzer`, ...t.actions.analyze },
     { href: `/${l}/best-ai`, ...t.actions.bestAi },
     { href: `/${l}/flow`, ...t.actions.flow },
-    // v1.9.0: the Agent-Ready audit.
-    { href: `/${l}/agent-ready`, ...t.actions.agentReady },
+    // v1.9.1: Agent-Ready left this list of quiet links; it has a block of its own below (3b).
   ];
 
   const newsletter = (id: string) => (
@@ -227,6 +231,13 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       {/* 3. Main action: paste a prompt, land in the analyzer with it loaded */}
       <div className="mt-6 sm:mt-8">
         <HomePromptBox lang={l} dict={t.promptBox} />
+        {/* v1.9.1: the same action as a WebMCP tool for in-browser agents (renders nothing). */}
+        <WebMcpTools lang={l} />
+      </div>
+
+      {/* 3b. v1.9.1 — Agent-Ready, featured: its own block, with the frame the walkthrough video goes in. */}
+      <div className="mt-10 sm:mt-12">
+        <AgentReadyFeature lang={l} dict={t.agentReady} />
       </div>
 
       {/* 4. Content (main) + follow / subscribe (side) */}

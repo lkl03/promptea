@@ -28,6 +28,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return pageMetadata({ lang, path, title: entry.title[lang], description: entry.description[lang], markdownPath: markdownPathOf(path) });
 }
 
+const RESTORING_SCRIPT = `(function(){try{var s=new URLSearchParams(location.search).get("s");if(s&&/^[A-Za-z0-9_-]{22}$/.test(s))document.documentElement.setAttribute("data-ar-restoring","")}catch(e){}})();`;
+
 export default async function AgentReadyPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
@@ -44,60 +46,77 @@ export default async function AgentReadyPage({ params }: { params: Promise<{ lan
         </header>
 
         <div className="mt-8">
+          {/* v1.9.1 — runs before first paint: when the address carries a saved audit (?s=<22 chars>),
+              mark <html> so the stage reserves its space and the result replaces the canvas without
+              moving anything on screen (see "data-ar-restoring" in globals.css). The stage removes
+              the mark once the audit is on screen, or when it is gone. */}
+          <script dangerouslySetInnerHTML={{ __html: RESTORING_SCRIPT }} />
           <AgentReadyStage dict={t} lang={l} />
         </div>
 
-        <section aria-labelledby="ar-how" className="mx-auto mt-14 max-w-3xl">
-          <h2 id="ar-how" className="font-title text-xl font-semibold">
-            {t.howTitle}
-          </h2>
-          <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-ink-muted">
-            {t.how.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ol>
-        </section>
+        {/* v1.9.1 — the reference text is one click away instead of under the stage: the page opens on
+            the tool. Everything stays in the HTML (and in the markdown twin and the FAQ JSON-LD). */}
+        <details className="ar-fold mx-auto mt-14 max-w-3xl">
+          <summary>
+            <h2 id="ar-how" className="font-title text-lg font-semibold">
+              {t.howTitle}
+            </h2>
+          </summary>
+          <div className="ar-fold-body">
+            <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-ink-muted">
+              {t.how.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ol>
+          </div>
+        </details>
 
-        <section aria-labelledby="ar-weights" className="mx-auto mt-10 max-w-3xl">
-          <h2 id="ar-weights" className="font-title text-xl font-semibold">
-            {t.weightsTitle}
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-ink-muted">{t.weightsBody}</p>
-          <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {CATEGORIES.map((category) => (
-              <div key={category} className="surface-soft p-4">
-                <dt className="flex items-baseline justify-between gap-2 text-sm font-semibold">
-                  <span>{t.categories[category]}</span>
-                  <span className="badge badge-accent">{t.weightsUnit.replace("{n}", String(categoryPoints(category)))}</span>
-                </dt>
-                <dd className="mt-2">
-                  <ul className="m-0 list-none space-y-1 p-0 text-sm text-ink-muted">
-                    {CHECK_IDS.filter((id) => id.startsWith(`${category}.`)).map((id) => (
-                      <li key={id} className="flex justify-between gap-3">
-                        <span className="min-w-0">{t.checks[id].title}</span>
-                        <span className="shrink-0 tabular-nums text-ink-faint">{CHECK_WEIGHTS[id]}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+        <details className="ar-fold mx-auto mt-3 max-w-3xl">
+          <summary>
+            <h2 id="ar-weights" className="font-title text-lg font-semibold">
+              {t.weightsTitle}
+            </h2>
+          </summary>
+          <div className="ar-fold-body">
+            <p className="text-sm leading-relaxed text-ink-muted">{t.weightsBody}</p>
+            <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {CATEGORIES.map((category) => (
+                <div key={category} className="rounded-xl border border-line bg-surface-raised p-4">
+                  <dt className="flex items-baseline justify-between gap-2 text-sm font-semibold">
+                    <span>{t.categories[category]}</span>
+                    <span className="badge badge-accent">{t.weightsUnit.replace("{n}", String(categoryPoints(category)))}</span>
+                  </dt>
+                  <dd className="mt-2">
+                    <ul className="m-0 list-none space-y-1 p-0 text-sm text-ink-muted">
+                      {CHECK_IDS.filter((id) => id.startsWith(`${category}.`)).map((id) => (
+                        <li key={id} className="flex justify-between gap-3">
+                          <span className="min-w-0">{t.checks[id].title}</span>
+                          <span className="shrink-0 tabular-nums text-ink-faint">{CHECK_WEIGHTS[id]}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </details>
 
-        <section aria-labelledby="ar-faq" className="mx-auto mt-10 max-w-3xl">
-          <h2 id="ar-faq" className="font-title text-xl font-semibold">
-            {t.faqTitle}
-          </h2>
-          <div className="mt-3 space-y-3">
+        <details className="ar-fold mx-auto mt-3 max-w-3xl">
+          <summary>
+            <h2 id="ar-faq" className="font-title text-lg font-semibold">
+              {t.faqTitle}
+            </h2>
+          </summary>
+          <div className="ar-fold-body space-y-4">
             {t.faq.map((item) => (
-              <div key={item.q} className="surface-soft p-4">
+              <div key={item.q}>
                 <h3 className="text-sm font-semibold">{item.q}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{item.a}</p>
               </div>
             ))}
           </div>
-        </section>
+        </details>
       </div>
     </main>
   );

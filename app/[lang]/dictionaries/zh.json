@@ -411,11 +411,23 @@
       "flow": {
         "title": "把任务拆成步骤",
         "body": "描述任务，即可得到一串提示词，并为每一步推荐最合适的AI。"
-      },
-      "agentReady": {
-        "title": "检查智能体能否读取你的网站",
-        "body": "为它评分，看看智能体读到什么，再把修复交给你的编程智能体。"
       }
+    },
+    "agentReady": {
+      "eyebrow": "新功能 · Agent-Ready",
+      "title": "AI智能体能读懂你的网站吗？",
+      "body": "输入一个网址，看看智能体眼中的页面：满分100的评分、它找到了什么和缺少什么，以及一份可由你的编程智能体自行实施的修复计划。",
+      "points": [
+        "21项确定性检查，不使用AI",
+        "同一个页面：人看到的样子和智能体读到的内容",
+        "你的智能体通过MCP连接并完成修复"
+      ],
+      "cta": "审计我的网站",
+      "note": "免费，无需注册。",
+      "artHuman": "人",
+      "artAgent": "智能体",
+      "artOutOf": "满分100",
+      "videoTitle": "Agent-Ready演示"
     },
     "howItWorks": "工作原理",
     "sideAria": "关注Promptea"
@@ -783,6 +795,14 @@
       "chipAria": "扫描 {site}。拖到画布上或按回车键。",
       "note": "免费，无需注册。扫描只向网站发出12个请求，不使用AI。"
     },
+    "rail": {
+      "aria": "审计步骤",
+      "scan": "扫描",
+      "score": "评分",
+      "readers": "读者",
+      "findings": "发现",
+      "agent": "智能体"
+    },
     "errors": {
       "invalid_url": "这看起来不像一个网址。",
       "blocked": "无法扫描该地址：仅支持使用标准端口的公开网站。",
@@ -850,7 +870,15 @@
       "newScan": "换一个网站",
       "share": "复制链接",
       "linkCopied": "链接已复制",
-      "shareHint": "任何拿到链接的人都可以在14天内查看此审计。"
+      "shareHint": "任何拿到链接的人都可以在14天内查看此审计。",
+      "ringAria": "21项检查。使用方向键逐项查看。",
+      "ringHint": "每一段是一项检查，长度代表它的分值。",
+      "segment": "{title}：{status}，{points}/{max}分",
+      "count": {
+        "pass": "{n}项通过",
+        "warn": "{n}项部分通过",
+        "fail": "{n}项缺失"
+      }
     },
     "categories": {
       "content": "内容",
@@ -982,7 +1010,15 @@
       "noTypes": "无",
       "words": "{n}个词",
       "untrusted": "文字取自被审计的页面，原样显示。",
-      "resize": "调整两个视图的大小"
+      "resize": "调整两个视图的大小",
+      "lensHint": "拖动透镜",
+      "presetsAria": "两种读者各显示多少",
+      "presetHuman": "人",
+      "presetBoth": "各半",
+      "presetAgent": "智能体",
+      "savings": "使用markdown可减少{pct}%的token",
+      "savingsText": "只读文本可减少{pct}%的token",
+      "cheapest": "最省"
     },
     "board": {
       "title": "发现的问题与修复计划",
@@ -1020,7 +1056,9 @@
         "removed": "{title} 已移出计划。",
         "dropped": "已放下 {title}。",
         "cancelled": "已取消移动。"
-      }
+      },
+      "details": "详情",
+      "detailsAria": "{title}的详情"
     },
     "connect": {
       "title": "让你的智能体来修复",
@@ -1045,7 +1083,61 @@
       "fallbackBody": "同样的修复内容，按你的计划排序，合成一条markdown提示词，可粘贴到任何AI中。",
       "copyPrompt": "复制修复提示词",
       "services": "想找人代做？Promptea背后的工作室eterlab可以为你实现。",
-      "servicesCta": "联系eterlab"
+      "servicesCta": "联系eterlab",
+      "terminalTitle": "你的项目"
+    },
+    "report": {
+      "cta": "PDF报告",
+      "title": "Agent-Ready报告",
+      "metaTitle": "Agent-Ready报告",
+      "save": "保存为PDF",
+      "printHint": "在打印对话框中选择“另存为PDF”。",
+      "back": "返回审计",
+      "loading": "正在加载审计…",
+      "writing": "正在撰写摘要…",
+      "summary": "执行摘要",
+      "strengths": "已经做好的部分",
+      "priorities": "优先事项",
+      "nextSteps": "后续步骤",
+      "categories": "各类别得分",
+      "cost": "智能体读取页面的成本",
+      "plan": "修复计划",
+      "planNote": "按你的计划顺序；没有计划时，先做分值最高的。",
+      "planEmpty": "无需修复：所有检查都已通过。",
+      "done": "已完成",
+      "checks": "21项检查",
+      "colCheck": "检查",
+      "colStatus": "状态",
+      "colPoints": "分数",
+      "pointsOf": "{points}/{max}",
+      "gain": "+{n}分",
+      "sourceAi": "摘要由AI（{model}）仅根据审计数据撰写。所有数字都来自扫描，而不是AI。",
+      "sourceRules": "摘要由规则生成，未使用AI。",
+      "notice": {
+        "no_ai": "AI摘要目前不可用。",
+        "quota": "你已达到今天的AI摘要次数上限。",
+        "budget": "本期的AI预算已用完。",
+        "error": "这次未能用AI写出摘要。"
+      },
+      "footer": "由Promptea于{date}生成 · {url}",
+      "unsaved": "这次审计没有保存，因此之后无法再次打开这份报告。",
+      "rules": {
+        "headline": "{score}/100：{level}",
+        "overview": "21项检查中有{pass}项通过。还有{open}项未通过，最多可再得{gain}分。",
+        "overviewAll": "21项检查全部通过。",
+        "strength": "{category}：{points}/{max}分。",
+        "noStrength": "目前还没有类别超过80%。",
+        "priority": "可增加{n}分。工作量：{effort}。",
+        "steps": [
+          "通过Promptea的MCP服务器把你的编程智能体连接到这次审计。",
+          "按计划顺序实施修复，并运行每一项的验收检查。",
+          "部署后重新扫描，确认得分。"
+        ],
+        "stepsAll": [
+          "每次发布后重新扫描，及时发现回退。",
+          "审计你的其他关键页面：得分是按页面计算的。"
+        ]
+      }
     },
     "howTitle": "工作原理",
     "how": [

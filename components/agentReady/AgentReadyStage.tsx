@@ -6,9 +6,15 @@
 //
 //   idle      the drop canvas;
 //   scanning  POST /api/agent-ready/scan streams events; they are played at a
-//             readable pace into the pipeline (all at once under reduced motion);
-//   result    the score, the two-reader view, the findings board and the
-//             "connect your agent" step.
+//             readable pace into the ring of checks (all at once under reduced
+//             motion);
+//   result    the score (the same ring, settled), the two-reader stage, the
+//             findings board and the "connect your agent" close.
+//
+// v1.9.1 — the three phases read as one journey: a rail of five steps sits on
+// top from the first request on, the ring that fills during the scan is the
+// score, and a segment of the ring leads to its card on the board. What the
+// stage does (the stream, the session, the polling, the plan) is unchanged.
 //
 // A saved audit is addressed by `?s=<session id>`: the page restores it on load,
 // and while it is open it re-reads the session every few seconds, so fixes the
@@ -25,8 +31,9 @@ import ConnectAgent from "./ConnectAgent";
 import DropCanvas from "./DropCanvas";
 import DualView from "./DualView";
 import FindingsBoard from "./FindingsBoard";
-import ScanPipeline, { type ProbeState } from "./ScanPipeline";
-import ScoreHeader from "./ScoreHeader";
+import ScoreStage, { type ProbeState } from "./ScoreStage";
+import StageRail from "./StageRail";
+import { REPORT_HANDOFF_KEY } from "./ReportView";
 import { copyText, hostOf, useReducedMotion, type SessionState } from "./shared";
 
 type Phase = "idle" | "scanning" | "result";
@@ -62,6 +69,7 @@ export default function AgentReadyStage({ dict, lang }: { dict: AgentReadyDict; 
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [state, setState] = useState<SessionState>({ plan: [], progress: {} });
   const [toast, setToast] = useState<string | null>(null);
+  const [focus, setFocus] = useState<{ id: CheckId; n: number } | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
   const reducedRef = useRef(reduced);
@@ -171,13 +179,15 @@ export default function AgentReadyStage({ dict, lang }: { dict: AgentReadyDict; 
     [audit, dict, lang],
   );
 
-  // Restore a saved audit from ?s=<id>, once.
-  const didInit = useRef(false);
+  // Restore a saved audit from ?s=<id>, on mount. v1.9.1: no "ran once" guard. Under React's
+  // Strict Mode (development) an effect is run, cleaned up and run again; the guard let the
+  // first run start the request, the clean-up cancel it, and the second run return early, so a
+  // saved audit never opened in development. The clean-up flag alone is enough.
   useEffect(() => {
-    if (didInit.current) return;
-    didInit.current = true;
     const id = new URL(window.location.href).searchParams.get("s");
-    if (!id || !SESSION_RE.test(id)) return;
+    // The page marked <html> before first paint when the address carries a session (see page.tsx).
+    const settle = () => document.documentElement.removeAttribute("data-ar-restoring");
+    if (!id || !SESSION_RE.test(id)) return settle();
     let cancelled = false;
     (async () => {
       try {
@@ -186,6 +196,7 @@ export default function AgentReadyStage({ dict, lang }: { dict: AgentReadyDict; 
         if (!res.ok) {
           setError(dict.errors.session_gone);
           setUrlParam(null);
+          settle();
           return;
         }
         const s = (await res.json()) as AuditSession;
@@ -193,14 +204,22 @@ export default function AgentReadyStage({ dict, lang }: { dict: AgentReadyDict; 
         setSessionId(s.id);
         setTarget(s.audit.pageUrl);
         setPhase("result");
+        // The mark comes off once the result is on screen (the effect below), not here: this
+        // runs before React renders the result, and a paint in between would show the gap.
       } catch {
         /* offline: stay on the canvas */
+        settle();
       }
     })();
     return () => {
       cancelled = true;
     };
   }, [applySession, dict.errors.session_gone]);
+
+  // The result is on screen: the stage no longer needs the space the page reserved for it.
+  useEffect(() => {
+    if (phase === "result") document.documentElement.removeAttribute("data-ar-restoring");
+  }, [phase]);
 
   // Follow the session while the result is on screen (the agent's progress, a recheck).
   useEffect(() => {
@@ -260,6 +279,23 @@ export default function AgentReadyStage({ dict, lang }: { dict: AgentReadyDict; 
     setPhase("idle");
   };
 
+  // v1.9.1 — the executive report opens in its own tab. A saved audit is addressed by its id;
+  // one that was not saved is handed over in sessionStorage (a tab opened from here starts
+  // with a copy of it), so the report works either way.
+  const openReport = () => {
+    if (!audit) return;
+    let url = `/${lang}/agent-ready/report`;
+    if (sessionId) url += `?s=${sessionId}`;
+    else {
+      try {
+        window.sessionStorage.setItem(REPORT_HANDOFF_KEY, JSON.stringify({ audit, plan: state.plan }));
+      } catch {
+        /* storage blocked: the report page says the audit is gone */
+      }
+    }
+    window.open(url, "_blank");
+  };
+
   const share = async () => {
     if (await copyText(window.location.href)) {
       setToast(dict.score.linkCopied);
@@ -269,21 +305,47 @@ export default function AgentReadyStage({ dict, lang }: { dict: AgentReadyDict; 
 
   return (
     <div ref={stageRef} className="ar-stage scroll-mt-6">
-      {phase === "idle" ? <DropCanvas dict={dict} error={error} initialUrl={target ? hostOf(target) : ""} onScan={scan} onError={setError} /> : null}
+      {phase === "idle" ? (
+        <div className="ar-idle">
+          <DropCanvas dict={dict} error={error} initialUrl={target ? hostOf(target) : ""} onScan={scan} onError={setError} />
+        </div>
+      ) : null}
 
-      {phase === "scanning" ? <ScanPipeline dict={dict} site={hostOf(target)} probes={probes} checks={checks} /> : null}
-
-      {phase === "result" && audit ? (
-        <div className="space-y-5">
-          {error ? (
+      {phase !== "idle" ? (
+        <div className="ar-journey">
+          <StageRail dict={dict} phase={phase === "result" && audit ? "result" : "scanning"} reduced={reduced} />
+          {phase === "result" && error ? (
             <p role="alert" className="surface-soft border-danger px-4 py-3 text-sm text-danger">
               {error}
             </p>
           ) : null}
-          <ScoreHeader dict={dict} audit={audit} lang={lang} canShare={Boolean(sessionId)} busy={false} onRescan={() => scan(audit.pageUrl)} onNew={reset} onShare={share} />
-          <DualView dict={dict} audit={audit} />
-          <FindingsBoard dict={dict} audit={audit} state={state} canMark={Boolean(sessionId)} onPlanChange={onPlanChange} onToggleDone={onToggleDone} />
-          <ConnectAgent dict={dict} lang={lang} audit={audit} sessionId={sessionId} order={order} doneCount={doneCount} />
+          {/* One block from the first request to the result: the ring it fills is the score. */}
+          <ScoreStage
+            dict={dict}
+            lang={lang}
+            phase={phase === "result" && audit ? "result" : "scanning"}
+            site={hostOf(target)}
+            probes={probes}
+            checks={checks}
+            audit={phase === "result" ? audit : null}
+            canShare={Boolean(sessionId)}
+            onRescan={() => audit && scan(audit.pageUrl)}
+            onNew={reset}
+            onShare={share}
+            onSelectCheck={(id) => setFocus((f) => ({ id, n: (f?.n ?? 0) + 1 }))}
+            actions={
+              <button type="button" className="btn btn-primary h-9" onClick={openReport}>
+                {dict.report.cta}
+              </button>
+            }
+          />
+          {phase === "result" && audit ? (
+            <>
+              <DualView dict={dict} audit={audit} />
+              <FindingsBoard dict={dict} audit={audit} state={state} canMark={Boolean(sessionId)} onPlanChange={onPlanChange} onToggleDone={onToggleDone} focus={focus} reduced={reduced} />
+              <ConnectAgent dict={dict} lang={lang} audit={audit} sessionId={sessionId} order={order} doneCount={doneCount} />
+            </>
+          ) : null}
         </div>
       ) : null}
 

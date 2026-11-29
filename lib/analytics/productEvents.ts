@@ -13,6 +13,7 @@
 //   Flow Created     { lang, source }  — v1.8.9: a prompt flow came back, written by AI ("ai") or the engine ("basic")
 //   Site Audited     { lang, level }   — v1.9.0: an Agent-Ready audit came back (level: invisible, readable, friendly, ready)
 //   Agent Connected  { lang, client }  — v1.9.0: the "connect your agent" command or the fallback prompt was copied
+//   Report Generated { lang, source }  — v1.9.1: an executive report was written, by AI ("ai") or by the rules ("rules")
 //
 // Dashboard: Project → Analytics → Events panel → pick the event name to split
 // it by property.
@@ -30,7 +31,8 @@ export type ProductEvent =
   | { name: "Template Copied"; lang: Lang; source: TemplateSource }
   | { name: "Flow Created"; lang: Lang; source: "ai" | "basic" }
   | { name: "Site Audited"; lang: Lang; level: "invisible" | "readable" | "friendly" | "ready" }
-  | { name: "Agent Connected"; lang: Lang; client: "claude" | "codex" | "cursor" | "prompt" };
+  | { name: "Agent Connected"; lang: Lang; client: "claude" | "codex" | "cursor" | "prompt" }
+  | { name: "Report Generated"; lang: Lang; source: "ai" | "rules" };
 
 export type ProductEventName = ProductEvent["name"];
 

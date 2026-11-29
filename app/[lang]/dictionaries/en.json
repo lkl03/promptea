@@ -411,11 +411,23 @@
       "flow": {
         "title": "Split a task into steps",
         "body": "Describe the task and get back a chain of prompts, with the best AI for each step."
-      },
-      "agentReady": {
-        "title": "Check if agents can read your site",
-        "body": "Score it, see what an agent reads and hand the fixes to your coding agent."
       }
+    },
+    "agentReady": {
+      "eyebrow": "New · Agent-Ready",
+      "title": "Can AI agents read your site?",
+      "body": "Drop an address and see your page the way an agent reads it: a score out of 100, what it finds and what it misses, and a fix plan your coding agent implements on its own.",
+      "points": [
+        "21 deterministic checks, no AI involved",
+        "The same page, as a person sees it and as an agent reads it",
+        "Your agent connects through MCP and fixes it"
+      ],
+      "cta": "Audit my site",
+      "note": "Free. No account.",
+      "artHuman": "Person",
+      "artAgent": "Agent",
+      "artOutOf": "out of 100",
+      "videoTitle": "Agent-Ready walkthrough"
     },
     "howItWorks": "How this works",
     "sideAria": "Follow Promptea"
@@ -783,6 +795,14 @@
       "chipAria": "Scan {site}. Drag it onto the canvas or press Enter.",
       "note": "Free. No account. The scan makes 12 requests to the site and runs no AI."
     },
+    "rail": {
+      "aria": "Steps of the audit",
+      "scan": "Scan",
+      "score": "Score",
+      "readers": "Readers",
+      "findings": "Findings",
+      "agent": "Agent"
+    },
     "errors": {
       "invalid_url": "That does not look like a web address.",
       "blocked": "That address cannot be scanned: only public sites on the standard web ports.",
@@ -850,7 +870,15 @@
       "newScan": "Another site",
       "share": "Copy link",
       "linkCopied": "Link copied",
-      "shareHint": "Anyone with the link can see this audit for 14 days."
+      "shareHint": "Anyone with the link can see this audit for 14 days.",
+      "ringAria": "The 21 checks. Use the arrow keys to move through them.",
+      "ringHint": "Each segment is a check. Its size is the points it is worth.",
+      "segment": "{title}: {status}, {points} of {max} points",
+      "count": {
+        "pass": "{n} pass",
+        "warn": "{n} partial",
+        "fail": "{n} missing"
+      }
     },
     "categories": {
       "content": "Content",
@@ -982,7 +1010,15 @@
       "noTypes": "none",
       "words": "{n} words",
       "untrusted": "Text taken from the audited page, shown as is.",
-      "resize": "Resize the two views"
+      "resize": "Resize the two views",
+      "lensHint": "Drag the lens",
+      "presetsAria": "How much of each reader shows",
+      "presetHuman": "Person",
+      "presetBoth": "Half",
+      "presetAgent": "Agent",
+      "savings": "{pct}% fewer tokens with markdown",
+      "savingsText": "{pct}% fewer tokens reading only the text",
+      "cheapest": "cheapest"
     },
     "board": {
       "title": "Findings and fix plan",
@@ -1020,7 +1056,9 @@
         "removed": "{title} removed from the plan.",
         "dropped": "{title} dropped.",
         "cancelled": "Move cancelled."
-      }
+      },
+      "details": "Details",
+      "detailsAria": "Details of {title}"
     },
     "connect": {
       "title": "Let your agent fix it",
@@ -1045,7 +1083,61 @@
       "fallbackBody": "The same fixes, in your plan's order, as one markdown prompt to paste into any AI.",
       "copyPrompt": "Copy the fix prompt",
       "services": "Rather have someone do it? eterlab, the studio behind Promptea, implements it for you.",
-      "servicesCta": "Talk to eterlab"
+      "servicesCta": "Talk to eterlab",
+      "terminalTitle": "your project"
+    },
+    "report": {
+      "cta": "PDF report",
+      "title": "Agent-Ready report",
+      "metaTitle": "Agent-Ready report",
+      "save": "Save as PDF",
+      "printHint": "In the print dialog, choose “Save as PDF”.",
+      "back": "Back to the audit",
+      "loading": "Loading the audit…",
+      "writing": "Writing the summary…",
+      "summary": "Executive summary",
+      "strengths": "What already works",
+      "priorities": "Priorities",
+      "nextSteps": "Next steps",
+      "categories": "Score by category",
+      "cost": "What it costs an agent to read the page",
+      "plan": "Fix plan",
+      "planNote": "In the order of your plan; without one, most points first.",
+      "planEmpty": "Nothing to fix: every check passes.",
+      "done": "done",
+      "checks": "The 21 checks",
+      "colCheck": "Check",
+      "colStatus": "Status",
+      "colPoints": "Points",
+      "pointsOf": "{points} of {max}",
+      "gain": "+{n} points",
+      "sourceAi": "Summary written with AI ({model}) from the audit’s data only. Every number comes from the scan, not from the AI.",
+      "sourceRules": "Summary assembled by rules, without AI.",
+      "notice": {
+        "no_ai": "The AI summary is not available right now.",
+        "quota": "You reached today’s limit of AI summaries.",
+        "budget": "The AI budget for this period is used up.",
+        "error": "The AI summary could not be written this time."
+      },
+      "footer": "Generated by Promptea on {date} · {url}",
+      "unsaved": "This audit was not saved, so the report cannot be reopened later.",
+      "rules": {
+        "headline": "{score} out of 100: {level}",
+        "overview": "{pass} of the 21 checks pass. {open} are open and are worth up to {gain} more points.",
+        "overviewAll": "All 21 checks pass.",
+        "strength": "{category}: {points} of {max} points.",
+        "noStrength": "No category is above 80% yet.",
+        "priority": "Adds {n} points. Effort: {effort}.",
+        "steps": [
+          "Connect your coding agent to this audit through Promptea’s MCP server.",
+          "Implement the fixes in the order of the plan and run each one’s acceptance check.",
+          "Deploy and scan again to confirm the score."
+        ],
+        "stepsAll": [
+          "Scan again after each release to catch regressions.",
+          "Audit your other key pages: the score is per page."
+        ]
+      }
     },
     "howTitle": "How it works",
     "how": [

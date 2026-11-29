@@ -210,7 +210,12 @@ export async function blogIndexMetadata(lang: Lang, sp: BlogSearchParams, sectio
       ...meta.alternates,
       canonical,
       // <link rel="alternate" type="application/rss+xml">: each index advertises its own feed.
-      types: { "application/rss+xml": blogSectionFeedPath(cl === "zh" ? "en" : cl, section) },
+      types: {
+        "application/rss+xml": blogSectionFeedPath(cl === "zh" ? "en" : cl, section),
+        // v1.9.1: the main index has a markdown twin (/{lang}/blog.md); filtered views and later pages do not.
+        // Only where the index is a page of its own: es, en, and zh once it has stories in Chinese.
+        ...(!narrowed && page === 1 && cl === lang && blogSectionIndexPath(lang, section) === `/${lang}/blog` ? { "text/markdown": `/${lang}/blog.md` } : {}),
+      },
     },
     openGraph: { ...meta.openGraph, url: canonical },
   };

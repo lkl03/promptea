@@ -5,7 +5,8 @@
 // Two documents, both checked against their specs on 2026-11-27:
 //   - the MCP Server Card (SEP-2127; schema in
 //     modelcontextprotocol/experimental-ext-server-card), served next to the
-//     MCP endpoint at /api/mcp/server-card;
+//     MCP endpoint at /api/mcp/server-card, and (v1.9.1) with the draft's
+//     fields added at /.well-known/mcp/server-card.json, where scanners look;
 //   - the AI Catalog (ARD), served at /.well-known/ard.json (the current path)
 //     and /.well-known/ai-catalog.json (its predecessor, still what the MCP
 //     discovery docs and Cloudflare's scanner read).
@@ -45,6 +46,44 @@ export function serverCard(siteUrl: string) {
         },
       },
     ],
+  };
+}
+
+/** The tools of the per-audit server, by name (kept in step with app/api/mcp/[session]/route.ts by a test). */
+export const MCP_TOOLS: ReadonlyArray<{ name: string; description: string }> = [
+  { name: "get_audit", description: "The Agent-Ready audit of the site: score, level, categories and the status of each check." },
+  { name: "list_fixes", description: "The open fixes in the order to work on them." },
+  { name: "get_fix", description: "One fix: why it matters, steps, files with code and an acceptance command." },
+  { name: "mark_fix_done", description: "Record that a fix has been implemented, or reopen it." },
+  { name: "recheck", description: "Scan the live site again and update the audit." },
+];
+
+/**
+ * v1.9.1 — the card served at /.well-known/mcp/server-card.json.
+ *
+ * SEP-2127 (merged 2026-10-06) puts the card next to the MCP endpoint and has no
+ * fixed well-known path, but the readers that probe the domain do: Cloudflare's
+ * scanner fetches /.well-known/mcp/server-cards.json, then
+ * /.well-known/mcp/server-card.json, then /.well-known/mcp.json, and validates the
+ * earlier draft's shape (`serverInfo` with name and version, a transport with its
+ * endpoint, `capabilities`). Checked on 2026-11-28 against the scanner's own
+ * published guidance and its own passing card. This document carries both shapes:
+ * every SEP-2127 field of serverCard(), plus the draft fields those readers expect.
+ * The endpoint is a template, as in the card: there is one server per audit session.
+ */
+export function wellKnownServerCard(siteUrl: string) {
+  const card = serverCard(siteUrl);
+  const endpoint = card.remotes[0].url;
+  return {
+    ...card,
+    serverInfo: { name: card.title, version: card.version },
+    url: endpoint,
+    transport: { type: "streamable-http", endpoint },
+    capabilities: { tools: { listChanged: false } },
+    tools: MCP_TOOLS,
+    authentication: { required: false, note: "The session id in the URL is the secret: it is shown to the person who ran the audit and expires after 14 days." },
+    documentationUrl: `${siteUrl}/en/agent-ready`,
+    canonicalCard: `${siteUrl}/api/mcp/server-card`,
   };
 }
 

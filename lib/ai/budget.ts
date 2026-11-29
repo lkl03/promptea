@@ -29,7 +29,8 @@
 
 import { usdToMicros } from "./pricing";
 
-export const AI_FEATURES = ["flow", "refine"] as const;
+// v1.9.1: "report" — the executive summary of an Agent-Ready audit (lib/agentReady/reportAi.ts).
+export const AI_FEATURES = ["flow", "refine", "report"] as const;
 export type AiFeature = (typeof AI_FEATURES)[number];
 
 export type BudgetLimits = {
@@ -71,6 +72,7 @@ export function budgetLimits(env: Env = process.env): BudgetLimits {
     userDailyRequests: {
       flow: Math.floor(num(env, "AI_USER_DAILY_LIMIT", 12, 0, 10_000)),
       refine: Math.floor(num(env, "AI_REFINE_USER_DAILY_LIMIT", 40, 0, 10_000)),
+      report: Math.floor(num(env, "AI_REPORT_USER_DAILY_LIMIT", 6, 0, 10_000)),
     },
     safetyRatio,
   };
