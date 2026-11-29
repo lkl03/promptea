@@ -1521,6 +1521,13 @@ html {
 
 /* The scroll area inside the fixed-height box */
 .x-feed-scroll {
+  /* v1.9.1 — the containing block of everything inside. Each post carries a
+     visually hidden date (.sr-only, position: absolute); with no positioned
+     ancestor those boxes were placed against the page, at the offset they have
+     in the full list rather than in this 420px box, so the scroller did not
+     clip them and the document grew ~2,300px past the footer. Positioned, the
+     box contains and clips them. Guarded by scripts/release/scroll-end.mjs. */
+  position: relative;
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
 }
