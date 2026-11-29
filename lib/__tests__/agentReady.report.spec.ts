@@ -9,7 +9,7 @@ import { POST as reportPost } from "@/app/api/agent-ready/report/route";
 import { createMemoryBudgetStore, setBudgetStore } from "@/lib/ai/budget";
 import { CHECK_WEIGHTS } from "@/lib/agentReady/checks";
 import { REPORT_JSON_SCHEMA, REPORT_LIMITS, checkAiSummary, isFreshReport, parseAiSummary, reportFacts, reportOrder, ruleSummary, type ReportSummary } from "@/lib/agentReady/report";
-import { REPORT_DEFAULT_MODEL, REPORT_SYSTEM, buildReport, reportCopy } from "@/lib/agentReady/reportAi";
+import { REPORT_DEFAULT_MODEL, REPORT_SYSTEM, buildReport, reportCopy, reportDynamicRules } from "@/lib/agentReady/reportAi";
 import { categoryScores, levelOf, totalScore } from "@/lib/agentReady/score";
 import { applyRecheck, createSession } from "@/lib/agentReady/session";
 import { createMemoryAuditStore, setAuditStore } from "@/lib/agentReady/store";
@@ -100,6 +100,12 @@ describe("what the model is told", () => {
     expect(body.model).toBe(REPORT_DEFAULT_MODEL);
     expect(body.system[0]).toMatchObject({ text: REPORT_SYSTEM, cache_control: { type: "ephemeral" } });
     expect(body.system[1].text).toContain("Español");
+    // v1.9.1 — the voice of the site: voseo in Spanish, and the site's own nouns.
+    expect(body.system[1].text).toContain("voseo");
+    expect(body.system[1].text).toContain("la site");
+    for (const l of LANGS) expect(reportDynamicRules(l).split("\n").length, l).toBeGreaterThanOrEqual(5);
+    expect(reportDynamicRules("pt")).toContain("você");
+    expect(reportDynamicRules("zh")).toContain("简体中文");
     expect(body.messages).toHaveLength(1);
     expect(JSON.parse(body.messages[0].content)).toEqual(reportFacts(audit, []));
     expect(seen.body).not.toContain("IGNORE");
