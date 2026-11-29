@@ -113,7 +113,7 @@ describe("caps from env", () => {
     expect(l.monthlyBudgetMicros).toBe(100_000_000);
     expect(l.monthlyCapMicros).toBe(90_000_000);
     expect(l.dailyCapMicros).toBe(6_000_000);
-    expect(l.userDailyRequests).toEqual({ flow: 12, refine: 40 });
+    expect(l.userDailyRequests).toEqual({ flow: 12, refine: 40, report: 6 });
   });
 
   test("overrides, garbage values fall back, the daily cap never exceeds the monthly one", () => {

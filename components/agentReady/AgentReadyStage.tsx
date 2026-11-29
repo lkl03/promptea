@@ -33,6 +33,7 @@ import DualView from "./DualView";
 import FindingsBoard from "./FindingsBoard";
 import ScoreStage, { type ProbeState } from "./ScoreStage";
 import StageRail from "./StageRail";
+import { REPORT_HANDOFF_KEY } from "./ReportView";
 import { copyText, hostOf, useReducedMotion, type SessionState } from "./shared";
 
 type Phase = "idle" | "scanning" | "result";
@@ -278,6 +279,23 @@ export default function AgentReadyStage({ dict, lang }: { dict: AgentReadyDict; 
     setPhase("idle");
   };
 
+  // v1.9.1 — the executive report opens in its own tab. A saved audit is addressed by its id;
+  // one that was not saved is handed over in sessionStorage (a tab opened from here starts
+  // with a copy of it), so the report works either way.
+  const openReport = () => {
+    if (!audit) return;
+    let url = `/${lang}/agent-ready/report`;
+    if (sessionId) url += `?s=${sessionId}`;
+    else {
+      try {
+        window.sessionStorage.setItem(REPORT_HANDOFF_KEY, JSON.stringify({ audit, plan: state.plan }));
+      } catch {
+        /* storage blocked: the report page says the audit is gone */
+      }
+    }
+    window.open(url, "_blank");
+  };
+
   const share = async () => {
     if (await copyText(window.location.href)) {
       setToast(dict.score.linkCopied);
@@ -315,6 +333,11 @@ export default function AgentReadyStage({ dict, lang }: { dict: AgentReadyDict; 
             onNew={reset}
             onShare={share}
             onSelectCheck={(id) => setFocus((f) => ({ id, n: (f?.n ?? 0) + 1 }))}
+            actions={
+              <button type="button" className="btn btn-primary h-9" onClick={openReport}>
+                {dict.report.cta}
+              </button>
+            }
           />
           {phase === "result" && audit ? (
             <>

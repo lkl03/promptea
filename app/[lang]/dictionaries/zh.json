@@ -1064,6 +1064,59 @@
       "servicesCta": "联系eterlab",
       "terminalTitle": "你的项目"
     },
+    "report": {
+      "cta": "PDF报告",
+      "title": "Agent-Ready报告",
+      "metaTitle": "Agent-Ready报告",
+      "save": "保存为PDF",
+      "printHint": "在打印对话框中选择“另存为PDF”。",
+      "back": "返回审计",
+      "loading": "正在加载审计…",
+      "writing": "正在撰写摘要…",
+      "summary": "执行摘要",
+      "strengths": "已经做好的部分",
+      "priorities": "优先事项",
+      "nextSteps": "后续步骤",
+      "categories": "各类别得分",
+      "cost": "智能体读取页面的成本",
+      "plan": "修复计划",
+      "planNote": "按你的计划顺序；没有计划时，先做分值最高的。",
+      "planEmpty": "无需修复：所有检查都已通过。",
+      "done": "已完成",
+      "checks": "21项检查",
+      "colCheck": "检查",
+      "colStatus": "状态",
+      "colPoints": "分数",
+      "pointsOf": "{points}/{max}",
+      "gain": "+{n}分",
+      "sourceAi": "摘要由AI（{model}）仅根据审计数据撰写。所有数字都来自扫描，而不是AI。",
+      "sourceRules": "摘要由规则生成，未使用AI。",
+      "notice": {
+        "no_ai": "AI摘要目前不可用。",
+        "quota": "你已达到今天的AI摘要次数上限。",
+        "budget": "本期的AI预算已用完。",
+        "error": "这次未能用AI写出摘要。"
+      },
+      "footer": "由Promptea于{date}生成 · {url}",
+      "unsaved": "这次审计没有保存，因此之后无法再次打开这份报告。",
+      "rules": {
+        "headline": "{score}/100：{level}",
+        "overview": "21项检查中有{pass}项通过。还有{open}项未通过，最多可再得{gain}分。",
+        "overviewAll": "21项检查全部通过。",
+        "strength": "{category}：{points}/{max}分。",
+        "noStrength": "目前还没有类别超过80%。",
+        "priority": "可增加{n}分。工作量：{effort}。",
+        "steps": [
+          "通过Promptea的MCP服务器把你的编程智能体连接到这次审计。",
+          "按计划顺序实施修复，并运行每一项的验收检查。",
+          "部署后重新扫描，确认得分。"
+        ],
+        "stepsAll": [
+          "每次发布后重新扫描，及时发现回退。",
+          "审计你的其他关键页面：得分是按页面计算的。"
+        ]
+      }
+    },
     "howTitle": "工作原理",
     "how": [
       "Promptea像智能体一样获取页面：不运行JavaScript，并获取智能体会查找的文件（robots.txt、站点地图、llms.txt、API与MCP目录）。",
