@@ -26,6 +26,7 @@
 // Not covered, by nature: Google's Rich Results Test / Schema Markup Validator and Search
 // Console need the public internet and a verified property. See docs/seo-proposals.md.
 
+import { createHash as skillHash } from "node:crypto";
 import { parseHead, visibleText } from "./seo/html.mjs";
 import { isIsoDate, validateLd } from "./seo/ld.mjs";
 
@@ -418,9 +419,48 @@ async function checkAgents() {
   }
   const optOut = await get("/en/about?format=html", { headers: { accept: "text/markdown" } });
   record("?format=html opts out of negotiation", mime(optOut) === "text/html", mime(optOut));
-  for (const p of ["/en/changelog", "/pt/blog", "/zh/guides/prompt-chaining"]) {
+  // v1.9.1 — section indexes under /blog look like story slugs; before, a markdown request for them got a 404.
+  for (const p of ["/en/changelog", "/pt/blog", "/zh/guides/prompt-chaining", "/en/blog/tech", "/es/blog/weekly"]) {
     const r = await get(p, { headers: { accept: "text/markdown" } });
     record(`${p} (no twin in this language) answers HTML even when markdown is asked for`, r.status === 200 && mime(r) === "text/html", `status ${r.status}, ${mime(r)}`);
+  }
+
+  // v1.9.1 — the AI Daily index has a twin where it is a page of its own.
+  for (const lang of ["en", "es"]) {
+    const r = await get(`/${lang}/blog`, { headers: { accept: "text/markdown" } });
+    record(`Accept: text/markdown on /${lang}/blog returns the index twin`, r.status === 200 && mime(r) === "text/markdown" && r.body.startsWith("# "), `status ${r.status}, ${mime(r)}`);
+  }
+
+  // v1.9.1 — the MCP Server Card at the well-known path, with the shape scanners validate.
+  {
+    const r = await get("/.well-known/mcp/server-card.json");
+    let card = null;
+    try { card = JSON.parse(r.body); } catch {}
+    const problems = [];
+    if (r.status !== 200) problems.push(`status ${r.status}`);
+    if (!/application\/json/.test(r.headers.get("content-type") || "")) problems.push(`content-type ${r.headers.get("content-type")}`);
+    if (!card?.serverInfo?.name || !card?.serverInfo?.version) problems.push("no serverInfo name/version");
+    if (!card?.transport?.endpoint) problems.push("no transport endpoint");
+    if (!card?.capabilities) problems.push("no capabilities");
+    if (typeof card?.name !== "string" || !Array.isArray(card?.remotes)) problems.push("SEP-2127 fields missing");
+    record("GET /.well-known/mcp/server-card.json is a server card", problems.length === 0, problems.join("; "));
+  }
+
+  // v1.9.1 — Agent Skills index (discovery RFC v0.2.0) and the files it lists; WebMCP on the home.
+  {
+    const r = await get("/.well-known/agent-skills/index.json");
+    let index = null;
+    try { index = JSON.parse(r.body); } catch {}
+    const skills = Array.isArray(index?.skills) ? index.skills : [];
+    const okIndex = r.status === 200 && /schemas\.agentskills\.io\/discovery\/0\.2\.0/.test(index?.$schema || "") && skills.length > 0 && skills.every((s) => s.name && s.type === "skill-md" && s.description && s.url && /^sha256:[0-9a-f]{64}$/.test(s.digest || ""));
+    record("GET /.well-known/agent-skills/index.json is a v0.2.0 skills index", okIndex, `status ${r.status}, ${skills.length} skill(s)`);
+    for (const s of skills) {
+      const f = await get(new URL(s.url).pathname);
+      const digest = "sha256:" + skillHash("sha256").update(f.body, "utf8").digest("hex");
+      record(`skill ${s.name}: SKILL.md is served and matches its digest`, f.status === 200 && mime(f) === "text/markdown" && f.body.startsWith("---\nname: ") && digest === s.digest, `status ${f.status}, ${mime(f)}, digest ${digest === s.digest ? "ok" : "differs"}`);
+    }
+    const home = await get("/en", { headers: { accept: "text/html" } });
+    record("the home form declares a WebMCP tool (toolname)", /<form[^>]*\btoolname="analyze_prompt"[^>]*\btooldescription="/.test(home.body), "no <form toolname> in /en");
   }
 
   const cat = await get("/.well-known/api-catalog");

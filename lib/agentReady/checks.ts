@@ -114,8 +114,12 @@ function contentSemantics({ head, body }: Context): Verdict {
   if (body.headings.length < 2) issues.push("few_headings");
   if (!body.hasMain) issues.push("no_main");
   if (!head.lang) issues.push("no_lang");
-  if (body.images > 0 && body.imagesWithAlt / body.images < 0.5) issues.push("images_without_alt");
-  const evidence = { h1: body.h1Count, headings: body.headings.length, hasMain: body.hasMain, hasLang: head.lang !== "", issues };
+  // v1.9.1 — only images that should carry a description count: one declared decorative
+  // (alt="", role="presentation", aria-hidden) is correct as it is. Before, a page whose only
+  // images were decorative ones, marked up properly, was told its images lacked alt text.
+  const informative = body.images - body.decorativeImages;
+  if (informative > 0 && body.imagesWithAlt / informative < 0.5) issues.push("images_without_alt");
+  const evidence = { h1: body.h1Count, headings: body.headings.length, hasMain: body.hasMain, hasLang: head.lang !== "", decorativeImages: body.decorativeImages, issues };
   if (issues.length === 0) return { status: "pass", code: "semantic_ok", evidence };
   return { status: issues.length <= 2 ? "warn" : "fail", code: "semantic_gaps", evidence };
 }

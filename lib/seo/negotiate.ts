@@ -51,6 +51,8 @@ export const NEGOTIATED_KINDS_ALL_LANGS: readonly string[] = ["glossary", "model
  */
 export const NEGOTIATED_KINDS_ES_EN: readonly string[] = ["guides", "blog"];
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
+/** Sub-paths of /blog that are pages of their own (no markdown twin), not article slugs. */
+const BLOG_SECTION_SLUGS: readonly string[] = ["tech", "weekly"];
 
 /**
  * The internal path of the markdown twin for a page path, or null when the page
@@ -60,8 +62,17 @@ export function negotiatedTwinPath(pathname: string): string | null {
   const [lang, kind, slug, ...rest] = pathname.split("/").filter(Boolean);
   if (!lang || !(LANGS as readonly string[]).includes(lang) || rest.length > 0) return null;
   if (!kind) return `/md/${lang}`;
-  if (!slug) return NEGOTIATED_SINGLES.includes(kind) ? `/md/${lang}/${kind}` : null;
+  if (!slug) {
+    // v1.9.1 — the AI Daily index has a twin where it is a page of its own (es, en). /pt/blog
+    // and /zh/blog are views of the English index and keep answering HTML.
+    if (kind === "blog") return lang === "es" || lang === "en" ? `/md/${lang}/blog` : null;
+    return NEGOTIATED_SINGLES.includes(kind) ? `/md/${lang}/${kind}` : null;
+  }
   if (!SLUG.test(slug)) return null;
+  // v1.9.1 — /{lang}/blog/tech and /{lang}/blog/weekly are section indexes, not stories. They
+  // look like a slug, so a client asking for markdown was rewritten to a story twin that does
+  // not exist and got a 404 instead of the page.
+  if (kind === "blog" && BLOG_SECTION_SLUGS.includes(slug)) return null;
   if (NEGOTIATED_KINDS_ALL_LANGS.includes(kind)) return `/md/${lang}/${kind}/${slug}`;
   if (NEGOTIATED_KINDS_ES_EN.includes(kind) && (lang === "es" || lang === "en")) return `/md/${lang}/${kind}/${slug}`;
   return null;
