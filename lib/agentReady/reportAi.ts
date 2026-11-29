@@ -73,8 +73,42 @@ export const REPORT_SYSTEM = [
   catalogue(),
 ].join("\n");
 
-function reportDynamicRules(lang: Lang): string {
-  return `Write every string of the answer in ${LANG_NAME[lang]} (interface language code: ${lang}). Check ids stay as they are.`;
+/**
+ * How Promptea speaks in each language. v1.9.1: the first real summaries in Spanish addressed
+ * the reader as "usted" (the site uses the Rioplatense "vos" everywhere) and one wrote
+ * "La site", carrying the English noun over. Each language now gets its form of address, the
+ * nouns for the audited site, how numbers are written, and an example of the imperative.
+ */
+const VOICE: Record<Lang, string[]> = {
+  en: [
+    "Address the reader as \"you\". Plain, direct English.",
+    "Call the audited site \"the site\" or \"the page\".",
+    "Numbers: thousands with a comma (37,621).",
+  ],
+  es: [
+    "Español rioplatense, como el resto de Promptea: tratá al lector de \"vos\" (voseo). Nunca \"usted\" ni \"tú\".",
+    "Imperativos con voseo: \"conectá\", \"implementá\", \"volvé a escanear\", \"mantené\", \"revisá\". Posesivos: \"tu equipo\", \"tu agente\".",
+    "El sitio auditado es \"el sitio\" o \"la página\". No mezcles inglés: nunca \"la site\" ni \"el site\".",
+    "Usá los términos de la interfaz: \"chequeos\" (no \"controles\"), \"puntaje\" (no \"puntuación\"), \"arreglos\" (no \"correcciones\"), \"escanear\", \"desplegar\".",
+    "Números: miles con punto (37.621) y decimales con coma.",
+  ],
+  pt: [
+    "Português do Brasil. Trate o leitor por \"você\". Nunca \"tu\" nem \"o senhor\".",
+    "Imperativos: \"conecte\", \"implemente\", \"faça a varredura de novo\", \"mantenha\".",
+    "O site auditado é \"o site\" ou \"a página\".",
+    "Use os termos da interface: \"verificações\", \"pontuação\", \"correções\", \"varredura\".",
+    "Números: milhares com ponto (37.621) e decimais com vírgula.",
+  ],
+  zh: [
+    "使用简体中文，称呼读者为“你”，不要用“您”。",
+    "被审计的网站称为“网站”或“页面”。",
+    "使用界面中的术语：“检查”“评分”“修复”“扫描”“智能体”。",
+    "数字使用阿拉伯数字，中文与数字、英文之间不加空格。",
+  ],
+};
+
+export function reportDynamicRules(lang: Lang): string {
+  return [`Write every string of the answer in ${LANG_NAME[lang]} (interface language code: ${lang}). Check ids stay as they are.`, "Voice and wording for this language (follow it exactly):", ...VOICE[lang].map((l) => `- ${l}`)].join("\n");
 }
 
 function noticeFor(reason: AiFailure): ReportNotice {
