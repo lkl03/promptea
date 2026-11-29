@@ -1,0 +1,25 @@
+ok   the result offers the report as its main action
+ok   the audit was saved
+ok   es: the sheet shows the audit's score (35)
+ok   es: summary, plan and the 21 checks are on the sheet
+ok   es: the sheet says who wrote the summary, and nothing is left unfilled
+ok   es: "Save as PDF" is enabled, the page is noindex and does not overflow
+ok   es (glass): only the sheet prints, as ink on white
+ok   en: the sheet shows the audit's score (35)
+ok   en: summary, plan and the 21 checks are on the sheet
+ok   en: the sheet says who wrote the summary, and nothing is left unfilled
+ok   en: "Save as PDF" is enabled, the page is noindex and does not overflow
+ok   en (metro): only the sheet prints, as ink on white
+ok   pt: the sheet shows the audit's score (35)
+ok   pt: summary, plan and the 21 checks are on the sheet
+ok   pt: the sheet says who wrote the summary, and nothing is left unfilled
+ok   pt: "Save as PDF" is enabled, the page is noindex and does not overflow
+ok   pt (glass): only the sheet prints, as ink on white
+ok   zh: the sheet shows the audit's score (35)
+ok   zh: summary, plan and the 21 checks are on the sheet
+ok   zh: the sheet says who wrote the summary, and nothing is left unfilled
+ok   zh: "Save as PDF" is enabled, the page is noindex and does not overflow
+ok   zh (glass): only the sheet prints, as ink on white
+ok   an unknown audit says so and offers the way back
+
+agent-ready-report: 23 passed, 0 failed

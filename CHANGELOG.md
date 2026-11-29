@@ -4,6 +4,51 @@ All notable changes to Promptea are documented here.
 
 ---
 
+## v1.9.1 — 2026-11-28
+
+**Agent-Ready as one journey, an executive report you save as a PDF, Agent-Ready featured on the home page, and what production showed after v1.9.0.** One PR per topic (#69 to #74); this release PR bumps the version and carries the report: [`docs/release/v1.9.1/release-report.md`](./docs/release/v1.9.1/release-report.md). The prompt flow v2 and the npm package move to v1.9.2.
+
+### Agent-Ready, redone (`/[lang]/agent-ready`, #72)
+Same function, same data; how it looks and feels changed.
+- **The scan becomes the score.** One block from the first request to the result: a ring of 21 segments, one per check and as long as the points the check is worth. It fills during the scan and the number settles in its centre. It replaces the grid of request nodes, the category lanes and the dial. From the keyboard it is one tab stop (arrow keys to move, Enter to go to the finding's card).
+- **Two readers, one stage.** The live site (loaded when the stage comes into view; a schematic when the site refuses to be framed) and what an agent reads share a full-width stage with a lens between them: drag it, move it with the arrow keys, or use the three presets.
+- **The cost of reading the page is the headline:** three numbers and the saving.
+- **Findings as one-line cards**; what a finding means, its effort, reordering and "mark done" are behind the card's own disclosure. The plan numbers its slots and shows where to drop.
+- **A terminal to close**, with the agent's progress next to it.
+- A rail of five steps stays on top of the result. "How it works", "What the score measures" and the FAQ are folded (still in the HTML, the markdown twin and the JSON-LD).
+- No new dependency: JS +3 KB, CSS +3 KB, same LCP. The result is 28% shorter at 1280 px.
+- Fixed while measuring: a saved audit (`?s=…`) never reopened in development (an effect guard that Strict Mode defeated), and opening a saved audit shifted layout (CLS 0.07 to 0.18).
+- `scripts/release/agent-ready-qa.mjs`: 38 checks (CLS, overflow at four widths in three themes, keyboard, reduced motion). `agent-ready-shots.mjs`: before/after captures.
+
+### Executive report (`/[lang]/agent-ready/report`, #73)
+- A button on the result opens a printable sheet: Promptea's mark, the score on the ring, an executive summary, what already works, the priorities, the next steps, the score by category, what the page costs an agent to read, the fix plan and the 21 checks. "Save as PDF" is the browser's print dialog: no PDF library, selectable text, Chinese with the system's fonts.
+- The summary is written by Claude through `lib/ai/claude.ts`, as a new feature `report`: same monthly and daily cap, fail-closed, cached system prompt, 6 per visitor per day (`AI_REPORT_USER_DAILY_LIMIT`), Sonnet 5.5 by default (`AI_REPORT_MODEL`). About USD 0.01 per report (estimated). It is saved in the audit's session, one per language; a re-scan drops it.
+- The model is given derived facts only (score, statuses, points, result codes, numeric evidence). Nothing from the audited page's text, and not its address. Its answer is validated by schema and against the audit.
+- Without AI (no key, turned off, cap reached, quota used, provider error, invalid answer, a bot) the report still comes out, with a summary written by rules, and it says so.
+- `scripts/release/agent-ready-report.mjs` runs it end to end in the four languages and saves the PDF.
+
+### Agent-Ready on the home page (#74)
+- A block of its own instead of a fourth quiet link: one line, three facts, one call to action and a 16:10 frame with an illustration of the result.
+- The frame is where the walkthrough video goes: fill in `lib/agentReady/walkthrough.ts` and it replaces the illustration at the same size. A server component; no JavaScript added to the home page.
+
+### What production showed (#70)
+- **MCP Server Card at `/.well-known/mcp/server-card.json`**, the path scanners probe, carrying the SEP-2127 fields plus the shape Cloudflare's scanner validates (`serverInfo`, a transport endpoint, `capabilities`). The canonical card stays at `/api/mcp/server-card`.
+- **Agent Skills index** at `/.well-known/agent-skills/index.json` (Agent Skills Discovery RFC v0.2.0) with one skill, `promptea-agent-ready`; the digest is of the exact bytes served. The `api.skills` fix recipe now carries the real `$schema` and `type`.
+- **WebMCP on the home page:** the prompt form declares the tool `analyze_prompt` (`toolname`, `tooldescription`, `toolparamdescription`) and registers it through `document.modelContext.registerTool`.
+- **The audit's image rule:** an image declared decorative (`alt=""`, `role="presentation"`, `aria-hidden`) no longer counts as an image without alt text. A scoring-rule change: it is what made `content.semantics` partial on Promptea's own home page.
+- **Markdown twin of the AI Daily index** (`/es/blog.md`, `/en/blog.md`), advertised and negotiated.
+- Fixed: `/blog/tech` and `/blog/weekly` answered 404 to a client asking for markdown.
+- `seo:check`: 8 new checks.
+
+### The home page ends where the footer ends (#69)
+- The home page (and `/blog`) kept scrolling about 2,300 px past the footer: the visually hidden dates of the X feed's posts were positioned against the page instead of the feed's scroll box. One line of CSS.
+- `scripts/release/scroll-end.mjs` fails when the document is taller than the end of the footer.
+
+### Operations (#71)
+- `docs/ops/firestore-ttl.md`: the exact steps for a Firestore TTL policy on `agent_audits`, `agent_audit_quota` and `ai_quota`. Not applied: it is production configuration.
+
+---
+
 ## v1.9.0 — 2026-11-27
 
 **Agent-Ready — an audit of how ready a site is for AI agents, saved as a session that the owner's coding agent reads through Promptea's MCP server — and Promptea itself made easier for agents to read.** Built as stacked PRs by topic (#60 to #64); this release PR bumps the version and carries the report: [`docs/release/v1.9.0/release-report.md`](./docs/release/v1.9.0/release-report.md).

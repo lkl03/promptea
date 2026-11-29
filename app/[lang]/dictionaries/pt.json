@@ -586,6 +586,16 @@
     "about": "Sobre o Promptea"
   },
   "changelog": {
+    "v191": {
+      "released": "Publicado: 2026-11-28",
+      "items": [
+        "Agent-Ready, renovado: a varredura preenche um anel de 21 verificações que vira sua pontuação, o site ao vivo e o que um agente lê dividem um mesmo palco com uma lente que você arrasta, e os achados são cartões compactos.",
+        "Novo: um relatório executivo da sua auditoria que você salva como PDF, com um resumo, as prioridades e o plano de correções.",
+        "O Agent-Ready tem seu próprio lugar na página inicial.",
+        "Corrigido: a página inicial continuava rolando depois do rodapé.",
+        "A auditoria não conta mais as imagens decorativas como imagens sem texto alternativo."
+      ]
+    },
     "v190": {
       "released": "Publicado: 2026-11-27",
       "items": [

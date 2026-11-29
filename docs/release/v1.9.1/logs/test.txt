@@ -1,0 +1,40 @@
+stderr | lib/__tests__/agentReady.report.spec.ts > buildReport: the report never depends on the model > falls back to the rules, and says why
+[ai] provider_error { feature: 'report', status: 500 }
+stdout | lib/__tests__/agentReady.report.spec.ts > buildReport: the report never depends on the model > stops at the visitor's daily quota for this feature
+[ai] call {
+  feature: 'report',
+  model: 'claude-sonnet-5-5',
+  costMicros: 7980,
+  in: 900,
+  out: 600,
+  cacheRead: 1800,
+  cacheWrite: 0,
+  stop: 'end_turn'
+}
+stdout | lib/__tests__/agentReady.report.spec.ts > buildReport: the report never depends on the model > stops at the visitor's daily quota for this feature
+[ai] call {
+  feature: 'report',
+  model: 'claude-sonnet-5-5',
+  costMicros: 7980,
+  in: 900,
+  out: 600,
+  cacheRead: 1800,
+  cacheWrite: 0,
+  stop: 'end_turn'
+}
+stdout | lib/__tests__/agentReady.report.spec.ts > buildReport: the report never depends on the model > stops at the visitor's daily quota for this feature
+[ai] call {
+  feature: 'report',
+  model: 'claude-sonnet-5-5',
+  costMicros: 7980,
+  in: 900,
+  out: 600,
+  cacheRead: 1800,
+  cacheWrite: 0,
+  stop: 'end_turn'
+}
+ ↓ lib/__tests__/firestore.emulator.spec.ts (8 tests | 8 skipped)
+ Test Files  106 passed | 1 skipped (107)
+      Tests  2250 passed | 8 skipped (2258)
+   Start at  17:15:22
+   Duration  15.48s (transform 21.16s, setup 0ms, import 80.85s, tests 19.67s, environment 23ms)
