@@ -105,6 +105,20 @@ export function createFirestoreAuditStore(): AuditStore {
   const db = () => getAdminFirestore();
   const quotaExpiry = (now: Date) => Timestamp.fromDate(new Date(now.getTime() + 2 * 86_400_000));
 
+  // v1.9.1 — reservations made by this instance run one after another. Every reservation
+  // writes the same document (the day's total), so a burst of them from one instance fought
+  // over its lock; past a point Firestore aborts the transaction ("Transaction lock timeout"),
+  // and an aborted reservation is treated like an unavailable store: the scan is let through.
+  // A burst could therefore cross the daily cap. In a queue they do not contend with each
+  // other, and each one sees the count the previous one left. Other instances still contend
+  // through Firestore, which is what its transactions are for.
+  let queue: Promise<unknown> = Promise.resolve();
+  const inTurn = <T>(fn: () => Promise<T>): Promise<T> => {
+    const run = queue.then(fn, fn);
+    queue = run.catch(() => undefined);
+    return run;
+  };
+
   return {
     available: firestoreConfigured,
     async reserveScan(clientKey, now) {
@@ -115,15 +129,17 @@ export function createFirestoreAuditStore(): AuditStore {
         const store = db();
         const mineRef = store.collection(QUOTAS).doc(`${day}_${clientKey}`);
         const allRef = store.collection(QUOTAS).doc(`${day}_all`);
-        return await store.runTransaction(async (tx): Promise<QuotaVerdict> => {
-          const [mine, all] = await tx.getAll(mineRef, allRef);
-          if (Number(mine.get("count") ?? 0) >= SCAN_QUOTA.perClientPerDay) return { ok: false, reason: "client_quota" };
-          if (Number(all.get("count") ?? 0) >= SCAN_QUOTA.globalPerDay) return { ok: false, reason: "global_quota" };
-          const expiresAt = quotaExpiry(now);
-          tx.set(mineRef, { day, count: FieldValue.increment(1), expiresAt }, { merge: true });
-          tx.set(allRef, { day, count: FieldValue.increment(1), expiresAt }, { merge: true });
-          return { ok: true };
-        });
+        return await inTurn(() =>
+          store.runTransaction(async (tx): Promise<QuotaVerdict> => {
+            const [mine, all] = await tx.getAll(mineRef, allRef);
+            if (Number(mine.get("count") ?? 0) >= SCAN_QUOTA.perClientPerDay) return { ok: false, reason: "client_quota" };
+            if (Number(all.get("count") ?? 0) >= SCAN_QUOTA.globalPerDay) return { ok: false, reason: "global_quota" };
+            const expiresAt = quotaExpiry(now);
+            tx.set(mineRef, { day, count: FieldValue.increment(1), expiresAt }, { merge: true });
+            tx.set(allRef, { day, count: FieldValue.increment(1), expiresAt }, { merge: true });
+            return { ok: true };
+          }),
+        );
       } catch (err) {
         console.warn("[agent-ready] quota_unavailable", { message: err instanceof Error ? err.message : String(err) });
         return { ok: true };
