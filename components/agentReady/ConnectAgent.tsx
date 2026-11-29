@@ -9,6 +9,11 @@
 //   Codex        [mcp_servers.<name>] url = "…" in ~/.codex/config.toml
 //   Cursor       .cursor/mcp.json, or the cursor:// install link
 // The copyable prompt stays as the fallback for an AI without MCP.
+//
+// v1.9.1 — the close of the journey, drawn as what it is: a terminal with the
+// command ready to copy, the client tabs in its title bar, and next to it the
+// agent's progress, which moves while the agent works. Same commands, same
+// fallback, same links.
 
 import { useId, useState } from "react";
 
@@ -74,74 +79,95 @@ export default function ConnectAgent({ dict, lang, audit, sessionId, order, done
     }
   };
 
+  const pct = order.length > 0 ? Math.round((doneCount / order.length) * 100) : 0;
+
   return (
-    <section className="surface ar-reveal p-4 sm:p-6" style={{ ["--i" as string]: 3 }} aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`} className="font-title text-xl font-semibold">
+    <section id="ar-agent" className="surface ar-reveal ar-connect scroll-mt-20 p-4 sm:p-6" style={{ ["--i" as string]: 3 }} aria-labelledby={`${id}-title`}>
+      <h2 id={`${id}-title`} className="font-title text-2xl font-semibold sm:text-3xl">
         {t.title}
       </h2>
 
       {sessionId ? (
         <>
-          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-ink-muted">{t.lead}</p>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-muted">{t.lead}</p>
 
-          <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <div className="min-w-0">
-              <div role="tablist" aria-label={t.tabsAria} className="inline-flex gap-1 rounded-xl border border-line bg-surface-soft p-0.5">
-                {CLIENTS.map((c) => (
-                  <button key={c.id} type="button" role="tab" id={`${id}-tab-${c.id}`} aria-selected={client === c.id} aria-controls={`${id}-panel`} className="ar-tab" onClick={() => setClient(c.id)}>
-                    {c.label}
-                  </button>
-                ))}
-              </div>
-              <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${client}`} className="mt-3">
-                <pre className="ar-code" tabIndex={0}>
-                  <code>{code}</code>
-                </pre>
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <button type="button" className="btn btn-primary h-9" onClick={copyCommand}>
-                    {copied === "command" ? t.copied : t.copy}
-                  </button>
-                  {client === "cursor" ? (
-                    <a className="btn btn-ghost h-9" href={cursorLink}>
-                      {t.cursorInstall}
-                    </a>
-                  ) : null}
-                  <span aria-live="polite" className="sr-only">
-                    {copied ? t.copied : ""}
+              <div className="ar-term">
+                <div className="ar-term-bar">
+                  <span className="ar-term-dots" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
                   </span>
+                  <span className="ar-term-title" aria-hidden="true">
+                    {t.terminalTitle}
+                  </span>
+                  <div role="tablist" aria-label={t.tabsAria} className="ar-seg ms-auto">
+                    {CLIENTS.map((c) => (
+                      <button key={c.id} type="button" role="tab" id={`${id}-tab-${c.id}`} aria-selected={client === c.id} aria-controls={`${id}-panel`} className="ar-tab" onClick={() => setClient(c.id)}>
+                        {c.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-                <p className="mt-2 text-sm text-ink-muted">{hint}</p>
-                <p className="mt-1 text-xs text-ink-faint">{t.secret}</p>
+                <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${client}`}>
+                  <pre className="ar-code" tabIndex={0} data-shell={client === "claude" ? "true" : undefined}>
+                    <code>{code}</code>
+                  </pre>
+                  <div className="ar-term-foot">
+                    <button type="button" className="btn btn-primary h-9" onClick={copyCommand}>
+                      {copied === "command" ? t.copied : t.copy}
+                    </button>
+                    {client === "cursor" ? (
+                      <a className="btn btn-ghost h-9" href={cursorLink}>
+                        {t.cursorInstall}
+                      </a>
+                    ) : null}
+                    <span aria-live="polite" className="sr-only">
+                      {copied ? t.copied : ""}
+                    </span>
+                    <p className="min-w-0 flex-1 basis-56 text-xs text-ink-muted">{hint}</p>
+                  </div>
+                </div>
               </div>
+              <p className="mt-2 text-xs text-ink-faint">{t.secret}</p>
             </div>
 
             <div className="min-w-0">
-              <ol className="m-0 list-none space-y-2 p-0">
+              {order.length > 0 ? (
+                <div className="ar-progress" data-done={doneCount === order.length ? "true" : undefined}>
+                  <p className="ar-progress-num font-title tabular-nums" aria-hidden="true">
+                    {doneCount}
+                    <span>/{order.length}</span>
+                  </p>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium" role="status">
+                      {fmt(t.progress, { done: doneCount, total: order.length })}
+                    </p>
+                    <div className="ar-bar mt-2" aria-hidden="true">
+                      <span style={{ ["--v" as string]: `${pct}%`, ["--bar" as string]: "var(--success)" }} />
+                    </div>
+                    <p className="ar-live mt-2 text-xs text-ink-faint">
+                      <span className="ar-live-dot" aria-hidden="true" />
+                      {t.live}
+                    </p>
+                  </div>
+                </div>
+              ) : null}
+              <ol className="ar-steps m-0 mt-4 list-none p-0">
                 {t.steps.map((step, i) => (
-                  <li key={i} className="flex gap-2.5 text-sm">
+                  <li key={i}>
                     <span className="ar-plan-num">{i + 1}</span>
                     <span className="min-w-0 text-ink-muted">{step}</span>
                   </li>
                 ))}
               </ol>
-              {order.length > 0 ? (
-                <div className="surface-soft mt-4 p-3">
-                  <div className="flex items-baseline justify-between gap-2 text-sm">
-                    <span className="font-medium" role="status">
-                      {fmt(t.progress, { done: doneCount, total: order.length })}
-                    </span>
-                    <span className="text-xs text-ink-faint">{t.live}</span>
-                  </div>
-                  <div className="ar-bar mt-2" aria-hidden="true">
-                    <span style={{ ["--v" as string]: `${(doneCount / order.length) * 100}%`, ["--bar" as string]: "var(--success)" }} />
-                  </div>
-                </div>
-              ) : null}
             </div>
           </div>
         </>
       ) : (
-        <p className="mt-1 max-w-3xl text-sm leading-relaxed text-ink-muted">{t.noSession}</p>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-muted">{t.noSession}</p>
       )}
 
       <div className="mt-6 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">

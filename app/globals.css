@@ -1766,16 +1766,46 @@ html {
   }
 }
 
-/* ── v1.9.0 Agent-Ready (/[lang]/agent-ready) ────────────────────────────────
-   The drop canvas, the live scan pipeline, the score dial, the two-reader view
-   and the findings board. Design tokens only, so Aqua, Metro and Glass each
-   draw it in their own material. Every animation lives inside
-   `prefers-reduced-motion: no-preference`; without it the same states appear
-   at once. Heights that depend on data are reserved (min-height) so nothing
-   shifts when a scan starts or ends. */
+/* ── Agent-Ready (/[lang]/agent-ready) ───────────────────────────────────────
+   v1.9.0 — the audit. v1.9.1 — the same audit as one journey: a rail of five
+   steps, a ring of 21 checks that fills during the scan and IS the score, the
+   two readers on one stage with a lens between them, findings as a deck of
+   compact cards, and a terminal to close.
+
+   Rules of this block:
+   - colour comes from the semantic tokens only, so Aqua, Metro and Glass all
+     work without a rule of their own (Metro squares every corner globally);
+   - every state is complete without motion: the animations live in the
+     `prefers-reduced-motion: no-preference` block at the end, and the
+     `reduce` block removes the transitions;
+   - nothing here changes the size of a box after it is on screen (CLS 0):
+     motion is transform, opacity, stroke and colour. The one exception is the
+     lens, whose `left` moves inside a box of fixed height. */
 .ar-stage {
   min-height: 26rem;
 }
+/* A saved audit is opening (?s=…): the page arrives with the canvas, and the result replaces it
+   a moment later. An inline script on the page marks <html> before first paint; the stage then
+   takes a screen's worth and keeps the canvas out of sight, so what follows it starts below the
+   fold and nothing on screen moves when the result lands. */
+html[data-ar-restoring] .ar-stage {
+  min-height: 100vh;
+}
+html[data-ar-restoring] .ar-stage > .ar-idle {
+  visibility: hidden;
+}
+.ar-journey {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  /* A screen's worth from the first request on: when the result arrives under the score, what
+     follows the stage (the folded sections, the footer) is already below the fold, so nothing
+     on screen is pushed. */
+  min-height: 100vh;
+}
+
+/* ── 0. The canvas ── */
 .ar-canvas {
   position: relative;
   isolation: isolate;
@@ -1865,35 +1895,281 @@ html {
   background: var(--accent);
 }
 
-/* Pipeline: one node per request, then one lane per category. */
+/* ── The rail: five steps, on top while the result is scrolled ── */
+.ar-rail {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 20;
+  justify-self: center;
+  max-width: 100%;
+}
+.ar-rail ol {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  border-radius: 9999px;
+  border: 1px solid var(--line);
+  /* Opaque in every theme: the page colour under the raised surface (some themes make that one translucent). */
+  background: linear-gradient(var(--surface-raised), var(--surface-raised)), var(--canvas);
+  box-shadow: 0 8px 24px rgb(var(--shadow-color) / 0.12);
+}
+.ar-rail-step {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    opacity 200ms ease;
+}
+.ar-rail-step:not(:has(.ar-rail-link)),
+.ar-rail-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 2.1rem;
+  padding-inline: 0.5rem 0.75rem;
+  border-radius: 9999px;
+}
+.ar-rail-link {
+  color: inherit;
+  font: inherit;
+}
+.ar-rail-num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: var(--line);
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+.ar-rail-step[data-state="todo"] {
+  opacity: 0.6;
+}
+/* --ink, not --accent-ink: in Metro the accent on its own soft tint is under 4.5:1. */
+.ar-rail-step[data-state="current"] {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.ar-rail-step[data-state="current"] .ar-rail-num {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.ar-rail-step[data-state="done"] .ar-rail-num {
+  background: var(--success-soft);
+  color: var(--success);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ar-rail-link:hover {
+    color: var(--ink);
+  }
+}
+/* Narrow screens: only the current step keeps its label; the others keep their number
+   (the label stays in the accessibility tree). */
+@media (max-width: 639px) {
+  .ar-rail-step:not([data-state="current"]) .ar-rail-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .ar-rail-step:not([data-state="current"]):not(:has(.ar-rail-link)),
+  .ar-rail-step:not([data-state="current"]) .ar-rail-link {
+    padding-inline: 0.4rem;
+  }
+}
+
+/* ── 1 + 2. Scan and score: one block around the ring ── */
+.ar-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 1.5rem;
+  padding: 1.25rem;
+}
+.ar-hero-ring {
+  width: min(15rem, 68vw);
+}
+.ar-hero-body {
+  width: 100%;
+  min-width: 0;
+}
+@media (min-width: 768px) {
+  .ar-hero {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    justify-items: stretch;
+    gap: 2.5rem;
+    padding: 2rem 2.25rem;
+  }
+  .ar-hero-ring {
+    width: 16.5rem;
+  }
+  /* Tall enough for either phase, and both start at the same line, so neither the block nor the
+     ring moves when the scan ends. */
+  .ar-hero-body {
+    min-height: 22rem;
+  }
+}
+.ar-ring {
+  position: relative;
+  aspect-ratio: 1;
+}
+.ar-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ar-ring-track {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 14;
+  opacity: 0.5;
+}
+.ar-ring-seg {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 14;
+  outline: none;
+  transition:
+    stroke 260ms ease,
+    stroke-width 180ms var(--ease-out-strong),
+    opacity 200ms ease;
+}
+.ar-ring-seg[data-status="pass"] {
+  stroke: var(--success);
+}
+.ar-ring-seg[data-status="warn"] {
+  stroke: var(--warning);
+}
+.ar-ring-seg[data-status="fail"] {
+  stroke: var(--danger);
+}
+.ar-ring-seg[role="button"] {
+  cursor: pointer;
+}
+.ar-ring-seg[data-active="true"],
+.ar-ring-seg:focus-visible {
+  stroke-width: 22;
+}
+.ar-ring[data-dim="true"] .ar-ring-seg:not([data-lit="true"]) {
+  opacity: 0.22;
+}
+.ar-ring-sweep {
+  display: none;
+  transform-origin: 100px 100px;
+}
+.ar-ring-sweep path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 14;
+  stroke-linecap: round;
+  opacity: 0.4;
+}
+.ar-ring-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+.ar-ring-number {
+  display: block;
+  font-size: 4rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.ar-ring-number-sm {
+  font-size: 2.5rem;
+}
+.ar-ring-total {
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-faint);
+}
+.ar-ring-unit {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+.ar-hero[data-level="invisible"] .ar-level {
+  color: var(--danger);
+}
+.ar-hero[data-level="readable"] .ar-level {
+  color: var(--warning);
+}
+.ar-hero[data-level="friendly"] .ar-level {
+  color: var(--info-ink);
+}
+.ar-hero[data-level="ready"] .ar-level {
+  color: var(--success);
+}
+/* One line: the hovered or focused check, or the level's hint. Two lines of room so it never moves what is below. */
+.ar-hero-caption {
+  min-height: 2.6em;
+}
+
+/* The 12 requests of the scan. */
 .ar-probes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-  list-style: none;
+  gap: 0.4rem;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 @media (min-width: 640px) {
   .ar-probes {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1100px) {
   .ar-probes {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 .ar-probe {
-  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
   min-width: 0;
-  padding: 0.6rem 0.7rem;
-  border-radius: 0.85rem;
+  height: 2rem;
+  padding-inline: 0.6rem;
+  border-radius: 0.65rem;
   border: 1px solid var(--line);
   background: var(--surface-soft);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-muted);
   transition:
     border-color 220ms ease,
-    background-color 220ms ease;
+    background-color 220ms ease,
+    color 220ms ease,
+    opacity 220ms ease;
 }
 .ar-probe[data-state="pending"] {
   opacity: 0.55;
@@ -1901,6 +2177,7 @@ html {
 .ar-probe[data-state="found"] {
   border-color: var(--success);
   background: var(--success-soft);
+  color: var(--ink);
 }
 .ar-probe[data-state="missing"] {
   border-color: var(--line-strong);
@@ -1918,65 +2195,50 @@ html {
 .ar-probe[data-state="missing"] .ar-probe-led {
   background: var(--warning);
 }
-.ar-lane-track {
-  display: flex;
-  gap: 4px;
-  height: 0.6rem;
-}
-.ar-lane-cell {
-  flex: var(--w, 1) 1 0;
-  min-width: 4px;
-  border-radius: 3px;
-  background: var(--line);
-  transition: background-color 240ms ease;
-}
-.ar-lane-cell[data-status="pass"] {
-  background: var(--success);
-}
-.ar-lane-cell[data-status="warn"] {
-  background: var(--warning);
-}
-.ar-lane-cell[data-status="fail"] {
-  background: var(--danger);
-}
 
-/* Score dial. */
-.ar-dial {
-  position: relative;
-  width: 9.5rem;
-  height: 9.5rem;
-  flex-shrink: 0;
+/* The six categories: points, and a bar. Hovering one lights its segments on the ring. */
+.ar-cats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem 0.6rem;
 }
-.ar-dial svg {
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
+@media (min-width: 640px) {
+  .ar-cats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
-.ar-dial-track {
-  fill: none;
-  stroke: var(--line);
-  stroke-width: 9;
+.ar-cat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+  min-width: 0;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.6rem;
+  font-size: 12px;
+  transition: background-color 160ms ease;
 }
-.ar-dial-value {
-  fill: none;
-  stroke: var(--dial, var(--accent));
-  stroke-width: 9;
-  stroke-linecap: round;
-  transition: stroke-dashoffset 1100ms var(--ease-out-strong);
+.ar-cat[data-on="true"] {
+  background: var(--surface-soft);
 }
-.ar-dial[data-level="invisible"] {
-  --dial: var(--danger);
+.ar-cat-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
 }
-.ar-dial[data-level="readable"] {
-  --dial: var(--warning);
+.ar-cat-points {
+  color: var(--ink-faint);
 }
-.ar-dial[data-level="friendly"] {
-  --dial: var(--info);
+.ar-cat .ar-bar {
+  grid-column: 1 / -1;
 }
-.ar-dial[data-level="ready"] {
-  --dial: var(--success);
+.ar-cats-scan .ar-cat[data-on="true"] .ar-cat-points {
+  color: var(--success);
 }
 .ar-bar {
+  display: block;
   height: 0.4rem;
   border-radius: 9999px;
   background: var(--line);
@@ -1988,62 +2250,125 @@ html {
   width: var(--v, 0%);
   border-radius: inherit;
   background: var(--bar, var(--accent));
-  transition: width 900ms var(--ease-out-strong);
+  transform-origin: left center;
 }
 
-/* Two readers, side by side from md up, with a draggable divider. */
-.ar-split {
-  display: grid;
-  gap: 0.75rem;
-  grid-template-columns: minmax(0, 1fr);
+/* Segmented controls: reader presets, HTML / markdown, the agent clients. */
+.ar-seg {
+  display: inline-flex;
+  gap: 0.15rem;
+  padding: 2px;
+  border-radius: 0.8rem;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
 }
-.ar-split-handle {
-  display: none;
+.ar-tab {
+  height: 2rem;
+  padding-inline: 0.7rem;
+  border-radius: 0.6rem;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
 }
-@media (min-width: 768px) {
-  .ar-split {
-    gap: 0;
-    grid-template-columns: minmax(0, calc(var(--split, 50) * 1%)) 1.25rem minmax(0, 1fr);
-  }
-  .ar-split-handle {
-    display: grid;
-    place-items: center;
-    cursor: col-resize;
-    touch-action: none;
-    border-radius: 9999px;
-  }
-  .ar-split-handle::before {
-    content: "";
-    width: 4px;
-    height: 3rem;
-    border-radius: 9999px;
-    background: var(--line-strong);
-    transition:
-      background-color 160ms ease,
-      height 200ms var(--ease-out-strong);
-  }
-  .ar-split-handle:hover::before,
-  .ar-split-handle:focus-visible::before,
-  .ar-split-handle[data-dragging="true"]::before {
-    background: var(--accent);
-    height: 4.5rem;
-  }
+.ar-tab[aria-selected="true"],
+.ar-tab[aria-pressed="true"] {
+  background: var(--surface-raised);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(var(--shadow-color) / 0.12);
 }
-.ar-pane {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
+.ar-tab:disabled {
+  opacity: 0.45;
 }
-.ar-pane-body {
-  height: 22rem;
-  overflow: auto;
-  border-radius: 0.85rem;
+
+/* ── 3. Two readers on one stage ──
+   The person's view fills the stage; the agent's view covers it from --lens to the right edge. */
+.ar-lens {
+  --lens: 50%;
+  position: relative;
+  /* The handle's entrance travels half the stage: 50cqw. */
+  container-type: inline-size;
+  isolation: isolate;
+  height: clamp(20rem, 58vh, 34rem);
+  overflow: hidden;
+  border-radius: 1rem;
   border: 1px solid var(--line);
   background: var(--surface-raised);
 }
+.ar-lens-human {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.ar-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% / var(--frame-scale, 0.5));
+  height: calc(100% / var(--frame-scale, 0.5));
+  border: 0;
+  transform: scale(var(--frame-scale, 0.5));
+  transform-origin: 0 0;
+  background: #fff;
+}
+.ar-lens[data-dragging="true"] .ar-frame {
+  pointer-events: none;
+}
+.ar-lens-tag {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  z-index: 2;
+  max-width: calc(100% - 1.2rem);
+  padding: 0.25rem 0.65rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 9999px;
+  border: 1px solid var(--line);
+  /* Opaque in every theme: the page colour under the raised surface (some themes make that one translucent). */
+  background: linear-gradient(var(--surface-raised), var(--surface-raised)), var(--canvas);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgb(var(--shadow-color) / 0.14);
+}
+.ar-lens-agent {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  left: var(--lens);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  /* Opaque in every theme: the page colour under the raised surface (some themes make that one translucent). */
+  background: linear-gradient(var(--surface-raised), var(--surface-raised)), var(--canvas);
+}
+.ar-lens-agent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 3rem;
+  flex-shrink: 0;
+  padding: 0.45rem 0.6rem 0.45rem 1.75rem;
+  border-bottom: 1px solid var(--line);
+}
+.ar-lens-agent-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
 .ar-agent-text {
   margin: 0;
-  padding: 0.85rem 1rem;
+  padding: 0.85rem 1rem 0.85rem 1.75rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-family: var(--font-mono);
@@ -2051,20 +2376,61 @@ html {
   line-height: 1.6;
   color: var(--ink);
 }
-.ar-frame {
-  width: 200%;
-  height: 200%;
-  border: 0;
-  transform: scale(0.5);
-  transform-origin: 0 0;
-  background: #fff;
+.ar-lens-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: clamp(1.375rem, var(--lens), calc(100% - 1.375rem));
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  margin-left: -1.375rem;
+  cursor: ew-resize;
+  touch-action: none;
+  outline: none;
+}
+.ar-lens-handle::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--accent);
+}
+.ar-lens-knob {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 6px 18px rgb(var(--shadow-color) / 0.28);
+  transition: transform 160ms var(--ease-out-strong);
+}
+.ar-lens-handle:focus-visible .ar-lens-knob {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.ar-lens[data-dragging="true"] .ar-lens-knob {
+  transform: scale(1.12);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ar-lens-handle:hover .ar-lens-knob {
+    transform: scale(1.08);
+  }
 }
 /* The schematic page: blocks for the landmarks the HTML declares. */
 .ar-wire {
+  position: absolute;
+  inset: 0;
   display: grid;
   gap: 6px;
-  padding: 0.85rem;
-  min-height: 100%;
+  padding: 3rem 0.85rem 0.85rem;
   grid-template-rows: auto auto 1fr auto;
 }
 .ar-wire-block {
@@ -2094,7 +2460,70 @@ html {
   opacity: 0.6;
 }
 
-/* Board: findings on the left, the plan on the right. */
+/* What it costs to read: three numbers. */
+.ar-costs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+@media (min-width: 768px) {
+  .ar-costs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.ar-cost {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.85rem 1rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+}
+.ar-cost[data-best="true"] {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+.ar-cost-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1.5rem;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+.ar-cost-value {
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.ar-cost[data-missing="true"] .ar-cost-value {
+  color: var(--ink-faint);
+}
+.ar-savings {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--success);
+}
+.ar-more {
+  min-width: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+}
+.ar-more > summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ── 4. Board: findings on the left, the plan on the right ── */
 .ar-board {
   display: grid;
   gap: 1rem;
@@ -2116,13 +2545,19 @@ html {
     border-color 200ms ease,
     background-color 200ms ease;
 }
-.ar-lane[data-over="true"] {
+.ar-board[data-carrying="true"] .ar-lane {
+  border-style: dashed;
+  border-color: var(--line-strong);
+}
+.ar-lane[data-over="true"],
+.ar-board[data-carrying="true"] .ar-lane[data-over="true"] {
+  border-style: solid;
   border-color: var(--accent);
   background: var(--accent-soft);
 }
 .ar-lane-list {
   display: grid;
-  gap: 0.5rem;
+  gap: 0.45rem;
   min-height: 5.5rem;
   list-style: none;
   margin: 0;
@@ -2135,36 +2570,107 @@ html {
   border-radius: 0.9rem;
   border: 1px solid var(--line);
   background: var(--surface-raised);
-  padding: 0.65rem 0.7rem;
+  padding: 0.4rem 0.45rem;
   touch-action: manipulation;
   transition:
     border-color 180ms ease,
     box-shadow 180ms ease,
     opacity 180ms ease;
 }
-.ar-card[data-status="fail"] {
-  border-inline-start: 3px solid var(--danger);
-}
-.ar-card[data-status="warn"] {
-  border-inline-start: 3px solid var(--warning);
-}
 .ar-card[data-done="true"] {
-  border-inline-start-color: var(--success);
+  border-color: var(--success);
 }
 .ar-card[data-dragging="true"] {
-  opacity: 0.35;
+  opacity: 0.3;
 }
 .ar-card[data-overlay="true"] {
   cursor: grabbing;
   border-color: var(--accent);
-  box-shadow: 0 18px 40px rgb(var(--shadow-color) / 0.28);
-  transform: rotate(-1.2deg) scale(1.02);
+  box-shadow: 0 22px 48px rgb(var(--shadow-color) / 0.3);
+  transform: rotate(-1.6deg) scale(1.03);
+}
+.ar-card[data-flash="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.ar-card-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+.ar-card-main {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.5rem;
+  min-width: 0;
+  padding-block: 0.15rem;
+}
+.ar-card-title {
+  flex: 1 1 9rem;
+  min-width: 0;
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+.ar-card-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-inline: 0.15rem 0.3rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--warning);
+}
+.ar-card-dot[data-status="fail"] {
+  background: var(--danger);
+}
+.ar-card-act,
+.ar-card-more {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border-radius: 0.6rem;
+  color: var(--ink-muted);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    transform 120ms var(--ease-out-strong);
+}
+.ar-card-act {
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.ar-card-act:active {
+  transform: scale(0.92);
+}
+.ar-card-chevron {
+  transition: transform 200ms var(--ease-out-strong);
+}
+.ar-card-more[aria-expanded="true"] .ar-card-chevron {
+  transform: rotate(180deg);
+}
+.ar-card-detail {
+  padding: 0.5rem 0.35rem 0.3rem 2.2rem;
+}
+.ar-card-detail[hidden] {
+  display: none;
 }
 .ar-handle {
   display: grid;
   place-items: center;
   width: 1.75rem;
-  height: 1.75rem;
+  height: 2rem;
   flex-shrink: 0;
   border-radius: 0.5rem;
   color: var(--ink-faint);
@@ -2175,9 +2681,15 @@ html {
   cursor: grabbing;
 }
 @media (hover: hover) and (pointer: fine) {
-  .ar-handle:hover {
+  .ar-handle:hover,
+  .ar-card-more:hover {
     background: var(--surface-soft);
     color: var(--ink);
+  }
+  .ar-card-act:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
   }
   .ar-card:hover {
     border-color: var(--line-strong);
@@ -2194,10 +2706,67 @@ html {
   color: var(--accent-ink);
   font-size: 11px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 .ar-card[data-done="true"] .ar-plan-num {
   background: var(--success-soft);
   color: var(--success);
+}
+/* The empty plan: the first slot, waiting. */
+.ar-slot {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 4.5rem;
+  padding: 0.75rem;
+  border-radius: 0.9rem;
+  border: 1.5px dashed var(--line-strong);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-faint);
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease,
+    color 200ms ease;
+}
+.ar-board[data-carrying="true"] .ar-slot {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+/* ── 5. The close: a terminal and the agent's progress ── */
+.ar-term {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-raised);
+  box-shadow: 0 14px 40px rgb(var(--shadow-color) / 0.14);
+}
+.ar-term-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.6rem;
+  padding: 0.4rem 0.5rem 0.4rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-soft);
+}
+.ar-term-dots {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+.ar-term-dots > i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+.ar-term-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-faint);
 }
 .ar-code {
   margin: 0;
@@ -2212,23 +2781,114 @@ html {
   line-height: 1.6;
   color: var(--ink);
 }
-.ar-tab {
-  height: 2.1rem;
-  padding-inline: 0.8rem;
-  border-radius: 0.6rem;
+.ar-term .ar-code {
+  min-height: 4.6rem;
+  padding: 1rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   font-size: 13px;
-  font-weight: 500;
-  color: var(--ink-muted);
-  transition:
-    background-color 160ms ease,
-    color 160ms ease;
 }
-.ar-tab[aria-selected="true"] {
-  background: var(--surface-raised);
-  color: var(--ink);
-  box-shadow: 0 1px 2px rgb(var(--shadow-color) / 0.12);
+.ar-code[data-shell="true"] > code::before {
+  content: "$ ";
+  color: var(--accent-ink);
+  font-weight: 600;
+  user-select: none;
+}
+.ar-term-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.75rem 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.ar-progress {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+}
+.ar-progress[data-done="true"] {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+.ar-progress-num {
+  margin: 0;
+  font-size: 2.4rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.ar-progress-num > span {
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-faint);
+}
+.ar-live {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.ar-live-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--success);
+}
+.ar-steps {
+  display: grid;
+  gap: 0.55rem;
+}
+.ar-steps > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
+/* The page's reference sections, folded. */
+.ar-fold {
+  border-radius: 1rem;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+}
+.ar-fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.1rem;
+  cursor: pointer;
+  list-style: none;
+}
+.ar-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.ar-fold > summary::after {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  flex-shrink: 0;
+  border-right: 2px solid var(--ink-faint);
+  border-bottom: 2px solid var(--ink-faint);
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 200ms var(--ease-out-strong);
+}
+.ar-fold[open] > summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+.ar-fold-body {
+  padding: 0 1.1rem 1.1rem;
+}
+
+/* ── Motion ── */
 @media (prefers-reduced-motion: no-preference) {
   .ar-radar > span {
     animation: ar-ring 4.8s ease-out infinite;
@@ -2238,6 +2898,35 @@ html {
     animation-duration: 1.6s;
     border-color: var(--accent);
   }
+  /* Entrances: the canvas, each phase of the hero, each section of the result. */
+  .ar-enter > * {
+    animation: ar-rise 520ms var(--ease-out-strong) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+  .ar-hero-scan,
+  .ar-hero-result {
+    animation: ar-rise 480ms var(--ease-out-strong) both;
+  }
+  .ar-reveal {
+    animation: ar-rise 560ms var(--ease-out-strong) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+  /* The scan: a sweep travels the ring; each segment lands as its check finishes. */
+  .ar-ring[data-scanning="true"] .ar-ring-sweep {
+    display: block;
+    animation: ar-spin 1.5s linear infinite;
+  }
+  .ar-ring-seg[data-status] {
+    /* `backwards` only: once landed, the segment answers to hover and focus again. */
+    animation: ar-seg 520ms var(--ease-out-strong) backwards;
+  }
+  /* A saved audit opens with every status known: the ring fills clockwise. */
+  .ar-hero[data-phase="result"] .ar-ring-seg[data-status] {
+    animation-delay: calc(var(--i, 0) * 26ms);
+  }
+  .ar-hero[data-phase="result"] .ar-ring {
+    animation: ar-settle 700ms var(--ease-out-strong) both;
+  }
   .ar-probe[data-state="pending"] .ar-probe-led {
     animation: ar-blink 900ms ease-in-out infinite;
     animation-delay: calc(var(--i, 0) * 70ms);
@@ -2246,12 +2935,24 @@ html {
   .ar-probe[data-state="missing"] {
     animation: ar-pop 360ms var(--ease-out-strong);
   }
-  .ar-lane-cell[data-status] {
-    animation: ar-pop 320ms var(--ease-out-strong);
+  .ar-reveal .ar-bar > span,
+  .ar-hero-result .ar-bar > span {
+    animation: ar-grow 900ms var(--ease-out-strong) both;
+    animation-delay: 240ms;
   }
-  .ar-reveal {
-    animation: ar-rise 520ms var(--ease-out-strong) both;
-    animation-delay: calc(var(--i, 0) * 80ms);
+  /* First sight of the stage: the agent's view is uncovered from the right edge to the lens, and
+     the handle rides in with it. Clip and transform only, so no layout moves. */
+  .ar-lens-agent {
+    transition: clip-path 820ms var(--ease-out-strong);
+  }
+  .ar-lens-handle {
+    transition: transform 820ms var(--ease-out-strong);
+  }
+  .ar-lens:not([data-seen="true"]) .ar-lens-agent {
+    clip-path: inset(0 0 0 100%);
+  }
+  .ar-lens:not([data-seen="true"]) .ar-lens-handle {
+    transform: translateX(50cqw);
   }
   .ar-card {
     animation: ar-rise 380ms var(--ease-out-strong) both;
@@ -2260,13 +2961,33 @@ html {
   .ar-card[data-settled="true"] {
     animation: none;
   }
+  .ar-card .ar-plan-num {
+    animation: ar-pop 280ms var(--ease-out-strong);
+  }
+  .ar-card[data-flash="true"] {
+    animation: ar-flash 900ms ease-out 2;
+  }
+  .ar-board[data-carrying="true"] .ar-slot {
+    animation: ar-breathe 1.2s ease-in-out infinite;
+  }
+  .ar-live-dot {
+    animation: ar-blink 1.6s ease-in-out infinite;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ar-dial-value,
-  .ar-bar > span,
   .ar-canvas,
   .ar-drop-icon,
-  .ar-chip {
+  .ar-chip,
+  .ar-ring-seg,
+  .ar-probe,
+  .ar-rail-step,
+  .ar-rail-num,
+  .ar-lens-knob,
+  .ar-card,
+  .ar-card-act,
+  .ar-card-chevron,
+  .ar-slot,
+  .ar-fold > summary::after {
     transition: none;
   }
   .ar-card[data-overlay="true"] {
@@ -2290,7 +3011,7 @@ html {
 }
 @keyframes ar-pop {
   from {
-    transform: scale(0.94);
+    transform: scale(0.9);
   }
   to {
     transform: none;
@@ -2299,10 +3020,47 @@ html {
 @keyframes ar-rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
     transform: none;
+  }
+}
+@keyframes ar-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ar-seg {
+  from {
+    stroke-width: 26;
+    opacity: 0.2;
+  }
+}
+@keyframes ar-settle {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes ar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes ar-flash {
+  50% {
+    box-shadow: 0 0 0 6px var(--accent-soft);
+  }
+}
+@keyframes ar-breathe {
+  50% {
+    transform: scale(0.985);
   }
 }

@@ -7,12 +7,20 @@
 // back out leaves it. The plan's order is the order the person's coding agent
 // follows (the MCP server's list_fixes).
 //
+// v1.9.1 — a card is one line: its title, the points it would add and the one
+// move that makes sense where it is (add to the plan, or take it out). What the
+// finding means, its effort, the reordering buttons and "mark done" are behind
+// the card's own disclosure, so the board reads as a deck and not as a wall of
+// text. The cards lift and tilt while they are carried, the plan numbers its
+// slots, and an empty plan shows where to drop. Nothing about what the board
+// does changed.
+//
 // Drag and drop is @dnd-kit: pointer, touch and keyboard (focus a handle,
 // Space to pick up, arrows to move, Space to drop, Escape to cancel) with
 // spoken announcements. Every move also has a plain button on the card, so
 // nothing depends on dragging.
 
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import {
   DndContext, DragOverlay, KeyboardSensor, PointerSensor, closestCorners, useDroppable, useSensor, useSensors,
   type Announcements, type DragEndEvent, type DragOverEvent, type DragStartEvent, type UniqueIdentifier,
@@ -40,6 +48,8 @@ type CardProps = {
   onRemove: () => void;
   onMove: (dir: -1 | 1) => void;
   onToggleDone: () => void;
+  /** True for a moment after the card was reached from the score ring: it opens and is marked. */
+  flash?: boolean;
 };
 
 function GripIcon() {
@@ -55,25 +65,48 @@ function GripIcon() {
   );
 }
 
-function CardBody({ check, dict, inPlan, index, total, done, canMark, onAdd, onRemove, onMove, onToggleDone, handle }: CardProps & { handle: React.ReactNode }) {
+function Chevron() {
+  return (
+    <svg viewBox="0 0 16 16" className="ar-card-chevron h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m4 6 4 4 4-4" />
+    </svg>
+  );
+}
+
+function CardBody({ check, dict, inPlan, index, total, done, canMark, onAdd, onRemove, onMove, onToggleDone, handle, forceOpen }: CardProps & { handle: React.ReactNode; forceOpen?: boolean }) {
   const b = dict.board;
   const copy = dict.checks[check.id];
   const gain = check.weight - check.points;
+  const [open, setOpen] = useState(false);
+  const detailId = useId();
+  const shown = open || forceOpen === true;
   return (
-    <div className="flex items-start gap-2">
-      {handle}
-      {inPlan ? <span className="ar-plan-num mt-0.5">{done ? "✓" : index + 1}</span> : null}
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <h4 className="min-w-0 text-sm font-semibold">{copy.title}</h4>
+    <>
+      <div className="ar-card-row">
+        {handle}
+        {inPlan ? <span className="ar-plan-num">{done ? "✓" : index + 1}</span> : <span className="ar-card-dot" data-status={check.status} aria-hidden="true" />}
+        {/* Title and points share a line when they fit; on a phone the points drop under the title. */}
+        <div className="ar-card-main">
+          <h4 className="ar-card-title">
+            {copy.title}
+            <span className="sr-only"> ({dict.status[check.status]})</span>
+          </h4>
+          <span className="badge badge-accent shrink-0">{fmt(b.points, { n: gain % 1 === 0 ? gain : gain.toFixed(1) })}</span>
+        </div>
+        <button type="button" className="ar-card-act" onClick={inPlan ? onRemove : onAdd} aria-label={`${inPlan ? b.remove : b.add}: ${copy.title}`} title={inPlan ? b.remove : b.add}>
+          <span aria-hidden="true">{inPlan ? "−" : "+"}</span>
+        </button>
+        <button type="button" className="ar-card-more" aria-expanded={shown} aria-controls={detailId} aria-label={fmt(b.detailsAria, { title: copy.title })} title={b.details} onClick={() => setOpen((v) => !v)}>
+          <Chevron />
+        </button>
+      </div>
+      <div id={detailId} className="ar-card-detail" hidden={!shown}>
+        <p className="text-xs leading-relaxed text-ink-muted">{copy.body}</p>
+        <div className="mt-2 flex flex-wrap items-center gap-1.5">
           <span className={`badge ${check.status === "fail" ? "badge-danger" : "badge-warning"}`}>{dict.status[check.status]}</span>
-          <span className="badge badge-accent">{fmt(b.points, { n: gain % 1 === 0 ? gain : gain.toFixed(1) })}</span>
           <span className="badge badge-neutral">
             {b.effortLabel}: {b.effort[CHECK_EFFORT[check.id]]}
           </span>
-        </div>
-        <p className="mt-1 text-xs leading-relaxed text-ink-muted">{copy.body}</p>
-        <div className="mt-2 flex flex-wrap gap-1.5">
           {inPlan ? (
             <>
               <button type="button" className="pill h-7 px-2.5" onClick={() => onMove(-1)} disabled={index === 0}>
@@ -82,15 +115,8 @@ function CardBody({ check, dict, inPlan, index, total, done, canMark, onAdd, onR
               <button type="button" className="pill h-7 px-2.5" onClick={() => onMove(1)} disabled={index === total - 1}>
                 {b.down}
               </button>
-              <button type="button" className="pill h-7 px-2.5" onClick={onRemove}>
-                {b.remove}
-              </button>
             </>
-          ) : (
-            <button type="button" className="pill h-7 px-2.5" onClick={onAdd}>
-              {b.add}
-            </button>
-          )}
+          ) : null}
           {canMark ? (
             <button type="button" className="pill h-7 px-2.5" aria-pressed={done} onClick={onToggleDone}>
               {done ? b.done : b.markDone}
@@ -98,7 +124,7 @@ function CardBody({ check, dict, inPlan, index, total, done, canMark, onAdd, onR
           ) : null}
         </div>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -108,9 +134,11 @@ function SortableCard(props: CardProps) {
   return (
     <li
       ref={setNodeRef}
-      className="ar-card"
+      id={`ar-check-${check.id}`}
+      className="ar-card scroll-mt-24"
       data-status={check.status}
       data-done={done}
+      data-flash={props.flash ? "true" : undefined}
       data-dragging={isDragging}
       data-settled={transform ? "true" : undefined}
       style={{ transform: CSS.Translate.toString(transform), transition }}
@@ -122,6 +150,7 @@ function SortableCard(props: CardProps) {
     >
       <CardBody
         {...props}
+        forceOpen={props.flash}
         handle={
           <button type="button" ref={setActivatorNodeRef} className="ar-handle" aria-label={fmt(dict.board.handle, { title: dict.checks[check.id].title })} {...attributes} {...listeners}>
             <GripIcon />
@@ -157,9 +186,12 @@ type Props = {
   canMark: boolean;
   onPlanChange: (plan: CheckId[]) => void;
   onToggleDone: (id: CheckId, done: boolean) => void;
+  /** A check chosen on the score ring: its card is scrolled to, opened and marked. `n` changes on every choice. */
+  focus?: { id: CheckId; n: number } | null;
+  reduced?: boolean;
 };
 
-export default function FindingsBoard({ dict, audit, state, canMark, onPlanChange, onToggleDone }: Props) {
+export default function FindingsBoard({ dict, audit, state, canMark, onPlanChange, onToggleDone, focus = null, reduced = false }: Props) {
   const b = dict.board;
   const dndId = useId();
   const open = useMemo(() => openChecks(audit), [audit]);
@@ -167,6 +199,19 @@ export default function FindingsBoard({ dict, audit, state, canMark, onPlanChang
   // While a card is in the air the plan is previewed locally; it is committed on drop.
   const [draft, setDraft] = useState<CheckId[] | null>(null);
   const [active, setActive] = useState<CheckId | null>(null);
+  const [flash, setFlash] = useState<CheckId | null>(null);
+
+  useEffect(() => {
+    if (!focus) return;
+    const el = document.getElementById(`ar-check-${focus.id}`);
+    if (!el) return;
+    el.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reacting to a choice made on the score ring
+    setFlash(focus.id);
+    el.querySelector<HTMLElement>(".ar-card-more")?.focus({ preventScroll: true });
+    const timer = window.setTimeout(() => setFlash(null), 2400);
+    return () => window.clearTimeout(timer);
+  }, [focus, reduced]);
 
   const plan = (draft ?? state.plan).filter((id) => byId.has(id));
   const findings = unplanned(audit, plan);
@@ -255,13 +300,14 @@ export default function FindingsBoard({ dict, audit, state, canMark, onPlanChang
     onRemove: () => commit(plan.filter((x) => x !== check.id)),
     onMove: (dir) => commit(arrayMove(plan, index, Math.min(plan.length - 1, Math.max(0, index + dir)))),
     onToggleDone: () => onToggleDone(check.id, !(state.progress[check.id]?.done === true)),
+    flash: flash === check.id,
   });
 
   const activeCheck = active ? byId.get(active) : undefined;
 
   return (
-    <section className="surface ar-reveal p-4 sm:p-6" style={{ ["--i" as string]: 2 }} aria-labelledby={`${dndId}-title`}>
-      <h2 id={`${dndId}-title`} className="font-title text-xl font-semibold">
+    <section id="ar-findings" className="surface ar-reveal scroll-mt-20 p-4 sm:p-6" style={{ ["--i" as string]: 2 }} aria-labelledby={`${dndId}-title`}>
+      <h2 id={`${dndId}-title`} className="font-title text-xl font-semibold sm:text-2xl">
         {b.title}
       </h2>
 
@@ -284,7 +330,7 @@ export default function FindingsBoard({ dict, audit, state, canMark, onPlanChang
             }}
             accessibility={{ announcements, screenReaderInstructions: { draggable: b.keyboardHint } }}
           >
-            <div className="ar-board mt-4">
+            <div className="ar-board mt-4" data-carrying={active ? "true" : undefined}>
               <Lane
                 id={FINDINGS}
                 title={b.findings}
@@ -313,7 +359,14 @@ export default function FindingsBoard({ dict, audit, state, canMark, onPlanChang
                     {plan.map((id, i) => (
                       <SortableCard key={id} {...cardProps(byId.get(id)!, true, i)} />
                     ))}
-                    {plan.length === 0 ? <li className="grid min-h-20 place-items-center rounded-xl border border-dashed border-line-strong px-3 text-center text-xs text-ink-faint">{b.planEmpty}</li> : null}
+                    {plan.length === 0 ? (
+                      <li className="ar-slot">
+                        <span className="ar-plan-num" aria-hidden="true">
+                          1
+                        </span>
+                        <span className="min-w-0">{b.planEmpty}</span>
+                      </li>
+                    ) : null}
                   </ol>
                 </SortableContext>
               </Lane>

@@ -100,20 +100,21 @@ export default function DropCanvas({ dict, disabled, initialUrl = "", error, onS
           ))}
         </div>
 
-        <div className="mx-auto flex max-w-xl flex-col items-center text-center">
-          <span className="ar-drop-icon" aria-hidden="true">
+        <div className="ar-enter mx-auto flex max-w-xl flex-col items-center text-center">
+          <span className="ar-drop-icon" aria-hidden="true" style={{ ["--i" as string]: 0 }}>
             <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 3v11m0 0-4-4m4 4 4-4" />
               <path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3" />
             </svg>
           </span>
-          <p className="mt-4 font-title text-xl font-semibold" aria-live="polite">
+          <p className="mt-4 font-title text-xl font-semibold" aria-live="polite" style={{ ["--i" as string]: 1 }}>
             {over ? t.dropActive : t.dropTitle}
           </p>
-          <p className="mt-1 text-sm text-ink-muted">{t.dropHint}</p>
+          <p className="mt-1 text-sm text-ink-muted" style={{ ["--i" as string]: 2 }}>{t.dropHint}</p>
 
           <form
             className="mt-6 flex w-full flex-col gap-2 sm:flex-row"
+            style={{ ["--i" as string]: 3 }}
             onSubmit={(e) => {
               e.preventDefault();
               submit(value);

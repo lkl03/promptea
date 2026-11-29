@@ -773,6 +773,14 @@
       "chipAria": "Scan {site}. Drag it onto the canvas or press Enter.",
       "note": "Free. No account. The scan makes 12 requests to the site and runs no AI."
     },
+    "rail": {
+      "aria": "Steps of the audit",
+      "scan": "Scan",
+      "score": "Score",
+      "readers": "Readers",
+      "findings": "Findings",
+      "agent": "Agent"
+    },
     "errors": {
       "invalid_url": "That does not look like a web address.",
       "blocked": "That address cannot be scanned: only public sites on the standard web ports.",
@@ -840,7 +848,15 @@
       "newScan": "Another site",
       "share": "Copy link",
       "linkCopied": "Link copied",
-      "shareHint": "Anyone with the link can see this audit for 14 days."
+      "shareHint": "Anyone with the link can see this audit for 14 days.",
+      "ringAria": "The 21 checks. Use the arrow keys to move through them.",
+      "ringHint": "Each segment is a check. Its size is the points it is worth.",
+      "segment": "{title}: {status}, {points} of {max} points",
+      "count": {
+        "pass": "{n} pass",
+        "warn": "{n} partial",
+        "fail": "{n} missing"
+      }
     },
     "categories": {
       "content": "Content",
@@ -972,7 +988,15 @@
       "noTypes": "none",
       "words": "{n} words",
       "untrusted": "Text taken from the audited page, shown as is.",
-      "resize": "Resize the two views"
+      "resize": "Resize the two views",
+      "lensHint": "Drag the lens",
+      "presetsAria": "How much of each reader shows",
+      "presetHuman": "Person",
+      "presetBoth": "Half",
+      "presetAgent": "Agent",
+      "savings": "{pct}% fewer tokens with markdown",
+      "savingsText": "{pct}% fewer tokens reading only the text",
+      "cheapest": "cheapest"
     },
     "board": {
       "title": "Findings and fix plan",
@@ -1010,7 +1034,9 @@
         "removed": "{title} removed from the plan.",
         "dropped": "{title} dropped.",
         "cancelled": "Move cancelled."
-      }
+      },
+      "details": "Details",
+      "detailsAria": "Details of {title}"
     },
     "connect": {
       "title": "Let your agent fix it",
@@ -1035,7 +1061,8 @@
       "fallbackBody": "The same fixes, in your plan's order, as one markdown prompt to paste into any AI.",
       "copyPrompt": "Copy the fix prompt",
       "services": "Rather have someone do it? eterlab, the studio behind Promptea, implements it for you.",
-      "servicesCta": "Talk to eterlab"
+      "servicesCta": "Talk to eterlab",
+      "terminalTitle": "your project"
     },
     "howTitle": "How it works",
     "how": [

@@ -773,6 +773,14 @@
       "chipAria": "Escanear {site}. Arraste para a área ou pressione Enter.",
       "note": "Grátis. Sem conta. O escaneamento faz 12 requisições ao site e não usa IA."
     },
+    "rail": {
+      "aria": "Etapas da auditoria",
+      "scan": "Varredura",
+      "score": "Pontuação",
+      "readers": "Leitores",
+      "findings": "Achados",
+      "agent": "Agente"
+    },
     "errors": {
       "invalid_url": "Isso não parece um endereço web.",
       "blocked": "Esse endereço não pode ser escaneado: apenas sites públicos nas portas padrão.",
@@ -840,7 +848,15 @@
       "newScan": "Outro site",
       "share": "Copiar link",
       "linkCopied": "Link copiado",
-      "shareHint": "Qualquer pessoa com o link pode ver esta auditoria por 14 dias."
+      "shareHint": "Qualquer pessoa com o link pode ver esta auditoria por 14 dias.",
+      "ringAria": "As 21 verificações. Use as setas para percorrê-las.",
+      "ringHint": "Cada segmento é uma verificação. O tamanho são os pontos que ela vale.",
+      "segment": "{title}: {status}, {points} de {max} pontos",
+      "count": {
+        "pass": "{n} passam",
+        "warn": "{n} parciais",
+        "fail": "{n} faltam"
+      }
     },
     "categories": {
       "content": "Conteúdo",
@@ -972,7 +988,15 @@
       "noTypes": "nenhum",
       "words": "{n} palavras",
       "untrusted": "Texto tirado da página auditada, mostrado como está.",
-      "resize": "Redimensionar as duas visões"
+      "resize": "Redimensionar as duas visões",
+      "lensHint": "Arraste a lente",
+      "presetsAria": "Quanto aparece de cada leitor",
+      "presetHuman": "Pessoa",
+      "presetBoth": "Metade",
+      "presetAgent": "Agente",
+      "savings": "{pct}% menos tokens com markdown",
+      "savingsText": "{pct}% menos tokens lendo só o texto",
+      "cheapest": "o mais barato"
     },
     "board": {
       "title": "Achados e plano de correções",
@@ -1010,7 +1034,9 @@
         "removed": "{title} retirado do plano.",
         "dropped": "Você soltou {title}.",
         "cancelled": "Movimento cancelado."
-      }
+      },
+      "details": "Detalhe",
+      "detailsAria": "Detalhe de {title}"
     },
     "connect": {
       "title": "Deixe o seu agente corrigir",
@@ -1035,7 +1061,8 @@
       "fallbackBody": "As mesmas correções, na ordem do seu plano, como um único prompt em markdown para colar em qualquer IA.",
       "copyPrompt": "Copiar o prompt de correções",
       "services": "Prefere que alguém faça? A eterlab, o estúdio por trás do Promptea, implementa para você.",
-      "servicesCta": "Falar com a eterlab"
+      "servicesCta": "Falar com a eterlab",
+      "terminalTitle": "seu projeto"
     },
     "howTitle": "Como funciona",
     "how": [
