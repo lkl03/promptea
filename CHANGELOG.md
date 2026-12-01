@@ -4,11 +4,11 @@ All notable changes to Promptea are documented here.
 
 ---
 
-## v1.9.1 hotfix — 2026-12-01: AI Daily stops reading Firestore on every request
+## Hotfix on v1.9.1 — 2026-12-01: AI Daily stops reading Firestore on every request
 
 **Why:** Google Cloud billed USD 6.13 for November 2026, the first charge ever (89% Firestore egress, 11% reads). Firestore Query Insights over 30 days: `blog_posts … LIMIT 400`, the AI Daily index, was 2.02 M of 2.68 M reads (75%). `/[lang]/blog` and `/[lang]/blog/tech` read `searchParams`, so they render on every request (`private, no-store`). Each render downloaded every published story in full (~158 × ~22 KB, about 3.4 MB from São Paulo), and crawlers (Tencent, Meta, datacenters) walked the filter and page URLs. Without the fix December was on course for USD 14–20.
 
-- **Cached, field-masked listing rows** (`lib/blog/cached.ts`, `listPublishedCards` in `lib/blog/server.ts`). The index and the home read rows from the Next data cache (15 min, tag `blog-listings`), shared by every function instance. A row reads only what a card shows: one language's text, every locale's slug and the story fields. No sources, no digest items, no other language's body. The publish route expires the tag on a new story, so it is listed right away.
+- **Cached, field-masked listing rows** (`lib/blog/cached.ts`, `listPublishedCards` in `lib/blog/server.ts`). The index and the home read rows from the Next data cache (1 h, tag `blog-listings`), shared by every function instance. A row reads only what a card shows: one language's text, every locale's slug and the story fields. No sources, no digest items, no other language's body. The publish route expires the tag on a new story, so it is listed right away.
 - **Home:** the news strip and latest stories come from the same cached rows. A home regeneration no longer queries Firestore.
 - **ISR for stories, weekly editions and OG images:** `generateStaticParams` returning `[]` on `/[lang]/blog/[slug]`, its `opengraph-image` and `/[lang]/blog/weekly/[date]`. They rendered on every request (`private, no-store`). React `cache()` now makes metadata and the page share one read.
 - **Routine health check** reads two fields (`edition`, `publishedAt`) instead of 150 full stories.
