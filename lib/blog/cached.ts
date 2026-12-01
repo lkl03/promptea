@@ -23,7 +23,7 @@ import { listPublishedCards, type BlogListItem } from "@/lib/blog/server";
 import type { ArticleLang } from "@/lib/domain";
 
 export const BLOG_LISTING_TAG = "blog-listings";
-export const BLOG_LIST_REVALIDATE_SECONDS = 15 * 60;
+export const BLOG_LIST_REVALIDATE_SECONDS = 60 * 60;
 
 const cachedCards = unstable_cache(
   // Throws on a Firestore failure, so a failure is never cached.
