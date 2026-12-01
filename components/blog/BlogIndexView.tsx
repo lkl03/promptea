@@ -36,7 +36,6 @@ import JsonLd from "@/components/seo/JsonLd";
 import { getDictionary } from "@/app/[lang]/dictionaries";
 import { blogIndexJsonLd, blogSectionFeedPath, blogSectionIndexPath } from "@/lib/blog/jsonld";
 import {
-  FILTER_WINDOW,
   applyFilters,
   cardsOfSection,
   collectCategories,
@@ -48,8 +47,8 @@ import {
   parseFilters,
 } from "@/lib/blog/filters";
 import type { BlogFilterState } from "@/lib/blog/filters";
-import { listAllPublishedArticles } from "@/lib/blog/server";
-import type { ArticleCard, PublicArticle } from "@/lib/blog/types";
+import { loadPublishedCards } from "@/lib/blog/cached";
+import type { ArticleCard } from "@/lib/blog/types";
 import { CONTENT_LANGS, blogLangFor, contentIsFallback, contentLangFor, type ArticleLang, type BlogSection, type Lang } from "@/lib/domain";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { getSiteUrl } from "@/lib/seo/site";
@@ -113,20 +112,21 @@ function hasZhIndex(cards: ArticleCard[]): boolean {
 
 async function loadCards(lang: ArticleLang, section: BlogSection): Promise<ArticleCard[]> {
   try {
-    const articles = await listAllPublishedArticles(lang, FILTER_WINDOW);
-    return cardsOfSection(articles, section).map(toCard);
+    // v1.9.1 hotfix: cached, field-masked rows (lib/blog/cached.ts) — this
+    // route renders on every request, so it must not read Firestore itself.
+    const rows = await loadPublishedCards(lang);
+    return cardsOfSection(rows, section).map(toCard);
   } catch {
     return [];
   }
 }
 
 /**
- * Project the full article down to the feed card. `ArticleCard` is a structural
- * subset of `PublicArticle`, so passing the article straight through would
- * compile — but it would also ship the body and the sources into every list
- * render. The projection is explicit for that reason.
+ * Project a list row down to exactly the feed card, so nothing beyond the
+ * card's fields (status, or anything a row gains later) is serialized into
+ * every list render. The projection is explicit for that reason.
  */
-function toCard(article: PublicArticle): ArticleCard {
+function toCard(article: ArticleCard): ArticleCard {
   return {
     canonicalSlug: article.canonicalSlug,
     slug: article.slug,
@@ -143,7 +143,7 @@ function toCard(article: PublicArticle): ArticleCard {
     models: article.models,
     readingMinutes: article.readingMinutes,
     image: article.image,
-    hasZh: Boolean(article.alternateSlugs.zh),
+    hasZh: Boolean(article.hasZh),
   };
 }
 

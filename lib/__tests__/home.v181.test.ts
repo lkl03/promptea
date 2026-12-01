@@ -169,7 +169,9 @@ describe("news marquee on the home page", () => {
     expect(home).toMatch(/<NewsMarquee /);
     expect(home.indexOf("<NewsMarquee ")).toBeLessThan(home.indexOf("<h1"));
     expect(file).toMatch(/selectMarqueeItems\(articles, new Date\(\)\)/);
-    expect(file.match(/listAllPublishedArticles\(/g)).toHaveLength(1);
+    // v1.9.1 hotfix: from the cached rows shared with the AI Daily index.
+    expect(file.match(/loadPublishedCards\(/g)).toHaveLength(1);
+    expect(file).not.toMatch(/listAllPublishedArticles\(/);
   });
 
   test("it renders nothing when no story qualifies (no empty strip)", () => {

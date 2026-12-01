@@ -3,14 +3,18 @@
 // v1.4.0 — one AI Daily article.
 // v1.4.1 — edition chip, coverage window, and an up-front backdating notice.
 //
-// No generateStaticParams: the content is produced daily by a routine, so the
-// route is resolved at request time and cached by `revalidate`. Firestore is
+// The content is produced daily by a routine, so no story is prerendered at
+// build time: each is rendered on its first request and then cached by
+// `revalidate` (ISR). v1.9.1 hotfix: that needs a generateStaticParams, even an
+// empty one — without it the route rendered on EVERY request (`private,
+// no-store`), two Firestore reads per view (metadata + page). Firestore is
 // treated as optional — an outage or a missing service account yields a 404,
 // never a 500, and never a half-rendered article.
 //
 // Nothing on this page renders HTML from stored content. The body goes through
 // <ArticleBody>, which maps typed blocks to real elements.
 
+import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import NewsletterDock from "@/components/newsletter/NewsletterDock";
@@ -34,14 +38,22 @@ import ContentLangNotice from "@/components/blog/ContentLangNotice";
 
 export const revalidate = 300;
 
-/** Firestore is never allowed to break the route: a failure reads as "no article". */
-async function loadArticle(lang: ArticleLang, slug: string): Promise<PublicArticle | null> {
+/** No story at build time; every one is rendered on demand and then cached (see the header). */
+export function generateStaticParams(): Array<{ slug: string }> {
+  return [];
+}
+
+/**
+ * Firestore is never allowed to break the route: a failure reads as "no article".
+ * Wrapped in React's cache() so generateMetadata and the page share one read.
+ */
+const loadArticle = cache(async (lang: ArticleLang, slug: string): Promise<PublicArticle | null> => {
   try {
     return await getArticleBySlug(lang, slug);
   } catch {
     return null;
   }
-}
+});
 
 /** ISO instant → the calendar day it was in the editorial timezone. */
 function toDisplayDate(iso: string | null, fallback: string): string {

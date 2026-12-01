@@ -10,8 +10,9 @@ import { makeArticle } from "./seo.fixtures";
 vi.mock("server-only", () => ({}));
 
 const list = vi.fn();
-vi.mock("@/lib/blog/server", () => ({
-  listAllPublishedArticles: (...a: unknown[]) => list(...a),
+// v1.9.1 hotfix: the index reads cached rows (lib/blog/cached.ts).
+vi.mock("@/lib/blog/cached", () => ({
+  loadPublishedCards: (...a: unknown[]) => list(...a),
 }));
 
 import { blogIndexMetadata } from "@/components/blog/BlogIndexView";

@@ -97,8 +97,18 @@ export function isCrawlerAllowed(c: AiCrawler): boolean {
   return KIND_SWITCH[c.kind] && c.allow;
 }
 
-/** Paths nobody (human crawler or AI) should fetch. */
-export const DISALLOWED_PATHS = ["/_next/"] as const;
+/**
+ * Paths nobody (human crawler or AI) should fetch.
+ *
+ * v1.9.1 hotfix: the AI Daily filter permutations (`?q=`, `?company=`,
+ * `?edition=`, `?category=`, `?from=`, `?to=`, `?sort=`) on /[lang]/blog and
+ * /[lang]/blog/tech. They are `noindex, follow` search results, not content, and
+ * crawlers walked them without end. Every story stays reachable through the
+ * sitemap, the feeds and the unfiltered `?page=N` archive, which stays allowed.
+ */
+export const BLOG_FILTER_PARAMS = ["q", "company", "edition", "category", "from", "to", "sort"] as const;
+
+export const DISALLOWED_PATHS = ["/_next/", ...BLOG_FILTER_PARAMS.map((p) => `/*/blog*?*${p}=`)] as const;
 
 /**
  * v1.9.0 — Content Signals (contentsignals.org), declared in robots.txt next to

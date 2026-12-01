@@ -25,6 +25,7 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { checkFreshness } from "@/lib/blog/dates";
 import { MAX_PUBLISH_BODY_BYTES, PublishPayloadSchema } from "@/lib/blog/types";
 import { publishPost, recordRun } from "@/lib/blog/server";
+import { revalidateBlogListings } from "@/lib/blog/cached";
 import { APP_VERSION } from "@/lib/version";
 import { indexNowKey, submitIndexNow } from "@/lib/seo/indexnow";
 import { sectionOfEdition } from "@/lib/domain";
@@ -202,6 +203,10 @@ export async function POST(req: NextRequest) {
     sourceCount: payload.sources.length,
     articleId: result.id,
   }).catch(() => {});
+
+  // v1.9.1 hotfix: the indexes and the home read cached rows (lib/blog/cached.ts);
+  // drop them so the new story is listed on the next request.
+  if (result.outcome === "published") revalidateBlogListings();
 
   // v1.8.6: tell IndexNow (Bing & co.) about the new story once the response is
   // sent. Only for a new publish, only when INDEXNOW_KEY is set; a failed ping is

@@ -47,8 +47,30 @@ function querySnapFor(predicate: (d: DocData) => boolean) {
   return { docs, empty: docs.length === 0 };
 }
 
+/** Field paths the last select() asked for, so a test can inspect the mask. */
+let lastSelect: string[] | null = null;
+
+/** What Firestore returns for a field mask: only the listed (dotted) paths. */
+function project(d: DocData, paths: string[] | null): DocData {
+  if (!paths) return d;
+  const out: DocData = {};
+  for (const path of paths) {
+    const keys = path.split(".");
+    let src: unknown = d;
+    for (const k of keys) src = (src as DocData | undefined)?.[k];
+    if (src === undefined) continue;
+    let dst = out;
+    keys.slice(0, -1).forEach((k) => {
+      dst[k] = (dst[k] as DocData | undefined) ?? {};
+      dst = dst[k] as DocData;
+    });
+    dst[keys[keys.length - 1]] = src;
+  }
+  return out;
+}
+
 /** Minimal chainable query supporting the operators lib/blog/server.ts uses. */
-function makeQuery(filters: Array<(d: DocData) => boolean> = [], limitN = Infinity) {
+function makeQuery(filters: Array<(d: DocData) => boolean> = [], limitN = Infinity, mask: string[] | null = null) {
   const q = {
     where(field: string, op: string, value: unknown) {
       const f = (d: DocData) => {
@@ -59,7 +81,7 @@ function makeQuery(filters: Array<(d: DocData) => boolean> = [], limitN = Infini
           return Array.isArray(actual) && (value as unknown[]).some((v) => actual.includes(v));
         return actual === value;
       };
-      return makeQuery([...filters, f], limitN);
+      return makeQuery([...filters, f], limitN, mask);
     },
     orderBy() {
       return q;
@@ -68,11 +90,16 @@ function makeQuery(filters: Array<(d: DocData) => boolean> = [], limitN = Infini
       return q;
     },
     limit(n: number) {
-      return makeQuery(filters, n);
+      return makeQuery(filters, n, mask);
+    },
+    select(...paths: string[]) {
+      lastSelect = paths;
+      return makeQuery(filters, limitN, paths);
     },
     async get() {
       const snap = querySnapFor((d) => filters.every((f) => f(d)));
-      return { ...snap, docs: snap.docs.slice(0, limitN) };
+      const docs = snap.docs.slice(0, limitN).map((doc) => ({ ...doc, data: () => project(doc.data() as DocData, mask) }));
+      return { ...snap, docs };
     },
   };
   return q;
@@ -119,6 +146,7 @@ vi.mock("@/lib/firebase/admin", () => ({
 import {
   getArticleBySlug,
   listPublishedArticles,
+  listPublishedCards,
   publishPost,
   toPublicArticle,
 } from "@/lib/blog/server";
@@ -455,5 +483,53 @@ describe("lib/blog/server — Chinese text (v1.8.8)", () => {
     const doc = writes.at(-1)?.data as { slugIndex: string[]; locales: Record<string, unknown> };
     expect(doc.slugIndex).toEqual(["a-story", "una-historia"]);
     expect(Object.keys(doc.locales).sort()).toEqual(["en", "es"]);
+  });
+});
+
+describe("lib/blog/server — field-masked listing rows (v1.9.1 hotfix)", () => {
+  beforeEach(() => {
+    store = new Map();
+    writes = [];
+    available = true;
+    lastSelect = null;
+  });
+
+  function seed() {
+    store.set("a", storedPost({ status: "published", canonicalSlug: "p", slugIndex: ["p"], publishedAt: null, locales: { en: content("p-en"), es: content("p-es"), zh: zhContent("p-zh") } }));
+    store.set("b", storedPost({ status: "draft", canonicalSlug: "d", slugIndex: ["d"] }));
+    store.set("c", storedPost({ status: "corrected", canonicalSlug: "c", slugIndex: ["c"], locales: { en: content("c-en"), es: content("c-es") } }));
+  }
+
+  test("rows are the same cards the full read builds, plus their status", async () => {
+    seed();
+    for (const lang of ["en", "es", "zh"] as const) {
+      const { cards } = await listPublishedArticles({ lang, limit: 10 });
+      const rows = await listPublishedCards(lang, 10);
+      expect(rows.map(({ status: _s, ...card }) => (void _s, card))).toEqual(cards);
+      expect(rows.map((r) => r.status).sort()).toEqual(["corrected", "published"]);
+    }
+  });
+
+  test("the mask never asks for sources, digest items or another language's body", async () => {
+    seed();
+    await listPublishedCards("es", 10);
+    expect(lastSelect).not.toBeNull();
+    const mask = lastSelect ?? [];
+    expect(mask).toContain("locales.es.body");
+    expect(mask).not.toContain("locales.en.body");
+    expect(mask).not.toContain("locales.zh.body");
+    expect(mask.some((f) => f.startsWith("sources") || f.startsWith("digestItems") || f === "locales")).toBe(false);
+  });
+
+  test("under /zh the mask carries the English text for the fallback", async () => {
+    seed();
+    const rows = await listPublishedCards("zh", 10);
+    expect(lastSelect).toContain("locales.en.body");
+    expect(Object.fromEntries(rows.map((r) => [r.canonicalSlug, r.lang]))).toEqual({ p: "zh", c: "en" });
+  });
+
+  test("a Firestore failure throws (the data cache must not keep it)", async () => {
+    available = false;
+    await expect(listPublishedCards("en", 10)).rejects.toThrow();
   });
 });
