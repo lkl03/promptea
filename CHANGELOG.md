@@ -4,7 +4,7 @@ All notable changes to Promptea are documented here.
 
 ---
 
-## v1.9.1 hotfix — 2026-12-01: AI Daily stops reading Firestore on every request
+## Hotfix on v1.9.1 — 2026-12-01: AI Daily stops reading Firestore on every request
 
 **Why:** Google Cloud billed USD 6.13 for November 2026, the first charge ever (89% Firestore egress, 11% reads). Firestore Query Insights over 30 days: `blog_posts … LIMIT 400`, the AI Daily index, was 2.02 M of 2.68 M reads (75%). `/[lang]/blog` and `/[lang]/blog/tech` read `searchParams`, so they render on every request (`private, no-store`). Each render downloaded every published story in full (~158 × ~22 KB, about 3.4 MB from São Paulo), and crawlers (Tencent, Meta, datacenters) walked the filter and page URLs. Without the fix December was on course for USD 14–20.
 
