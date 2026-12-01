@@ -14,6 +14,11 @@ vi.mock("@/lib/blog/server", () => ({
   recordRun: (...args: unknown[]) => recordRunMock(...args),
 }));
 
+const revalidateListingsMock = vi.fn();
+vi.mock("@/lib/blog/cached", () => ({
+  revalidateBlogListings: () => revalidateListingsMock(),
+}));
+
 import { POST } from "@/app/api/internal/blog/publish/route";
 import { dailyIdempotencyKey, editorialDate } from "@/lib/blog/dates";
 
@@ -342,9 +347,24 @@ describe("API /api/internal/blog/publish", () => {
       id: "ai-daily_2026-08-08",
       canonicalSlug: "openai-reasoning-model-launch",
     });
+    revalidateListingsMock.mockClear();
     const res = await POST(signedRequest(makePayload()));
     expect(res.status).toBe(200);
     expect(((await res.json()) as { outcome: string }).outcome).toBe("already_published");
+    // Nothing new to list: the cached listings are left alone.
+    expect(revalidateListingsMock).not.toHaveBeenCalled();
+  });
+
+  test("v1.9.1 hotfix: a new publish drops the cached listings (indexes, home)", async () => {
+    publishPostMock.mockResolvedValue({
+      outcome: "published",
+      id: "ai-daily_2026-08-08",
+      canonicalSlug: "openai-reasoning-model-launch",
+    });
+    revalidateListingsMock.mockClear();
+    const res = await POST(signedRequest(makePayload()));
+    expect(res.status).toBe(201);
+    expect(revalidateListingsMock).toHaveBeenCalledTimes(1);
   });
 
   test("slug collision → 409 slug_conflict", async () => {

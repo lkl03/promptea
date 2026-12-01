@@ -30,6 +30,15 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "Promptea · AI Daily";
 
+/**
+ * v1.9.1 hotfix — like the article page: no image at build time, each rendered on
+ * its first request and then cached by `revalidate`. Without it the image was
+ * drawn (and its story read from Firestore) on every crawler fetch.
+ */
+export function generateStaticParams(): Array<{ slug: string }> {
+  return [];
+}
+
 const BG = "#08080c";
 const INK = "#f5f5f7";
 const ACCENT = "#7c8cff";

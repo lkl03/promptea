@@ -16,6 +16,11 @@ vi.mock("@/lib/blog/server", () => ({
   recordRun: (...args: unknown[]) => recordRunMock(...args),
 }));
 
+const revalidateListingsMock = vi.fn();
+vi.mock("@/lib/blog/cached", () => ({
+  revalidateBlogListings: () => revalidateListingsMock(),
+}));
+
 import { POST } from "@/app/api/internal/blog/publish/route";
 import {
   BLOG_CATEGORIES,

@@ -54,7 +54,7 @@ import AgentReadyFeature from "@/components/home/AgentReadyFeature";
 import XFeed from "@/components/home/XFeed";
 import SubscribeForm from "@/components/newsletter/SubscribeForm";
 import JsonLd from "@/components/seo/JsonLd";
-import { listAllPublishedArticles } from "@/lib/blog/server";
+import { loadPublishedCards } from "@/lib/blog/cached";
 import { selectMarqueeItems, type MarqueeItem } from "@/lib/blog/marquee";
 import { HOME_LATEST_COUNT, hasTechStory, selectHomeLatest } from "@/lib/blog/latest";
 import { getBenchmarks } from "@/lib/benchmarks/server";
@@ -87,7 +87,9 @@ async function loadNews(lang: Lang): Promise<{ marquee: MarqueeItem[]; latest: L
   try {
     // AI Daily is written in es/en; /pt shows the English headlines (and says so);
     // v1.8.8: /zh shows each story in Chinese when it has a Chinese version.
-    const articles = await listAllPublishedArticles(blogLangFor(lang), NEWS_WINDOW);
+    // v1.9.1 hotfix: the same cached rows as the AI Daily index (lib/blog/cached.ts),
+    // so a regeneration of the home reads nothing from Firestore.
+    const articles = (await loadPublishedCards(blogLangFor(lang))).slice(0, NEWS_WINDOW);
     const latest = selectHomeLatest(articles, LATEST_COUNT).map((a) => ({
       slug: a.slug,
       lang: a.lang,

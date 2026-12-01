@@ -5,6 +5,7 @@
 // Drafts and unknown weeks 404; an outage renders the honest "unavailable"
 // state instead of a 404 so a temporary failure is never cached as "gone".
 
+import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -26,9 +27,19 @@ import { toLang, type Lang, contentLangFor } from "@/lib/domain";
 
 export const revalidate = 300;
 
+/**
+ * v1.9.1 hotfix — no edition at build time; each is rendered on its first request
+ * and cached by `revalidate`. Without a generateStaticParams the route rendered on
+ * every request (`private, no-store`).
+ */
+export function generateStaticParams(): Array<{ date: string }> {
+  return [];
+}
+
 type Params = Promise<{ lang: string; date: string }>;
 
-async function load(date: string): Promise<NewsletterEdition | null | "unavailable"> {
+/** cache(): generateMetadata and the page share one read. */
+const load = cache(async (date: string): Promise<NewsletterEdition | null | "unavailable"> => {
   const id = editionIdForMonday(date);
   if (!id) return null;
   try {
@@ -36,7 +47,7 @@ async function load(date: string): Promise<NewsletterEdition | null | "unavailab
   } catch {
     return "unavailable";
   }
-}
+});
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { lang, date } = await params;

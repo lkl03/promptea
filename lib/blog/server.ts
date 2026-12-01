@@ -21,6 +21,7 @@ import type { Query } from "firebase-admin/firestore";
 import { getAdminFirestore } from "@/lib/firebase/admin";
 import { blogDevFixture, blogDevFixtureEnabled } from "@/lib/blog/dev-fixture";
 import {
+  ARTICLE_LANGS,
   BLOG_AUTHOR,
   PUBLIC_BLOG_STATUSES,
   isPubliclyVisible,
@@ -288,6 +289,80 @@ export async function listAllPublishedArticles(lang: ArticleLang, max = 500): Pr
 }
 
 /**
+ * v1.9.1 hotfix — one listing row: the card plus its public status (the home
+ * marquee checks it). Small and JSON-serializable, so it can live in the Next
+ * data cache (lib/blog/cached.ts).
+ */
+export type BlogListItem = ArticleCard & { status: PublicArticle["status"] };
+
+export function toListItem(article: PublicArticle): BlogListItem {
+  return { ...toCard(article), status: article.status };
+}
+
+/** Story-level fields a card needs; the locale text is added per language. */
+const CARD_FIELDS = [
+  "canonicalSlug",
+  "status",
+  "edition",
+  "eventDate",
+  "publishedAt",
+  "category",
+  "importance",
+  "tags",
+  "companies",
+  "models",
+  "image",
+] as const;
+
+/**
+ * The field mask for the cards of `lang`. A card shows one language (zh falls
+ * back to en), so only that language's text is read — the body only for the
+ * reading time — plus every locale's slug for hreflang and `hasZh`. The full
+ * document (three bodies, sources, digest items) is ~22 KB; Firestore bills the
+ * transfer of every byte it returns, and before this mask the AI Daily index
+ * downloaded every published story in full on every request.
+ */
+function cardFieldMask(lang: ArticleLang): string[] {
+  const text = (l: ArticleLang) => ["slug", "title", "deck", "body"].map((f) => `locales.${l}.${f}`);
+  return Array.from(
+    new Set([
+      ...CARD_FIELDS,
+      ...text(lang),
+      ...(lang === "zh" ? text("en") : []),
+      ...ARTICLE_LANGS.map((l) => `locales.${l}.slug`),
+    ])
+  );
+}
+
+/**
+ * v1.9.1 hotfix — the newest published stories of one language as list rows,
+ * reading only the fields a card renders. Same query and order as
+ * listAllPublishedArticles; throws on a Firestore failure (callers decide how
+ * to degrade, and the data cache must not keep a failure).
+ */
+export async function listPublishedCards(lang: ArticleLang, max = 400): Promise<BlogListItem[]> {
+  if (blogDevFixtureEnabled()) return blogDevFixture(lang).slice(0, max).map(toListItem);
+  const db = getAdminFirestore();
+
+  const snap = await db
+    .collection(COLLECTION)
+    .where("status", "in", publicStatuses)
+    .orderBy("publishedAt", "desc")
+    .limit(max)
+    .select(...cardFieldMask(lang))
+    .get();
+
+  const out: BlogListItem[] = [];
+  for (const doc of snap.docs) {
+    const post = normalizePost(doc.id, doc.data());
+    if (!post) continue;
+    const article = toPublicArticleFor(post, lang);
+    if (article) out.push(toListItem(article));
+  }
+  return out;
+}
+
+/**
  * v1.8.8 — the newest publishedAt per edition, for the routine health check
  * (lib/ops/routineHealth.ts). Reuses the (status, publishedAt desc) query that
  * the sitemap already needs, so it requires no new index; editions that do
@@ -300,6 +375,8 @@ export async function latestPublishedAtByEdition(scan = 150): Promise<Partial<Re
     .where("status", "in", publicStatuses)
     .orderBy("publishedAt", "desc")
     .limit(scan)
+    // v1.9.1 hotfix: two small fields instead of 150 full stories.
+    .select("edition", "publishedAt")
     .get();
 
   const out: Partial<Record<BlogEdition, string>> = {};
