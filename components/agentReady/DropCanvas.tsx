@@ -20,7 +20,8 @@ import { fmt, urlFromDataTransfer, urlFromFileText } from "./shared";
 // docs (a third party that implements nearly every check, ~95), Vercel and eterlab (high, with
 // a few gaps each), and Stripe (in the middle). Seeing someone else near 100 is what makes
 // Promptea's own 100 credible.
-export const EXAMPLES = ["promptea.me", "vercel.com", "eterlab.co", "developers.cloudflare.com", "stripe.com"] as const;
+// v1.9.3 hotfix — anthropic.com and openai.com join, for testing the score against the two AI labs' own home pages.
+export const EXAMPLES = ["promptea.me", "vercel.com", "eterlab.co", "developers.cloudflare.com", "stripe.com", "anthropic.com", "openai.com"] as const;
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const FILE_RE = /\.(xml|html?|txt|md|url|webloc)$/i;
 

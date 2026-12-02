@@ -45,6 +45,19 @@ const SITES = {
     "api.catalog": "fail", "api.openapi": "fail", "api.mcp": "fail", "api.webmcp": "fail", "api.skills": "fail",
     "bots.signals": "fail", "bots.ai-rules": "warn", "discovery.links": "fail", "content.semantics": "warn", "content.weight": "warn",
   },
+  // v1.9.3 hotfix — the two AI labs' home pages: no JSON-LD, no markdown, nothing for agents yet
+  // (checked by hand with curl on 2026-12-02; their docs sites score higher).
+  "anthropic.com": {
+    "markdown.negotiation": "fail", "markdown.twin": "fail", "markdown.alternate": "fail", "structured.jsonld": "fail", "structured.types": "fail",
+    "api.catalog": "fail", "api.openapi": "fail", "api.mcp": "fail", "api.webmcp": "fail", "api.skills": "fail",
+    "bots.ai-rules": "warn", "bots.signals": "fail", "discovery.links": "fail", "discovery.llms": "fail",
+  },
+  "openai.com": {
+    "content.semantics": "warn", "content.weight": "warn",
+    "markdown.negotiation": "fail", "markdown.twin": "fail", "markdown.alternate": "fail", "structured.jsonld": "fail", "structured.types": "fail",
+    "api.catalog": "fail", "api.openapi": "fail", "api.mcp": "fail", "api.webmcp": "fail", "api.skills": "fail",
+    "bots.ai-rules": "warn", "bots.signals": "fail", "discovery.links": "fail", "discovery.llms": "fail",
+  },
 } as const satisfies Record<string, Partial<Record<CheckId, CheckStatus>>>;
 
 const scores = (open: Partial<Record<CheckId, CheckStatus>>) => {
@@ -87,6 +100,8 @@ describe("tierScores", () => {
     expect(scores(SITES["developers.cloudflare.com"])).toEqual({ total: 95, core: 93, emerging: 96 });
     expect(scores(SITES["eterlab.co"])).toEqual({ total: 87, core: 100, emerging: 73 });
     expect(scores(SITES["stripe.com"])).toEqual({ total: 56, core: 91, emerging: 18 });
+    expect(scores(SITES["anthropic.com"])).toEqual({ total: 39, core: 71, emerging: 4 });
+    expect(scores(SITES["openai.com"])).toEqual({ total: 35, core: 63, emerging: 4 });
   });
 
   it("works from the checks alone, so audits saved before v1.9.3 get it too", () => {
@@ -107,12 +122,17 @@ describe("the report", () => {
     expect(REPORT_SYSTEM).toContain("`core` checks");
     expect(REPORT_SYSTEM).toContain("- content.text (12 points, core)");
     expect(REPORT_SYSTEM).toContain("- api.mcp (5 points, emerging)");
-    // In each language the model names the halves as the interface does.
+    // In each language the model names the halves as the interface does, in lower case mid-sentence
+    // (the first production summary wrote "Las Señales básicas").
+    expect(reportDynamicRules("es")).toContain(`"señales básicas" (core) and "señales nuevas" (emerging)`);
+    expect(reportDynamicRules("en")).toContain(`"core signals" (core) and "emerging signals" (emerging)`);
     for (const lang of LANGS) {
       const names = agentReadyCopy(lang).score.tiers.names;
-      expect(reportDynamicRules(lang), lang).toContain(`"${names.core}" (core)`);
-      expect(reportDynamicRules(lang), lang).toContain(`"${names.emerging}" (emerging)`);
+      expect(reportDynamicRules(lang), lang).toContain(`"${names.core.toLocaleLowerCase(lang)}" (core)`);
+      expect(reportDynamicRules(lang), lang).toContain(`"${names.emerging.toLocaleLowerCase(lang)}" (emerging)`);
     }
+    // Numbers exactly: it wrote 17 for 17.5 open points.
+    expect(REPORT_SYSTEM).toContain("never rounded");
   });
 
   it("the rule writer says where the gap is when the basics are solid", () => {
