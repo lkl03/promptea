@@ -3,6 +3,9 @@
 // v1.9.0 — a saved audit, for the page that shows it.
 //
 //   GET   → the session (audit, plan, progress). The id is the credential.
+//           v1.9.2: `?view=peek` answers only what changes while the page is open
+//           (plan, progress, updatedAt, the scan's date): a field-masked read of
+//           under 1 KB instead of the whole audit. The page follows a session with it.
 //   PATCH → { plan?: CheckId[], progress?: { id: CheckId, done: boolean } }
 //           same-origin only. The plan is reduced to check ids that are open in
 //           this audit; nothing else about a session can be changed from here.
@@ -36,6 +39,10 @@ export async function GET(req: Request, ctx: Ctx) {
   const gate = readLimiter.check(clientKey(req.headers));
   if (!gate.allowed) return json({ error: "rate_limited", retryAfter: gate.retryAfterSec }, 429, { "Retry-After": String(gate.retryAfterSec) });
   try {
+    if (new URL(req.url).searchParams.get("view") === "peek") {
+      const peek = await getAuditStore().peek(id);
+      return peek ? json(peek) : json({ error: "not_found" }, 404);
+    }
     const session = await getAuditStore().get(id);
     return session ? json(session) : json({ error: "not_found" }, 404);
   } catch (err) {

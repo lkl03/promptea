@@ -8,7 +8,9 @@ export default defineConfig({
     // v1.2.0: *.spec.ts files existed but were never picked up by the old
     // "**/*.test.ts" pattern — five suites silently skipped. Include both.
     include: ["**/*.test.ts", "**/*.spec.ts"],
-    exclude: ["node_modules", ".next", "dist", "build"],
+    // v1.9.2: agent worktrees under .claude/ carry their own copy of the repo (and its
+    // node_modules); collecting them ran every suite twice plus third-party tests.
+    exclude: ["**/node_modules/**", ".next", "dist", "build", ".claude/**"],
   },
   resolve: {
     alias: {

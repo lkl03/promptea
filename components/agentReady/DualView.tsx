@@ -21,9 +21,18 @@
 //
 // The agent's text comes from the audited page. It is rendered as plain text
 // (React escapes it; nothing is injected as HTML) and labelled as such.
+//
+// v1.9.2 — the person's view has three modes (lib/agentReady/preview.ts). A site
+// that allows framing is shown live, as before. One that does not (most of them:
+// Promptea, Vercel, Stripe) is no longer replaced by its schematic: its own HTML is
+// drawn (srcdoc) in a frame with every sandbox restriction, from the scan's
+// response or, for an audit opened later, from /api/agent-ready/preview/<session>
+// once the stage is in view. Only a page that is nearly empty without JavaScript,
+// or whose render cannot be had, falls back to the schematic.
 
 import { useEffect, useId, useRef, useState } from "react";
 
+import { auditViewMode } from "@/lib/agentReady/preview";
 import type { Audit } from "@/lib/agentReady/types";
 import type { AgentReadyDict } from "@/lib/uiDict";
 import { fmt, hostOf } from "./shared";
@@ -75,10 +84,11 @@ function LensIcon() {
   );
 }
 
-export default function DualView({ dict, audit }: { dict: AgentReadyDict; audit: Audit }) {
+export default function DualView({ dict, audit, preview = null, sessionId = null }: { dict: AgentReadyDict; audit: Audit; preview?: string | null; sessionId?: string | null }) {
   const t = dict.views;
   const a = audit.agentView;
   const h = audit.humanView;
+  const informative = Math.max(0, h.images - (h.decorativeImages ?? 0));
   // How much of the stage the person's view gets, in percent.
   const [lens, setLens] = useState(50);
   const [dragging, setDragging] = useState(false);
@@ -89,6 +99,14 @@ export default function DualView({ dict, audit }: { dict: AgentReadyDict; audit:
   const id = useId();
   const site = hostOf(audit.pageUrl);
   const clamp = (v: number) => Math.min(100, Math.max(0, v));
+  // What the person's side can draw: the live site, the page's own HTML, or its outline.
+  const wanted = auditViewMode(audit);
+  // A saved audit opened later has no render in hand: it is asked for once the stage is seen.
+  const [fetched, setFetched] = useState<{ key: string; html: string | null } | null>(null);
+  const renderKey = `${sessionId ?? ""}|${audit.scannedAt}`;
+  const remote = fetched?.key === renderKey ? fetched.html : undefined;
+  const srcDoc = preview ?? remote ?? null;
+  const mode = wanted === "render" && !srcDoc && (remote === null || !sessionId) ? "schematic" : wanted;
 
   // First sight: load the frame and bring the agent's view in.
   useEffect(() => {
@@ -111,6 +129,23 @@ export default function DualView({ dict, audit }: { dict: AgentReadyDict; audit:
     io.observe(el);
     return () => io.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!seen || wanted !== "render" || preview || !sessionId || fetched?.key === renderKey) return;
+    const ac = new AbortController();
+    (async () => {
+      let html: string | null = null;
+      try {
+        const res = await fetch(`/api/agent-ready/preview/${sessionId}`, { signal: ac.signal });
+        const body = res.ok ? ((await res.json()) as { html?: unknown }) : null;
+        html = typeof body?.html === "string" ? body.html : null;
+      } catch {
+        if (ac.signal.aborted) return;
+      }
+      setFetched({ key: renderKey, html });
+    })();
+    return () => ac.abort();
+  }, [seen, wanted, preview, sessionId, renderKey, fetched?.key]);
 
   // Keep the framed site at its desktop layout, scaled to the stage.
   useEffect(() => {
@@ -173,18 +208,19 @@ export default function DualView({ dict, audit }: { dict: AgentReadyDict; audit:
         }}
       >
         {/* Underneath: what a person sees. */}
-        <div className="ar-lens-human">
-          {h.frameable ? (
-            <>
-              <Wireframe audit={audit} dict={dict} />
-              {seen ? (
-                // No allow-same-origin: the framed site runs in an opaque origin and cannot navigate this page.
-                <iframe className="ar-frame" src={audit.pageUrl} title={fmt(t.livePreview, { site })} sandbox="allow-scripts" referrerPolicy="no-referrer" loading="lazy" tabIndex={-1} />
-              ) : null}
-            </>
-          ) : (
-            <Wireframe audit={audit} dict={dict} />
-          )}
+        <div className="ar-lens-human" data-mode={mode}>
+          {/* The outline stays underneath: it is what shows while a frame loads. */}
+          <Wireframe audit={audit} dict={dict} />
+          {seen && mode === "live" ? (
+            // No allow-same-origin: the framed site runs in an opaque origin and cannot navigate this page.
+            // Not loading="lazy": the frame is only mounted once the stage is in view, and a lazy
+            // frame under a clip and a transform may never be judged visible.
+            <iframe key={audit.pageUrl} className="ar-frame" src={audit.pageUrl} title={fmt(t.livePreview, { site })} sandbox="allow-scripts" referrerPolicy="no-referrer" tabIndex={-1} />
+          ) : null}
+          {seen && mode === "render" && srcDoc ? (
+            // sandbox="" = every restriction: no scripts, forms, popups or navigation, an opaque origin.
+            <iframe key={renderKey} className="ar-frame" srcDoc={srcDoc} title={fmt(t.renderTitle, { site })} sandbox="" referrerPolicy="no-referrer" tabIndex={-1} />
+          ) : null}
           <span className="ar-lens-tag ar-lens-tag-human">{t.human}</span>
         </div>
 
@@ -252,9 +288,10 @@ export default function DualView({ dict, audit }: { dict: AgentReadyDict; audit:
 
       <p className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-ink-faint">
         <span>
-          {!h.frameable ? `${t.blockedPreview} ` : ""}
+          {mode === "render" ? `${t.renderedPreview} ` : mode === "schematic" ? `${t.blockedPreview} ` : ""}
           {Math.round(h.textRatio * 100)}% {t.wire.textShare}
-          {h.images > 0 ? ` · ${h.imagesWithAlt}/${h.images} ${t.wire.images} ${t.wire.withAlt}` : ""}
+          {/* v1.9.2: like the score, count only the images that should carry a description. */}
+          {informative > 0 ? ` · ${h.imagesWithAlt}/${informative} ${t.wire.images} ${t.wire.withAlt}` : ""}
         </span>
         <span>
           {fmt(t.words, { n: nf.format(a.words) })} · {t.untrusted}

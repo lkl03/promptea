@@ -3,9 +3,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
 import { getAdminFirestore } from "@/lib/firebase/admin";
 import { isLang } from "@/lib/domain";
-import { BOT_SKIPPED, isBotUserAgent } from "@/lib/telemetry/bots";
+import { PUBLIC_WRITE_LIMITS, gatePublicWrite, publicWriteLimiter } from "@/lib/publicWrite";
 
 export const runtime = "nodejs";
+
+// v1.9.2: one ping per page view; a loop is capped per client (lib/publicWrite.ts).
+const limiter = publicWriteLimiter(PUBLIC_WRITE_LIMITS.telemetrySession);
 
 function todayKey(d = new Date()) {
   const yyyy = d.getUTCFullYear();
@@ -16,10 +19,9 @@ function todayKey(d = new Date()) {
 
 export async function POST(req: NextRequest) {
   // v1.8.6: known bots / tools / missing UA are acknowledged and not counted
-  // (they were inflating dau / newSessions).
-  if (isBotUserAgent(req.headers.get("user-agent"))) {
-    return NextResponse.json(BOT_SKIPPED, { status: 200 });
-  }
+  // (they were inflating dau / newSessions). v1.9.2: plus a per-client cap.
+  const refused = gatePublicWrite(req, limiter);
+  if (refused) return refused;
 
   const contentType = req.headers.get("content-type") || "";
   if (!contentType.includes("application/json")) {

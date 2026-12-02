@@ -586,6 +586,16 @@
     "about": "关于Promptea"
   },
   "changelog": {
+    "v192": {
+      "released": "发布日期：2026-12-02",
+      "items": [
+        "Agent-Ready：“人看到的”一侧重新显示网站。网站允许嵌入时显示实时页面；否则显示它返回的HTML，不执行JavaScript。",
+        "新增推荐扫描的网站：eterlab.co、Cloudflare开发者文档和Stripe，与Promptea和Vercel并列。",
+        "打开的结果查询会话的频率大大降低：只读取极少的数据，间隔逐步拉长到一分钟，没有变化时停止。",
+        "存储数据的公开接口按访客限流，机器人不再写入遥测数据。",
+        "读者视图统计带替代文本的图片时与得分一致，不计装饰性图片。"
+      ]
+    },
     "v191": {
       "released": "发布日期：2026-11-28",
       "items": [
@@ -984,7 +994,9 @@
       "human": "人看到的",
       "agent": "智能体读到的",
       "livePreview": "{site} 的实时预览",
-      "blockedPreview": "该网站不允许被嵌入，这里改为展示它的结构。",
+      "blockedPreview": "该网站不允许被嵌入，且不执行 JavaScript 时几乎没有内容，这里改为展示它的结构。",
+      "renderTitle": "根据 HTML 绘制的 {site} 页面",
+      "renderedPreview": "该网站不允许被嵌入，这里展示的是它返回的 HTML，在不执行 JavaScript 的情况下绘制。",
       "wire": {
         "scripts": "个脚本",
         "images": "张图片",

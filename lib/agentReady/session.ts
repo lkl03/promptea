@@ -46,6 +46,44 @@ export type AuditSession = {
   reports?: Partial<Record<string, StoredReport>>;
 };
 
+/**
+ * v1.9.2 — the few fields of a session that change while its page is open (the plan, the
+ * agent's progress, a re-scan) plus what the person's view needs. The page follows a session
+ * with this instead of the whole document: the audit inside a session is tens of KB, and
+ * Firestore bills the transfer of every byte it returns.
+ */
+export type SessionPeek = {
+  id: string;
+  updatedAt: string;
+  plan: CheckId[];
+  progress: Partial<Record<CheckId, FixProgress>>;
+  audit: { scannedAt: string; pageUrl: string; frameable: boolean; words: number };
+};
+
+/** The Firestore fields a peek reads (a field mask). */
+export const PEEK_FIELDS = [
+  "id",
+  "updatedAt",
+  "expiresAt",
+  "expiresAtIso",
+  "plan",
+  "progress",
+  "audit.scannedAt",
+  "audit.pageUrl",
+  "audit.humanView.frameable",
+  "audit.agentView.words",
+] as const;
+
+export function peekOf(s: AuditSession): SessionPeek {
+  return {
+    id: s.id,
+    updatedAt: s.updatedAt,
+    plan: s.plan,
+    progress: s.progress,
+    audit: { scannedAt: s.audit.scannedAt, pageUrl: s.audit.pageUrl, frameable: s.audit.humanView.frameable, words: s.audit.agentView.words },
+  };
+}
+
 /** 128 random bits as base64url (22 characters). Web Crypto, so this module also loads in the browser. */
 export function newSessionId(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(16));

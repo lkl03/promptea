@@ -586,6 +586,16 @@
     "about": "Acerca de Promptea"
   },
   "changelog": {
+    "v192": {
+      "released": "Publicado: 2026-12-02",
+      "items": [
+        "Agent-Ready: el lado de la persona vuelve a mostrar el sitio. En vivo si el sitio se deja incrustar; si no, el HTML que devolvió, dibujado sin ejecutar JavaScript.",
+        "Nuevos sitios sugeridos para escanear: eterlab.co, la documentación para desarrolladores de Cloudflare y Stripe, junto a Promptea y Vercel.",
+        "Un resultado abierto consulta su sesión mucho menos: una lectura mínima que se espacia hasta un minuto y se detiene cuando nada cambia.",
+        "Límites por visitante en los endpoints públicos que guardan datos, y los bots ya no escriben telemetría.",
+        "La vista de lectores cuenta las imágenes con texto alternativo igual que el puntaje, sin las decorativas."
+      ]
+    },
     "v191": {
       "released": "Publicado: 2026-11-28",
       "items": [
@@ -984,7 +994,9 @@
       "human": "Lo que ve una persona",
       "agent": "Lo que lee un agente",
       "livePreview": "Vista en vivo de {site}",
-      "blockedPreview": "Este sitio no permite que lo incrusten, así que acá va su estructura.",
+      "blockedPreview": "Este sitio no permite que lo incrusten y sin JavaScript casi no trae contenido, así que acá va su estructura.",
+      "renderTitle": "La página de {site} dibujada desde su HTML",
+      "renderedPreview": "Este sitio no permite que lo incrusten: acá se dibuja el HTML que devolvió, sin ejecutar JavaScript.",
       "wire": {
         "scripts": "scripts",
         "images": "imágenes",

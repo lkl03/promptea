@@ -56,6 +56,7 @@ export function buildViews(snapshot: Snapshot, ctx: Context): { agentView: Agent
       scripts: ctx.body.scripts,
       images: ctx.body.images,
       imagesWithAlt: ctx.body.imagesWithAlt,
+      decorativeImages: ctx.body.decorativeImages,
       forms: ctx.body.forms,
       landmarks: ctx.body.landmarks,
       textRatio: page.bytes === 0 ? 0 : Math.round((ctx.body.textBytes / page.bytes) * 1000) / 1000,
@@ -63,7 +64,13 @@ export function buildViews(snapshot: Snapshot, ctx: Context): { agentView: Agent
   };
 }
 
-export type RunAuditOptions = { fetcher?: Fetcher; onEvent?: (e: ScanEvent) => void; now?: () => Date };
+export type RunAuditOptions = {
+  fetcher?: Fetcher;
+  onEvent?: (e: ScanEvent) => void;
+  now?: () => Date;
+  /** v1.9.2 — the raw snapshot, for callers that need the page itself (the scan route draws it). */
+  onSnapshot?: (snapshot: Snapshot) => void;
+};
 
 /** Throws SafeFetchError when the page itself cannot be fetched; every other failure is a finding. */
 export async function runAudit(url: string, opts: RunAuditOptions = {}): Promise<Audit> {
@@ -77,6 +84,7 @@ export async function runAudit(url: string, opts: RunAuditOptions = {}): Promise
       opts.onEvent?.({ type: "probe", key: p.key, status: p.status, ok: p.ok, ms });
     },
   });
+  opts.onSnapshot?.(snapshot);
   const { results, context } = runChecks(snapshot, (result) => opts.onEvent?.({ type: "check", result }));
   const score = totalScore(results);
   const audit: Audit = {

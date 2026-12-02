@@ -24,9 +24,10 @@ import { z } from "zod";
 import { runAudit } from "@/lib/agentReady";
 import { isSameOrigin, json, streamHeaders } from "@/lib/agentReady/http";
 import { FETCH_LIMITS, SafeFetchError, parsePublicUrl } from "@/lib/agentReady/net/safeFetch";
+import { auditViewMode, renderableHtml } from "@/lib/agentReady/preview";
 import { createSession } from "@/lib/agentReady/session";
 import { getAuditStore } from "@/lib/agentReady/store";
-import type { ScanEvent } from "@/lib/agentReady/types";
+import type { ScanEvent, Snapshot } from "@/lib/agentReady/types";
 import { clientKey, createRateLimiter } from "@/lib/rateLimit";
 import { isBotUserAgent } from "@/lib/telemetry/bots";
 
@@ -75,7 +76,7 @@ export async function POST(req: Request) {
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
-      const send = (event: ScanEvent | { type: "done"; audit: unknown; sessionId: string | null }) => {
+      const send = (event: ScanEvent | { type: "done"; audit: unknown; sessionId: string | null; preview: string | null }) => {
         try {
           controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
         } catch {
@@ -83,10 +84,14 @@ export async function POST(req: Request) {
         }
       };
       try {
+        let snapshot: Snapshot | null = null;
         const audit = await runAudit(target.toString(), {
           // `done` is sent below, once the session id is known.
           onEvent: (e) => {
             if (e.type !== "done") send(e);
+          },
+          onSnapshot: (s) => {
+            snapshot = s;
           },
           now: () => now,
         });
@@ -100,7 +105,12 @@ export async function POST(req: Request) {
             console.warn("[agent-ready] session_not_saved", { message: err instanceof Error ? err.message : String(err) });
           }
         }
-        send({ type: "done", audit, sessionId });
+        // v1.9.2 — a site that cannot be framed is drawn from the HTML this scan already
+        // fetched (lib/agentReady/preview.ts). It travels with this response only: it is
+        // never stored, and it costs no request beyond the scan's own.
+        const page = (snapshot as Snapshot | null)?.probes.page;
+        const preview = page && auditViewMode(audit) === "render" ? renderableHtml(page.body, audit.pageUrl) : null;
+        send({ type: "done", audit, sessionId, preview });
       } catch (err) {
         send({ type: "error", code: err instanceof SafeFetchError ? err.code : "scan_failed" });
         if (!(err instanceof SafeFetchError)) console.error("[agent-ready] scan_failed", { message: err instanceof Error ? err.message : String(err) });

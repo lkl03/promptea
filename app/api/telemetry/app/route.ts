@@ -11,9 +11,12 @@ import { z } from "zod";
 import { Timestamp, FieldValue } from "firebase-admin/firestore";
 import { getAdminFirestore } from "@/lib/firebase/admin";
 import { APP_MODES, LANGS, TRANSCRIBE_ERROR_REASONS } from "@/lib/domain";
-import { BOT_SKIPPED, isBotUserAgent } from "@/lib/telemetry/bots";
+import { PUBLIC_WRITE_LIMITS, gatePublicWrite, publicWriteLimiter } from "@/lib/publicWrite";
 
 export const runtime = "nodejs";
+
+// v1.9.2: bots skip and a client is capped per minute (lib/publicWrite.ts).
+const limiter = publicWriteLimiter(PUBLIC_WRITE_LIMITS.telemetryApp);
 
 const APP_EVENTS = [
   "mode_opened",
@@ -47,10 +50,9 @@ function ttlDays() {
 }
 
 export async function POST(req: NextRequest) {
-  // v1.8.6: known bots / tools / missing UA are acknowledged and not stored.
-  if (isBotUserAgent(req.headers.get("user-agent"))) {
-    return NextResponse.json(BOT_SKIPPED, { status: 200 });
-  }
+  // v1.8.6: known bots / tools / missing UA are acknowledged and not stored. v1.9.2: plus a per-client cap.
+  const refused = gatePublicWrite(req, limiter);
+  if (refused) return refused;
 
   let body: unknown;
   try {

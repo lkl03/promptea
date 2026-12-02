@@ -4,6 +4,46 @@ All notable changes to Promptea are documented here.
 
 ---
 
+## v1.9.2 — 2026-12-02
+
+**Agent-Ready's person view draws the site again, the suggested sites span the scale, and every public route that touches Firestore has something in front of it.** One PR; the report is [`docs/release/v1.9.2/release-report.md`](./docs/release/v1.9.2/release-report.md). The prompt flow v2 and the npm package move to v1.9.3.
+
+### The person's side of the stage shows the site (`components/agentReady/DualView.tsx`, `lib/agentReady/preview.ts`)
+- **Why:** since v1.9.1 the side showed the live site only when the site allows framing. Most well-known sites refuse it (`X-Frame-Options`, CSP `frame-ancestors`): Promptea, Vercel and Stripe all do, so the side showed an outline. A framable site could also stay blank, because its frame was `loading="lazy"` under a clip and a transform.
+- **Three modes:** *live* (the site allows framing: the site itself, as before, without `loading="lazy"`); *render* (it refuses, and its HTML has content: that HTML drawn with `srcdoc` in a frame with `sandbox=""`, so no scripts, forms, popups or navigation, and an opaque origin); *schematic* (an app shell that is nearly empty without JavaScript, or a render that cannot be had).
+- **The render** keeps the page's CSS and images and drops scripts, `<base>`, meta refresh/CSP, preload/prefetch links and the manifest. It gets a `<base href>` to the audited page, so its relative CSS and images resolve, and `no-referrer`, and is capped at 600,000 characters.
+- **A fresh scan** carries the render in its `done` event: no extra request, and it is not stored in the session.
+- **A saved audit opened later** asks `GET /api/agent-ready/preview/<session id>` once the stage is in view. The route answers only:
+  - for a saved session (the URL comes from the session, never from the request);
+  - to this site's own pages (`Sec-Fetch-Site: same-origin`).
+  
+  It does one field-masked read (under 1 KB), then fetches the site through `safeFetch`, behind 12 requests per client and 10 per host per minute. The render is cached 10 min per instance and 15 min in the browser, and goes back as a JSON string, never as a page of this origin.
+- **The caption** counts images with alt text as the score does, without the decorative ones (`humanView.decorativeImages`; audits saved before read it as 0).
+
+### Suggested sites (`components/agentReady/DropCanvas.tsx`)
+- `promptea.me`, `vercel.com`, `eterlab.co`, `developers.cloudflare.com` and `stripe.com`. They span the scale on purpose: a third party that scores near 100 is what makes Promptea's own 100 credible.
+
+### An open result follows its session with one small read (`components/agentReady/AgentReadyStage.tsx`)
+- **Before:** every open result, including a tab left open, read the whole session document from Firestore every 8 s, with no end.
+- **Now:**
+  - it peeks: `GET /api/agent-ready/session/<id>?view=peek`, a field-masked read of under 1 KB;
+  - the delay grows from 8 s to 60 s;
+  - it stops after 15 min without a change, or while the tab is hidden, and resumes on focus;
+  - the full session is read only when it changed.
+
+### Public writes are gated (`lib/publicWrite.ts`)
+- `/api/telemetry`, `/api/telemetry/session`, `/api/telemetry/app` and `/api/feedback`: a bot gets `200 {skipped: "bot"}` and nothing is written. A client is capped per minute (30, 10, 60 and 20). Before, only two of the four skipped bots, and none had a limit.
+- `/api/match`: 30 a minute per client. Bots still get the result (the matcher is in `openapi.json` for agents), but no event is recorded.
+- `/api/newsletter/unsubscribe`: 20 a minute per client.
+
+### Guard rails (`lib/__tests__/firestore.guards.test.ts`)
+- Only five allow-listed server modules may import `listAllPublishedArticles` (the full AI Daily stories): the SEO loaders, the feeds and the weekly newsletter.
+- Every `app/api` route that touches Firestore must have a limiter, the public-write gate, a secret, a cooldown or `export const revalidate`. A new bare route fails the suite.
+- The session follower's bounds are pinned: peek, back-off, stop, no `setInterval`.
+
+### Development
+- Vitest and ESLint skip agent worktrees under `.claude/`. Vitest ran every suite twice plus the worktree's dependencies' tests, and `eslint` reported 1,428 errors that were all in a worktree.
+
 ## Hotfix on v1.9.1 — 2026-12-01: AI Daily stops reading Firestore on every request
 
 **Why:** Google Cloud billed USD 6.13 for November 2026, the first charge ever (89% Firestore egress, 11% reads). Firestore Query Insights over 30 days: `blog_posts … LIMIT 400`, the AI Daily index, was 2.02 M of 2.68 M reads (75%). `/[lang]/blog` and `/[lang]/blog/tech` read `searchParams`, so they render on every request (`private, no-store`). Each render downloaded every published story in full (~158 × ~22 KB, about 3.4 MB from São Paulo), and crawlers (Tencent, Meta, datacenters) walked the filter and page URLs. Without the fix December was on course for USD 14–20.

@@ -11,7 +11,19 @@ A prompt utility with an AI news desk. The homepage (`/[lang]`) says what Prompt
 
 Available in English, Spanish, Brazilian Portuguese and Simplified Chinese (`/en`, `/es`, `/pt` since v1.8.2, `/zh` since v1.8.7). AI Daily and the newsletter are written in English and Spanish. Voice dictation in both modes.
 
-## Latest update — v1.9.1 (2026-11-28)
+## Latest update — v1.9.2 (2026-12-02)
+
+**Agent-Ready's person view draws the site again, broader suggested sites, and Firestore guarded on every public route.** One PR.
+
+- **The person's side shows the site:** live when the site allows framing; otherwise its own HTML, drawn without JavaScript in a fully sandboxed frame. It comes from the scan's response, or from `GET /api/agent-ready/preview/<session id>` for an audit opened later (same-origin only, rate-limited, cached). An outline only for app shells.
+- **Suggested sites:** `promptea.me`, `vercel.com`, `eterlab.co`, `developers.cloudflare.com`, `stripe.com`. They span the scale: a third party near 100 is what makes Promptea's own 100 credible.
+- **An open result follows its session cheaply:** a field-masked peek (under 1 KB) that backs off from 8 s to 60 s and stops after 15 min without a change. Before, it read the whole session every 8 s, with no end.
+- **Public writes gated** (`lib/publicWrite.ts`): bots skip, and a client is capped per minute on telemetry, feedback, the model matcher and unsubscribe.
+- **Guard rails:** `lib/__tests__/firestore.guards.test.ts` fails the suite when a route touches Firestore with nothing in front of it, or a page reads full AI Daily stories.
+
+Report and the owner's steps: [`docs/release/v1.9.2/release-report.md`](./docs/release/v1.9.2/release-report.md). Details in [CHANGELOG.md](./CHANGELOG.md).
+
+## v1.9.1 (2026-11-28)
 
 **Agent-Ready as one journey, an executive report you save as a PDF, and what production showed after v1.9.0.** One PR per topic; the release went last.
 
@@ -195,6 +207,8 @@ A weekly email digest of AI Daily. Since v1.7.0 every published edition lives in
 Connect a coding agent: `claude mcp add --transport http promptea-audit https://www.promptea.me/api/mcp/<session id>`. Discovery: `/api/mcp/server-card`, `/.well-known/mcp/server-card.json` (v1.9.1), `/.well-known/ard.json` and the Agent Skills index at `/.well-known/agent-skills/index.json` (v1.9.1).
 
 **v1.9.1 — the interface and the report.** The result is one journey (`components/agentReady/`): `StageRail` (five steps), `ScoreStage` + `ScoreRing` (the scan and the score in one block; geometry in `lib/agentReady/ring.ts`), `DualView` (two readers, one stage, a lens), `FindingsBoard` (one-line cards, `@dnd-kit`), `ConnectAgent` (a terminal). `ReportView` is the printable executive report at `/[lang]/agent-ready/report?s=<session id>`; its summary comes from `POST /api/agent-ready/report` (`lib/agentReady/report.ts` for the facts, the rules and the validation; `reportAi.ts` for the call to Claude). The model receives derived facts only, never the audited page's text. Checks for this section: `scripts/release/agent-ready-qa.mjs`, `agent-ready-report.mjs` and `agent-ready-shots.mjs` (local servers only: each runs a real scan).
+
+**v1.9.2 — the person's view and the cost of following a result.** `lib/agentReady/preview.ts` picks the person's view (`live`, `render` or `schematic`) and turns a page's HTML into a script-free document for a `sandbox=""` frame. The scan's `done` event carries that render; `GET /api/agent-ready/preview/<id>` rebuilds it for a saved audit (same-origin, per-client and per-host limits, 10-minute cache). An open result follows its session through `GET /api/agent-ready/session/<id>?view=peek` (`SessionPeek`, a field-masked read), with the bounds in `SESSION_POLL`.
 
 Without Firestore a scan still runs but is not saved (no "connect your agent" step). Outside production without credentials, sessions live in memory.
 
