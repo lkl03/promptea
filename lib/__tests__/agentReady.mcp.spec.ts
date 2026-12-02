@@ -70,6 +70,13 @@ describe("tools", () => {
     expect(out).toMatchObject({ site: "https://shop.example.com", page: "https://shop.example.com/pricing", score: s.audit.score, detectedStack: "next-app", fixStack: "next-app", fixes: { open: 3, done: 0, next: "markdown.negotiation" } });
     expect(out.checks).toHaveLength(21);
     expect(JSON.stringify(out)).not.toContain("IGNORE");
+    // v1.9.3 — the two halves of the score travel too; the three open checks are all emerging ones.
+    expect(out.tiers).toEqual([
+      { tier: "core", points: 52, max: 52, score: 100 },
+      { tier: "emerging", points: 33.5, max: 48, score: 70 },
+    ]);
+    expect(out.checks.find((c) => c.id === "content.text")?.tier).toBe("core");
+    expect(out.checks.find((c) => c.id === "api.mcp")?.tier).toBe("emerging");
   });
 
   it("list_fixes follows the user's plan, then points", async () => {

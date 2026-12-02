@@ -26,11 +26,12 @@ import BrandLogo from "@/components/BrandLogo";
 import { isFreshReport, reportOrder, ruleSummary, type ReportCopy, type StoredReport } from "@/lib/agentReady/report";
 import type { AuditSession } from "@/lib/agentReady/session";
 import { CHECK_IDS, type Audit, type CheckId, type CheckStatus } from "@/lib/agentReady/types";
-import { CHECK_EFFORT, CHECK_WEIGHTS } from "@/lib/agentReady/weights";
+import { CHECK_EFFORT, CHECK_TIER, CHECK_WEIGHTS } from "@/lib/agentReady/weights";
 import { trackProductEvent } from "@/lib/analytics/productEvents";
 import type { Lang } from "@/lib/domain";
 import type { AgentReadyDict } from "@/lib/uiDict";
 import ScoreRing from "./ScoreRing";
+import TierSplit from "./TierSplit";
 import { fmt, hostOf } from "./shared";
 
 /** Where the result page leaves an audit that has no session, for the report opened from it. */
@@ -189,6 +190,8 @@ export default function ReportView({ dict, lang }: { dict: AgentReadyDict; lang:
             <p className="ar-level mt-1 font-title text-xl font-semibold" data-level={audit.level}>
               {dict.score.levels[audit.level]}
             </p>
+            {/* v1.9.3 — the score in two parts: core signals and emerging ones. */}
+            <TierSplit dict={dict} checks={audit.checks} className="mt-3" />
             <ul className="m-0 mt-3 flex list-none flex-wrap gap-1.5 p-0">
               {(["pass", "warn", "fail"] as const).map((s) =>
                 count(s) > 0 ? (
@@ -354,6 +357,7 @@ export default function ReportView({ dict, lang }: { dict: AgentReadyDict; lang:
                   <td>
                     <span className="text-ink-faint">{dict.categories[c.category]} · </span>
                     {dict.checks[c.id].title}
+                    {CHECK_TIER[c.id] === "emerging" ? <span className="badge badge-neutral ms-2">{dict.score.tiers.short.emerging}</span> : null}
                   </td>
                   <td>
                     <span className={`badge ${statusBadge(c.status)}`}>{dict.status[c.status]}</span>

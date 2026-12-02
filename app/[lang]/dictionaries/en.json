@@ -586,6 +586,14 @@
     "about": "About Promptea"
   },
   "changelog": {
+    "v193": {
+      "released": "Released: 2026-12-02",
+      "items": [
+        "Agent-Ready: the score comes in two parts. Core signals (52 points): standards the web has used for years. Emerging signals (48 points): conventions for agents from 2023 on, which few sites have yet.",
+        "Hovering either part lights its checks on the ring, and each finding says which part it belongs to.",
+        "The PDF report, its summary and the MCP server show both parts. “What the score measures” tags the emerging checks, and a new FAQ explains why there are two parts."
+      ]
+    },
     "v192": {
       "released": "Released: 2026-12-02",
       "items": [
@@ -888,6 +896,24 @@
         "pass": "{n} pass",
         "warn": "{n} partial",
         "fail": "{n} missing"
+      },
+      "tiers": {
+        "label": "The score in two parts",
+        "names": {
+          "core": "Core signals",
+          "emerging": "Emerging signals"
+        },
+        "short": {
+          "core": "core",
+          "emerging": "emerging"
+        },
+        "hints": {
+          "core": "Standards the web has used for years: readable HTML, meta tags, schema.org, Open Graph, robots.txt and a sitemap.",
+          "emerging": "Conventions for agents from 2023 on: markdown, llms.txt, MCP, catalogs and rules for AI bots. Few sites have them yet."
+        },
+        "points": "{points}/{max}",
+        "aria": "{name}: {score} out of 100, {points} of {max} points.",
+        "note": "The total adds both: {core} points of core signals and {emerging} of emerging ones."
       }
     },
     "categories": {
@@ -1148,7 +1174,9 @@
         "stepsAll": [
           "Scan again after each release to catch regressions.",
           "Audit your other key pages: the score is per page."
-        ]
+        ],
+        "tiers": "Core signals: {core} out of 100. Emerging signals: {emerging} out of 100.",
+        "tiersGap": "On core signals it scores {core} out of 100; what it lacks is in the emerging signals ({emerging} out of 100), which few sites have yet."
       }
     },
     "howTitle": "How it works",
@@ -1159,7 +1187,7 @@
       "The audit is saved for 14 days. Your coding agent connects to it through Promptea's MCP server and implements the plan in your repo."
     ],
     "weightsTitle": "What the score measures",
-    "weightsBody": "The 100 points lean toward what agents demonstrably use today: text that exists without JavaScript, markdown, structured data, and APIs or MCP. llms.txt is worth 3 points, because evidence that agents read it on their own is still thin.",
+    "weightsBody": "The 100 points come in two parts. Core signals are worth {core}: standards the web has used for years. Emerging signals are worth {emerging} and are marked “emerging”: conventions for agents from 2023 on, which few sites have yet. In both, the points lean toward what agents demonstrably use today: text that exists without JavaScript, markdown, structured data, and APIs or MCP. llms.txt is worth 3 points, because evidence that agents read it on their own is still thin.",
     "weightsUnit": "{n} points",
     "faqTitle": "Frequently asked questions",
     "faq": [
@@ -1169,7 +1197,11 @@
       },
       {
         "q": "Does the audit use AI?",
-        "a": "No. The checks are deterministic rules that run on Promptea's server over what your site returns. The same site gets the same score every time."
+        "a": "No. The checks are deterministic rules that run on Promptea's server over what your site returns. The same site gets the same score every time. AI only writes the summary of the PDF report, from the scan's numbers."
+      },
+      {
+        "q": "Why does the score have two parts?",
+        "a": "Because it measures two different things. Core signals (52 points) are standards the web has used for years, such as readable HTML, schema.org and a sitemap. Emerging signals (48 points) are conventions for agents that appeared from 2023 on, such as markdown for agents, llms.txt or an MCP server, and very few sites have them yet. A well-built site can score 97 on core signals and 60 on emerging ones: what it lacks is early adoption, not quality. Promptea's own site implements all of them, the emerging ones included, which is why it scores 100."
       },
       {
         "q": "What does my coding agent do with the audit?",

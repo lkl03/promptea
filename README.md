@@ -11,7 +11,17 @@ A prompt utility with an AI news desk. The homepage (`/[lang]`) says what Prompt
 
 Available in English, Spanish, Brazilian Portuguese and Simplified Chinese (`/en`, `/es`, `/pt` since v1.8.2, `/zh` since v1.8.7). AI Daily and the newsletter are written in English and Spanish. Voice dictation in both modes.
 
-## Latest update — v1.9.2 (2026-12-02)
+## Latest update — v1.9.3 (2026-12-02)
+
+**The Agent-Ready score comes in two parts.** One PR.
+
+- **Core signals (52 points):** standards the web has used for years — readable HTML, meta tags, schema.org, Open Graph, robots.txt, a sitemap.
+- **Emerging signals (48 points):** conventions written for agents since 2023 — markdown for agents, llms.txt, MCP, WebMCP, Agent Skills, API and AI catalogs, AI-bot rules, Content-Signal.
+- Each part is scored 0–100; the total is unchanged. vercel.com's 83 reads as 97 core and 67 emerging: solid basics, early adoption still missing. Shown in the result, the findings, the PDF report and its summary, MCP and the reference section.
+
+Report: [`docs/release/v1.9.3/release-report.md`](./docs/release/v1.9.3/release-report.md). Details in [CHANGELOG.md](./CHANGELOG.md).
+
+## v1.9.2 (2026-12-02)
 
 **Agent-Ready's person view draws the site again, broader suggested sites, and Firestore guarded on every public route.** One PR.
 
@@ -209,6 +219,8 @@ Connect a coding agent: `claude mcp add --transport http promptea-audit https://
 **v1.9.1 — the interface and the report.** The result is one journey (`components/agentReady/`): `StageRail` (five steps), `ScoreStage` + `ScoreRing` (the scan and the score in one block; geometry in `lib/agentReady/ring.ts`), `DualView` (two readers, one stage, a lens), `FindingsBoard` (one-line cards, `@dnd-kit`), `ConnectAgent` (a terminal). `ReportView` is the printable executive report at `/[lang]/agent-ready/report?s=<session id>`; its summary comes from `POST /api/agent-ready/report` (`lib/agentReady/report.ts` for the facts, the rules and the validation; `reportAi.ts` for the call to Claude). The model receives derived facts only, never the audited page's text. Checks for this section: `scripts/release/agent-ready-qa.mjs`, `agent-ready-report.mjs` and `agent-ready-shots.mjs` (local servers only: each runs a real scan).
 
 **v1.9.2 — the person's view and the cost of following a result.** `lib/agentReady/preview.ts` picks the person's view (`live`, `render` or `schematic`) and turns a page's HTML into a script-free document for a `sandbox=""` frame. The scan's `done` event carries that render; `GET /api/agent-ready/preview/<id>` rebuilds it for a saved audit (same-origin, per-client and per-host limits, 10-minute cache). An open result follows its session through `GET /api/agent-ready/session/<id>?view=peek` (`SessionPeek`, a field-masked read), with the bounds in `SESSION_POLL`.
+
+**v1.9.3 — the score in two parts.** `CHECK_TIER` (`lib/agentReady/weights.ts`) puts each check in `core` (52 points) or `emerging` (48), and `tierScores()` (`lib/agentReady/score.ts`) scores each part from the checks, so it is never stored and works for any saved audit. `components/agentReady/TierSplit.tsx` draws it in the result and the report; `reportFacts`, `ruleSummary` and MCP's `get_audit` / `recheck` carry it. `lib/__tests__/agentReady.tiers.test.ts` pins which check is in which part.
 
 Without Firestore a scan still runs but is not saved (no "connect your agent" step). Outside production without credentials, sessions live in memory.
 

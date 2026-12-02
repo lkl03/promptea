@@ -586,6 +586,14 @@
     "about": "Sobre o Promptea"
   },
   "changelog": {
+    "v193": {
+      "released": "Publicado: 2026-12-02",
+      "items": [
+        "Agent-Ready: a pontuação se divide em duas partes. Sinais básicos (52 pontos): padrões que a web usa há anos. Sinais novos (48 pontos): convenções para agentes de 2023 em diante, que poucos sites já têm.",
+        "Passar o mouse sobre uma das partes acende suas verificações no anel, e cada achado diz a qual parte pertence.",
+        "O relatório em PDF, seu resumo e o servidor MCP mostram as duas partes. “O que a nota mede” marca as verificações novas, e uma nova pergunta frequente explica por que há duas partes."
+      ]
+    },
     "v192": {
       "released": "Publicado: 2026-12-02",
       "items": [
@@ -888,6 +896,24 @@
         "pass": "{n} passam",
         "warn": "{n} parciais",
         "fail": "{n} faltam"
+      },
+      "tiers": {
+        "label": "A pontuação em duas partes",
+        "names": {
+          "core": "Sinais básicos",
+          "emerging": "Sinais novos"
+        },
+        "short": {
+          "core": "básico",
+          "emerging": "novo"
+        },
+        "hints": {
+          "core": "Padrões que a web usa há anos: HTML legível, metadados, schema.org, Open Graph, robots.txt e sitemap.",
+          "emerging": "Convenções para agentes de 2023 em diante: markdown, llms.txt, MCP, catálogos e regras para bots de IA. Poucos sites já as têm."
+        },
+        "points": "{points}/{max}",
+        "aria": "{name}: {score} de 100, {points} de {max} pontos.",
+        "note": "O total soma as duas: {core} pontos de sinais básicos e {emerging} de sinais novos."
       }
     },
     "categories": {
@@ -1148,7 +1174,9 @@
         "stepsAll": [
           "Faça a varredura de novo a cada versão para detectar regressões.",
           "Audite suas outras páginas principais: a pontuação é por página."
-        ]
+        ],
+        "tiers": "Sinais básicos: {core} de 100. Sinais novos: {emerging} de 100.",
+        "tiersGap": "Nos sinais básicos tira {core} de 100; o que falta está nos sinais novos ({emerging} de 100), que poucos sites já têm."
       }
     },
     "howTitle": "Como funciona",
@@ -1159,7 +1187,7 @@
       "A auditoria fica salva por 14 dias. O seu agente de programação se conecta pelo servidor MCP do Promptea e implementa o plano no seu repositório."
     ],
     "weightsTitle": "O que a nota mede",
-    "weightsBody": "Os 100 pontos pendem para o que os agentes comprovadamente usam hoje: texto que existe sem JavaScript, markdown, dados estruturados e APIs ou MCP. O llms.txt vale 3 pontos, porque ainda há pouca evidência de que os agentes o leiam sozinhos.",
+    "weightsBody": "Os 100 pontos se dividem em duas partes. Os sinais básicos valem {core}: padrões que a web usa há anos. Os sinais novos valem {emerging} e aparecem marcados como “novo”: convenções para agentes de 2023 em diante, que poucos sites já têm. Nas duas, os pontos pendem para o que os agentes comprovadamente usam hoje: texto que existe sem JavaScript, markdown, dados estruturados e APIs ou MCP. O llms.txt vale 3 pontos, porque ainda há pouca evidência de que os agentes o leiam sozinhos.",
     "weightsUnit": "{n} pontos",
     "faqTitle": "Perguntas frequentes",
     "faq": [
@@ -1169,7 +1197,11 @@
       },
       {
         "q": "A auditoria usa IA?",
-        "a": "Não. As verificações são regras determinísticas que rodam no servidor do Promptea sobre o que o seu site devolve. O mesmo site recebe sempre a mesma nota."
+        "a": "Não. As verificações são regras determinísticas que rodam no servidor do Promptea sobre o que o seu site devolve. O mesmo site recebe sempre a mesma nota. A IA só escreve o resumo do relatório em PDF, a partir dos números da varredura."
+      },
+      {
+        "q": "Por que a pontuação tem duas partes?",
+        "a": "Porque mede duas coisas diferentes. Os sinais básicos (52 pontos) são padrões que a web usa há anos, como HTML legível, schema.org e um sitemap. Os sinais novos (48 pontos) são convenções para agentes que surgiram de 2023 em diante, como markdown para agentes, llms.txt ou um servidor MCP, e quase nenhum site os tem ainda. Um site bem-feito pode tirar 97 nos básicos e 60 nos novos: o que falta é adotá-los cedo, não qualidade. O site do Promptea implementa todos, inclusive os novos, e por isso tira 100."
       },
       {
         "q": "O que o meu agente de programação faz com a auditoria?",

@@ -20,7 +20,7 @@ import { LANG_NAME, type Lang } from "@/lib/domain";
 import { agentReadyCopy } from "@/lib/seo/content/agentReadyContent";
 import { REPORT_JSON_SCHEMA, REPORT_LIMITS, checkAiSummary, reportFacts, ruleSummary, type ReportCopy, type ReportNotice, type StoredReport } from "./report";
 import { CATEGORIES, CHECK_IDS, type Audit, type CheckId } from "./types";
-import { CHECK_WEIGHTS } from "./weights";
+import { CHECK_TIER, CHECK_WEIGHTS } from "./weights";
 
 /** Sonnet: a short piece of writing someone will forward. About USD 0.01 per report (docs/ops/ai-budget.md). */
 export const REPORT_DEFAULT_MODEL = "claude-sonnet-5-5";
@@ -44,7 +44,7 @@ function catalogue(): string {
   for (const category of CATEGORIES) {
     lines.push(`## ${category} — ${en.categories[category]}`);
     for (const id of CHECK_IDS.filter((x) => x.startsWith(`${category}.`))) {
-      lines.push(`- ${id} (${CHECK_WEIGHTS[id]} points) — ${en.checks[id].title}: ${en.checks[id].body}`);
+      lines.push(`- ${id} (${CHECK_WEIGHTS[id]} points, ${CHECK_TIER[id]}) — ${en.checks[id].title}: ${en.checks[id].body}`);
     }
   }
   return lines.join("\n");
@@ -54,13 +54,14 @@ function catalogue(): string {
 export const REPORT_SYSTEM = [
   "You write the executive summary of a Promptea Agent-Ready audit: a deterministic audit of how ready one web page is for AI agents (21 checks worth 100 points). The summary opens a printable report that a site owner forwards to their team or their client.",
   "",
-  "You receive one JSON object with the audit's derived facts: the score (0-100), the level, the detected stack, the points of each category, and for each check its id, status (pass, warn = partial, fail = missing), points, maximum, effort of its fix (S, M, L), a result code and numeric evidence; the page's token counts; and `fixOrder`, the order in which the open checks will be worked on. You do not receive the page, its address or any of its text, and you must not guess them.",
+  "You receive one JSON object with the audit's derived facts: the score (0-100), the level, the detected stack, the two halves of the score (`tiers`, each 0-100 over its own points), the points of each category, and for each check its id, its half, status (pass, warn = partial, fail = missing), points, maximum, effort of its fix (S, M, L), a result code and numeric evidence; the page's token counts; and `fixOrder`, the order in which the open checks will be worked on. You do not receive the page, its address or any of its text, and you must not guess them.",
   "",
   "Rules:",
   "- Use only the facts given. Do not invent numbers, causes, tools, technologies or business outcomes. Every number you write must be one that is in the input, or a sum or difference of numbers in it.",
   "- Refer to the audited site as \"the site\" or \"the page\". Never name it.",
   "- Plain sentences. No markdown, no links, no lists inside a string, no emojis, no exclamation marks.",
   "- Write for someone who decides, not for the person who implements: what the score means, what already works, what to fix first and why it matters to an AI agent reading the site.",
+  "- The score has two halves. `core` checks are standards the web has used for years (readable HTML, meta tags, schema.org, Open Graph, robots.txt, a sitemap). `emerging` checks are conventions written for agents since 2023 (markdown for agents, llms.txt, MCP, WebMCP, Agent Skills, API and AI catalogs, rules per AI bot, Content-Signal), which few sites have yet. When core is high and emerging is low, say the basics are solid and what is missing is early adoption of the new conventions; do not present that as a weakness of the site. Mention both halves in the overview.",
   `- headline: one sentence, at most ${REPORT_LIMITS.headline} characters, with the score and what it means.`,
   `- overview: 2 to 4 sentences, at most ${REPORT_LIMITS.overview} characters.`,
   `- strengths: 1 to ${REPORT_LIMITS.maxStrengths} items, each one sentence about something that passes. If nothing passes, one honest sentence saying so.`,
@@ -108,7 +109,14 @@ const VOICE: Record<Lang, string[]> = {
 };
 
 export function reportDynamicRules(lang: Lang): string {
-  return [`Write every string of the answer in ${LANG_NAME[lang]} (interface language code: ${lang}). Check ids stay as they are.`, "Voice and wording for this language (follow it exactly):", ...VOICE[lang].map((l) => `- ${l}`)].join("\n");
+  // v1.9.3 — the two halves are named as the interface names them in this language.
+  const tiers = agentReadyCopy(lang).score.tiers.names;
+  return [
+    `Write every string of the answer in ${LANG_NAME[lang]} (interface language code: ${lang}). Check ids stay as they are.`,
+    "Voice and wording for this language (follow it exactly):",
+    ...VOICE[lang].map((l) => `- ${l}`),
+    `- Call the two halves of the score "${tiers.core}" (core) and "${tiers.emerging}" (emerging).`,
+  ].join("\n");
 }
 
 function noticeFor(reason: AiFailure): ReportNotice {

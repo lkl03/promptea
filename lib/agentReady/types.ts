@@ -61,6 +61,18 @@ export type CheckResult = {
 
 export type CategoryScore = { category: Category; points: number; max: number; score: number };
 
+/**
+ * v1.9.3 — the two halves of the score. `core`: standards the web has used for years
+ * (readable HTML, meta tags, schema.org, Open Graph, robots.txt, a sitemap), 52 points.
+ * `emerging`: conventions made for agents since 2023 that few sites have yet (markdown for
+ * agents, llms.txt, MCP, WebMCP, Agent Skills, API and AI catalogs, AI-bot rules,
+ * Content-Signal, discovery Link headers), 48 points. Which check is which: weights.ts.
+ * Derived from the checks on every read, so audits saved before v1.9.3 get them too.
+ */
+export const TIERS = ["core", "emerging"] as const;
+export type Tier = (typeof TIERS)[number];
+export type TierScore = { tier: Tier; points: number; max: number; score: number };
+
 export const LEVELS = ["invisible", "readable", "friendly", "ready"] as const;
 export type Level = (typeof LEVELS)[number];
 

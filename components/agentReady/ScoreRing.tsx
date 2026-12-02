@@ -16,7 +16,8 @@
 import { useMemo, useRef, useState } from "react";
 
 import { RING_RADIUS, RING_SIZE, ringArc, ringSegments } from "@/lib/agentReady/ring";
-import type { Category, CheckId, CheckStatus } from "@/lib/agentReady/types";
+import { TIERS, type Category, type CheckId, type CheckStatus, type Tier } from "@/lib/agentReady/types";
+import { CHECK_TIER } from "@/lib/agentReady/weights";
 
 const SIZE = RING_SIZE;
 const C = SIZE / 2;
@@ -34,8 +35,8 @@ type Props = {
   describe: (id: CheckId) => string;
   /** True while the scan runs: shows the sweep and keeps the segments inert. */
   scanning: boolean;
-  /** Segments of this category stay bright; the rest dim. */
-  highlight?: Category | null;
+  /** Segments of this category, or (v1.9.3) of this half of the score, stay bright; the rest dim. */
+  highlight?: Category | Tier | null;
   onActive?: (id: CheckId | null) => void;
   onSelect?: (id: CheckId) => void;
   children?: React.ReactNode;
@@ -43,6 +44,8 @@ type Props = {
 
 export default function ScoreRing({ statuses, label, describe, scanning, highlight = null, onActive, onSelect, children }: Props) {
   const segments = useMemo(() => ringSegments(), []);
+  const lit = (id: CheckId): boolean =>
+    highlight !== null && ((TIERS as readonly string[]).includes(highlight) ? CHECK_TIER[id] === highlight : id.startsWith(`${highlight}.`));
   const [current, setCurrent] = useState(0);
   const [active, setActive] = useState<CheckId | null>(null);
   const refs = useRef<Array<SVGPathElement | null>>([]);
@@ -76,7 +79,7 @@ export default function ScoreRing({ statuses, label, describe, scanning, highlig
               d={s.d}
               data-status={status}
               data-active={active === s.id ? "true" : undefined}
-              data-lit={highlight && s.id.startsWith(`${highlight}.`) ? "true" : undefined}
+              data-lit={lit(s.id) ? "true" : undefined}
               style={{ ["--i" as string]: i }}
               role={interactive ? "button" : "img"}
               aria-label={describe(s.id)}

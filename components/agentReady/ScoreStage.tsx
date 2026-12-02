@@ -15,13 +15,17 @@
 //
 // Same data as v1.9.0, in one place and with less text on screen: the name and
 // status of a check appear when its segment is hovered, focused or tapped.
+//
+// v1.9.3 — under the level, the score in two parts (TierSplit): core signals and
+// emerging ones. Hovering a part lights its segments, as a category does.
 
 import { useEffect, useState } from "react";
 
-import { CATEGORIES, CHECK_IDS, PROBE_KEYS, type Audit, type Category, type CheckId, type CheckStatus, type ProbeKey } from "@/lib/agentReady/types";
+import { CATEGORIES, CHECK_IDS, PROBE_KEYS, type Audit, type Category, type CheckId, type CheckStatus, type ProbeKey, type Tier } from "@/lib/agentReady/types";
 import { CHECK_WEIGHTS } from "@/lib/agentReady/weights";
 import type { AgentReadyDict } from "@/lib/uiDict";
 import ScoreRing from "./ScoreRing";
+import TierSplit from "./TierSplit";
 import { fmt, hostOf, useReducedMotion } from "./shared";
 
 export type ProbeState = { ok: boolean; status: number } | undefined;
@@ -76,6 +80,7 @@ export default function ScoreStage({ dict, lang, phase, site, probes, checks, au
   const shown = useCountUp(audit?.score ?? 0, result, reduced);
   const [active, setActive] = useState<CheckId | null>(null);
   const [category, setCategory] = useState<Category | null>(null);
+  const [tier, setTier] = useState<Tier | null>(null);
 
   const statuses: Partial<Record<CheckId, CheckStatus>> = result ? Object.fromEntries(audit.checks.map((c) => [c.id, c.status])) : checks;
   const byId = result ? new Map(audit.checks.map((c) => [c.id, c])) : null;
@@ -113,7 +118,7 @@ export default function ScoreStage({ dict, lang, phase, site, probes, checks, au
           label={result ? `${fmt(t.aria, { score: audit.score, level })} ${t.ringAria}` : p.checksAria}
           describe={describe}
           scanning={!result}
-          highlight={category}
+          highlight={category ?? tier}
           onActive={setActive}
           onSelect={(id) => {
             if (statuses[id] && statuses[id] !== "pass") onSelectCheck(id);
@@ -145,6 +150,8 @@ export default function ScoreStage({ dict, lang, phase, site, probes, checks, au
             <p className="ar-hero-caption mt-1 text-sm text-ink-muted" aria-live="polite">
               {active ? describe(active) : t.levelHints[audit.level]}
             </p>
+
+            <TierSplit dict={dict} checks={audit.checks} active={tier} onActive={setTier} className="mt-4" />
 
             <ul className="m-0 mt-3 flex list-none flex-wrap gap-1.5 p-0">
               {(["pass", "warn", "fail"] as const).map((s) =>

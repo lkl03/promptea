@@ -28,7 +28,7 @@ import {
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
-import { CHECK_EFFORT } from "@/lib/agentReady/weights";
+import { CHECK_EFFORT, CHECK_TIER } from "@/lib/agentReady/weights";
 import type { Audit, CheckId, CheckResult } from "@/lib/agentReady/types";
 import type { AgentReadyDict } from "@/lib/uiDict";
 import { fmt, openChecks, unplanned, type SessionState } from "./shared";
@@ -106,6 +106,10 @@ function CardBody({ check, dict, inPlan, index, total, done, canMark, onAdd, onR
           <span className={`badge ${check.status === "fail" ? "badge-danger" : "badge-warning"}`}>{dict.status[check.status]}</span>
           <span className="badge badge-neutral">
             {b.effortLabel}: {b.effort[CHECK_EFFORT[check.id]]}
+          </span>
+          {/* v1.9.3 — which half of the score this check belongs to. */}
+          <span className="badge badge-neutral" data-tier={CHECK_TIER[check.id]}>
+            {dict.score.tiers.names[CHECK_TIER[check.id]]}
           </span>
           {inPlan ? (
             <>
