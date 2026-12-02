@@ -165,6 +165,12 @@ describe("html reading", () => {
     expect(missing).toMatchObject({ status: "warn", code: "semantic_gaps", evidence: { issues: ["images_without_alt"] } });
   });
 
+  it("tells the readers view how many images are decorative, so its count matches the score (v1.9.2)", async () => {
+    const html = GOOD_HTML.replace('<img src="/a.png" alt="The dashboard">', '<img src="/a.png" alt="The dashboard"><img src="/logo.png" alt=""><img src="/b.png" role="presentation">');
+    const audit = await runAudit("https://d.example.com/", { fetcher: site({ "https://d.example.com/": { body: html } }).fetcher });
+    expect(audit.humanView).toMatchObject({ images: 3, imagesWithAlt: 1, decorativeImages: 2 });
+  });
+
   it("detects the stack", () => {
     expect(detectStack('<script>self.__next_f.push([1,"x"])</script>', {})).toBe("next-app");
     expect(detectStack('<script id="__NEXT_DATA__" type="application/json">{}</script>', {})).toBe("next-pages");

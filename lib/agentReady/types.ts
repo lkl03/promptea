@@ -122,6 +122,11 @@ export type HumanView = {
   scripts: number;
   images: number;
   imagesWithAlt: number;
+  /**
+   * v1.9.2 — images declared decorative (alt="", role="presentation", aria-hidden), which
+   * need no description. Missing on audits saved before v1.9.2 (read as 0).
+   */
+  decorativeImages?: number;
   forms: number;
   landmarks: string[];
   /** Share of the HTML that is visible text, 0–1. */

@@ -23,7 +23,7 @@ import "server-only";
 
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { getAdminFirestore } from "@/lib/firebase/admin";
-import { isExpired, type AuditSession } from "./session";
+import { PEEK_FIELDS, isCheckId, isExpired, peekOf, type AuditSession, type FixProgress, type SessionPeek } from "./session";
 
 const SESSIONS = "agent_audits";
 const QUOTAS = "agent_audit_quota";
@@ -39,6 +39,8 @@ export type AuditStore = {
   reserveScan(clientKey: string, now: Date): Promise<QuotaVerdict>;
   save(session: AuditSession): Promise<void>;
   get(id: string, now?: Date): Promise<AuditSession | null>;
+  /** v1.9.2 — a few fields of the session (see SessionPeek), read with a field mask. */
+  peek(id: string, now?: Date): Promise<SessionPeek | null>;
   /** Read-modify-write under a transaction. Returns the stored result, or null when the session is gone. */
   update(id: string, fn: (s: AuditSession) => AuditSession, now?: Date): Promise<AuditSession | null>;
 };
@@ -72,6 +74,10 @@ export function createMemoryAuditStore(): AuditStore & { reset(): void; size(): 
       }
       return structuredClone(s);
     },
+    async peek(id, now = new Date()) {
+      const s = sessions.get(id);
+      return s && !isExpired(s, now) ? peekOf(structuredClone(s)) : null;
+    },
     async update(id, fn, now = new Date()) {
       const s = sessions.get(id);
       if (!s || isExpired(s, now)) return null;
@@ -94,6 +100,29 @@ function firestoreConfigured(): boolean {
 type StoredSession = Omit<AuditSession, "expiresAt"> & { expiresAt: Timestamp; expiresAtIso: string };
 
 const toStored = (s: AuditSession): StoredSession => ({ ...s, expiresAt: Timestamp.fromDate(new Date(s.expiresAt)), expiresAtIso: s.expiresAt });
+
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** A peek from the masked fields of a stored session; null when it is not one, or it expired. */
+export function peekFromStored(data: FirebaseFirestore.DocumentData | undefined, now: Date): SessionPeek | null {
+  if (!data || typeof data.id !== "string" || !isRecord(data.audit)) return null;
+  const expiresAt = typeof data.expiresAtIso === "string" ? data.expiresAtIso : data.expiresAt instanceof Timestamp ? data.expiresAt.toDate().toISOString() : null;
+  if (!expiresAt || isExpired({ expiresAt }, now)) return null;
+  const audit = data.audit;
+  const human = isRecord(audit.humanView) ? audit.humanView : {};
+  const agent = isRecord(audit.agentView) ? audit.agentView : {};
+  const progress: SessionPeek["progress"] = {};
+  if (isRecord(data.progress)) {
+    for (const [id, p] of Object.entries(data.progress)) if (isCheckId(id) && isRecord(p)) progress[id] = { done: p.done === true, at: String(p.at ?? "") } satisfies FixProgress;
+  }
+  return {
+    id: data.id,
+    updatedAt: String(data.updatedAt ?? ""),
+    plan: Array.isArray(data.plan) ? data.plan.filter(isCheckId) : [],
+    progress,
+    audit: { scannedAt: String(audit.scannedAt ?? ""), pageUrl: String(audit.pageUrl ?? ""), frameable: human.frameable === true, words: Number(agent.words ?? 0) || 0 },
+  };
+}
 
 function fromStored(data: FirebaseFirestore.DocumentData | undefined): AuditSession | null {
   if (!data || typeof data.id !== "string" || !data.audit) return null;
@@ -153,6 +182,12 @@ export function createFirestoreAuditStore(): AuditStore {
       const snap = await db().collection(SESSIONS).doc(id).get();
       const s = snap.exists ? fromStored(snap.data()) : null;
       return s && !isExpired(s, now) ? s : null;
+    },
+    async peek(id, now = new Date()) {
+      if (!firestoreConfigured()) return null;
+      const store = db();
+      const [snap] = await store.getAll(store.collection(SESSIONS).doc(id), { fieldMask: [...PEEK_FIELDS] });
+      return snap?.exists ? peekFromStored(snap.data(), now) : null;
     },
     async update(id, fn, now = new Date()) {
       if (!firestoreConfigured()) return null;

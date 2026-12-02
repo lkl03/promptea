@@ -586,6 +586,16 @@
     "about": "About Promptea"
   },
   "changelog": {
+    "v192": {
+      "released": "Released: 2026-12-02",
+      "items": [
+        "Agent-Ready: the person's side shows the site again. Live when the site allows framing; otherwise the HTML it returned, drawn without running JavaScript.",
+        "New suggested sites to scan: eterlab.co, Cloudflare's developer docs and Stripe, next to Promptea and Vercel.",
+        "An open result checks its session far less often: one tiny read, spaced out to a minute, that stops when nothing changes.",
+        "Per-visitor limits on the public endpoints that store data, and bots no longer write telemetry.",
+        "The readers view counts images with alt text the way the score does, without the decorative ones."
+      ]
+    },
     "v191": {
       "released": "Released: 2026-11-28",
       "items": [
@@ -984,7 +994,9 @@
       "human": "What a person sees",
       "agent": "What an agent reads",
       "livePreview": "Live preview of {site}",
-      "blockedPreview": "This site does not allow being embedded, so here is its structure instead.",
+      "blockedPreview": "This site does not allow being embedded and sends almost no content without JavaScript, so here is its structure instead.",
+      "renderTitle": "{site} drawn from its HTML",
+      "renderedPreview": "This site does not allow being embedded, so this is the HTML it returned, drawn without running JavaScript.",
       "wire": {
         "scripts": "scripts",
         "images": "images",

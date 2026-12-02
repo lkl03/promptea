@@ -9,8 +9,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { removeSubscriber } from "@/lib/newsletter/server";
 import { APP_VERSION } from "@/lib/version";
 import { LANGS, LANG_TAG, type Lang } from "@/lib/domain";
+import { clientKey, createRateLimiter } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
+
+// v1.9.2: each call is a Firestore query. A person clicks once; a loop of made-up
+// tokens is capped per client (per instance, lib/rateLimit.ts).
+const limiter = createRateLimiter({ limit: 20, windowMs: 60_000 });
 
 // ---------------------------------------------------------------------------
 // Language detection
@@ -208,6 +213,7 @@ export async function GET(req: NextRequest) {
   const fallbackLang = detectLang(req);
 
   if (!token) return htmlResponse(page(fallbackLang, "invalid"), 400);
+  if (!limiter.check(clientKey(req.headers)).allowed) return htmlResponse(page(fallbackLang, "error"), 429);
 
   const result = await removeSubscriber(token);
   if (result.ok) return htmlResponse(page(result.lang ?? fallbackLang, "success"), 200);
@@ -224,6 +230,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const token = req.nextUrl.searchParams.get("token")?.trim() ?? "";
   if (!token) return jsonResponse({ ok: false, error: "invalid_token" }, 400);
+  if (!limiter.check(clientKey(req.headers)).allowed) return jsonResponse({ ok: false, error: "rate_limited" }, 429);
 
   const result = await removeSubscriber(token);
   if (result.ok) return jsonResponse({ ok: true }, 200);

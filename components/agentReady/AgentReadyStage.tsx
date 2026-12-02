@@ -17,12 +17,20 @@
 // stage does (the stream, the session, the polling, the plan) is unchanged.
 //
 // A saved audit is addressed by `?s=<session id>`: the page restores it on load,
-// and while it is open it re-reads the session every few seconds, so fixes the
-// person's agent marks done (or a recheck it runs) show up here without a reload.
+// and while it is open it follows the session, so fixes the person's agent marks
+// done (or a recheck it runs) show up here without a reload.
+//
+// v1.9.2 — following a session is cheap and bounded. Before, an open result re-read
+// the whole session document (the audit: tens of KB) every 8 seconds for as long as
+// the tab stayed visible, with no end. Now each look is a field-masked "peek" (plan,
+// progress, dates: under 1 KB); the whole audit is read again only when it changed (a
+// recheck). The interval grows from 8 s to 60 s while nothing changes, and after 15
+// minutes without a change the page stops looking until the person comes back to the
+// tab. Hidden tabs never look.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { orderedFixIds, type AuditSession } from "@/lib/agentReady/session";
+import { orderedFixIds, type AuditSession, type SessionPeek } from "@/lib/agentReady/session";
 import type { Audit, CheckId, CheckStatus, ProbeKey, ScanEvent } from "@/lib/agentReady/types";
 import { trackProductEvent } from "@/lib/analytics/productEvents";
 import type { Lang } from "@/lib/domain";
@@ -37,10 +45,11 @@ import { REPORT_HANDOFF_KEY } from "./ReportView";
 import { copyText, hostOf, useReducedMotion, type SessionState } from "./shared";
 
 type Phase = "idle" | "scanning" | "result";
-type StreamEvent = ScanEvent | { type: "done"; audit: Audit; sessionId: string | null };
+type StreamEvent = ScanEvent | { type: "done"; audit: Audit; sessionId: string | null; preview?: string | null };
 
 const PACE = { probe: 85, check: 55 } as const;
-const POLL_MS = 8000;
+/** Following an open session: first interval, the longest one, and when to stop without a change. */
+export const SESSION_POLL = { firstMs: 8_000, maxMs: 60_000, growth: 1.6, idleStopMs: 15 * 60_000 } as const;
 const SESSION_RE = /^[A-Za-z0-9_-]{22}$/;
 
 function errorMessage(dict: AgentReadyDict, code: string): string {
@@ -70,17 +79,24 @@ export default function AgentReadyStage({ dict, lang }: { dict: AgentReadyDict; 
   const [state, setState] = useState<SessionState>({ plan: [], progress: {} });
   const [toast, setToast] = useState<string | null>(null);
   const [focus, setFocus] = useState<{ id: CheckId; n: number } | null>(null);
+  // v1.9.2 — the page as the scan drew it, for the person's view (never stored; see DualView).
+  const [preview, setPreview] = useState<{ scannedAt: string; html: string } | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
   const reducedRef = useRef(reduced);
   const stageRef = useRef<HTMLDivElement | null>(null);
   // Writes in flight: a poll that started before them must not overwrite what the person just did.
   const dirtyRef = useRef(0);
+  // What the poll compares against: the session's last change and the audit's scan.
+  const updatedRef = useRef<string | null>(null);
+  const scannedRef = useRef<string | null>(null);
   useEffect(() => {
     reducedRef.current = reduced;
   }, [reduced]);
 
   const applySession = useCallback((s: AuditSession) => {
+    updatedRef.current = s.updatedAt;
+    scannedRef.current = s.audit.scannedAt;
     setAudit(s.audit);
     setState({ plan: s.plan, progress: s.progress });
   }, []);
@@ -165,6 +181,9 @@ export default function AgentReadyStage({ dict, lang }: { dict: AgentReadyDict; 
           if (!reducedRef.current) await sleep(350);
           if (ac.signal.aborted) return;
           const id = "sessionId" in event ? event.sessionId : null;
+          updatedRef.current = null;
+          scannedRef.current = event.audit.scannedAt;
+          setPreview("preview" in event && typeof event.preview === "string" ? { scannedAt: event.audit.scannedAt, html: event.preview } : null);
           setAudit(event.audit);
           setSessionId(id);
           setState({ plan: [], progress: {} });
@@ -221,24 +240,80 @@ export default function AgentReadyStage({ dict, lang }: { dict: AgentReadyDict; 
     if (phase === "result") document.documentElement.removeAttribute("data-ar-restoring");
   }, [phase]);
 
-  // Follow the session while the result is on screen (the agent's progress, a recheck).
+  // Follow the session while the result is on screen (the agent's progress, a recheck): a small
+  // peek on a growing interval, the whole session only when the audit itself changed, and a stop
+  // after a quiet spell until the person comes back to the tab (see the header).
   useEffect(() => {
     if (phase !== "result" || !sessionId) return;
     let stopped = false;
-    const tick = async () => {
-      if (stopped || document.visibilityState !== "visible" || dirtyRef.current > 0) return;
-      try {
-        const res = await fetch(`/api/agent-ready/session/${sessionId}`, { cache: "no-store" });
-        if (!res.ok || stopped || dirtyRef.current > 0) return;
-        applySession((await res.json()) as AuditSession);
-      } catch {
-        /* try again on the next tick */
-      }
+    let timer: number | undefined;
+    let delay: number = SESSION_POLL.firstMs;
+    let lastChange = Date.now();
+    // A look in flight: waking up must not start a second loop next to it.
+    let busy = false;
+
+    const schedule = () => {
+      window.clearTimeout(timer);
+      timer = undefined;
+      if (stopped || document.visibilityState !== "visible" || Date.now() - lastChange > SESSION_POLL.idleStopMs) return;
+      timer = window.setTimeout(tick, delay);
     };
-    const timer = window.setInterval(tick, POLL_MS);
+    const tick = async () => {
+      timer = undefined;
+      if (stopped || document.visibilityState !== "visible") return;
+      busy = true;
+      try {
+        await look();
+      } finally {
+        busy = false;
+      }
+      schedule();
+    };
+    // One look; resets the interval when something changed, grows it otherwise.
+    const look = async () => {
+      if (dirtyRef.current === 0) {
+        try {
+          const res = await fetch(`/api/agent-ready/session/${sessionId}?view=peek`, { cache: "no-store" });
+          if (stopped) return;
+          if (res.ok && dirtyRef.current === 0) {
+            const peek = (await res.json()) as SessionPeek;
+            if (peek.updatedAt !== updatedRef.current) {
+              if (peek.audit.scannedAt !== scannedRef.current) {
+                // A recheck replaced the audit: read the whole session once.
+                const full = await fetch(`/api/agent-ready/session/${sessionId}`, { cache: "no-store" });
+                if (stopped) return;
+                if (full.ok) applySession((await full.json()) as AuditSession);
+              } else {
+                updatedRef.current = peek.updatedAt;
+                setState({ plan: peek.plan, progress: peek.progress });
+              }
+              lastChange = Date.now();
+              delay = SESSION_POLL.firstMs;
+              return;
+            }
+          }
+        } catch {
+          /* try again later */
+        }
+      }
+      delay = Math.min(SESSION_POLL.maxMs, Math.round(delay * SESSION_POLL.growth));
+    };
+    // Back on the tab: look again soon, from the shortest interval.
+    const wake = () => {
+      if (document.visibilityState !== "visible") return;
+      lastChange = Date.now();
+      delay = SESSION_POLL.firstMs;
+      if (!busy) schedule();
+    };
+
+    schedule();
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("focus", wake);
     return () => {
       stopped = true;
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", wake);
+      window.removeEventListener("focus", wake);
     };
   }, [phase, sessionId, applySession]);
 
@@ -272,6 +347,7 @@ export default function AgentReadyStage({ dict, lang }: { dict: AgentReadyDict; 
   const reset = () => {
     abortRef.current?.abort();
     setAudit(null);
+    setPreview(null);
     setSessionId(null);
     setState({ plan: [], progress: {} });
     setError(null);
@@ -341,7 +417,7 @@ export default function AgentReadyStage({ dict, lang }: { dict: AgentReadyDict; 
           />
           {phase === "result" && audit ? (
             <>
-              <DualView dict={dict} audit={audit} />
+              <DualView dict={dict} audit={audit} preview={preview?.scannedAt === audit.scannedAt ? preview.html : null} sessionId={sessionId} />
               <FindingsBoard dict={dict} audit={audit} state={state} canMark={Boolean(sessionId)} onPlanChange={onPlanChange} onToggleDone={onToggleDone} focus={focus} reduced={reduced} />
               <ConnectAgent dict={dict} lang={lang} audit={audit} sessionId={sessionId} order={order} doneCount={doneCount} />
             </>

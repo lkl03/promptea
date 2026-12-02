@@ -6,8 +6,14 @@ import { normalizeAnalyzeAttachments, type AttachmentContext } from "@/lib/attac
 import { isLang, type Lang } from "@/lib/domain";
 import { recordMatchEvent } from "@/lib/telemetry/server";
 import { APP_VERSION } from "@/lib/version";
+import { PUBLIC_WRITE_LIMITS, isBotRequest, publicWriteLimiter } from "@/lib/publicWrite";
+import { clientKey } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
+
+// v1.9.2: the matcher is listed for agents (openapi.json), so a bot still gets its answer;
+// it just writes no telemetry, and every client is capped per minute (lib/publicWrite.ts).
+const limiter = publicWriteLimiter(PUBLIC_WRITE_LIMITS.match);
 
 const MAX_BODY_BYTES = 512 * 1024;
 
@@ -18,6 +24,11 @@ function inferLang(req: NextRequest, bodyLang: unknown): Lang {
 }
 
 export async function POST(req: NextRequest) {
+  const gate = limiter.check(clientKey(req.headers));
+  if (!gate.allowed) {
+    return NextResponse.json({ error: "rate_limited", retryAfter: gate.retryAfterSec }, { status: 429, headers: { "Retry-After": String(gate.retryAfterSec) } });
+  }
+
   const contentType = req.headers.get("content-type") || "";
   if (!contentType.includes("application/json")) {
     return NextResponse.json({ error: "Unsupported content-type" }, { status: 415 });
@@ -66,7 +77,7 @@ export async function POST(req: NextRequest) {
 
   // Privacy-safe telemetry: category/confidence metadata only, never prompt
   // content. Fire-and-forget — Firestore being down must not break matching.
-  recordMatchEvent({
+  if (!isBotRequest(req)) recordMatchEvent({
     matchId,
     sessionId: String(parsed.data.sessionId ?? "anon"),
     lang,
