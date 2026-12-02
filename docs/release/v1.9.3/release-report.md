@@ -90,3 +90,27 @@ Ninguno nuevo. Siguen abiertos los de la 1.9.2:
 - la alerta de presupuesto en Google Cloud;
 - la regla de rate limit en el firewall de Vercel;
 - confirmar las TTL `ACTIVE`.
+
+## 7. Hotfix del mismo día
+
+Después del deploy, el dueño pidió dos cosas: corregir el resumen con IA y sumar los sitios de Anthropic y OpenAI para probar el puntaje.
+
+**Resumen con IA.** El primer resumen en producción tenía dos problemas, y cada uno tiene ahora una regla en el prompt:
+
+- escribió «Las Señales básicas», con la mayúscula de la etiqueta de la interfaz: ahora nombra las partes en minúscula en medio de la frase;
+- escribió «17 puntos abiertos» cuando eran 17,5: ahora escribe los números exactos, sin redondear.
+
+**Sitios sugeridos.** Se suman `anthropic.com` y `openai.com`.
+
+| Sitio | Total | Básicas | Nuevas |
+| --- | --- | --- | --- |
+| anthropic.com | 39 | 71 | 4 |
+| openai.com | 35 | 63 | 4 |
+
+- Los hallazgos se verificaron a mano con curl. Ninguna de las dos portadas tiene:
+  - JSON-LD ni tipos de schema;
+  - llms.txt;
+  - catálogo de API;
+  - reglas por bot de IA (robots.txt solo trae `User-agent: *`);
+  - markdown a pedido.
+- Sus sitios de documentación sí tienen señales para agentes: `docs.claude.com` saca 69 y `developers.openai.com` 56.

@@ -4,6 +4,14 @@ All notable changes to Promptea are documented here.
 
 ---
 
+## Hotfix on v1.9.3 — 2026-12-02: the AI labs as suggested sites, and the report summary's wording
+
+- **Suggested sites:** `anthropic.com` and `openai.com` join the five of v1.9.2 (`components/agentReady/DropCanvas.tsx`), to test the score against the two AI labs' own home pages. On 2026-12-02 they score 39 (core 71, emerging 4) and 35 (core 63, emerging 4). Their findings were checked by hand: neither home page has JSON-LD, llms.txt, an API catalog, rules per AI bot or markdown on request. Their documentation sites carry those signals instead: `docs.claude.com` scores 69 and `developers.openai.com` 56.
+- **The AI summary of the PDF report:**
+  - It names the two halves in lower case mid-sentence. The first summary in production wrote "Las Señales básicas", copying the interface label.
+  - It writes numbers exactly. That summary wrote "17 puntos abiertos" for 17.5.
+  - Both are rules in `lib/agentReady/reportAi.ts` (`reportDynamicRules`, `REPORT_SYSTEM`), pinned in `agentReady.tiers.test.ts`.
+
 ## v1.9.3 — 2026-12-02
 
 **The Agent-Ready score comes in two parts: core signals and emerging ones.** One PR; the report is [`docs/release/v1.9.3/release-report.md`](./docs/release/v1.9.3/release-report.md). The prompt flow v2 and the npm package move to v1.9.4.

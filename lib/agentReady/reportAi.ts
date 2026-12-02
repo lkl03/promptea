@@ -58,6 +58,7 @@ export const REPORT_SYSTEM = [
   "",
   "Rules:",
   "- Use only the facts given. Do not invent numbers, causes, tools, technologies or business outcomes. Every number you write must be one that is in the input, or a sum or difference of numbers in it.",
+  "- Write every number exactly, never rounded: a sum of 17.5 points is 17.5, not 17 or 18 (in the reader's decimal format).",
   "- Refer to the audited site as \"the site\" or \"the page\". Never name it.",
   "- Plain sentences. No markdown, no links, no lists inside a string, no emojis, no exclamation marks.",
   "- Write for someone who decides, not for the person who implements: what the score means, what already works, what to fix first and why it matters to an AI agent reading the site.",
@@ -109,13 +110,15 @@ const VOICE: Record<Lang, string[]> = {
 };
 
 export function reportDynamicRules(lang: Lang): string {
-  // v1.9.3 — the two halves are named as the interface names them in this language.
-  const tiers = agentReadyCopy(lang).score.tiers.names;
+  // v1.9.3 — the two halves are named as the interface names them in this language, in lower
+  // case: the first summaries in production wrote "Las Señales básicas" mid-sentence.
+  const names = agentReadyCopy(lang).score.tiers.names;
+  const tiers = { core: names.core.toLocaleLowerCase(lang), emerging: names.emerging.toLocaleLowerCase(lang) };
   return [
     `Write every string of the answer in ${LANG_NAME[lang]} (interface language code: ${lang}). Check ids stay as they are.`,
     "Voice and wording for this language (follow it exactly):",
     ...VOICE[lang].map((l) => `- ${l}`),
-    `- Call the two halves of the score "${tiers.core}" (core) and "${tiers.emerging}" (emerging).`,
+    `- Call the two halves of the score "${tiers.core}" (core) and "${tiers.emerging}" (emerging), in lower case unless they open a sentence.`,
   ].join("\n");
 }
 
