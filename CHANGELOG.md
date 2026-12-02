@@ -4,6 +4,26 @@ All notable changes to Promptea are documented here.
 
 ---
 
+## v1.9.3 — 2026-12-02
+
+**The Agent-Ready score comes in two parts: core signals and emerging ones.** One PR; the report is [`docs/release/v1.9.3/release-report.md`](./docs/release/v1.9.3/release-report.md). The prompt flow v2 and the npm package move to v1.9.4.
+
+### Why
+- On the same 21 checks promptea.me scored 100 and vercel.com 83, which read as "Promptea is a better site than Vercel". Promptea scores 100 because v1.9.0 implemented every check, the emerging ones included (WebMCP, Content-Signal, an AI catalog with MCP, Agent Skills). Vercel is solid on everything long established and has not adopted those yet. One number could not say that.
+
+### The two parts (`lib/agentReady/weights.ts` `CHECK_TIER`, `lib/agentReady/score.ts` `tierScores`)
+- **Core signals, 52 points:** standards the web has used for years. Text without JavaScript, semantics, meta tags, page weight, JSON-LD and schema.org types, Open Graph, robots.txt, a sitemap.
+- **Emerging signals, 48 points:** conventions written for agents since 2023. Markdown negotiation, `.md` twins and their announcement, llms.txt, the API catalog, OpenAPI published for agents, MCP, WebMCP, Agent Skills, rules per AI bot, Content-Signal, discovery `Link` headers.
+- Each part is scored 0–100 over its own points. The total, the levels and every stored audit are unchanged: the split is derived from the checks on every read, so audits saved before v1.9.3 show it too.
+- With the scans of 2026-12-02: vercel.com 83 = core 97 + emerging 67; developers.cloudflare.com 95 = 93 + 96; eterlab.co 87 = 100 + 73; stripe.com 56 = 91 + 18; promptea.me 100 = 100 + 100.
+
+### Where it shows
+- **The result** (`components/agentReady/TierSplit.tsx` in `ScoreStage`): two cards under the level, each with its score, points, a bar and one line on what it covers. Hovering one lights its segments on the ring.
+- **Findings:** a card's detail says which part its check belongs to.
+- **The PDF report:** the two cards under the level; the 21-check table tags the emerging ones. The rule-written summary says where the gap is when core is at least 80 and emerging trails it by 20 or more. The model gets `tiers` and each check's part, and is told not to present a gap in emerging signals as a weakness of the site.
+- **MCP:** `get_audit` and `recheck` return `tiers`, and each check line carries its `tier`.
+- **The reference section and its markdown twin:** "What the score measures" gives the points of each part and tags the emerging checks. The FAQ gains "Why does the score have two parts?". "Does the audit use AI?" now says the one place AI writes: the PDF report's summary, from the scan's numbers.
+
 ## v1.9.2 — 2026-12-02
 
 **Agent-Ready's person view draws the site again, the suggested sites span the scale, and every public route that touches Firestore has something in front of it.** One PR; the report is [`docs/release/v1.9.2/release-report.md`](./docs/release/v1.9.2/release-report.md). The prompt flow v2 and the npm package move to v1.9.3.

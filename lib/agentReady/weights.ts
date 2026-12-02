@@ -5,7 +5,7 @@
 // The 100 points are tilted on purpose toward what agents demonstrably use
 // today; see checks.ts.
 
-import type { CheckId } from "./types";
+import type { CheckId, Tier } from "./types";
 
 export const CHECK_WEIGHTS: Record<CheckId, number> = {
   "content.text": 12,
@@ -29,6 +29,44 @@ export const CHECK_WEIGHTS: Record<CheckId, number> = {
   "discovery.sitemap": 4,
   "discovery.links": 3,
   "discovery.llms": 3,
+};
+
+/**
+ * v1.9.3 — which half of the score each check belongs to (see Tier in types.ts).
+ *
+ * The line is the age and adoption of the convention, not its importance:
+ *   core      published standards most well-built sites have had for years (HTML text
+ *             without JavaScript, semantics, meta tags, page weight, JSON-LD and schema.org
+ *             types, Open Graph, robots.txt, a sitemap);
+ *   emerging  conventions written for agents since 2023 (markdown negotiation, .md twins and
+ *             their announcement, llms.txt, the API catalog of RFC 9727, OpenAPI published for
+ *             agents, MCP, WebMCP, Agent Skills, rules per AI bot, Content-Signal, Link headers
+ *             that point agents to all of these).
+ * A strong site that has not adopted the new conventions scores high on core and low on
+ * emerging: what it lacks is early adoption, not quality. 52 + 48 = 100 (a test pins it).
+ */
+export const CHECK_TIER: Record<CheckId, Tier> = {
+  "content.text": "core",
+  "content.semantics": "core",
+  "content.meta": "core",
+  "content.weight": "core",
+  "markdown.negotiation": "emerging",
+  "markdown.twin": "emerging",
+  "markdown.alternate": "emerging",
+  "structured.jsonld": "core",
+  "structured.types": "core",
+  "structured.social": "core",
+  "api.catalog": "emerging",
+  "api.openapi": "emerging",
+  "api.mcp": "emerging",
+  "api.webmcp": "emerging",
+  "api.skills": "emerging",
+  "bots.robots": "core",
+  "bots.ai-rules": "emerging",
+  "bots.signals": "emerging",
+  "discovery.sitemap": "core",
+  "discovery.links": "emerging",
+  "discovery.llms": "emerging",
 };
 
 /** Effort of each check's fix (S/M/L). Mirrors fixes.ts; a test keeps the two equal. */

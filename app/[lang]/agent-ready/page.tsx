@@ -11,10 +11,10 @@ import { notFound } from "next/navigation";
 
 import AgentReadyStage from "@/components/agentReady/AgentReadyStage";
 import JsonLd from "@/components/seo/JsonLd";
-import { CHECK_WEIGHTS } from "@/lib/agentReady/weights";
+import { CHECK_TIER, CHECK_WEIGHTS } from "@/lib/agentReady/weights";
 import { CATEGORIES, CHECK_IDS } from "@/lib/agentReady/types";
 import { toLang, type Lang } from "@/lib/domain";
-import { agentReadyCopy, categoryPoints } from "@/lib/seo/content/agentReadyContent";
+import { agentReadyCopy, categoryPoints, weightsText } from "@/lib/seo/content/agentReadyContent";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { registryPageGraph } from "@/lib/seo/pageGraphs";
 import { CORE_PAGES, markdownPathOf } from "@/lib/seo/registry";
@@ -78,7 +78,7 @@ export default async function AgentReadyPage({ params }: { params: Promise<{ lan
             </h2>
           </summary>
           <div className="ar-fold-body">
-            <p className="text-sm leading-relaxed text-ink-muted">{t.weightsBody}</p>
+            <p className="text-sm leading-relaxed text-ink-muted">{weightsText(l)}</p>
             <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {CATEGORIES.map((category) => (
                 <div key={category} className="rounded-xl border border-line bg-surface-raised p-4">
@@ -90,7 +90,11 @@ export default async function AgentReadyPage({ params }: { params: Promise<{ lan
                     <ul className="m-0 list-none space-y-1 p-0 text-sm text-ink-muted">
                       {CHECK_IDS.filter((id) => id.startsWith(`${category}.`)).map((id) => (
                         <li key={id} className="flex justify-between gap-3">
-                          <span className="min-w-0">{t.checks[id].title}</span>
+                          <span className="min-w-0">
+                            {t.checks[id].title}
+                            {/* v1.9.3 — emerging signals are tagged; the rest are core. */}
+                            {CHECK_TIER[id] === "emerging" ? <span className="badge badge-neutral ms-1.5 align-middle">{t.score.tiers.short.emerging}</span> : null}
+                          </span>
                           <span className="shrink-0 tabular-nums text-ink-faint">{CHECK_WEIGHTS[id]}</span>
                         </li>
                       ))}

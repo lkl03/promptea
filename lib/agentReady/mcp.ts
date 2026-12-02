@@ -21,7 +21,9 @@
 import { getFix, fixStackFor, FIX_STACKS, type FixStack } from "./fixes";
 import { RECHECK_LIMITS, applyRecheck, auditForAgents, canRecheck, isCheckId, orderedFixIds, type AuditSession } from "./session";
 import type { AuditStore } from "./store";
+import { tierScores } from "./score";
 import type { Audit, CheckId, CheckResult } from "./types";
+import { CHECK_TIER } from "./weights";
 
 export const MCP_SERVER_NAME = "promptea-agent-ready";
 
@@ -50,7 +52,7 @@ async function load(deps: ToolDeps, sessionId: string): Promise<AuditSession> {
   return session;
 }
 
-const checkLine = (c: CheckResult) => ({ id: c.id, category: c.category, status: c.status, code: c.code, points: c.points, of: c.weight });
+const checkLine = (c: CheckResult) => ({ id: c.id, category: c.category, tier: CHECK_TIER[c.id], status: c.status, code: c.code, points: c.points, of: c.weight });
 
 function fixLine(session: AuditSession, id: CheckId, position: number) {
   const check = session.audit.checks.find((c) => c.id === id)!;
@@ -78,6 +80,8 @@ export async function getAudit(deps: ToolDeps, sessionId: string) {
     expiresAt: session.expiresAt,
     score: a.score,
     level: a.level,
+    // v1.9.3 — the score in two halves: core (standards the web has used for years) and emerging (conventions for agents since 2023).
+    tiers: tierScores(session.audit.checks),
     detectedStack: a.stack,
     fixStack: fixStackFor(a.stack),
     categories: a.categories,
@@ -150,6 +154,7 @@ export async function recheck(deps: ToolDeps, sessionId: string) {
     scoreBefore: session.audit.score,
     score: fresh.score,
     level: fresh.level,
+    tiers: tierScores(fresh.checks),
     changed,
     stillOpen: order,
     rechecksLeft: Math.max(0, RECHECK_LIMITS.perSession - updated.rechecks),

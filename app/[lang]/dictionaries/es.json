@@ -586,6 +586,14 @@
     "about": "Acerca de Promptea"
   },
   "changelog": {
+    "v193": {
+      "released": "Publicado: 2026-12-02",
+      "items": [
+        "Agent-Ready: el puntaje se separa en dos partes. Señales básicas (52 puntos): estándares que la web usa hace años. Señales nuevas (48 puntos): convenciones para agentes de 2023 en adelante, que pocos sitios tienen todavía.",
+        "Pasar el mouse por una de las dos partes ilumina sus chequeos en el anillo, y cada hallazgo dice a cuál pertenece.",
+        "El informe PDF, su resumen y el servidor MCP muestran las dos partes. «Qué mide el puntaje» marca los chequeos nuevos, y una pregunta frecuente explica por qué hay dos partes."
+      ]
+    },
     "v192": {
       "released": "Publicado: 2026-12-02",
       "items": [
@@ -888,6 +896,24 @@
         "pass": "{n} pasan",
         "warn": "{n} parciales",
         "fail": "{n} faltan"
+      },
+      "tiers": {
+        "label": "El puntaje en dos partes",
+        "names": {
+          "core": "Señales básicas",
+          "emerging": "Señales nuevas"
+        },
+        "short": {
+          "core": "básica",
+          "emerging": "nueva"
+        },
+        "hints": {
+          "core": "Estándares que la web usa hace años: HTML legible, metadatos, schema.org, Open Graph, robots.txt y sitemap.",
+          "emerging": "Convenciones para agentes de 2023 en adelante: markdown, llms.txt, MCP, catálogos y reglas para bots de IA. Pocos sitios las tienen todavía."
+        },
+        "points": "{points}/{max}",
+        "aria": "{name}: {score} sobre 100, {points} de {max} puntos.",
+        "note": "El total suma las dos: {core} puntos de señales básicas y {emerging} de señales nuevas."
       }
     },
     "categories": {
@@ -1148,7 +1174,9 @@
         "stepsAll": [
           "Volvé a escanear después de cada versión para detectar regresiones.",
           "Auditá tus otras páginas clave: el puntaje es por página."
-        ]
+        ],
+        "tiers": "Señales básicas: {core} sobre 100. Señales nuevas: {emerging} sobre 100.",
+        "tiersGap": "En las señales básicas saca {core} sobre 100; lo que le falta está en las señales nuevas ({emerging} sobre 100), que pocos sitios tienen todavía."
       }
     },
     "howTitle": "Cómo funciona",
@@ -1159,7 +1187,7 @@
       "La auditoría queda guardada 14 días. Tu agente de programación se conecta por el servidor MCP de Promptea e implementa el plan en tu repo."
     ],
     "weightsTitle": "Qué mide el puntaje",
-    "weightsBody": "Los 100 puntos se inclinan hacia lo que los agentes usan hoy de forma comprobable: texto que existe sin JavaScript, markdown, datos estructurados y APIs o MCP. llms.txt vale 3 puntos, porque todavía hay poca evidencia de que los agentes lo lean solos.",
+    "weightsBody": "Los 100 puntos se reparten en dos partes. Las señales básicas valen {core}: estándares que la web usa hace años. Las señales nuevas valen {emerging} y van marcadas «nueva»: convenciones para agentes de 2023 en adelante, que pocos sitios tienen todavía. En las dos, los puntos se inclinan hacia lo que los agentes usan hoy de forma comprobable: texto que existe sin JavaScript, markdown, datos estructurados y APIs o MCP. llms.txt vale 3 puntos, porque todavía hay poca evidencia de que los agentes lo lean solos.",
     "weightsUnit": "{n} puntos",
     "faqTitle": "Preguntas frecuentes",
     "faq": [
@@ -1169,7 +1197,11 @@
       },
       {
         "q": "¿La auditoría usa IA?",
-        "a": "No. Los chequeos son reglas determinísticas que corren en el servidor de Promptea sobre lo que devuelve tu sitio. El mismo sitio saca siempre el mismo puntaje."
+        "a": "No. Los chequeos son reglas determinísticas que corren en el servidor de Promptea sobre lo que devuelve tu sitio. El mismo sitio saca siempre el mismo puntaje. La IA solo escribe el resumen del informe PDF, y lo hace a partir de los números del escaneo."
+      },
+      {
+        "q": "¿Por qué el puntaje tiene dos partes?",
+        "a": "Porque mide dos cosas distintas. Las señales básicas (52 puntos) son estándares que la web usa hace años, como HTML legible, schema.org y un sitemap. Las señales nuevas (48 puntos) son convenciones para agentes que aparecieron de 2023 en adelante, como markdown para agentes, llms.txt o un servidor MCP, y casi ningún sitio las tiene todavía. Un sitio bien hecho puede sacar 97 en las básicas y 60 en las nuevas: lo que le falta es adoptarlas temprano, no calidad. El sitio de Promptea implementa todas, también las nuevas, y por eso saca 100."
       },
       {
         "q": "¿Qué hace mi agente de programación con la auditoría?",

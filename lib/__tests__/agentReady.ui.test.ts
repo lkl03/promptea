@@ -50,7 +50,7 @@ describe("copy", () => {
       for (const k of ["invisible", "readable", "friendly", "ready"] as const) expect(c.score.levels[k] && c.score.levelHints[k]).toBeTruthy();
       for (const k of ["next-app", "next-pages", "astro", "wordpress", "generic"] as const) expect(c.score.stacks[k]).toBeTruthy();
       expect(Object.keys(c.checks).sort()).toEqual([...CHECK_IDS].sort());
-      expect(c.faq).toHaveLength(4);
+      expect(c.faq).toHaveLength(5);
       expect(c.how).toHaveLength(4);
       expect(c.connect.steps).toHaveLength(3);
     }

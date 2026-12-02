@@ -9,8 +9,8 @@ import en from "@/app/[lang]/dictionaries/en.json";
 import es from "@/app/[lang]/dictionaries/es.json";
 import pt from "@/app/[lang]/dictionaries/pt.json";
 import zh from "@/app/[lang]/dictionaries/zh.json";
-import { CHECK_WEIGHTS } from "@/lib/agentReady/weights";
-import { CATEGORIES, CHECK_IDS, type Category } from "@/lib/agentReady/types";
+import { CHECK_TIER, CHECK_WEIGHTS } from "@/lib/agentReady/weights";
+import { CATEGORIES, CHECK_IDS, type Category, type CheckId, type Tier } from "@/lib/agentReady/types";
 import type { Lang } from "@/lib/domain";
 import type { AgentReadyDict } from "@/lib/uiDict";
 import type { DocSection } from "./sitePages";
@@ -27,6 +27,20 @@ export function agentReadyFaq(lang: Lang): Array<{ q: string; a: string }> {
 
 export const categoryPoints = (category: Category): number => CHECK_IDS.filter((id) => id.startsWith(`${category}.`)).reduce((s, id) => s + CHECK_WEIGHTS[id], 0);
 
+/** v1.9.3 — the points of each half of the score (core 52, emerging 48). */
+export const tierPoints = (tier: Tier): number => CHECK_IDS.filter((id) => CHECK_TIER[id] === tier).reduce((s, id) => s + CHECK_WEIGHTS[id], 0);
+
+/** "What the score measures", with the points of each half filled in from the weights. */
+export function weightsText(lang: Lang): string {
+  return COPY[lang].weightsBody.replace("{core}", String(tierPoints("core"))).replace("{emerging}", String(tierPoints("emerging")));
+}
+
+/** A check as the reference lists name it: title, points and, for an emerging one, its tag. */
+export const checkLabel = (lang: Lang, id: CheckId): string => {
+  const c = COPY[lang];
+  return `${c.checks[id].title} (${CHECK_WEIGHTS[id]}${CHECK_TIER[id] === "emerging" ? `, ${c.score.tiers.short.emerging}` : ""})`;
+};
+
 const tr = (lang: Lang) => <T,>(e: T, s: T, p: T, z: T): T => ({ en: e, es: s, pt: p, zh: z })[lang];
 
 /** Sections of the markdown twin. */
@@ -39,13 +53,13 @@ export function agentReadySections(lang: Lang): DocSection[] {
       id: "score",
       heading: c.weightsTitle,
       blocks: [
-        { type: "p", text: c.weightsBody },
+        { type: "p", text: weightsText(lang) },
         {
           type: "dl",
           items: CATEGORIES.map((category) => ({
             term: `${c.categories[category]} (${c.weightsUnit.replace("{n}", String(categoryPoints(category)))})`,
             text: CHECK_IDS.filter((id) => id.startsWith(`${category}.`))
-              .map((id) => `${c.checks[id].title} (${CHECK_WEIGHTS[id]})`)
+              .map((id) => checkLabel(lang, id))
               .join(", "),
           })),
         },

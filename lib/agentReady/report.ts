@@ -10,8 +10,8 @@
 //     used up, a provider error or an answer that fails validation all end in
 //     the rule-written summary, and the report says which one it is.
 //
-// What the model sees (reportFacts): the score, the level, the stack, each
-// category's points, each check's id / status / points / result code and the
+// What the model sees (reportFacts): the score, the level, the stack, the two
+// halves of the score (v1.9.3: core and emerging signals), each category's points, each check's id / status / points / result code and the
 // NUMERIC or boolean values of its evidence, the page's token counts, and the
 // order of the plan. Nothing from the audited page's text travels: no title,
 // no headings, no URL, no evidence strings. So the page cannot instruct the
@@ -26,8 +26,9 @@
 
 import { z } from "zod";
 
+import { tierScores } from "./score";
 import { CHECK_IDS, type Audit, type CheckId, type CheckResult } from "./types";
-import { CHECK_EFFORT } from "./weights";
+import { CHECK_EFFORT, CHECK_TIER } from "./weights";
 
 export type ReportSummary = {
   headline: string;
@@ -85,9 +86,12 @@ export function reportFacts(audit: Audit, plan: readonly CheckId[]) {
     score: audit.score,
     level: audit.level,
     stack: audit.stack,
+    // v1.9.3 — core: standards the web has used for years; emerging: conventions for agents since 2023.
+    tiers: tierScores(audit.checks).map((x) => ({ tier: x.tier, score: x.score, points: round1(x.points), max: x.max })),
     categories: audit.categories.map((c) => ({ category: c.category, points: round1(c.points), max: c.max })),
     checks: audit.checks.map((c) => ({
       id: c.id,
+      tier: CHECK_TIER[c.id],
       status: c.status,
       points: round1(c.points),
       max: c.weight,
@@ -117,7 +121,7 @@ export type ReportCopy = {
   levelHints: Record<Audit["level"], string>;
   categories: Record<string, string>;
   effort: Record<"S" | "M" | "L", string>;
-  rules: { headline: string; overview: string; overviewAll: string; strength: string; noStrength: string; priority: string; steps: string[]; stepsAll: string[] };
+  rules: { headline: string; overview: string; overviewAll: string; strength: string; noStrength: string; priority: string; steps: string[]; stepsAll: string[]; tiers: string; tiersGap: string };
 };
 
 const fill = (template: string, vars: Record<string, string | number>): string => template.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
@@ -132,9 +136,13 @@ export function ruleSummary(audit: Audit, plan: readonly CheckId[], copy: Report
     .sort((a, b) => b.points - a.points)
     .slice(0, 3);
   const overview = order.length === 0 ? copy.rules.overviewAll : fill(copy.rules.overview, { pass, open: order.length, gain: num(gain) });
+  // v1.9.3 — the two halves. When the basics are solid and the gap is in the new conventions, say so:
+  // that is a different message from "this site is weak".
+  const [core, emerging] = tierScores(audit.checks);
+  const tiers = fill(core.score >= 80 && emerging.score <= core.score - 20 ? copy.rules.tiersGap : copy.rules.tiers, { core: core.score, emerging: emerging.score });
   return {
     headline: fill(copy.rules.headline, { score: audit.score, level: copy.levels[audit.level] }),
-    overview: `${overview} ${copy.levelHints[audit.level]}`,
+    overview: `${overview} ${tiers} ${copy.levelHints[audit.level]}`,
     strengths: strong.length > 0 ? strong.map((c) => fill(copy.rules.strength, { category: copy.categories[c.category] ?? c.category, points: num(c.points), max: c.max })) : [copy.rules.noStrength],
     priorities: order.slice(0, 3).map((c) => ({ id: c.id, why: fill(copy.rules.priority, { n: num(gainOf(c)), effort: copy.effort[CHECK_EFFORT[c.id]] }) })),
     nextSteps: order.length === 0 ? copy.rules.stepsAll : copy.rules.steps,
