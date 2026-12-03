@@ -733,6 +733,26 @@ Se as fontes não responderem a parte do briefing, diga qual parte.`,
   ...CHINESE_MODEL_PAGES,
 ];
 
+/**
+ * v2.0.0 — who makes each family, and the provider id whose colour + shape the
+ * benchmarks charts use for it (lib/benchmarks/chart.ts providerColor), so a
+ * family wears the same mark on /models as in the rankings. Proper names: not
+ * translated.
+ */
+export const MODEL_FAMILY_META: Record<TargetModel, { maker: string; provider: string }> = {
+  gpt: { maker: "OpenAI", provider: "openai" },
+  claude: { maker: "Anthropic", provider: "anthropic" },
+  gemini: { maker: "Google", provider: "google" },
+  grok: { maker: "xAI", provider: "x-ai" },
+  kimi: { maker: "Moonshot AI", provider: "moonshotai" },
+  deepseek: { maker: "DeepSeek", provider: "deepseek" },
+  perplexity: { maker: "Perplexity", provider: "perplexity" },
+  qwen: { maker: "Alibaba Cloud", provider: "qwen" },
+  glm: { maker: "Z.ai", provider: "z-ai" },
+  minimax: { maker: "MiniMax", provider: "minimax" },
+  doubao: { maker: "ByteDance", provider: "bytedance" },
+};
+
 export function getModelPage(slug: string): ModelPage | undefined {
   return modelPages.find((m) => m.slug === slug);
 }

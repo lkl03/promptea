@@ -55,25 +55,26 @@ export default function NewsletterDock({
   // Already subscribed (on this or another page): the newsletter card is gone; the column keeps its other cards.
   if (snap.subscribed) {
     return children ? (
-      <aside aria-label={dict.title} className="side-sticky hidden content-start gap-6 lg:grid">
+      <aside aria-label={dict.title} className="daily-side">
         {children}
       </aside>
     ) : null;
   }
 
+  // v2.0.0 — Pure Glass: a glass card (mail mark, title, one line, the form),
+  // the other cards under it; the column sticks under the floating navbar
+  // (app/styles/sections/daily.css → .daily-side).
   return (
-    <aside aria-label={dict.title} className={children ? "side-sticky hidden content-start gap-6 lg:grid" : "hidden lg:sticky lg:top-24 lg:block"}>
-      <div className="surface p-5">
-        <p className="flex items-center gap-2 font-title text-base font-semibold text-ink">
-          <span className="text-accent">
+    <aside aria-label={dict.title} className={children ? "daily-side" : "daily-side daily-side--short"}>
+      <div className="nl-dock surface" data-reveal="fade" data-bubbles-keepout>
+        <div className="nl-dock-head">
+          <span className="nl-mark">
             <MailIcon />
           </span>
-          {dict.title}
-        </p>
-        <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{dict.body}</p>
-        <div className="mt-4">
-          <SubscribeForm lang={lang} dict={formDict} surface="dock" />
+          <p className="nl-dock-title">{dict.title}</p>
         </div>
+        <p className="nl-dock-body">{dict.body}</p>
+        <SubscribeForm lang={lang} dict={formDict} surface="dock" />
       </div>
       {children}
     </aside>

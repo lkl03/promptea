@@ -26,15 +26,15 @@ import { type TargetAI, INTL_LOCALE, type Lang } from "@/lib/domain";
 export type IsoDay = string;
 
 export const CONTENT_UPDATED = {
-  home: "2026-11-27",
+  home: "2026-12-03",
   /** /how-it-works (v1.8.1): the long product explanation that used to sit under the home page. */
-  howItWorks: "2026-11-22",
-  about: "2026-11-22",
-  methodology: "2026-11-22",
+  howItWorks: "2026-12-03",
+  about: "2026-12-03",
+  methodology: "2026-12-03",
   analyzer: "2026-11-14",
   bestAi: "2026-11-14",
-  /** v1.8.9: /flow, the prompt flow. */
-  flow: "2026-11-22",
+  /** v1.8.9: /flow, the prompt flow; v2.0.0: Flujo v2 explainer, example tree and FAQ. */
+  flow: "2026-12-03",
   /** v1.9.0: /agent-ready, the Agent-Ready audit. */
   agentReady: "2026-11-27",
   /** /prompts hub and the six purpose packs. */

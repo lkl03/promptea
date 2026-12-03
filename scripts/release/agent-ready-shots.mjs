@@ -2,7 +2,7 @@
 // scripts/release/agent-ready-shots.mjs — v1.9.1. Before/after evidence of /[lang]/agent-ready.
 //
 //   node scripts/release/agent-ready-shots.mjs --base=http://localhost:3050 --out=docs/release/v1.9.1/shots/agent-ready/before
-//        [--site=promptea.me] [--lang=es] [--themes=aqua,metro,glass] [--widths=1280,375] [--reduce]
+//        [--site=promptea.me] [--lang=es] [--themes=pureglass] [--widths=1280,375] [--reduce]
 //
 // Runs ONE real scan per theme × width against a LOCAL server (development mode
 // without Firestore credentials keeps the session in memory) and saves the three
@@ -22,7 +22,8 @@ if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(BASE)) {
 const OUT = a.out ?? "docs/release/v1.9.1/shots/agent-ready/after";
 const SITE = a.site ?? "promptea.me";
 const LANG = a.lang ?? "es";
-const THEMES = (a.themes ?? "aqua,metro,glass").split(",");
+// v2.0.0: Pure Glass is the only theme (forced, dark); aqua/metro/glass are retired.
+const THEMES = (a.themes ?? "pureglass").split(",");
 const WIDTHS = (a.widths ?? "1280,375").split(",").map(Number);
 // The scan route turns automation user agents away; this is a review tool on localhost.
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -37,7 +38,7 @@ for (const theme of THEMES) {
     const mobile = w < 600;
     await page.setUserAgent(UA);
     await page.setViewport({ width: w, height: mobile ? 812 : 900, deviceScaleFactor: 1, isMobile: mobile, hasTouch: mobile });
-    await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }, ...(a.reduce !== undefined ? [{ name: "prefers-reduced-motion", value: "reduce" }] : [])]);
+    await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "dark" }, ...(a.reduce !== undefined ? [{ name: "prefers-reduced-motion", value: "reduce" }] : [])]);
     await page.evaluateOnNewDocument((t) => {
       try {
         localStorage.setItem("theme", t);

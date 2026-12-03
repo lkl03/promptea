@@ -42,7 +42,7 @@ import FindingsBoard from "./FindingsBoard";
 import ScoreStage, { type ProbeState } from "./ScoreStage";
 import StageRail from "./StageRail";
 import { REPORT_HANDOFF_KEY } from "./ReportView";
-import { copyText, hostOf, useReducedMotion, type SessionState } from "./shared";
+import { copyText, hostOf, scrollToEl, useReducedMotion, type SessionState } from "./shared";
 
 type Phase = "idle" | "scanning" | "result";
 type StreamEvent = ScanEvent | { type: "done"; audit: Audit; sessionId: string | null; preview?: string | null };
@@ -118,7 +118,7 @@ export default function AgentReadyStage({ dict, lang }: { dict: AgentReadyDict; 
       setProbes({});
       setChecks({});
       setPhase("scanning");
-      stageRef.current?.scrollIntoView({ block: "nearest", behavior: reducedRef.current ? "auto" : "smooth" });
+      if (stageRef.current) scrollToEl(stageRef.current, { block: "nearest", reduced: reducedRef.current });
 
       const fail = (code: string) => {
         if (ac.signal.aborted) return;
@@ -380,7 +380,7 @@ export default function AgentReadyStage({ dict, lang }: { dict: AgentReadyDict; 
   };
 
   return (
-    <div ref={stageRef} className="ar-stage scroll-mt-6">
+    <div ref={stageRef} className="ar-stage scroll-mt-24">
       {phase === "idle" ? (
         <div className="ar-idle">
           <DropCanvas dict={dict} error={error} initialUrl={target ? hostOf(target) : ""} onScan={scan} onError={setError} />
@@ -391,7 +391,7 @@ export default function AgentReadyStage({ dict, lang }: { dict: AgentReadyDict; 
         <div className="ar-journey">
           <StageRail dict={dict} phase={phase === "result" && audit ? "result" : "scanning"} reduced={reduced} />
           {phase === "result" && error ? (
-            <p role="alert" className="surface-soft border-danger px-4 py-3 text-sm text-danger">
+            <p role="alert" className="surface-soft border-danger/40 px-4 py-3 text-sm text-danger">
               {error}
             </p>
           ) : null}
@@ -425,7 +425,7 @@ export default function AgentReadyStage({ dict, lang }: { dict: AgentReadyDict; 
         </div>
       ) : null}
 
-      <p aria-live="polite" className={toast ? "fixed bottom-6 left-1/2 z-40 -translate-x-1/2 rounded-full border border-line bg-surface-raised px-4 py-2 text-sm shadow-lg" : "sr-only"}>
+      <p aria-live="polite" className={toast ? "ar-toast animate-toast-in fixed bottom-6 left-1/2 z-40 -translate-x-1/2 px-4 py-2 text-sm" : "sr-only"}>
         {toast}
       </p>
     </div>

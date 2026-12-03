@@ -1,0 +1,1136 @@
+/* app/styles/sections/docs.css — owned by the Resources package (P6a): the
+   prompt packs, guides, glossary, landings, about / methodology / sources,
+   privacy and the changelog. One "resources" layout for all of them:
+
+   .rs-page        the page column (data-width="read" | "narrow" for text pages)
+   .rs-hero        breadcrumb, the only <h1>, lede, meta, actions (ResourceHero)
+   .rs-grid        index pages: glass cards (.surface.rs-card) that lift on hover
+   .rs-read        reading pages: main column + sticky aside (TOC, related)
+   .rs-prose       long text on a dense glass pane
+   .rs-template    a template card: frosted prompt block (.rs-prompt) + actions
+   .rs-faq         the FAQ: one glass list of <details>
+   .changelog-*    the changelog timeline
+
+   Token-only except for effect values (shadows, translucent fills). Layered in
+   `components`, so a Tailwind utility on the element still wins. Motion: only
+   transform/opacity, and all of it off under prefers-reduced-motion. */
+
+@layer components {
+  /* ── Page column ───────────────────────────────────────────────────────── */
+  .rs-page {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: clamp(2rem, 4.5vw, 4.25rem) 1.25rem 5rem;
+  }
+  .rs-page[data-width="read"] {
+    max-width: 68rem;
+  }
+  .rs-page[data-width="narrow"] {
+    max-width: 50rem;
+  }
+  @media (min-width: 640px) {
+    .rs-page {
+      padding-inline: 1.75rem;
+    }
+  }
+  @media (min-width: 1920px) {
+    .rs-page:not([data-width]) {
+      max-width: 80rem;
+    }
+  }
+
+  /* ── Hero ──────────────────────────────────────────────────────────────── */
+  .rs-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    max-width: 52rem;
+  }
+  .rs-hero[data-align="center"] {
+    align-items: center;
+    margin-inline: auto;
+    text-align: center;
+  }
+  .rs-crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--ink-faint);
+  }
+  .rs-crumbs li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .rs-crumbs li + li::before {
+    content: "";
+    width: 4px;
+    height: 4px;
+    border-radius: 9999px;
+    background: var(--line-strong);
+  }
+  .rs-crumbs a {
+    color: var(--ink-muted);
+    text-decoration: none;
+    border-radius: 6px;
+    transition: color 200ms ease;
+  }
+  .rs-crumbs a:hover {
+    color: var(--ink);
+  }
+  .rs-crumbs [aria-current="page"] {
+    color: var(--ink-faint);
+  }
+  /* On phones a reading page's own (long) title is the <h1> right below. */
+  @media (max-width: 639px) {
+    .rs-hero[data-size="md"] .rs-crumbs li:has(> [aria-current="page"]) {
+      display: none;
+    }
+  }
+
+  .rs-title {
+    margin: 0.25rem 0 0;
+    font-family: var(--app-font-title);
+    font-weight: 300;
+    font-size: clamp(2.5rem, 1.55rem + 3.4vw, 4.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .rs-hero[data-size="md"] .rs-title {
+    font-weight: 400;
+    font-size: clamp(2.1rem, 1.45rem + 2.5vw, 3.5rem);
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+  }
+  .rs-title:lang(zh) {
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.2;
+  }
+  .rs-lede {
+    margin: 0;
+    max-width: 42rem;
+    font-size: clamp(1rem, 0.94rem + 0.3vw, 1.175rem);
+    line-height: 1.6;
+    color: var(--ink-muted);
+    text-wrap: pretty;
+  }
+  .rs-hero > .rs-meta,
+  .rs-hero > p.text-xs {
+    margin: 0;
+  }
+  .rs-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+  .rs-hero[data-align="center"] .rs-actions {
+    justify-content: center;
+  }
+  .rs-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rs-stats li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 1.9rem;
+    padding: 0 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.03);
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .rs-stats li::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 9999px;
+    background: var(--ink-faint);
+  }
+
+  /* The hero settles in once on load (not the <h1>: it paints at once). */
+  @media (prefers-reduced-motion: no-preference) {
+    html.motion-ok .rs-hero > :not(.rs-title) {
+      animation: rs-rise 700ms var(--ease-out-expo) both;
+    }
+    html.motion-ok .rs-hero > :nth-child(3) { animation-delay: 70ms; }
+    html.motion-ok .rs-hero > :nth-child(4) { animation-delay: 140ms; }
+    html.motion-ok .rs-hero > :nth-child(n + 5) { animation-delay: 210ms; }
+  }
+  @keyframes rs-rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .rs-after-hero {
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  }
+  .rs-after {
+    margin-top: 1.5rem;
+  }
+
+  /* ── Sections ──────────────────────────────────────────────────────────── */
+  .rs-section {
+    margin-top: clamp(3rem, 6vw, 5rem);
+    scroll-margin-top: 6rem;
+  }
+  .rs-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .rs-section-head .rs-h2 {
+    margin-bottom: 0;
+  }
+  .rs-h2 {
+    margin: 0 0 1.25rem;
+    font-family: var(--app-font-title);
+    font-weight: 400;
+    font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .rs-section-note {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-faint);
+  }
+
+  /* ── Index cards ───────────────────────────────────────────────────────── */
+  .rs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 1rem;
+    margin: clamp(2.5rem, 5vw, 3.5rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rs-grid[data-dense] {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 0.875rem;
+  }
+  .rs-grid > li {
+    display: flex;
+    min-width: 0;
+  }
+  .rs-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    width: 100%;
+    min-height: 13.5rem;
+    padding: 1.5rem;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .rs-grid[data-dense] .rs-card {
+    min-height: 0;
+    padding: 1.25rem 1.35rem;
+  }
+  .rs-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .rs-card-num {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+  .rs-card-count {
+    display: inline-flex;
+    align-items: center;
+    height: 1.5rem;
+    padding: 0 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 9999px;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+  .rs-card-title {
+    font-family: var(--app-font-title);
+    font-weight: 400;
+    font-size: 1.4rem;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .rs-grid[data-dense] .rs-card-title {
+    font-size: 1.125rem;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+  .rs-card-title .badge {
+    margin-left: 0.5rem;
+    vertical-align: middle;
+    letter-spacing: 0;
+  }
+  .rs-card-desc {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink-muted);
+  }
+  .rs-card-go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: auto;
+    padding-top: 1rem;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    transition: color 250ms ease;
+  }
+  .rs-arrow {
+    flex: none;
+    transition: transform 450ms var(--ease-out-expo);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .rs-card:hover .rs-card-go,
+    .rs-explore-link:hover .rs-explore-label {
+      color: var(--ink);
+    }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    :is(.rs-card, .rs-explore-link):hover .rs-arrow {
+      transform: translateX(4px);
+    }
+  }
+  .rs-card:focus-visible .rs-card-go {
+    color: var(--ink);
+  }
+
+  /* ── Intro panel of the index pages ("Start here") ─────────────────────── */
+  .rs-intro {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+    padding: clamp(1.5rem, 3.5vw, 2.25rem);
+  }
+  @media (min-width: 900px) {
+    .rs-intro {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: start;
+    }
+  }
+  .rs-intro.rs-get {
+    grid-template-columns: none;
+    gap: 1.25rem;
+  }
+  .rs-intro-title {
+    margin: 0 0 0.75rem;
+    font-family: var(--app-font-title);
+    font-weight: 400;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .rs-intro p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--ink-muted);
+  }
+  .rs-intro p + p {
+    margin-top: 0.75rem;
+  }
+  .rs-intro-links {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 900px) {
+    .rs-intro-links {
+      border-top: 0;
+    }
+  }
+  .rs-intro-links a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 0.25rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 14.5px;
+    color: var(--ink);
+    text-decoration: none;
+    transition: color 200ms ease, padding 450ms var(--ease-out-expo);
+  }
+  .rs-intro-links a .rs-arrow {
+    color: var(--ink-faint);
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .rs-intro-links a:hover {
+      padding-inline: 0.75rem 0;
+    }
+    .rs-intro-links a:hover .rs-arrow {
+      transform: translateX(3px);
+      color: var(--ink);
+    }
+  }
+
+  /* ── Pack switcher ─────────────────────────────────────────────────────── */
+  .rs-switch {
+    margin-top: 2.25rem;
+  }
+  .rs-switch ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rs-switch .pill {
+    height: 2.25rem;
+    padding-inline: 1rem;
+    font-size: 13px;
+    text-decoration: none;
+  }
+
+  /* ── Template cards + the frosted prompt block ─────────────────────────── */
+  /* Two columns only where a column stays wide enough for a prompt: measured
+     on the page column / the reading column, not on the viewport. */
+  .rs-page,
+  .rs-read-main {
+    container-type: inline-size;
+  }
+  .rs-template-grid {
+    display: grid;
+    gap: 1rem;
+  }
+  @container (min-width: 860px) {
+    .rs-template-grid:not(.rs-examples) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .rs-template {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+    padding: 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .rs-template {
+      padding: 1.5rem;
+    }
+  }
+  .rs-template-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+  .rs-template-num {
+    flex: none;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+  .rs-template-title {
+    margin: 0;
+    font-family: var(--app-font-title);
+    font-weight: 400;
+    font-size: 1.125rem;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .rs-prompt {
+    flex: 1 1 auto;
+    margin: 0;
+    padding: 1rem 1.1rem;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background:
+      linear-gradient(180deg, rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0.14)),
+      rgba(18, 18, 21, 0.4);
+    box-shadow:
+      inset 0 1px 3px rgba(0, 0, 0, 0.4),
+      0 1px 0 rgba(255, 255, 255, 0.05);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+    transition: border-color 250ms ease;
+  }
+  .rs-prompt:focus-visible {
+    outline-offset: 2px;
+    border-radius: 14px;
+    border-color: var(--line-strong);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .rs-template:hover .rs-prompt {
+      border-color: var(--line-strong);
+    }
+  }
+  .rs-template-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .rs-template-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 12.5px;
+    color: var(--ink-faint);
+  }
+  .rs-template-tag::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    border: 1px solid var(--ink-faint);
+  }
+  .rs-template-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+
+  /* Copy button: the two sheets give way to a check that draws itself. */
+  .rs-copy svg {
+    overflow: visible;
+  }
+  .rs-copy-sheets {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      opacity 200ms ease,
+      transform 350ms var(--ease-out-expo);
+  }
+  .rs-copy-check {
+    stroke-dasharray: 16;
+    stroke-dashoffset: 16;
+    transition: stroke-dashoffset 450ms var(--ease-out-expo) 80ms;
+  }
+  .rs-copy[data-copied] {
+    color: var(--success);
+    border-color: color-mix(in srgb, var(--success) 40%, transparent);
+  }
+  .rs-copy[data-copied] .rs-copy-sheets {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  .rs-copy[data-copied] .rs-copy-check {
+    stroke-dashoffset: 0;
+  }
+
+  /* ── FAQ ───────────────────────────────────────────────────────────────── */
+  .rs-faq {
+    padding: 0.35rem 0;
+  }
+  .rs-faq-item + .rs-faq-item {
+    border-top: 1px solid var(--line);
+  }
+  .rs-faq-q {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 1.35rem;
+    cursor: pointer;
+    list-style: none;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--ink);
+    border-radius: 16px;
+    transition: background-color 200ms ease;
+  }
+  .rs-faq-q::-webkit-details-marker {
+    display: none;
+  }
+  .rs-faq-q::marker {
+    content: "";
+  }
+  .rs-faq-q:focus-visible {
+    outline-offset: -3px;
+    border-radius: 16px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .rs-faq-q:hover {
+      background-color: rgba(255, 255, 255, 0.03);
+    }
+  }
+  .rs-faq-chevron {
+    flex: none;
+    color: var(--ink-faint);
+    transition:
+      transform 400ms var(--ease-out-expo),
+      color 200ms ease;
+  }
+  .rs-faq-item[open] > .rs-faq-q .rs-faq-chevron {
+    transform: rotate(180deg);
+    color: var(--ink);
+  }
+  .rs-faq-a {
+    max-width: 66ch;
+    padding: 0 1.35rem 1.3rem;
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--ink-muted);
+  }
+
+  /* ── Keep exploring ────────────────────────────────────────────────────── */
+  .rs-explore {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rs-explore > li {
+    display: flex;
+  }
+  .rs-explore-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    width: 100%;
+    padding: 1.1rem 1.25rem;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .rs-explore-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--app-font-title);
+    font-size: 1.05rem;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    transition: color 200ms ease;
+  }
+  .rs-explore-body {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+
+  /* ── Reading layout: main column + sticky aside ────────────────────────── */
+  .rs-read {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  }
+  .rs-read-main {
+    min-width: 0;
+  }
+  .rs-read-main > .rs-section:first-child {
+    margin-top: 0;
+  }
+  @media (min-width: 1024px) {
+    .rs-read {
+      grid-template-columns: minmax(0, 1fr) 15.5rem;
+      gap: 3.5rem;
+      align-items: start;
+    }
+    .rs-aside {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+  .rs-aside {
+    display: grid;
+    gap: 1.75rem;
+    min-width: 0;
+  }
+  .rs-aside-block {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .rs-aside-title {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .rs-aside-title:lang(zh) {
+    letter-spacing: 0.04em;
+  }
+  .rs-aside-text {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--ink-muted);
+  }
+  .rs-toc {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .rs-toc {
+      display: grid;
+    }
+  }
+  .rs-toc ol {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-left: 1px solid var(--line);
+  }
+  .rs-toc a {
+    display: block;
+    margin-left: -1px;
+    padding: 0.4rem 0 0.4rem 0.9rem;
+    border-left: 1px solid transparent;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink-muted);
+    text-decoration: none;
+    transition:
+      color 200ms ease,
+      border-color 200ms ease;
+  }
+  .rs-toc a:hover {
+    color: var(--ink);
+    border-left-color: var(--ink-muted);
+  }
+  .rs-toc a:focus-visible {
+    border-radius: 6px;
+  }
+  .rs-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rs-chips .pill {
+    height: auto;
+    min-height: 2rem;
+    padding: 0.35rem 0.8rem;
+    font-size: 12.5px;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+
+  /* ── Long text on a dense pane ─────────────────────────────────────────── */
+  .rs-prose {
+    padding: clamp(1.5rem, 4vw, 2.75rem);
+    font-size: 15.5px;
+    line-height: 1.75;
+    color: color-mix(in srgb, var(--ink) 78%, var(--ink-muted));
+  }
+  @media (min-width: 640px) {
+    .rs-prose {
+      font-size: 16px;
+    }
+  }
+  .rs-prose-section {
+    scroll-margin-top: 6rem;
+  }
+  .rs-prose-section + .rs-prose-section {
+    margin-top: 2.25rem;
+    padding-top: 2.25rem;
+    border-top: 1px solid var(--line);
+  }
+  .rs-prose h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.85rem;
+    margin: 0 0 1rem;
+    font-family: var(--app-font-title);
+    font-weight: 400;
+    font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .rs-legal h2:not(:first-child) {
+    margin-top: 2.25rem;
+    padding-top: 2.25rem;
+    border-top: 1px solid var(--line);
+  }
+  .rs-num {
+    flex: none;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--ink-faint);
+  }
+  .rs-prose p {
+    margin: 0;
+    max-width: 68ch;
+  }
+  .rs-prose p + p {
+    margin-top: 1rem;
+  }
+  /* Bare lists only: DocSections' lists keep their own markers. */
+  .rs-prose ul:not([class]) {
+    display: grid;
+    gap: 0.7rem;
+    max-width: 68ch;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rs-prose ul:not([class]) > li {
+    position: relative;
+    padding-left: 1.4rem;
+  }
+  .rs-prose ul:not([class]) > li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.85em;
+    width: 0.6rem;
+    height: 1px;
+    background: var(--ink-faint);
+  }
+  .rs-prose a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 200ms ease;
+  }
+  .rs-prose a:hover {
+    text-decoration-color: var(--ink);
+  }
+
+  /* DocSections (about, methodology, sources) inside the prose pane: the
+     component's own utilities set sizes; these add the dividers and the
+     summary panel's material. */
+  .rs-doc > p.surface-soft:first-child {
+    margin-top: 0;
+    padding: 1.1rem 1.25rem;
+    border-radius: 16px;
+    color: var(--ink);
+  }
+  .rs-doc section[id] {
+    scroll-margin-top: 6rem;
+  }
+  .rs-doc section[id] + section[id] {
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+  .rs-doc details.surface-soft {
+    border-radius: 14px;
+  }
+  .rs-doc details > summary {
+    list-style: none;
+    border-radius: 10px;
+  }
+  .rs-doc details > summary::-webkit-details-marker {
+    display: none;
+  }
+  .rs-doc details > summary::after {
+    content: "+";
+    float: right;
+    margin-left: 1rem;
+    color: var(--ink-faint);
+    transition: transform 400ms var(--ease-out-expo);
+  }
+  .rs-doc details[open] > summary::after {
+    transform: rotate(45deg);
+  }
+
+  /* ── Callout (a guide's link to the analyzer) ──────────────────────────── */
+  .rs-callout {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    margin-top: 1.25rem;
+    padding: 1.1rem 1.25rem;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+  .rs-callout::before {
+    content: "";
+    flex: none;
+    width: 3px;
+    align-self: stretch;
+    border-radius: 9999px;
+    background: var(--line-strong);
+  }
+  .rs-callout a {
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+  }
+  .rs-callout a:hover {
+    text-decoration-color: var(--ink);
+  }
+
+  /* ── Flow card (a guide whose example is a prebuilt flow) ─────────────── */
+  .rs-flow-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+    padding: 1.25rem 1.4rem;
+  }
+  .rs-flow-card-text {
+    flex: 1 1 22rem;
+    min-width: 0;
+  }
+  .rs-flow-card-title {
+    margin: 0 0 0.35rem;
+    font-family: var(--app-font-title);
+    font-weight: 400;
+    font-size: 1.125rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .rs-flow-card-text p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+
+  /* ── Landing pages ─────────────────────────────────────────────────────── */
+  .rs-checks {
+    display: grid;
+    gap: 0.85rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 760px) {
+    .rs-checks {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem 2rem;
+    }
+  }
+  .rs-intro:not(.rs-get) .rs-checks {
+    grid-template-columns: none;
+    gap: 0.85rem;
+  }
+  .rs-checks li {
+    display: flex;
+    gap: 0.75rem;
+    font-size: 15px;
+    line-height: 1.6;
+    color: color-mix(in srgb, var(--ink) 78%, var(--ink-muted));
+  }
+  .rs-check {
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--success);
+  }
+  .rs-compare {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 900px) {
+    .rs-compare {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .rs-compare-side {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+  .rs-compare-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+  .rs-why {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--ink-muted);
+  }
+
+  /* ── Changelog timeline ────────────────────────────────────────────────── */
+  .changelog-list {
+    --cl-gutter: 1.75rem;
+    position: relative;
+    display: grid;
+    gap: 1rem;
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+    padding-left: var(--cl-gutter);
+  }
+  @media (max-width: 639px) {
+    .changelog-list {
+      --cl-gutter: 1.15rem;
+    }
+    .changelog-list .changelog-entry {
+      padding: 1.1rem 1.15rem;
+    }
+  }
+  .changelog-list::before {
+    content: "";
+    position: absolute;
+    top: 1.5rem;
+    bottom: 1.5rem;
+    left: 0.3rem;
+    width: 1px;
+    background: linear-gradient(180deg, var(--line-strong), var(--line) 30%, var(--line) 85%, transparent);
+  }
+  .changelog-group {
+    display: grid;
+    gap: 1rem;
+  }
+  .changelog-entry {
+    position: relative;
+    padding: 1.25rem 1.4rem;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.035);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    scroll-margin-top: 6rem;
+  }
+  .changelog-entry::before {
+    content: "";
+    position: absolute;
+    top: 1.75rem;
+    left: calc(-1 * var(--cl-gutter) + 0.3rem - 4px);
+    width: 9px;
+    height: 9px;
+    border-radius: 9999px;
+    background: var(--canvas);
+    border: 1.5px solid var(--ink-faint);
+  }
+  .changelog-list > .changelog-entry:first-child {
+    border-color: var(--glass-edge-inner);
+    background:
+      linear-gradient(180deg, var(--glass-fill-top), var(--glass-fill-bottom)),
+      var(--glass-dense);
+    box-shadow:
+      inset 0 1px 0 var(--glass-edge-inner),
+      0 22px 48px -24px rgba(0, 0, 0, 0.7);
+  }
+  .changelog-list > .changelog-entry:first-child::before {
+    background: var(--ink);
+    border-color: var(--ink);
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.08);
+  }
+  .changelog-entry-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+  }
+  .changelog-version {
+    font-family: var(--app-font-title);
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .changelog-entry-date {
+    font-size: 12.5px;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+  }
+  .changelog-entry-list {
+    display: grid;
+    gap: 0.55rem;
+    margin: 0.85rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink-muted);
+  }
+  .changelog-entry-list > li {
+    position: relative;
+    padding-left: 1.15rem;
+  }
+  .changelog-entry-list > li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.8em;
+    width: 0.5rem;
+    height: 1px;
+    background: var(--ink-faint);
+  }
+  .changelog-notice {
+    padding: 1rem 1.25rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+}
+
+/* Smooth <details> where the browser can animate to and from height: auto.
+   Without it they simply open, as before. */
+@layer components {
+  @supports (interpolate-size: allow-keywords) {
+    @media (prefers-reduced-motion: no-preference) {
+      .rs-faq,
+      .rs-doc {
+        interpolate-size: allow-keywords;
+      }
+      .rs-faq-item::details-content,
+      .rs-doc details::details-content {
+        height: 0;
+        overflow: clip;
+        transition:
+          height 450ms var(--ease-out-expo),
+          content-visibility 450ms allow-discrete;
+      }
+      .rs-faq-item[open]::details-content,
+      .rs-doc details[open]::details-content {
+        height: auto;
+      }
+    }
+  }
+}

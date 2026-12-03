@@ -1,0 +1,209 @@
+/* app/styles/legacy/metro.css — moved verbatim from globals.css in v2.0.0.
+   Metro is retired (unreachable: the provider forces Pure Glass) but kept intact,
+   including its per-component overrides that used to sit next to each section. */
+/* ── Metro — dark, Windows 8 Metro tiles ─────────────────────────────────── */
+.metro,
+[data-theme="metro"] {
+  color-scheme: dark;
+
+  --canvas: #1a1a1a;
+  --canvas-deep: #111111;
+  --surface: #252526;
+  --surface-soft: #222222;
+  --surface-raised: #2b2b2d;
+  --line: #3c3c3e;
+  --line-strong: #4d4d4d;
+  --ink: #ffffff;
+  --ink-muted: #a6a6a6;
+  --ink-faint: #7a7a7a;
+  --accent: #0078d7;
+  --accent-strong: #1ba1e2;
+  --accent-ink: var(--accent);
+  --accent-soft: rgba(0, 120, 215, 0.18);
+  --on-accent: #ffffff;
+  --ring: #0078d7;
+  --success: #9bd34d;
+  --success-soft: rgba(96, 169, 23, 0.16);
+  --warning: #e8d24a;
+  --warning-soft: rgba(227, 200, 0, 0.14);
+  --danger: #ff6a5c;
+  --danger-soft: rgba(229, 20, 0, 0.16);
+  --info: #1ba1e2;
+  --info-ink: var(--info);
+  --info-soft: rgba(27, 161, 226, 0.14);
+  --shadow-color: 0 0 0;
+  --overlay-fill: #252526;
+
+  --app-font-sans: "Segoe UI", "Segoe UI Web (West European)", Segoe, "Helvetica Neue",
+    Arial, sans-serif;
+  --app-font-title: "Segoe UI", "Segoe UI Web (West European)", Segoe, "Helvetica Neue",
+    Arial, sans-serif;
+  --body-tracking: 0;
+  --title-tracking: 0;
+  --title-weight: 300;
+}
+
+/* Metro: authentically flat. */
+.metro .ambient,
+[data-theme="metro"] .ambient {
+  background: var(--canvas);
+}
+
+/* ── Metro: the five principles, done properly ───────────────────────────── */
+
+/* Authentically digital: NOTHING is rounded, NOTHING floats. The universal
+   flattener is the point — content over chrome. */
+[data-theme="metro"] *,
+[data-theme="metro"] *::before,
+[data-theme="metro"] *::after,
+.metro *,
+.metro *::before,
+.metro *::after {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+[data-theme="metro"] .surface,
+.metro .surface {
+  backdrop-filter: none;
+}
+
+/* Metro typographic ramp — big type goes light. */
+[data-theme="metro"] h1,
+.metro h1 {
+  font-weight: 300 !important;
+  letter-spacing: 0 !important;
+}
+[data-theme="metro"] h2,
+.metro h2 {
+  font-weight: 350 !important;
+}
+
+/* The Metro azure focus rectangle, not a glow. */
+[data-theme="metro"] :focus-visible,
+.metro :focus-visible {
+  outline: 2px solid #0078d7 !important;
+  outline-offset: -2px;
+}
+[data-theme="metro"] .field:focus-within,
+[data-theme="metro"] .field:focus,
+.metro .field:focus-within,
+.metro .field:focus {
+  border-color: #0078d7 !important;
+}
+
+/* Snappy digital transitions. */
+[data-theme="metro"] .btn,
+[data-theme="metro"] .pill,
+[data-theme="metro"] .btn-icon,
+.metro .btn,
+.metro .pill,
+.metro .btn-icon {
+  transition:
+    background-color 0.08s linear,
+    color 0.08s linear,
+    border-color 0.08s linear,
+    transform 0.05s linear;
+}
+[data-theme="metro"] .btn:active:not(:disabled),
+.metro .btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Active pills become solid azure tiles. */
+[data-theme="metro"] .pill[aria-pressed="true"],
+[data-theme="metro"] .pill[aria-checked="true"],
+.metro .pill[aria-pressed="true"],
+.metro .pill[aria-checked="true"] {
+  background: #0078d7;
+  color: #ffffff;
+  border-color: #0078d7;
+}
+[data-theme="metro"] .mode-switch-item[aria-current="true"],
+[data-theme="metro"] .mode-switch-item[aria-current="page"],
+.metro .mode-switch-item[aria-current="true"],
+.metro .mode-switch-item[aria-current="page"] {
+  background: #0078d7;
+  color: #ffffff;
+}
+
+[data-theme="metro"] ::selection,
+.metro ::selection {
+  background: #0078d7;
+  color: #ffffff;
+}
+
+/* Metro scrollbar: square, chunky, azure on hover. */
+[data-theme="metro"] ::-webkit-scrollbar,
+.metro ::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+[data-theme="metro"] ::-webkit-scrollbar-track,
+.metro ::-webkit-scrollbar-track {
+  background: #1a1a1a;
+}
+[data-theme="metro"] ::-webkit-scrollbar-thumb,
+.metro ::-webkit-scrollbar-thumb {
+  background: #4d4d4d;
+  border: 3px solid #1a1a1a;
+}
+[data-theme="metro"] ::-webkit-scrollbar-thumb:hover,
+.metro ::-webkit-scrollbar-thumb:hover {
+  background: #0078d7;
+}
+
+/* Metro: a selected facet chip is a solid azure tile, exactly like every other
+   selected pill in this theme. Unlayered, to sit with the other Metro overrides. */
+[data-theme="metro"] .pill[aria-current="page"],
+.metro .pill[aria-current="page"] {
+  background: #0078d7;
+  color: #ffffff;
+  border-color: #0078d7;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="metro"] .pill[aria-current="page"]:hover,
+  .metro .pill[aria-current="page"]:hover {
+    color: #ffffff;
+    border-color: #0078d7;
+  }
+}
+
+[data-theme="metro"] .brand-logo-light,
+.metro .brand-logo-light {
+  display: none;
+}
+[data-theme="metro"] .brand-logo-dark,
+.metro .brand-logo-dark {
+  display: block;
+}
+/* Metro: hub cards are flat tiles; the icon tile is solid azure. */
+[data-theme="metro"] .hub-card-icon,
+.metro .hub-card-icon {
+  background: #0078d7;
+  color: #ffffff;
+}
+[data-theme="metro"] .hub-card,
+.metro .hub-card {
+  background: var(--surface);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="metro"] .hub-card:hover,
+  .metro .hub-card:hover {
+    transform: none;
+    border-color: #0078d7;
+  }
+}
+
+/* Metro is flat and square. */
+[data-theme="metro"] .x-feed-box,
+[data-theme="metro"] .x-feed-empty {
+  border-radius: 0;
+  background: transparent;
+}
+
+:root:lang(zh).metro,
+:root:lang(zh)[data-theme="metro"] {
+  --app-font-sans: "Segoe UI", "Segoe UI Web (West European)", Segoe, Arial, var(--zh-font-stack);
+  --app-font-title: "Segoe UI", "Segoe UI Web (West European)", Segoe, Arial, var(--zh-font-stack);
+}

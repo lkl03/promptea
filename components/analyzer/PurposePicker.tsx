@@ -5,6 +5,8 @@
 
 import type { Lang, PromptPurpose } from "@/lib/domain";
 import { purposeOptions } from "@/lib/purposes";
+import { useId } from "react";
+import Step from "./Step";
 
 export default function PurposePicker({
   label,
@@ -19,15 +21,19 @@ export default function PurposePicker({
   disabled: boolean;
   onChange: (purpose: PromptPurpose) => void;
 }) {
+  const labelId = useId();
+  // v2.0.0: numbered step + glass pills (the selected one is the light pill).
   return (
-    <div className="flex flex-col items-center gap-2">
-      <div className="text-xs sm:text-sm text-ink-muted text-center">{label}</div>
-      <div className="flex flex-wrap items-center justify-center gap-2" role="group" aria-label={label}>
+    <div className="space-y-3.5">
+      <Step n={2} id={labelId} done={!!purpose}>
+        {label}
+      </Step>
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-labelledby={labelId}>
         {purposeOptions(lang).map((p) => (
           <button
             key={p.value}
             type="button"
-            className="pill"
+            className="pill h-9 px-3.5 text-[13px]"
             onClick={() => onChange(p.value)}
             disabled={disabled}
             aria-pressed={purpose === p.value}

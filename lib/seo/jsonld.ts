@@ -23,6 +23,7 @@
 //     surrounding <script> tag.
 
 import { BLOG_AUTHOR } from "@/lib/domain";
+import { FUNCTIONS } from "@/lib/functions";
 import { getXLinks } from "@/lib/social";
 import { LOCALES, LOCALE_TAG, SITE_NAME, STUDIO_NAME, STUDIO_URL, getSiteUrl, type Locale } from "./site";
 
@@ -72,7 +73,7 @@ export function entityIds(siteUrl?: string) {
   } as const;
 }
 
-export type PageFragment = "webpage" | "breadcrumb" | "faq" | "howto" | "dataset" | "article" | "term" | "blog";
+export type PageFragment = "webpage" | "breadcrumb" | "faq" | "howto" | "dataset" | "article" | "term" | "blog" | "functions";
 
 /** `{page URL}#fragment` for the nodes that belong to one page. */
 export function pageId(url: string, fragment: PageFragment): string {
@@ -140,40 +141,44 @@ export function websiteNode(siteUrl?: string): JsonLdNode {
   };
 }
 
-const FEATURES: Record<Locale, string[]> = {
+/**
+ * What the analyzer does, in the words of the site (the primary function's detail;
+ * the rest of the feature list is read from lib/functions.ts below).
+ */
+const ANALYZER_FEATURES: Record<Locale, string[]> = {
   en: [
     "Prompt score from 0 to 100 on six criteria",
     "Findings and recommendations for each prompt",
     "Optimized prompt for GPT, Claude, Gemini, Grok, Kimi, DeepSeek, Qwen, GLM, MiniMax, Doubao and Perplexity",
-    "Best-AI recommendation for a task",
-    "AI Daily: one verified AI story a day",
-    "AI model benchmarks with source and date",
   ],
   es: [
     "Puntaje de 0 a 100 en seis criterios",
     "Hallazgos y recomendaciones para cada prompt",
     "Prompt optimizado para GPT, Claude, Gemini, Grok, Kimi, DeepSeek, Qwen, GLM, MiniMax, Doubao y Perplexity",
-    "Recomendación de la mejor IA para una tarea",
-    "IA al Día: una noticia de IA verificada por día",
-    "Benchmarks de modelos de IA con fuente y fecha",
   ],
   pt: [
     "Pontuação do prompt de 0 a 100 em seis critérios",
     "Achados e recomendações para cada prompt",
     "Prompt otimizado para GPT, Claude, Gemini, Grok, Kimi, DeepSeek, Qwen, GLM, MiniMax, Doubao e Perplexity",
-    "Recomendação da melhor IA para uma tarefa",
-    "AI Daily: uma notícia de IA verificada por dia (em inglês e espanhol)",
-    "Benchmarks de modelos de IA com fonte e data",
   ],
   zh: [
     "提示词评分：按六项标准打0到100分",
     "针对每个提示词给出问题与建议",
     "为GPT、Claude、Gemini、Grok、Kimi、DeepSeek、Qwen、GLM、MiniMax、Doubao和Perplexity生成优化后的提示词",
-    "为任务推荐最合适的AI",
-    "AI Daily（AI日报）：每天一条经过核实的AI新闻（英文和西班牙文）",
-    "附来源和日期的AI模型基准测试",
   ],
 };
+
+/**
+ * v2.0.0 — the SoftwareApplication's featureList: the analyzer's detail, then one
+ * line per other function of the hub (name: its one-line description), from
+ * lib/functions.ts — the same words the home shows, so the list can no longer
+ * drift from the product (v1.9 had no Flow and no Agent-Ready here).
+ */
+export function featureList(lang: Locale): string[] {
+  const colon = lang === "zh" ? "：" : ": ";
+  const rest = FUNCTIONS.filter((f) => !f.primary).map((f) => `${f.title[lang]}${colon}${f.body[lang]}`);
+  return [...ANALYZER_FEATURES[lang], ...rest];
+}
 
 export function softwareApplicationNode(lang: Locale, description: string, siteUrl?: string): JsonLdNode {
   const o = origin(siteUrl);
@@ -188,7 +193,7 @@ export function softwareApplicationNode(lang: Locale, description: string, siteU
     operatingSystem: "Web",
     inLanguage: LOCALES.map((l) => LOCALE_TAG[l]),
     isAccessibleForFree: true,
-    featureList: FEATURES[lang],
+    featureList: featureList(lang),
     image: ref(ids.logo),
     publisher: ref(ids.organization),
     creator: ref(ids.studio),
@@ -267,6 +272,26 @@ export function breadcrumbNode(url: string, items: Array<{ name: string; url: st
       position: idx + 1,
       name: it.name,
       item: it.url,
+    })),
+  };
+}
+
+/**
+ * v2.0.0 — an ItemList of the pages a hub links to (the home's functions), in
+ * the order the page shows them: `{page URL}#functions`.
+ */
+export function itemListNode(url: string, name: string, items: Array<{ name: string; url: string; description?: string }>): JsonLdNode {
+  return {
+    "@type": "ItemList",
+    "@id": pageId(url, "functions"),
+    name,
+    numberOfItems: items.length,
+    itemListElement: items.map((it, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: it.name,
+      url: it.url,
+      ...(it.description ? { description: it.description } : {}),
     })),
   };
 }

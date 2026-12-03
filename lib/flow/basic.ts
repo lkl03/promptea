@@ -10,25 +10,15 @@
 // earlier outputs with a localized placeholder ("[Output of step 1]").
 
 import type { Lang, MatchCategory } from "@/lib/domain";
+import { stepPlaceholder } from "./placeholder";
 import type { FlowStepDraft } from "./types";
 
 type L = Record<Lang, string>;
 type TemplateStep = { title: L; goal: L; prompt: L; output: L; dependsOn: number[] };
 export type BasicFamily = "code" | "writing" | "research" | "general";
 
-/** "[Output of step 2]" in each language. */
-export function stepPlaceholder(lang: Lang, id: number): string {
-  switch (lang) {
-    case "es":
-      return `[Resultado del paso ${id}]`;
-    case "pt":
-      return `[Resultado da etapa ${id}]`;
-    case "zh":
-      return `[第${id}步的结果]`;
-    default:
-      return `[Output of step ${id}]`;
-  }
-}
+// v2.0.0: the placeholder helpers live in ./placeholder (tiny, client-safe); re-exported here for the old imports.
+export { placeholderPattern, stepPlaceholder } from "./placeholder";
 
 export function familyForCategory(category: MatchCategory | undefined): BasicFamily {
   switch (category) {
@@ -370,6 +360,103 @@ const TEMPLATES: Record<BasicFamily, TemplateStep[]> = {
   ],
 };
 
+/**
+ * v2.0.0 — acceptance criteria per template step (the validation gate of the
+ * steps that end a branch checks the output against them). 2–3 per step, in
+ * the same order as TEMPLATES. Short, verifiable, about the step's OWN output.
+ */
+const CHECKS: Record<BasicFamily, L[][]> = {
+  code: [
+    [
+      { es: "Cada requisito tiene un criterio de aceptación verificable", en: "Every requirement has a testable acceptance criterion", pt: "Cada requisito tem um critério de aceite verificável", zh: "每条需求都有可验证的验收标准" },
+      { es: "Los supuestos y las preguntas abiertas están listados aparte", en: "Assumptions and open questions are listed separately", pt: "As premissas e as perguntas em aberto estão listadas à parte", zh: "前提假设和待解决的问题单独列出" },
+      { es: "Nada de la tarea original quedó afuera", en: "Nothing from the original task is left out", pt: "Nada da tarefa original ficou de fora", zh: "原始任务的内容没有遗漏" },
+    ],
+    [
+      { es: "Cumple cada criterio de aceptación de la especificación", en: "Meets every acceptance criterion in the spec", pt: "Atende cada critério de aceite da especificação", zh: "满足规格说明中的每条验收标准" },
+      { es: "No cambia nada fuera del alcance", en: "Changes nothing outside the scope", pt: "Não muda nada fora do escopo", zh: "没有修改范围之外的内容" },
+      { es: "Maneja los errores y los casos borde", en: "Handles errors and edge cases", pt: "Trata erros e casos de borda", zh: "处理了错误和边界情况" },
+    ],
+    [
+      { es: "Hay al menos una prueba por criterio de aceptación", en: "There is at least one test per acceptance criterion", pt: "Há pelo menos um teste por critério de aceite", zh: "每条验收标准至少有一个测试" },
+      { es: "Cubre casos felices, casos borde y errores", en: "Covers happy paths, edge cases and errors", pt: "Cobre casos felizes, casos de borda e erros", zh: "覆盖正常路径、边界情况和错误" },
+      { es: "Las pruebas no dependen de la implementación interna", en: "The tests do not depend on implementation details", pt: "Os testes não dependem de detalhes da implementação", zh: "测试不依赖实现细节" },
+    ],
+    [
+      { es: "Todas las pruebas pasan con la versión final", en: "Every test passes against the final version", pt: "Todos os testes passam com a versão final", zh: "最终版本通过所有测试" },
+      { es: "Cada problema señalado está corregido o justificado", en: "Every issue raised is fixed or justified", pt: "Cada problema apontado foi corrigido ou justificado", zh: "提出的每个问题都已修复或说明理由" },
+      { es: "Incluye cómo correr las pruebas", en: "Says how to run the tests", pt: "Explica como rodar os testes", zh: "说明了如何运行测试" },
+    ],
+  ],
+  writing: [
+    [
+      { es: "Define objetivo, público, tono, formato y largo", en: "Sets goal, audience, tone, format and length", pt: "Define objetivo, público, tom, formato e extensão", zh: "明确了目标、受众、语气、格式和篇幅" },
+      { es: "El mensaje principal entra en una oración", en: "The key message fits in one sentence", pt: "A mensagem principal cabe em uma frase", zh: "核心信息能用一句话说清" },
+    ],
+    [
+      { es: "Cada sección tiene un propósito claro", en: "Every section has a clear purpose", pt: "Cada seção tem um propósito claro", zh: "每个部分都有明确的作用" },
+      { es: "El orden lleva al mensaje principal", en: "The order builds up to the key message", pt: "A ordem conduz à mensagem principal", zh: "结构顺序指向核心信息" },
+    ],
+    [
+      { es: "Hay al menos 5 opciones distintas entre sí", en: "At least 5 options that differ from each other", pt: "Há pelo menos 5 opções diferentes entre si", zh: "至少有5个彼此不同的选项" },
+      { es: "Cada opción respeta el tono del brief", en: "Every option keeps the brief's tone", pt: "Cada opção respeita o tom do briefing", zh: "每个选项都符合简报的语气" },
+      { es: "Se recomienda una, con el motivo", en: "One is recommended, with the reason", pt: "Uma é recomendada, com o motivo", zh: "推荐其中一个并说明理由" },
+    ],
+    [
+      { es: "Sigue la estructura propuesta", en: "Follows the proposed structure", pt: "Segue a estrutura proposta", zh: "遵循拟定的结构" },
+      { es: "Respeta el largo y el tono del brief", en: "Keeps the brief's length and tone", pt: "Respeita a extensão e o tom do briefing", zh: "符合简报的篇幅和语气" },
+      { es: "No inventa datos que no estaban en el pedido", en: "Invents no facts that were not in the request", pt: "Não inventa dados que não estavam no pedido", zh: "没有编造需求中没有的事实" },
+    ],
+    [
+      { es: "Usa el título y la apertura elegidos", en: "Uses the chosen title and opener", pt: "Usa o título e a abertura escolhidos", zh: "使用了选定的标题和开头" },
+      { es: "Sin errores de ortografía ni repeticiones", en: "No spelling mistakes or repetition", pt: "Sem erros de ortografia nem repetições", zh: "没有错别字和重复" },
+      { es: "Lista breve de los cambios hechos", en: "A short list of the changes made", pt: "Lista breve das mudanças feitas", zh: "附有简短的修改清单" },
+    ],
+  ],
+  research: [
+    [
+      { es: "La pregunta central es concreta y respondible", en: "The core question is specific and answerable", pt: "A pergunta central é concreta e respondível", zh: "核心问题具体且可回答" },
+      { es: "El alcance dice qué queda afuera", en: "The scope says what is out", pt: "O escopo diz o que fica de fora", zh: "范围说明了不包括的内容" },
+    ],
+    [
+      { es: "Cada afirmación tiene su fuente", en: "Every claim has its source", pt: "Cada afirmação tem sua fonte", zh: "每个论断都有来源" },
+      { es: "Separa los hechos de las opiniones", en: "Separates facts from opinions", pt: "Separa fatos de opiniões", zh: "区分了事实和观点" },
+      { es: "Marca lo que no pudo verificar", en: "Flags what it could not verify", pt: "Marca o que não conseguiu verificar", zh: "标出了无法核实的内容" },
+    ],
+    [
+      { es: "Entre 3 y 6 criterios, con su peso", en: "3 to 6 criteria, each with its weight", pt: "Entre 3 e 6 critérios, com seu peso", zh: "3到6条标准，各有权重" },
+      { es: "Cada criterio se puede medir o comparar", en: "Every criterion can be measured or compared", pt: "Cada critério pode ser medido ou comparado", zh: "每条标准都可衡量或比较" },
+    ],
+    [
+      { es: "Aplica cada criterio a la evidencia", en: "Applies every criterion to the evidence", pt: "Aplica cada critério às evidências", zh: "把每条标准都用于证据" },
+      { es: "La conclusión responde la pregunta central", en: "The conclusion answers the core question", pt: "A conclusão responde à pergunta central", zh: "结论回答了核心问题" },
+      { es: "Dice el nivel de confianza y los límites", en: "States the confidence level and the limits", pt: "Diz o nível de confiança e os limites", zh: "说明了可信度和局限" },
+    ],
+  ],
+  general: [
+    [
+      { es: "El objetivo entra en una oración", en: "The goal fits in one sentence", pt: "O objetivo cabe em uma frase", zh: "目标能用一句话说清" },
+      { es: "Lista los datos que faltan", en: "Lists the missing facts", pt: "Lista os dados que faltam", zh: "列出了缺失的信息" },
+    ],
+    [
+      { es: "Cada paso tiene un resultado claro", en: "Every step has a clear result", pt: "Cada passo tem um resultado claro", zh: "每一步都有明确的结果" },
+      { es: "El orden de los pasos tiene sentido", en: "The steps are in a sensible order", pt: "A ordem dos passos faz sentido", zh: "步骤顺序合理" },
+    ],
+    [
+      { es: "Entre 5 y 8 criterios concretos", en: "5 to 8 concrete criteria", pt: "Entre 5 e 8 critérios concretos", zh: "5到8条具体标准" },
+      { es: "Cada criterio se puede marcar como cumple o no cumple", en: "Each criterion can be marked pass or fail", pt: "Cada critério pode ser marcado como atende ou não atende", zh: "每条标准都能判定通过或不通过" },
+    ],
+    [
+      { es: "Sigue el plan paso por paso", en: "Follows the plan step by step", pt: "Segue o plano passo a passo", zh: "逐步按计划执行" },
+      { es: "El resultado está completo, sin partes pendientes", en: "The result is complete, nothing left pending", pt: "O resultado está completo, sem partes pendentes", zh: "结果完整，没有遗留部分" },
+    ],
+    [
+      { es: "Revisa cada criterio de la lista de control", en: "Checks every item on the checklist", pt: "Confere cada item da lista de verificação", zh: "逐条核对了检查清单" },
+      { es: "Corrige todo lo que no cumplía", en: "Fixes everything that failed", pt: "Corrige tudo o que não atendia", zh: "修正了所有不符合的地方" },
+    ],
+  ],
+};
+
 function fill(template: string, lang: Lang, task: string): string {
   return template
     .replace("{TASK}", TASK[lang])
@@ -400,11 +487,17 @@ export function basicSummary(lang: Lang, family: BasicFamily, steps: number): st
 
 /** The basic flow drafts for a task (the main task goes verbatim into step 1). */
 export function basicDrafts(task: string, lang: Lang, family: BasicFamily): FlowStepDraft[] {
-  return TEMPLATES[family].map((step) => ({
+  return TEMPLATES[family].map((step, i) => ({
     title: step.title[lang],
     goal: step.goal[lang],
     prompt: fill(step.prompt[lang], lang, task.trim()),
     output: step.output[lang],
     dependsOn: [...step.dependsOn],
+    checks: (CHECKS[family][i] ?? []).map((c) => c[lang]),
   }));
+}
+
+/** v2.0.0: how many template steps each family has (tests, examples). */
+export function basicStepCount(family: BasicFamily): number {
+  return TEMPLATES[family].length;
 }

@@ -17,7 +17,8 @@
 import type { Comparison } from "@/lib/benchmarks/model";
 import { costPerPoint, MAX_COMPARE } from "@/lib/benchmarks/model";
 import { formatPrice, formatScore } from "@/lib/benchmarks/normalize";
-import { formatUsd } from "@/lib/benchmarks/chart";
+import { COMPARE_SERIES, formatUsd, type ProviderShape } from "@/lib/benchmarks/chart";
+import ProviderMark from "./ProviderMark";
 import { INTL_LOCALE, type Lang } from "@/lib/domain";
 
 export type CompareCopy = {
@@ -45,8 +46,17 @@ export type CompareCopy = {
   analyze: string; // "Analysis"
 };
 
-/** Four distinct series colours with ≥3:1 contrast on the light and dark canvases (lib/benchmarks/chart.ts palette). */
-export const SERIES = ["#2f7de1", "#d9642b", "#1f9d68", "#c2417e"] as const;
+/**
+ * Four series (v2.0.0 Pure Glass): the four most separable colours of the provider
+ * palette (lib/benchmarks/chart.ts), each with its own shape in the swatches, so a
+ * model is never told apart by colour alone. Contrast >= 6:1 on the dark glass.
+ */
+export const SERIES = COMPARE_SERIES;
+const SERIES_SHAPES: readonly ProviderShape[] = ["circle", "square", "diamond", "triangle"];
+
+function SeriesMark({ i, size = 10 }: { i: number; size?: number }) {
+  return <ProviderMark color={SERIES[i]} shape={SERIES_SHAPES[i]} size={size} />;
+}
 
 function groupScale(values: number[], metric: string): { min: number; max: number } {
   if (metric === "elo") {
@@ -89,12 +99,12 @@ export default function CompareView({
 
   return (
     <>
-      <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-3 sm:px-6 sm:py-4">
+      <header className="bm-dialog-head flex items-start justify-between gap-3 px-5 pb-4 pt-5 sm:px-7 sm:pt-6">
         <div className="min-w-0">
-          <h2 id={titleId} className="font-title text-xl font-semibold leading-tight text-ink">
+          <h2 id={titleId} className="bm-dialog-title">
             {copy.title}
           </h2>
-          <p className="mt-1 text-xs leading-relaxed text-ink-muted">{copy.intro}</p>
+          <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{copy.intro}</p>
         </div>
         <button type="button" onClick={onClose} className="btn-icon h-9 w-9 shrink-0" aria-label={copy.close} title={copy.close} data-autofocus>
           <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -103,16 +113,16 @@ export default function CompareView({
         </button>
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-7 sm:py-6" data-lenis-prevent>
         {/* The models, with their colour */}
         <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
           {models.map((m, i) => (
-            <li key={m.modelId} className="flex items-center gap-1.5 rounded-lg border border-line py-1 pl-2.5 pr-1 text-sm">
-              <span aria-hidden="true" className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: SERIES[i] }} />
-              <button type="button" onClick={() => onAnalyze(m.modelId)} className="max-w-[16rem] truncate font-medium text-ink hover:text-accent" title={copy.analyze}>
+            <li key={m.modelId} className="bm-chip flex items-center gap-2 !py-1 !pl-3 !pr-1">
+              <SeriesMark i={i} />
+              <button type="button" onClick={() => onAnalyze(m.modelId)} className="bm-model-link max-w-[16rem] truncate font-medium text-ink" title={copy.analyze}>
                 {m.name}
               </button>
-              <button type="button" onClick={() => onRemove(m.modelId)} className="btn-icon h-7 w-7 border-transparent bg-transparent" aria-label={copy.remove.replace("{name}", m.name)} title={copy.remove.replace("{name}", m.name)}>
+              <button type="button" onClick={() => onRemove(m.modelId)} className="btn-icon h-7 w-7" aria-label={copy.remove.replace("{name}", m.name)} title={copy.remove.replace("{name}", m.name)}>
                 <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                   <path d="M6 6l12 12M18 6 6 18" />
                 </svg>
@@ -124,34 +134,34 @@ export default function CompareView({
         {models.length < 2 ? (
           <p className="mt-4 text-sm text-ink-muted">{copy.needTwo.replace("{max}", String(MAX_COMPARE))}</p>
         ) : shared.length === 0 ? (
-          <p role="note" className="surface-soft mt-4 border-l-4 p-3 text-sm text-ink" style={{ borderLeftColor: "var(--warning)" }}>
+          <p role="note" className="bm-callout mt-5 text-sm text-ink" data-tone="warning">
             {copy.noCommon}
           </p>
         ) : (
-          <figure className="m-0 mt-5" role="img" aria-label={copy.chartTitle} aria-describedby={`${titleId}-desc`}>
-            <figcaption className="text-sm font-medium text-ink" aria-hidden="true">
+          <figure className="m-0 mt-7" role="img" aria-label={copy.chartTitle} aria-describedby={`${titleId}-desc`}>
+            <figcaption className="bm-dialog-h3" aria-hidden="true">
               {copy.chartTitle}
             </figcaption>
             <p id={`${titleId}-desc`} className="sr-only">
               {desc}
             </p>
-            <div aria-hidden="true" className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div aria-hidden="true" className="mt-4 grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
               {shared.map((r) => {
                 const vals = r.cells.map((c) => (c ? c.display : 0));
                 const { min, max } = groupScale(vals, r.def.metric);
                 return (
                   <div key={r.key} className="min-w-0">
                     <p className="truncate text-xs font-medium text-ink">
-                      {r.def.label[lang]} <span className="font-normal text-ink-muted">· {r.def.metricLabel[lang]}</span>
+                      {r.def.label[lang]} <span className="font-normal text-ink-faint">· {r.def.metricLabel[lang]}</span>
                     </p>
-                    <div className="mt-1.5 space-y-1">
+                    <div className="mt-2 space-y-1.5">
                       {r.cells.map((c, i) => (
                         <div key={models[i].modelId} className="flex items-center gap-2">
-                          <svg className="block h-3 min-w-0 flex-1" viewBox="0 0 100 10" preserveAspectRatio="none">
-                            <rect x="0" y="0" width="100" height="10" rx="2" fill="var(--surface-soft)" />
-                            {c ? <rect x="0" y="0" width={Math.max(1, ((c.display - min) / (max - min || 1)) * 100)} height="10" rx="2" fill={SERIES[i]} /> : null}
-                          </svg>
-                          <span className={["w-16 shrink-0 text-right text-[11px] tabular-nums", r.best === i ? "font-semibold text-ink" : "text-ink-muted"].join(" ")}>
+                          <SeriesMark i={i} size={8} />
+                          <div className="bm-bar-track bm-bar-track-sm relative min-w-0 flex-1">
+                            {c ? <div className="bm-bar-fill absolute inset-y-0 left-0" style={{ width: `${Math.max(1, ((c.display - min) / (max - min || 1)) * 100)}%`, background: SERIES[i] }} /> : null}
+                          </div>
+                          <span className={["w-16 shrink-0 text-right text-[11px] tabular-nums", r.best === i ? "font-medium text-ink" : "text-ink-faint"].join(" ")}>
                             {c ? formatScore(c.value, r.def.metric, lang) : "—"}
                           </span>
                         </div>
@@ -161,21 +171,21 @@ export default function CompareView({
                 );
               })}
             </div>
-            {hasElo ? <p className="mt-2 text-[11px] text-ink-muted" aria-hidden="true">{copy.eloNote}</p> : null}
+            {hasElo ? <p className="mt-3 text-[11px] text-ink-faint" aria-hidden="true">{copy.eloNote}</p> : null}
           </figure>
         )}
 
         {/* The table: every benchmark, shared ones first */}
         {models.length >= 1 ? (
-          <div className="mt-5 overflow-x-auto">
-            <table className="w-full min-w-[520px] border-collapse text-left text-sm">
+          <div className="mt-8 overflow-x-auto" data-lenis-prevent>
+            <table className="bm-table bm-table-plain w-full min-w-[520px] border-collapse text-left text-sm">
               <caption className="sr-only">{copy.title}</caption>
               <thead>
-                <tr className="border-b border-line text-xs text-ink-muted">
+                <tr className="text-xs text-ink-faint">
                   <th scope="col" className="py-2 pr-3 font-medium">{copy.colBenchmark}</th>
                   {models.map((m, i) => (
                     <th key={m.modelId} scope="col" className="py-2 pr-3 text-right font-medium">
-                      <span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 rounded-sm align-middle" style={{ background: SERIES[i] }} />
+                      <SeriesMark i={i} size={8} />{" "}
                       {m.name}
                     </th>
                   ))}

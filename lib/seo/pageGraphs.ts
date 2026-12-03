@@ -10,7 +10,8 @@ import type { Guide } from "@/lib/seo/content/guides";
 import type { GlossaryTerm } from "@/lib/seo/content/glossary";
 import type { ModelPage } from "@/lib/seo/content/models";
 import type { PageDoc } from "./content/sitePages";
-import { entityIds, articleNode, datasetNode, breadcrumbNode, definedTermNode, faqNode, graph, howToNode, pageId, ref, webPageNode, type JsonLdNode } from "./jsonld";
+import { entityIds, articleNode, datasetNode, breadcrumbNode, definedTermNode, faqNode, graph, howToNode, itemListNode, pageId, ref, webPageNode, type JsonLdNode } from "./jsonld";
+import { FUNCTIONS, type PrompteaFunction } from "@/lib/functions";
 import { SOURCE_INFO, CATEGORY_LABELS } from "@/lib/benchmarks/catalog";
 import type { BenchmarksSnapshot } from "@/lib/benchmarks/normalize";
 import { markdownPathOf, staticSeoUrls } from "./registry";
@@ -32,13 +33,30 @@ function faqItems(faq: Array<{ q: string; a: string }>) {
   return faq.map((f) => ({ question: f.q, answer: f.a }));
 }
 
+/** Every function the hub links to, in its order (a group's children follow it). */
+function hubItems(lang: Locale): Array<{ name: string; url: string; description: string }> {
+  const out: Array<{ name: string; url: string; description: string }> = [];
+  const walk = (list: readonly PrompteaFunction[]) => {
+    for (const f of list) {
+      if (f.path) out.push({ name: f.title[lang], url: absUrl(`/${lang}${f.path}`), description: f.body[lang] });
+      if (f.children) walk(f.children);
+    }
+  };
+  walk(FUNCTIONS);
+  return out;
+}
+
 /**
  * The home page: a WebPage about the SoftwareApplication. v1.8.1: the HowTo and
  * the FAQPage moved with their visible text to /how-it-works (JSON-LD must
  * describe what the page shows, and the home no longer prints that text).
+ * v2.0.0: the home is the hub of every function, so the page's main entity is
+ * an ItemList of them (`#functions`): the names, links and one-line
+ * descriptions the hub prints, from lib/functions.ts.
  */
 export function homeGraph(doc: PageDoc, lang: Locale): JsonLdNode {
   const url = absUrl(`/${lang}`);
+  const listName = pick(lang, { es: "Funciones de Promptea", en: "Promptea functions", pt: "Funções do Promptea", zh: "Promptea的功能" });
   return graph(
     webPageNode({
       lang,
@@ -47,8 +65,10 @@ export function homeGraph(doc: PageDoc, lang: Locale): JsonLdNode {
       description: doc.description,
       dateModified: doc.updated,
       about: ref(entityIds().software),
+      mainEntity: ref(pageId(url, "functions")),
       markdownUrl: absUrl(markdownPathOf(`/${lang}`)),
     }),
+    itemListNode(url, listName, hubItems(lang)),
   );
 }
 

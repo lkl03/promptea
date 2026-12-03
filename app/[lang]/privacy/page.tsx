@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { pick, toLang } from "@/lib/domain";
+import ResourceHero from "@/components/prompts/ResourceHero";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -29,22 +30,23 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
 
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-10 space-y-6">
+    <main className="rs-page" data-width="narrow">
       <JsonLd data={registryPageGraph(lang, `/${lang}/privacy`, {})} />
-      <h1 className="text-2xl font-semibold">{pick(lang, { es: "Política de Privacidad", en: "Privacy Policy", pt: "Política de privacidade", zh: "隐私政策" })}</h1>
+      <ResourceHero
+        lang={lang}
+        crumbs={[{ label: pick(lang, { es: "Privacidad", en: "Privacy", pt: "Privacidade", zh: "隐私" }) }]}
+        title={pick(lang, { es: "Política de Privacidad", en: "Privacy Policy", pt: "Política de privacidade", zh: "隐私政策" })}
+        lede={pick(lang, {
+          es: "Promptea analiza prompts. La telemetría está pensada para ser respetuosa con la privacidad: por defecto no guardamos el texto crudo de tus prompts.",
+          en: "Promptea analyzes prompts. Telemetry is designed to be privacy-friendly: by default we do not store your raw prompt text.",
+          pt: "O Promptea analisa prompts. A telemetria foi pensada para respeitar a privacidade: por padrão, não guardamos o texto bruto do seu prompt.",
+          zh: "Promptea用于分析提示词。我们的遥测以保护隐私为设计原则：默认情况下，我们不会存储您的提示词原文。",
+        })}
+      />
 
-      <section className="space-y-3 text-sm opacity-90 leading-relaxed">
-        <p>
-          {pick(lang, {
-            es: "Promptea analiza prompts. La telemetría está pensada para ser respetuosa con la privacidad: por defecto no guardamos el texto crudo de tus prompts.",
-            en: "Promptea analyzes prompts. Telemetry is designed to be privacy-friendly: by default we do not store your raw prompt text.",
-            pt: "O Promptea analisa prompts. A telemetria foi pensada para respeitar a privacidade: por padrão, não guardamos o texto bruto do seu prompt.",
-            zh: "Promptea用于分析提示词。我们的遥测以保护隐私为设计原则：默认情况下，我们不会存储您的提示词原文。",
-          })}
-        </p>
-
-        <h2 className="text-lg font-medium mt-6">{pick(lang, { es: "Qué recolectamos", en: "What we collect", pt: "O que coletamos", zh: "我们收集的数据" })}</h2>
-        <ul className="list-disc pl-5 space-y-2">
+      <article className="surface surface-dense rs-prose rs-legal rs-after-hero" data-reveal="" data-bubbles-keepout="">
+        <h2>{pick(lang, { es: "Qué recolectamos", en: "What we collect", pt: "O que coletamos", zh: "我们收集的数据" })}</h2>
+        <ul>
           <li>{pick(lang, {
             es: "Identificador de sesión seudónimo.",
             en: "Pseudonymous session identifier.",
@@ -81,8 +83,8 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
           })}</li>
         </ul>
 
-        <h2 className="text-lg font-medium mt-6">{pick(lang, { es: "Qué NO recolectamos", en: "What we do NOT collect", pt: "O que NÃO coletamos", zh: "我们不收集的数据" })}</h2>
-        <ul className="list-disc pl-5 space-y-2">
+        <h2>{pick(lang, { es: "Qué NO recolectamos", en: "What we do NOT collect", pt: "O que NÃO coletamos", zh: "我们不收集的数据" })}</h2>
+        <ul>
           <li>
             {pick(lang, {
               es: "No guardamos el prompt completo en telemetría por defecto.",
@@ -100,8 +102,8 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
         </ul>
 
         {/* v1.9.0: Agent-Ready stores an audit; say what, for how long and who can read it. */}
-        <h2 className="text-lg font-medium mt-6">{pick(lang, { es: "Auditorías Agent-Ready", en: "Agent-Ready audits", pt: "Auditorias Agent-Ready", zh: "Agent-Ready审计" })}</h2>
-        <ul className="list-disc pl-5 space-y-2">
+        <h2>{pick(lang, { es: "Auditorías Agent-Ready", en: "Agent-Ready audits", pt: "Auditorias Agent-Ready", zh: "Agent-Ready审计" })}</h2>
+        <ul>
           <li>
             {pick(lang, {
               es: "Cuando escaneás un sitio, nuestro servidor pide hasta 12 archivos públicos de ese sitio (la página, robots.txt, el sitemap y otros) y guarda el resultado durante 14 días: la dirección auditada, los hallazgos, un extracto del texto de la página, tu plan de arreglos y qué arreglos están hechos. No guardamos tu dirección IP, tu navegador ni ningún dato de cuenta. No interviene ninguna IA.",
@@ -129,8 +131,8 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
         </ul>
 
         {/* v1.8.9: the analyzer's optional rewrite (Groq / Claude) was never described here; the Prompt flow uses Claude. */}
-        <h2 className="text-lg font-medium mt-6">{pick(lang, { es: "Funciones con IA (Claude y Groq)", en: "AI features (Claude and Groq)", pt: "Recursos com IA (Claude e Groq)", zh: "AI功能（Claude和Groq）" })}</h2>
-        <ul className="list-disc pl-5 space-y-2">
+        <h2>{pick(lang, { es: "Funciones con IA (Claude y Groq)", en: "AI features (Claude and Groq)", pt: "Recursos com IA (Claude e Groq)", zh: "AI功能（Claude和Groq）" })}</h2>
+        <ul>
           <li>
             {pick(lang, {
               es: "Cuando la IA está activa, el texto de tu prompt (en el analizador) o de tu tarea (en el Flujo de prompts) se envía a Anthropic (Claude) o a Groq solo para generar la respuesta. Promptea no guarda ese texto: el resultado vuelve a tu navegador.",
@@ -149,8 +151,8 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
           </li>
         </ul>
 
-        <h2 className="text-lg font-medium mt-6">{pick(lang, { es: "Dictado por voz", en: "Voice dictation", pt: "Ditado por voz", zh: "语音输入" })}</h2>
-        <ul className="list-disc pl-5 space-y-2">
+        <h2>{pick(lang, { es: "Dictado por voz", en: "Voice dictation", pt: "Ditado por voz", zh: "语音输入" })}</h2>
+        <ul>
           <li>
             {pick(lang, {
               es: "La grabación ocurre solo cuando vos la iniciás y podés cancelarla en cualquier momento.",
@@ -185,8 +187,8 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
           </li>
         </ul>
 
-        <h2 className="text-lg font-medium mt-6">{pick(lang, { es: "Feedback general de la app", en: "General app feedback", pt: "Feedback geral sobre o app", zh: "应用的一般反馈" })}</h2>
-        <ul className="list-disc pl-5 space-y-2">
+        <h2>{pick(lang, { es: "Feedback general de la app", en: "General app feedback", pt: "Feedback geral sobre o app", zh: "应用的一般反馈" })}</h2>
+        <ul>
           <li>
             {pick(lang, {
               es: "Si enviás feedback desde el botón “Feedback”, guardamos tu mensaje junto con: categoría opcional, idioma, página/modo, versión de la app, tema visual y un hash anónimo de sesión.",
@@ -205,13 +207,13 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
           </li>
         </ul>
 
-        <h2 className="text-lg font-medium mt-6">{pick(lang, {
+        <h2>{pick(lang, {
           es: "Newsletter (Promptea Semanal)",
           en: "Newsletter (Promptea Weekly)",
           pt: "Newsletter (Promptea Weekly)",
           zh: "邮件通讯（Promptea Weekly）",
         })}</h2>
-        <ul className="list-disc pl-5 space-y-2">
+        <ul>
           <li>
             {pick(lang, {
               es: "Si te suscribís al newsletter, guardamos tu dirección de email, tu preferencia de idioma y la fecha de suscripción.",
@@ -254,13 +256,13 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
           </li>
         </ul>
 
-        <h2 className="text-lg font-medium mt-6">{pick(lang, {
+        <h2>{pick(lang, {
           es: "Publicaciones de X",
           en: "Posts from X",
           pt: "Publicações do X",
           zh: "来自X的帖子",
         })}</h2>
-        <ul className="list-disc pl-5 space-y-2">
+        <ul>
           <li>
             {pick(lang, {
               es: "La página de inicio y la de IA al Día muestran las últimas publicaciones de la cuenta de Promptea en X (Twitter). Desde la versión 1.8.7 las muestra Promptea mismo, como texto: nuestro servidor las obtiene de Buffer, la herramienta con la que las publicamos (o, si no está disponible, de la información pública de X sobre cada publicación), las guarda unas horas en caché y las incluye en la página.",
@@ -279,8 +281,8 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
           </li>
         </ul>
 
-        <h2 className="text-lg font-medium mt-6">{pick(lang, { es: "Almacenamiento en tu navegador", en: "Storage in your browser", pt: "Armazenamento no seu navegador", zh: "浏览器中的本地存储" })}</h2>
-        <ul className="list-disc pl-5 space-y-2">
+        <h2>{pick(lang, { es: "Almacenamiento en tu navegador", en: "Storage in your browser", pt: "Armazenamento no seu navegador", zh: "浏览器中的本地存储" })}</h2>
+        <ul>
           <li>
             {pick(lang, {
               es: "Guardamos en tu navegador (localStorage), sin enviarlo a ningún servidor: el tema visual elegido, si cerraste los avisos del newsletter (para no volver a mostrártelos por unos días) y si ya te suscribiste.",
@@ -307,7 +309,7 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
           </li>
         </ul>
 
-        <h2 className="text-lg font-medium mt-6">{pick(lang, { es: "Retención", en: "Retention", pt: "Retenção", zh: "数据保留" })}</h2>
+        <h2>{pick(lang, { es: "Retención", en: "Retention", pt: "Retenção", zh: "数据保留" })}</h2>
         <p>
           {pick(lang, {
             es: "La telemetría se retiene por tiempo limitado con una política TTL (time-to-live) y luego se elimina automáticamente. El feedback general se conserva mientras sea útil para mejorar el producto. Los datos de suscripción al newsletter se conservan mientras tu suscripción esté activa; al desuscribirte, tu email se marca como inactivo.",
@@ -316,7 +318,7 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
             zh: "遥测数据按TTL（time-to-live，生存时间）策略保留有限的时间，之后自动删除。一般反馈在对改进产品有帮助期间予以保留。邮件通讯的订阅数据在您的订阅有效期间保留；您退订后，您的邮箱会被标记为未激活。",
           })}
         </p>
-      </section>
+      </article>
     </main>
   );
 }

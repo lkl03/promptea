@@ -15,7 +15,8 @@ import { CONTENT_UPDATED } from "../dates";
 import { CORE_PAGES } from "../registry";
 import { ANALYZER_PAGE_FAQ } from "./analyzerContent";
 import { agentReadyFaq, agentReadySections } from "./agentReadyContent";
-import { flowFaq } from "./flowContent";
+import { flowFaq, flowPageCopy } from "./flowContent";
+import { FLOW_LIMITS } from "@/lib/flow/types";
 import type { DocSection, PageDoc } from "./sitePages";
 
 export const TOOL_PAGE_IDS = ["analyzer", "best-ai", "flow", "agent-ready"] as const;
@@ -114,6 +115,9 @@ function bestAiSections(lang: Lang): DocSection[] {
 
 function flowSections(lang: Lang): DocSection[] {
   const t = tr(lang);
+  const { minSteps: min, maxSteps: max, maxEditedSteps: edited } = FLOW_LIMITS;
+  // v2.0.0: the gates and exports read the same copy the page shows (flowPageCopy), so the twin cannot drift.
+  const copy = flowPageCopy(lang);
   return [
     {
       id: "how",
@@ -123,15 +127,35 @@ function flowSections(lang: Lang): DocSection[] {
           type: "ul",
           items: [
             t("You write one big task (12 to 4,000 characters).", "Escribís una tarea grande (de 12 a 4.000 caracteres).", "Você escreve uma tarefa grande (de 12 a 4.000 caracteres).", "写下一项大任务（12到4000个字符）。"),
-            t("It comes back as 2 to 6 steps. Steps that don't need each other sit on the same row and can run in parallel; a step that needs earlier results comes below and says which.", "Vuelve dividida en 2 a 6 pasos. Los pasos que no se necesitan entre sí van en la misma fila y pueden correr en paralelo; el que necesita resultados anteriores va debajo y dice cuáles.", "Ela volta dividida em 2 a 6 etapas. As etapas que não dependem umas das outras ficam na mesma linha e podem rodar em paralelo; a que precisa de resultados anteriores fica abaixo e diz quais.", "任务会被拆成2到6个步骤。互不依赖的步骤排在同一行，可以并行；需要前面结果的步骤排在下面，并说明依赖哪几步。"),
+            t(`It comes back as ${min} to ${max} steps. Steps that don't need each other sit on the same row and can run in parallel; a step that needs earlier results comes below and says which.`, `Vuelve dividida en ${min} a ${max} pasos. Los pasos que no se necesitan entre sí van en la misma fila y pueden correr en paralelo; el que necesita resultados anteriores va debajo y dice cuáles.`, `Ela volta dividida em ${min} a ${max} etapas. As etapas que não dependem umas das outras ficam na mesma linha e podem rodar em paralelo; a que precisa de resultados anteriores fica abaixo e diz quais.`, `任务会被拆成${min}到${max}个步骤。互不依赖的步骤排在同一行，可以并行；需要前面结果的步骤排在下面，并说明依赖哪几步。`),
             t("Each step has a ready-to-paste prompt, what it hands over, and the AI that fits it best with the reason.", "Cada paso trae un prompt listo para pegar, qué entrega y la IA que mejor le queda, con el motivo.", "Cada etapa traz um prompt pronto para colar, o que ela entrega e a IA que mais combina com ela, com o motivo.", "每一步都有可直接粘贴的提示词、它交付的内容，以及最合适的AI及其理由。"),
+            t(
+              `You can edit the plan: reorder steps within a row, change what a step depends on, add or remove steps, and regenerate or split a single step (up to ${edited} steps in all). Regenerating and splitting use their own daily allowance.`,
+              `Podés editar el plan: reordenar pasos dentro de una fila, cambiar de qué depende cada paso, agregar o quitar pasos, y regenerar o dividir un paso suelto (hasta ${edited} pasos en total). Regenerar y dividir tienen su propio cupo diario.`,
+              `Você pode editar o plano: reordenar etapas dentro de uma linha, mudar do que cada etapa depende, adicionar ou remover etapas, e regenerar ou dividir uma etapa (até ${edited} etapas no total). Regenerar e dividir têm a sua própria cota diária.`,
+              `你可以编辑计划：在同一行内调整步骤顺序、修改步骤的依赖、添加或删除步骤，也可以单独重新生成或拆分某一步（总共最多${edited}步）。重新生成和拆分有单独的每日额度。`,
+            ),
             t("Promptea writes the prompts; it does not run them. You paste each one into the AI you choose.", "Promptea escribe los prompts; no los ejecuta. Pegás cada uno en la IA que elijas.", "O Promptea escreve os prompts; não os executa. Você cola cada um na IA que escolher.", "Promptea只负责编写提示词，不会执行。你把每一条粘贴到自己选择的AI里。"),
+            t("A flow is saved to your Library (Flows tab, in this browser) only when you click Save.", "Un flujo se guarda en tu Biblioteca (pestaña Flujos, en este navegador) solo cuando tocás Guardar.", "Um fluxo é salvo na sua Biblioteca (aba Fluxos, neste navegador) só quando você clica em Salvar.", "只有在你点击保存时，流程才会保存到你的提示词库（“流程”标签页，仅限本浏览器）。"),
           ],
         },
         {
           type: "links",
           items: [{ href: `/${lang}/guides/prompt-chaining`, label: t("Guide: how to chain prompts", "Guía: cómo encadenar prompts", "Guia: como encadear prompts", "指南：如何串联提示词") }],
         },
+      ],
+    },
+    {
+      id: "gates",
+      heading: copy.gatesTitle,
+      blocks: [{ type: "p", text: copy.gatesText }],
+    },
+    {
+      id: "exports",
+      heading: copy.exportsTitle,
+      blocks: [
+        { type: "p", text: copy.exportsLead },
+        { type: "dl", items: copy.targets.map((x) => ({ term: x.name, text: x.text })) },
       ],
     },
   ];

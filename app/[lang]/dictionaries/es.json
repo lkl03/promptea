@@ -2,7 +2,7 @@
   "app": {
     "title": "Promptea",
     "subtitle": "Analizá tu prompt, detectá problemas y mejoralo para cada IA.",
-    "placeholder": "Pega tu prompt aquí (pulsa Enter para analizar, Shift+Enter para nueva línea)",
+    "placeholder": "Pegá tu prompt acá (presioná Enter para analizar, Shift+Enter para nueva línea)",
     "analyze": "Analizar",
     "targetModel": "IA objetivo",
     "quality": "Calidad",
@@ -346,20 +346,9 @@
     }
   },
   "hub": {
-    "tagline": "Prompts mejores, la IA correcta y las noticias que importan.",
     "marqueeLabel": "Últimas 72 h",
     "marqueePause": "Pausar titulares",
     "marqueePlay": "Reanudar titulares",
-    "cards": {
-      "daily": {
-        "title": "IA al día",
-        "body": "Una noticia de IA verificada por día, el resumen semanal y su archivo."
-      },
-      "benchmarks": {
-        "title": "Benchmarks",
-        "body": "Rankings de modelos de frontera por categoría, con fuente, fecha y métrica."
-      }
-    },
     "promptBox": {
       "title": "Pegá tu prompt y analizalo",
       "label": "Tu prompt",
@@ -398,21 +387,6 @@
       "title": "La semana en IA, en tu correo",
       "body": "Cada lunes, las historias de IA que importaron. Sin spam: te das de baja cuando quieras."
     },
-    "actionsAria": "Qué podés hacer acá",
-    "actions": {
-      "analyze": {
-        "title": "Analizar un prompt",
-        "body": "Puntualo, mirá qué corregir y llevate una versión optimizada."
-      },
-      "bestAi": {
-        "title": "Encontrar la mejor IA",
-        "body": "Contanos tu tarea y te decimos qué modelo conviene, y por qué."
-      },
-      "flow": {
-        "title": "Dividir una tarea en pasos",
-        "body": "Escribí la tarea y te devolvemos una cadena de prompts, con la mejor IA para cada paso."
-      }
-    },
     "agentReady": {
       "eyebrow": "Nuevo · Agent-Ready",
       "title": "¿Los agentes de IA pueden leer tu sitio?",
@@ -430,7 +404,12 @@
       "videoTitle": "Recorrido de Agent-Ready"
     },
     "howItWorks": "Cómo funciona",
-    "sideAria": "Seguí a Promptea"
+    "dots": {
+      "aria": "Funciones de Promptea",
+      "resourcesToggle": "Mostrar recursos",
+      "resourcesHide": "Ocultar recursos",
+      "badgeNew": "Nuevo"
+    }
   },
   "analyzerPage": {
     "title": "Analizador de prompts",
@@ -484,7 +463,7 @@
     "metaDescription": "Tus análisis recientes de prompts, guardados solo en tu navegador.",
     "title": "Biblioteca de prompts",
     "subtitle": "Tus análisis recientes, con la versión original, la optimizada y el puntaje.",
-    "privacy": "Privado: estos prompts no salen de tu navegador. Se guardan en este dispositivo, sin cuenta y sin sincronizar, y no tenemos acceso a ellos. Si borrás los datos del sitio, desaparecen.",
+    "privacy": "Privado: estos prompts y flujos no salen de tu navegador. Se guardan en este dispositivo, sin cuenta y sin sincronizar, y no tenemos acceso a ellos. Si borrás los datos del sitio, desaparecen.",
     "autoSave": "Guardar mis análisis automáticamente",
     "search": "Buscar",
     "searchPlaceholder": "Buscar en tus prompts…",
@@ -569,23 +548,21 @@
     "footerTech": "Tech",
     "footerSources": "Fuentes",
     "flow": "Flujo",
-    "agentReady": "Agent-Ready"
-  },
-  "howItWorksPage": {
-    "breadcrumb": "Ruta de navegación",
-    "home": "Inicio",
-    "inShort": "En breve:",
-    "ctaAnalyze": "Analizar un prompt",
-    "ctaBestAi": "Encontrar la mejor IA",
-    "tourTitle": "Un recorrido por Promptea",
-    "tourBody": "Un recorrido real por la app: analizar un prompt, copiar la versión optimizada, elegir una IA, leer las noticias y explorar benchmarks.",
-    "tourCaption": "Grabación automatizada de la interfaz con un prompt de demostración. Se grabó en una versión anterior: la página de inicio hoy se ve distinta, los pasos son los mismos.",
-    "tourPending": "El video de demostración se está generando.",
-    "moreAria": "Seguir leyendo",
-    "methodology": "Leer la metodología completa",
-    "about": "Acerca de Promptea"
+    "agentReady": "Agent-Ready",
+    "tools": "Herramientas",
+    "resources": "Recursos"
   },
   "changelog": {
+    "v200": {
+      "released": "Publicado: 2026-12-03",
+      "items": [
+        "Nuevo diseño «Pure Glass»: un solo tema oscuro en escala de grises con vidrio translúcido, un fondo que se mueve con burbujas, cursor propio y efectos al hacer scroll. Todas las secciones se adaptaron al diseño nuevo, y los temas Aqua, Metro y Glass se retiran.",
+        "La portada ahora es el logo con una burbuja por función: Analizador, Elegir la mejor IA, Flujo, Agent-Ready, IA al Día, Benchmarks y Recursos (Prompts, Guías, Modelos, Glosario y Biblioteca).",
+        "Una barra de navegación más simple (Herramientas, IA al Día, Benchmarks y Recursos) y un logo nuevo: el nombre más fino y una mascota con más movimiento.",
+        "Flujo v2: una validación al final de cada rama, reordenar y editar pasos, regenerar o dividir un paso, 6 ejemplos listos (también desde las guías), guardar en la pestaña Flujos de tu Biblioteca y exportar a Claude Code, Codex u Orca (experimental).",
+        "«Cómo funciona» se reescribió con una parte por función, y la metodología explica cómo se calcula el puntaje de Agent-Ready."
+      ]
+    },
     "v193": {
       "released": "Publicado: 2026-12-02",
       "items": [
@@ -1212,5 +1189,29 @@
         "a": "La auditoría de la página pública que escaneaste, tu plan de arreglos y qué arreglos están hechos, durante 14 días. Sin cuenta, sin mail, sin dirección IP. Cualquiera con el enlace de la auditoría puede verla, así que compartilo solo con personas o agentes de confianza."
       }
     ]
+  },
+  "footer": {
+    "aria": "Pie de página",
+    "tagline": "Prompts mejores, la IA correcta y las noticias que importan.",
+    "tools": "Herramientas",
+    "news": "Noticias y datos",
+    "resources": "Recursos",
+    "promptea": "Promptea",
+    "home": "Inicio",
+    "howItWorks": "Cómo funciona",
+    "about": "Acerca de",
+    "methodology": "Metodología",
+    "sources": "Fuentes",
+    "changelog": "Historial de versiones",
+    "privacy": "Privacidad",
+    "tech": "Tech",
+    "weekly": "Resumen semanal",
+    "rss": "RSS de IA al Día",
+    "rssTech": "RSS de Tech",
+    "llms": "llms.txt",
+    "follow": "Seguinos en X",
+    "credit": "diseñado y desarrollado por {studio}.",
+    "version": "Versión {version}",
+    "backToTop": "Volver arriba"
   }
 }

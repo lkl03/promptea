@@ -66,11 +66,34 @@ describe("home page structure", () => {
     expect(existsSync(join(root, "components", "home", "HomeAbout.tsx"))).toBe(false);
   });
 
-  test("reading order: heading, actions + how it works, prompt box, stories, benchmarks; X and newsletter aside", () => {
-    const order = ["<NewsMarquee", "<h1", "t.actionsAria", "/how-it-works", "<HomePromptBox", "<LatestDaily", "<BenchmarksTeaser", "<aside", 'newsletter("home-newsletter-title")', "<XFeed"];
+  // v2.0.0: the home is the hub. The logo (the only <h1>) sits inside <Hub>, with
+  // one bubble per function; under it the analyzer's quick entry, the link to How
+  // it works, the news marquee and the newsletter. The v1.8 blocks left the page
+  // (their components stay, used elsewhere or kept for later).
+  test("reading order: logo inside the hub, prompt bar + how it works, marquee, newsletter", () => {
+    const order = ["<Hub ", "<h1", "</Hub>", "<HomePromptBox", "/how-it-works", "<NewsMarquee", "<SubscribeForm"];
     const at = order.map((m) => home.indexOf(m));
     expect(at.every((i) => i > 0), JSON.stringify(at)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
+  });
+
+  test("the v1.x blocks left the home: no latest stories, benchmarks teaser, Agent-Ready feature or X feed", () => {
+    for (const gone of ["<LatestDaily", "<BenchmarksTeaser", "<AgentReadyFeature", "<XFeed", "<aside", "getBenchmarks("]) expect(home).not.toContain(gone);
+    // The files stay: they are not deleted with the section that used them.
+    for (const f of ["LatestDaily.tsx", "BenchmarksTeaser.tsx", "AgentReadyFeature.tsx"]) expect(existsSync(join(root, "components", "home", f)), f).toBe(true);
+  });
+
+  test("the hub lists every function from lib/functions.ts, as links in a labelled nav", () => {
+    const hub = read("components", "home", "hub", "Hub.tsx");
+    expect(hub).toMatch(/hubDots\(FUNCTIONS\)/);
+    expect(hub).toMatch(/<nav aria-label=\{dict\.aria\}/);
+    expect(hub).toMatch(/<Link href=\{functionHref\(lang, f\)\}/);
+    // Resources is a disclosure whose children are always in the HTML.
+    const group = read("components", "home", "hub", "HubGroup.tsx");
+    expect(group).toMatch(/aria-expanded=\{expanded\}/);
+    expect(group).toMatch(/aria-controls=\{listId\}/);
+    expect(group).toMatch(/e\.key !== "Escape"/);
+    expect(group).not.toMatch(/hidden=\{/);
   });
 
   test("exactly one <h1>, and it still says what Promptea is", () => {
@@ -165,9 +188,10 @@ describe("news marquee on the home page", () => {
   const file = read("app", "[lang]", "page.tsx");
   const home = file.slice(file.indexOf("export default async function"));
 
-  test("it is back, above the logo, fed by the same query as the latest stories", () => {
+  test("it sits under the hub and the prompt bar, fed by the same query as AI Daily", () => {
     expect(home).toMatch(/<NewsMarquee /);
-    expect(home.indexOf("<NewsMarquee ")).toBeLessThan(home.indexOf("<h1"));
+    expect(home.indexOf("<NewsMarquee ")).toBeGreaterThan(home.indexOf("<h1"));
+    expect(home.indexOf("<NewsMarquee ")).toBeGreaterThan(home.indexOf("<HomePromptBox"));
     expect(file).toMatch(/selectMarqueeItems\(articles, new Date\(\)\)/);
     // v1.9.1 hotfix: from the cached rows shared with the AI Daily index.
     expect(file.match(/loadPublishedCards\(/g)).toHaveLength(1);
@@ -219,11 +243,14 @@ describe("/how-it-works keeps the SEO content that left the home", () => {
     }
   });
 
-  test("the page renders the video and the document, and the home links to it", () => {
+  test("the page renders the video and the document", () => {
     const page = read("app", "[lang]", "how-it-works", "page.tsx");
     expect(page).toMatch(/<ShowcaseVideo /);
     expect(page).toMatch(/<DocSections /);
     expect(page).toMatch(/kind: "how-it-works"/);
+  });
+
+  test("the home links to it", () => {
     expect(read("app", "[lang]", "page.tsx")).toMatch(/href=\{`\/\$\{l\}\/how-it-works`\}/);
   });
 });

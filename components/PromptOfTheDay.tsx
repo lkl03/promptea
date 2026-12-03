@@ -7,6 +7,8 @@ import { pick, INTL_LOCALE, type Lang } from "@/lib/domain";
 
 type Props = {
   lang: Lang;
+  /** Start folded (phones/tablets, where the card sits above the console). */
+  collapsible?: boolean;
   // Optional, mostly for tests; defaults to "now".
   initialDate?: Date;
 };
@@ -18,7 +20,7 @@ function formatDate(date: Date, lang: Lang) {
   });
 }
 
-export default function PromptOfTheDay({ lang, initialDate }: Props) {
+export default function PromptOfTheDay({ lang, initialDate, collapsible = false }: Props) {
   // Avoid hydration mismatch: render the date label only after mount.
   // useSyncExternalStore avoids the setState-in-effect cascade lint issue.
   const mounted = useSyncExternalStore(
@@ -61,55 +63,43 @@ export default function PromptOfTheDay({ lang, initialDate }: Props) {
     window.dispatchEvent(event);
   }
 
+  // v2.0.0 (Pure Glass): one glass card. The summary (eyebrow, title,
+  // category) toggles the prompt preview; on phones it starts folded so the
+  // console stays near the top (`collapsible`).
   return (
-    <details
-      className="group relative w-full xl:sticky xl:top-24"
-      open
-      data-testid="prompt-of-the-day"
-    >
-      <summary
-        className={[
-          "list-none cursor-pointer surface p-3 sm:p-4",
-          "rotate-[-0.5deg]",
-          "border-accent/30 bg-accent-soft text-ink",
-          "transition-transform group-open:rotate-0",
-        ].join(" ")}
-      >
+    <details className="surface az-potd w-full" open={!collapsible} data-testid="prompt-of-the-day" data-bubbles-keepout>
+      <summary className="block p-5">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider opacity-80">
-            <span aria-hidden>📌</span>
-            <span>{heading}</span>
-          </div>
-          <span className="text-[11px] opacity-70" suppressHydrationWarning>
-            {dateLabel}
+          <span className="az-kicker">{heading}</span>
+          <span className="inline-flex items-center gap-2 text-[11px] text-ink-faint">
+            <span suppressHydrationWarning>{dateLabel}</span>
+            <svg viewBox="0 0 20 20" className="az-potd-chevron h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m6 8 4 4 4-4" />
+            </svg>
           </span>
         </div>
 
-        <div className="mt-2 text-sm font-medium">{daily.title[lang]}</div>
-        <div className="mt-1 text-[11px] opacity-70">{categoryLabel(daily.category, lang)}</div>
+        <div className="mt-3 font-title text-[1.05rem] font-normal leading-snug tracking-[-0.015em] text-ink">{daily.title[lang]}</div>
+        <div className="mt-2.5">
+          <span className="badge badge-neutral">{categoryLabel(daily.category, lang)}</span>
+        </div>
       </summary>
 
-      <div
-        className={[
-          "mt-2 p-3 sm:p-4 surface-soft",
-          "border-accent/20",
-        ].join(" ")}
-      >
-        <pre className="whitespace-pre-wrap text-xs leading-relaxed font-body opacity-90 max-h-72 overflow-auto">
-{daily.prompt[lang]}
+      <div className="border-t border-line px-5 pb-5 pt-4">
+        <pre
+          className="az-potd-pre prompt-block whitespace-pre-wrap text-[12px] text-ink-muted"
+          data-lenis-prevent
+          tabIndex={0}
+          aria-label={daily.title[lang]}
+        >
+          {daily.prompt[lang]}
         </pre>
 
         {!analyzerLocked && (
-          <div className="mt-3 flex items-center justify-end">
-            <button
-              type="button"
-              onClick={handleTry}
-              className="btn btn-primary h-9 text-xs"
-              aria-label={tryLabel}
-            >
-              {tryLabel}
-            </button>
-          </div>
+          <button type="button" onClick={handleTry} className="btn btn-primary mt-3 h-10 w-full text-[13px]">
+            {tryLabel}
+            <span aria-hidden>→</span>
+          </button>
         )}
       </div>
     </details>

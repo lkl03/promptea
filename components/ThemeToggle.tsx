@@ -46,11 +46,15 @@ function SwatchIcon({ theme, className }: { theme: ThemeName | "system"; classNa
       </svg>
     );
   }
-  // Round swatches previewing canvas + accent (mirrors globals.css values).
-  const preview: Record<"aqua", { bg: string; dot: string }> = {
+  // Round swatches previewing canvas + accent (mirrors the token values).
+  // v2.0.0: Pure Glass got its own entry — without it `p` was undefined for any
+  // theme added to THEMES and `p.bg` threw if this (retired, unmounted) picker
+  // were ever mounted again.
+  const preview: Record<"aqua" | "pureglass", { bg: string; dot: string }> = {
     aqua: { bg: "#eaf1fe", dot: "#0061cc" },
+    pureglass: { bg: "#1a1a1d", dot: "#f4f4f5" },
   };
-  const p = preview[theme as "aqua"];
+  const p = preview[theme === "pureglass" ? "pureglass" : "aqua"];
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
       <circle cx="12" cy="12" r="9" fill={p.bg} stroke="currentColor" strokeOpacity="0.35" />

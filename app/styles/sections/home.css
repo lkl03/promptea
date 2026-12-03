@@ -1,0 +1,1222 @@
+/* app/styles/sections/home.css — owned by the Home package (v2.0.0).
+   The home page: the hub (logo + one glass bubble per function, lines between
+   them; components/home/hub), the Analyzer's slim prompt bar, the news
+   marquee and the newsletter join. Plus `.side-sticky` (AI Daily's
+   newsletter dock) which has lived here since v1.8.1.
+
+   Two layouts of the same hub markup:
+   - TREE (below 900 px): the logo on top, left-aligned; the functions hang
+     from a trunk line that continues the stem of the wordmark's "p", each
+     with its one-line description visible.
+   - RADIAL (900 px and up): a stage of 1100 × 600 units that scales as one
+     piece (container units, --u = one unit). The logo sits in the middle,
+     the bubbles on an ellipse around it (positions from geometry.ts, given
+     inline as --x / --y), SVG lines join them. Descriptions open in a glass
+     card on hover / keyboard focus.
+
+   Motion (all of it off under prefers-reduced-motion, and only under
+   html.motion-ok, which needs JavaScript): lines draw in and a faint pulse
+   travels out along them, bubbles pop in and float, the primary one breathes;
+   hover = lift + glow (+ MagneticField's pull, data-magnetic in the markup). */
+
+@layer components {
+  /* ═════════════════════════════════════════════════════════════════════════
+     Page shell
+     ═════════════════════════════════════════════════════════════════════════ */
+  .home-main {
+    width: 100%;
+    max-width: 75rem;
+    margin-inline: auto;
+    padding: 0 1.25rem 5rem;
+  }
+  @media (min-width: 640px) {
+    .home-main {
+      padding-inline: 2rem;
+    }
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+     The hub — shared pieces (bubble, label, badge)
+     ═════════════════════════════════════════════════════════════════════════ */
+  .hub {
+    position: relative;
+    /* Height of the logo heading; the tree's trunk is aligned on it. */
+    --hub-logo-h: 46px;
+    /* The stem of the wordmark's "p": 29 / 868 of the logo's height from its left edge. */
+    --trunk-x: calc(var(--hub-logo-h) * 0.0334);
+    --hub-line: rgba(255, 255, 255, 0.15);
+    --hub-line-hot: rgba(255, 255, 255, 0.5);
+  }
+  .hub-logo {
+    display: flex;
+    margin: 0;
+    line-height: 0;
+  }
+  .hub-logo .brand-logo {
+    height: var(--hub-logo-h) !important;
+  }
+
+  .hub-dots,
+  .hub-children {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hub-dot {
+    position: relative;
+    color: var(--ink);
+    text-decoration: none;
+    border-radius: 9999px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button.hub-dot {
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
+  }
+  .hub-dot:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 5px;
+  }
+
+  /* A glass bubble: a dark, slightly clear sphere with a bright rim, a
+     specular arc top-left and a speck of light bottom-right (the same
+     material as the background bubbles, components/motion/Bubbles.tsx). */
+  .hub-bubble {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    color: #e4e4e7;
+    background:
+      radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 44%),
+      radial-gradient(circle at 50% 118%, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 58%),
+      radial-gradient(circle at 50% 45%, rgba(46, 46, 52, 0.62), rgba(20, 20, 23, 0.82));
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.3),
+      inset 0 -14px 22px -10px rgba(0, 0, 0, 0.6),
+      0 16px 36px -16px rgba(0, 0, 0, 0.9);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    transition:
+      scale 600ms var(--ease-out-expo),
+      box-shadow 400ms ease,
+      border-color 300ms ease,
+      color 300ms ease;
+  }
+  .hub-bubble::before {
+    content: "";
+    position: absolute;
+    inset: 8%;
+    border-radius: 50%;
+    border: 1.5px solid transparent;
+    border-top-color: rgba(255, 255, 255, 0.55);
+    transform: rotate(-42deg);
+    opacity: 0.75;
+    pointer-events: none;
+  }
+  .hub-bubble::after {
+    content: "";
+    position: absolute;
+    left: 71%;
+    top: 73%;
+    width: 5%;
+    height: 5%;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.55);
+    pointer-events: none;
+  }
+  .hub-icon {
+    width: 42%;
+    height: 42%;
+    position: relative;
+  }
+
+  /* The primary function: brighter glass and a slow ring that breathes out. */
+  .hub-node[data-primary] .hub-bubble {
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 46%),
+      radial-gradient(circle at 50% 118%, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 60%),
+      radial-gradient(circle at 50% 45%, rgba(62, 62, 70, 0.66), rgba(26, 26, 30, 0.84));
+    border-color: rgba(255, 255, 255, 0.24);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.4),
+      inset 0 -16px 26px -10px rgba(0, 0, 0, 0.6),
+      0 0 0 1px rgba(255, 255, 255, 0.03),
+      0 0 46px -8px rgba(255, 255, 255, 0.16),
+      0 18px 40px -16px rgba(0, 0, 0, 0.9);
+  }
+  .hub-ring {
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .hub-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+  }
+  .hub-title {
+    font-family: var(--font-title);
+    font-weight: 400;
+    letter-spacing: -0.012em;
+    color: #e4e4e7;
+    transition: color 250ms ease;
+  }
+  .hub-node[data-primary] .hub-title {
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .hub-badge {
+    display: inline-flex;
+    align-items: center;
+    height: 1.15rem;
+    padding: 0 0.42rem;
+    border-radius: 9999px;
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--success);
+    background: var(--success-soft);
+    border: 1px solid rgba(134, 217, 166, 0.22);
+  }
+  .hub-chevron {
+    width: 0.75rem;
+    height: 0.75rem;
+    color: var(--ink-muted);
+    transition: rotate 400ms var(--ease-out-expo);
+  }
+  .hub-node-group[data-expanded="true"] .hub-chevron {
+    rotate: 180deg;
+  }
+
+  /* Hover (and keyboard focus): the bubble lifts and glows, its label brightens. */
+  @media (hover: hover) and (pointer: fine) {
+    .hub-dot:hover .hub-bubble {
+      border-color: rgba(255, 255, 255, 0.34);
+      color: var(--ink);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.45),
+        inset 0 -14px 22px -10px rgba(0, 0, 0, 0.55),
+        0 0 0 6px rgba(255, 255, 255, 0.035),
+        0 0 52px -6px rgba(255, 255, 255, 0.26),
+        0 20px 40px -16px rgba(0, 0, 0, 0.9);
+    }
+    .hub-dot:hover .hub-title {
+      color: var(--ink);
+    }
+  }
+  .hub-dot:focus-visible .hub-bubble {
+    border-color: rgba(255, 255, 255, 0.34);
+    color: var(--ink);
+  }
+  .hub-dot:focus-visible .hub-title {
+    color: var(--ink);
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .hub-dot:hover .hub-bubble {
+      scale: 1.07;
+    }
+  }
+  .hub-dot:active .hub-bubble {
+    scale: 0.96;
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+     TREE layout (phones and tablets)
+     ═════════════════════════════════════════════════════════════════════════ */
+  .hub-stage {
+    position: relative;
+    max-width: 34rem;
+    padding-top: 1.75rem;
+  }
+  .hub-lines {
+    display: none;
+  }
+  .hub-center {
+    position: relative;
+    padding-bottom: 1.4rem;
+  }
+  .hub-nav {
+    position: relative;
+    /* Bubble sizes and the branch geometry of the tree. */
+    --bubble: 2.75rem;
+    --bubble-primary: 3.5rem;
+    --branch: 1.15rem;
+  }
+  /* The trunk from the logo's "p" down to the first branch. */
+  .hub-nav::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--trunk-x) - 0.5px);
+    top: -1.4rem;
+    height: 1.4rem;
+    width: 1px;
+    background: linear-gradient(to bottom, rgba(244, 244, 245, 0.5), var(--hub-line));
+    transform-origin: top;
+  }
+  .hub-dots {
+    display: grid;
+    gap: 0;
+  }
+  .hub-dots > .hub-node {
+    position: relative;
+    padding: 0.55rem 0 0.55rem calc(var(--trunk-x) + var(--branch));
+    /* The bubble's vertical centre in this row (the trunk's branch meets it). */
+    --row-mid: calc(0.55rem + var(--bubble) / 2);
+  }
+  .hub-dots > .hub-node[data-primary] {
+    --row-mid: calc(0.55rem + var(--bubble-primary) / 2);
+  }
+  /* The trunk's segment along this row… */
+  .hub-dots > .hub-node::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--trunk-x) - 0.5px);
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--hub-line);
+    transform-origin: top;
+  }
+  /* …ending at the last row's branch. */
+  .hub-dots > .hub-node:last-child::before {
+    bottom: auto;
+    height: var(--row-mid);
+  }
+  /* The branch from the trunk to the bubble. */
+  .hub-dots > .hub-node::after {
+    content: "";
+    position: absolute;
+    left: var(--trunk-x);
+    top: var(--row-mid);
+    width: calc(var(--branch) - 0.25rem);
+    height: 1px;
+    background: linear-gradient(to right, var(--hub-line), rgba(255, 255, 255, 0.28));
+    transform-origin: left;
+  }
+
+  .hub-float {
+    position: relative;
+  }
+  .hub-dots > .hub-node > .hub-float {
+    display: grid;
+    grid-template-columns: var(--bubble) minmax(0, 1fr);
+    column-gap: 0.85rem;
+    align-items: center;
+  }
+  .hub-dots > .hub-node[data-primary] > .hub-float {
+    grid-template-columns: var(--bubble-primary) minmax(0, 1fr);
+  }
+  .hub-dots > .hub-node > .hub-float > .hub-dot {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: center;
+    min-height: var(--bubble);
+    border-radius: 1.5rem;
+  }
+  .hub-dots > .hub-node .hub-bubble {
+    width: var(--bubble);
+    height: var(--bubble);
+  }
+  .hub-dots > .hub-node[data-primary] .hub-bubble {
+    width: var(--bubble-primary);
+    height: var(--bubble-primary);
+  }
+  .hub-dots > .hub-node .hub-title {
+    font-size: 1.0625rem;
+  }
+  .hub-dots > .hub-node[data-primary] .hub-title {
+    font-size: 1.25rem;
+  }
+  /* The description, always visible here, under the title. */
+  .hub-tip {
+    margin: 0;
+  }
+  .hub-dots > .hub-node > .hub-float > .hub-tip {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: 0.15rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--ink-muted);
+    text-wrap: pretty;
+  }
+  /* Tree rows lay the title on the bubble's centre line and the description under it. */
+  .hub-dots > .hub-node > .hub-float {
+    grid-template-rows: auto auto;
+  }
+
+  /* Resources' children: a sub-branch under the group, folded until opened. */
+  .hub-dots > .hub-node-group > .hub-children {
+    position: relative;
+    margin: 0.35rem 0 0 calc(var(--bubble) / 2 - 0.5px);
+    padding-left: 1.6rem;
+  }
+  .hub-dots > .hub-node-group > .hub-children::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -0.35rem;
+    bottom: 1.05rem;
+    width: 1px;
+    background: var(--hub-line);
+    transform-origin: top;
+  }
+  .hub-node-group[data-ready][data-expanded="false"] > .hub-children {
+    display: none;
+  }
+  .hub-dots > .hub-node-group > .hub-children > .hub-child {
+    position: relative;
+    padding: 0.45rem 0;
+  }
+  .hub-dots > .hub-node-group > .hub-children > .hub-child > .hub-child-line {
+    position: absolute;
+    left: -1.6rem;
+    top: 1.05rem;
+    width: 1.1rem;
+    height: 1px;
+    background: var(--hub-line);
+  }
+  .hub-child-dot {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: #e4e4e7;
+    text-decoration: none;
+    border-radius: 9999px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hub-child-dot:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
+  }
+  .hub-child-pin {
+    width: 0.5rem;
+    height: 0.5rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff, #a1a1aa);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
+  }
+  .hub-child-title {
+    font-family: var(--font-title);
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+  }
+  .hub-child-tip {
+    margin: 0.1rem 0 0 1.1rem;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--ink-muted);
+  }
+
+  /* Tablets: a little more room, a bigger logo. */
+  @media (min-width: 640px) {
+    .hub {
+      --hub-logo-h: 62px;
+    }
+    .hub-stage {
+      padding-top: 2.5rem;
+    }
+    .hub-nav {
+      --bubble: 3rem;
+      --bubble-primary: 3.75rem;
+      --branch: 1.5rem;
+    }
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+     RADIAL layout (900 px and up)
+     ═════════════════════════════════════════════════════════════════════════ */
+  @media (min-width: 900px) {
+    .hub {
+      padding-top: clamp(0.5rem, 3vh, 2rem);
+    }
+    .hub-stage {
+      container-type: inline-size;
+      /* As wide as fits — and short enough that the prompt bar shows above the fold. */
+      width: min(100%, 68.75rem, max(48rem, calc((100svh - 14rem) * 1.8333)));
+      max-width: none;
+      aspect-ratio: 1100 / 600;
+      margin-inline: auto;
+      padding: 0;
+      /* One stage unit. */
+      --u: calc(100cqw / 1100);
+    }
+    .hub-stage > * {
+      --hub-logo-h: calc(74 * var(--u));
+    }
+
+    .hub-lines {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .hub-line-base {
+      stroke: var(--hub-line);
+      stroke-width: 1;
+      stroke-linecap: round;
+      vector-effect: non-scaling-stroke;
+      transition: stroke 350ms ease;
+    }
+    .hub-line-pulse {
+      stroke: rgba(255, 255, 255, 0.6);
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      vector-effect: non-scaling-stroke;
+      stroke-dasharray: 0.05 1.2;
+      stroke-dashoffset: 0.05;
+      opacity: 0;
+    }
+
+    .hub-center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      padding: 0;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+    }
+
+    .hub-nav {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .hub-nav::before {
+      display: none;
+    }
+    .hub-dots {
+      display: block;
+      position: absolute;
+      inset: 0;
+    }
+
+    /* A node is a zero-size anchor at its bubble's centre; everything hangs off it. */
+    .hub-dots > .hub-node {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      width: 0;
+      height: 0;
+      padding: 0;
+      z-index: 1;
+      --r: calc(var(--dot-r) * var(--u));
+    }
+    .hub-dots > .hub-node[data-primary] {
+      --r: calc(var(--dot-r-primary) * var(--u));
+    }
+    .hub-dots > .hub-node::before,
+    .hub-dots > .hub-node::after {
+      display: none;
+    }
+    .hub-dots > .hub-node:is(:hover, :focus-within),
+    .hub-dots > .hub-node-group[data-expanded="true"] {
+      z-index: 4;
+    }
+
+    .hub-dots > .hub-node > .hub-float {
+      display: block;
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+    }
+    .hub-dots > .hub-node > .hub-float > .hub-dot {
+      position: absolute;
+      left: calc(-1 * var(--r));
+      top: calc(-1 * var(--r));
+      display: block;
+      width: calc(2 * var(--r));
+      height: calc(2 * var(--r));
+      min-height: 0;
+      border-radius: 50%;
+      pointer-events: auto;
+    }
+    .hub-dots > .hub-node .hub-bubble,
+    .hub-dots > .hub-node[data-primary] .hub-bubble {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* The label: on the side away from the logo, so no line ever crosses it. */
+    .hub-dots > .hub-node .hub-label {
+      position: absolute;
+      left: 50%;
+      top: calc(100% + 11 * var(--u));
+      translate: -50% 0;
+    }
+    .hub-dots > .hub-node[data-label="above"] .hub-label {
+      top: auto;
+      bottom: calc(100% + 11 * var(--u));
+    }
+    .hub-dots > .hub-node .hub-title {
+      font-size: max(13px, calc(16 * var(--u)));
+    }
+    .hub-dots > .hub-node[data-primary] .hub-title {
+      font-size: max(15px, calc(19 * var(--u)));
+    }
+
+    /* The description card: glass, beside the bubble towards the middle, on hover / focus. */
+    .hub-dots > .hub-node > .hub-float > .hub-tip {
+      position: absolute;
+      top: 0;
+      width: 15rem;
+      margin: 0;
+      padding: 0.7rem 0.85rem;
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      color: #d4d4d8;
+      text-wrap: pretty;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0)), rgba(24, 24, 27, 0.9);
+      border: 1px solid var(--line-strong);
+      border-radius: 14px;
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 22px 44px -20px rgba(0, 0, 0, 0.95);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      translate: 0 -50%;
+      transition:
+        opacity 220ms ease,
+        translate 450ms var(--ease-out-expo),
+        visibility 0s linear 220ms;
+    }
+    .hub-dots > .hub-node[data-tip="right"] > .hub-float > .hub-tip {
+      left: calc(var(--r) + 1.1rem);
+      translate: -6px -50%;
+    }
+    .hub-dots > .hub-node[data-tip="left"] > .hub-float > .hub-tip {
+      right: calc(var(--r) + 1.1rem);
+      translate: 6px -50%;
+    }
+    .hub-dots > .hub-node:is([data-tip="below-start"], [data-tip="below-end"]) > .hub-float > .hub-tip {
+      top: calc(var(--r) + 11 * var(--u) + 1.9rem);
+      translate: 0 -4px;
+    }
+    .hub-dots > .hub-node[data-tip="below-start"] > .hub-float > .hub-tip {
+      left: calc(-1 * var(--r));
+    }
+    .hub-dots > .hub-node[data-tip="below-end"] > .hub-float > .hub-tip {
+      right: calc(-1 * var(--r));
+    }
+    .hub-dots > .hub-node:is(:hover, :focus-within) > .hub-float > .hub-tip {
+      opacity: 1;
+      visibility: visible;
+      /* Hoverable (WCAG 1.4.13): the pointer can cross the gap onto the card
+         (the hide waits 220 ms) and reading it keeps it open. */
+      pointer-events: auto;
+      translate: 0 -50%;
+      transition:
+        opacity 220ms ease 60ms,
+        translate 450ms var(--ease-out-expo) 60ms,
+        visibility 0s;
+    }
+    .hub-dots > .hub-node:is([data-tip="below-start"], [data-tip="below-end"]):is(:hover, :focus-within) > .hub-float > .hub-tip {
+      translate: 0 0;
+    }
+    /* An open Resources group shows its children, not its card; Escape
+       dismisses a card until the pointer or focus moves on (HubMotion). */
+    .hub-dots > .hub-node-group[data-expanded="true"] > .hub-float > .hub-tip,
+    .hub-dots[data-tip-dismissed] > .hub-node > .hub-float > .hub-tip {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* The line of the dot under the pointer lights up. */
+    .hub-stage:has(.hub-node[data-id="analyzer"]:is(:hover, :focus-within)) .hub-line[data-id="analyzer"] .hub-line-base,
+    .hub-stage:has(.hub-node[data-id="best-ai"]:is(:hover, :focus-within)) .hub-line[data-id="best-ai"] .hub-line-base,
+    .hub-stage:has(.hub-node[data-id="flow"]:is(:hover, :focus-within)) .hub-line[data-id="flow"] .hub-line-base,
+    .hub-stage:has(.hub-node[data-id="agent-ready"]:is(:hover, :focus-within)) .hub-line[data-id="agent-ready"] .hub-line-base,
+    .hub-stage:has(.hub-node[data-id="daily"]:is(:hover, :focus-within)) .hub-line[data-id="daily"] .hub-line-base,
+    .hub-stage:has(.hub-node[data-id="benchmarks"]:is(:hover, :focus-within)) .hub-line[data-id="benchmarks"] .hub-line-base,
+    .hub-stage:has(.hub-node[data-id="resources"]:is(:hover, :focus-within, [data-expanded="true"])) .hub-line[data-id="resources"] .hub-line-base {
+      stroke: var(--hub-line-hot);
+    }
+
+    /* ── The Resources fan ─────────────────────────────────────────────── */
+    .hub-dots > .hub-node-group > .hub-children {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      margin: 0;
+      padding: 0;
+      display: block;
+    }
+    .hub-dots > .hub-node-group > .hub-children::before {
+      display: none;
+    }
+    .hub-node-group[data-ready][data-expanded="false"] > .hub-children {
+      display: block;
+    }
+    .hub-dots > .hub-node-group > .hub-children > .hub-child {
+      position: absolute;
+      left: calc(var(--dx) * var(--u));
+      top: calc(var(--dy) * var(--u));
+      width: 0;
+      height: 0;
+      padding: 0;
+      transition:
+        translate 650ms var(--ease-out-expo) calc(var(--j) * 45ms),
+        opacity 300ms ease calc(var(--j) * 45ms),
+        visibility 0s;
+    }
+    /* Its connector, drawn from the group's rim outwards. */
+    .hub-dots > .hub-node-group > .hub-children > .hub-child > .hub-child-line {
+      position: absolute;
+      left: calc(-1 * var(--dx) * var(--u));
+      top: calc(-1 * var(--dy) * var(--u));
+      width: calc(var(--len) * var(--u));
+      height: 1px;
+      background: linear-gradient(to right, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.08));
+      transform-origin: 0 50%;
+      transform: rotate(var(--a)) translateX(var(--r));
+      pointer-events: none;
+    }
+    .hub-dots > .hub-node-group > .hub-children > .hub-child > .hub-child-dot {
+      position: absolute;
+      left: 0;
+      top: 0;
+      translate: -50% -50%;
+      height: max(1.85rem, calc(34 * var(--u)));
+      padding: 0 max(0.75rem, calc(15 * var(--u))) 0 max(0.6rem, calc(12 * var(--u)));
+      gap: 0.5rem;
+      white-space: nowrap;
+      pointer-events: auto;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02)),
+        rgba(28, 28, 32, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 12px 26px -14px rgba(0, 0, 0, 0.9);
+      transition:
+        border-color 250ms ease,
+        box-shadow 300ms ease,
+        background-color 250ms ease;
+    }
+    .hub-child-title {
+      font-size: max(12.5px, calc(14.5 * var(--u)));
+    }
+    .hub-child-pin {
+      width: 0.4rem;
+      height: 0.4rem;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .hub-dots > .hub-node-group > .hub-children > .hub-child > .hub-child-dot:hover {
+        border-color: rgba(255, 255, 255, 0.32);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.2),
+          0 0 30px -8px rgba(255, 255, 255, 0.22),
+          0 12px 26px -14px rgba(0, 0, 0, 0.9);
+      }
+    }
+    /* The children's one-liners: a small card under the pill on hover / focus. */
+    .hub-dots > .hub-node-group > .hub-children > .hub-child > .hub-child-tip {
+      position: absolute;
+      left: 0;
+      top: 1.5rem;
+      width: 12.5rem;
+      margin: 0;
+      padding: 0.55rem 0.7rem;
+      translate: var(--tip-x, -50%) 4px;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: #d4d4d8;
+      background: rgba(24, 24, 27, 0.94);
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      box-shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.95);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      z-index: 2;
+      transition:
+        opacity 200ms ease,
+        translate 400ms var(--ease-out-expo),
+        visibility 0s linear 200ms;
+    }
+    .hub-dots > .hub-node-group > .hub-children > .hub-child:is(:hover, :focus-within) {
+      z-index: 3;
+    }
+    /* A group near the stage's edge opens its cards towards the logo, so a hidden card never widens the page. */
+    .hub-dots > .hub-node-group[data-tip="left"] > .hub-children > .hub-child > .hub-child-tip {
+      --tip-x: -85%;
+    }
+    .hub-dots > .hub-node-group[data-tip="right"] > .hub-children > .hub-child > .hub-child-tip {
+      --tip-x: -15%;
+    }
+    .hub-dots > .hub-node-group > .hub-children > .hub-child:is(:hover, :focus-within) > .hub-child-tip {
+      opacity: 1;
+      visibility: visible;
+      translate: var(--tip-x, -50%) 0;
+      transition:
+        opacity 200ms ease 80ms,
+        translate 400ms var(--ease-out-expo) 80ms,
+        visibility 0s;
+    }
+    /* Folded: the children gather back into the Resources bubble. */
+    .hub-node-group[data-ready][data-expanded="false"] > .hub-children > .hub-child {
+      translate: calc(-1 * var(--dx) * var(--u)) calc(-1 * var(--dy) * var(--u));
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        translate 450ms var(--ease-out-expo),
+        opacity 200ms ease,
+        visibility 0s linear 450ms;
+    }
+    .hub-node-group[data-ready][data-expanded="false"] > .hub-children > .hub-child > .hub-child-line {
+      opacity: 0;
+    }
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+     Under the hub: the Analyzer's prompt bar and "How it works"
+     ═════════════════════════════════════════════════════════════════════════ */
+  .home-quick {
+    position: relative;
+    width: 100%;
+    max-width: 46rem;
+    margin: 2.25rem auto 0;
+  }
+  @media (min-width: 900px) {
+    .home-quick {
+      margin-top: 1.75rem;
+    }
+  }
+
+  .prompt-bar {
+    position: relative;
+  }
+  .prompt-bar-title {
+    margin: 0 0 0.6rem;
+    font-family: var(--font-title);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+  .prompt-bar-field {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    padding: 0.45rem 0.45rem 0.45rem 1.25rem;
+    border-radius: 1.75rem;
+    border: 1px solid var(--glass-edge);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02)),
+      rgba(24, 24, 27, 0.72);
+    -webkit-backdrop-filter: blur(18px) saturate(1.15);
+    backdrop-filter: blur(18px) saturate(1.15);
+    box-shadow:
+      inset 0 1px 0 var(--glass-edge-inner),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+      0 24px 50px -24px rgba(0, 0, 0, 0.85);
+    transition:
+      border-color 250ms ease,
+      box-shadow 300ms ease;
+  }
+  .prompt-bar-field:focus-within {
+    border-color: rgba(255, 255, 255, 0.36);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 0 0 4px rgba(255, 255, 255, 0.06),
+      0 24px 50px -24px rgba(0, 0, 0, 0.85);
+  }
+  .prompt-bar-input {
+    flex: 1;
+    min-width: 0;
+    min-height: 2.5rem;
+    max-height: 10.5rem;
+    margin: 0;
+    padding: 0.55rem 0;
+    resize: none;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--ink);
+    font-size: 1rem;
+    line-height: 1.45;
+    field-sizing: content;
+  }
+  .prompt-bar-input::placeholder {
+    color: var(--ink-faint);
+  }
+  .prompt-bar-submit {
+    flex-shrink: 0;
+    height: 2.5rem;
+    padding-inline: 1.15rem;
+  }
+  .prompt-bar-notes {
+    margin-top: 0.75rem;
+    padding-inline: 1.25rem;
+    text-align: center;
+  }
+  .prompt-bar-explain {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--ink-muted);
+    text-wrap: balance;
+  }
+  .prompt-bar-hint {
+    margin: 0.3rem 0 0;
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+  }
+  /* Phones: the field on top, the button under it on the right. */
+  @media (max-width: 559px) {
+    .prompt-bar-title {
+      text-align: left;
+      padding-left: 0.25rem;
+    }
+    .prompt-bar-field {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 0.5rem;
+      border-radius: 1.4rem;
+    }
+    .prompt-bar-input {
+      padding: 0.5rem 0.65rem;
+      min-height: 4.25rem;
+    }
+    .prompt-bar-submit {
+      align-self: flex-end;
+    }
+    .prompt-bar-notes {
+      padding-inline: 0.25rem;
+      text-align: left;
+    }
+  }
+
+  .home-how {
+    margin: 1.1rem 0 0;
+    text-align: center;
+  }
+  .home-how-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.22);
+    text-underline-offset: 4px;
+    transition:
+      color 200ms ease,
+      text-decoration-color 200ms ease;
+  }
+  .home-how-link:hover {
+    color: var(--ink);
+    text-decoration-color: rgba(255, 255, 255, 0.6);
+  }
+  .home-how-link:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .home-how-arrow {
+    display: inline-block;
+    transition: translate 350ms var(--ease-out-expo);
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .home-how-link:hover .home-how-arrow {
+      translate: 3px 0;
+    }
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+     News marquee (components/home/NewsMarquee.tsx)
+     ═════════════════════════════════════════════════════════════════════════ */
+  .home-news {
+    max-width: 56rem;
+    margin: 4rem auto 0;
+  }
+  .news-marquee {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.4rem 0.45rem 0.4rem 0.5rem;
+    border-radius: 9999px;
+    border: 1px solid var(--glass-edge);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015)),
+      rgba(24, 24, 27, 0.6);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 16px 36px -22px rgba(0, 0, 0, 0.85);
+  }
+  .news-marquee-label {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+    height: 1.9rem;
+    padding: 0 0.8rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid var(--line);
+  }
+  .news-marquee-live {
+    position: relative;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--success);
+  }
+  .news-marquee-link {
+    color: var(--ink-muted);
+    text-decoration: none;
+    transition: color 200ms ease;
+  }
+  .news-marquee-link:hover,
+  .news-marquee-link:focus-visible {
+    color: var(--ink);
+  }
+  .news-marquee-link:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .news-marquee-sep {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--ink-faint);
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+     Newsletter join
+     ═════════════════════════════════════════════════════════════════════════ */
+  .home-newsletter {
+    max-width: 56rem;
+    margin: 2rem auto 0;
+    padding: 1.5rem 1.25rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+  .home-news + .home-newsletter {
+    margin-top: 1.5rem;
+  }
+  .home-quick + .home-newsletter {
+    margin-top: 4.5rem;
+  }
+  .home-newsletter-title {
+    margin: 0;
+    font-family: var(--font-title);
+    font-size: 1.375rem;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  .home-newsletter-body {
+    margin: 0.5rem 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--ink-muted);
+  }
+  @media (min-width: 768px) {
+    .home-newsletter {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      align-items: center;
+      gap: 2.5rem;
+      padding: 2rem 2.25rem;
+    }
+    .home-newsletter-title {
+      font-size: 1.625rem;
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Motion (JavaScript + motion allowed: html.motion-ok)
+   ═══════════════════════════════════════════════════════════════════════════ */
+@keyframes hub-draw {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+@keyframes hub-pulse {
+  0%   { stroke-dashoffset: 0.05; opacity: 0; }
+  12%  { opacity: 1; }
+  70%  { opacity: 0.9; }
+  100% { stroke-dashoffset: -1; opacity: 0; }
+}
+@keyframes hub-pop {
+  from { opacity: 0; scale: 0.55; }
+  to   { opacity: 1; scale: 1; }
+}
+@keyframes hub-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes hub-float {
+  from { transform: translate(0, 0); }
+  to   { transform: translate(var(--float-x), var(--float-y)); }
+}
+@keyframes hub-breathe {
+  0%   { opacity: 0.7; transform: scale(1); }
+  70%  { opacity: 0; transform: scale(1.32); }
+  100% { opacity: 0; transform: scale(1.32); }
+}
+@keyframes hub-grow-y {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+@keyframes hub-grow-x {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+@keyframes hub-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+/* The live dot's ring: transform + opacity on a pseudo-element (composited). */
+@keyframes hub-live {
+  0%   { transform: scale(1); opacity: 0.45; }
+  70%  { transform: scale(4); opacity: 0; }
+  100% { transform: scale(4); opacity: 0; }
+}
+@keyframes newsMarquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+@layer components {
+  /* ── Radial entrance: lines draw out from the logo, bubbles pop in after ── */
+  @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+    html.motion-ok .hub-line-base {
+      stroke-dasharray: 1;
+      animation: hub-draw 1.1s var(--ease-out-expo) calc(0.45s + var(--i) * 0.07s) both;
+    }
+    html.motion-ok .hub-line-pulse {
+      /* A few rounds, then the lines rest: stroke-dashoffset is not composited. */
+      animation: hub-pulse 6.5s cubic-bezier(0.45, 0, 0.25, 1) calc(2.2s + var(--i) * 0.93s) 3;
+    }
+    html.motion-ok .hub-dots > .hub-node > .hub-float > .hub-dot {
+      animation: hub-pop 0.9s var(--ease-spring) calc(0.75s + var(--i) * 0.07s) both;
+    }
+    html.motion-ok .hub-dots > .hub-node > .hub-float {
+      animation: hub-float var(--float-dur) ease-in-out var(--float-delay) infinite alternate;
+    }
+    html.motion-ok .hub-ring {
+      animation: hub-breathe 3.6s var(--ease-out-expo) 2s infinite;
+    }
+    /* The fan's children float with their group (they live inside .hub-float's sibling). */
+    html.motion-ok .hub-dots > .hub-node-group > .hub-children {
+      animation: hub-float var(--float-dur) ease-in-out var(--float-delay) infinite alternate;
+    }
+  }
+
+  /* ── Tree entrance: the trunk grows down, rows rise in its wake ─────────── */
+  @media (max-width: 899.98px) and (prefers-reduced-motion: no-preference) {
+    html.motion-ok .hub-nav::before {
+      animation: hub-grow-y 0.35s ease-out 0.35s both;
+    }
+    html.motion-ok .hub-dots > .hub-node::before {
+      animation: hub-grow-y 0.22s linear calc(0.7s + var(--i) * 0.2s) both;
+    }
+    html.motion-ok .hub-dots > .hub-node::after {
+      animation: hub-grow-x 0.3s var(--ease-out-expo) calc(0.78s + var(--i) * 0.2s) both;
+    }
+    html.motion-ok .hub-dots > .hub-node > .hub-float {
+      animation: hub-rise 0.7s var(--ease-out-expo) calc(0.8s + var(--i) * 0.2s) both;
+    }
+    html.motion-ok .hub-ring {
+      animation: hub-breathe 3.6s var(--ease-out-expo) 2.2s infinite;
+    }
+    html.motion-ok .hub-node-group[data-expanded="true"] > .hub-children > .hub-child {
+      animation: hub-rise 0.5s var(--ease-out-expo) calc(var(--j) * 0.06s) both;
+    }
+  }
+
+  /* ── News strip ─────────────────────────────────────────────────────────── */
+  .news-marquee-track {
+    animation: newsMarquee var(--marquee-duration, 40s) linear infinite;
+    will-change: transform;
+  }
+  .news-marquee:hover .news-marquee-track,
+  .news-marquee:focus-within .news-marquee-track {
+    animation-play-state: paused;
+  }
+  .news-marquee-mask {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .news-marquee-live::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: rgba(134, 217, 166, 0.45);
+      animation: hub-live 2.4s ease-out infinite;
+    }
+  }
+
+  /* Out of view (HubMotion's IntersectionObserver): every hub loop waits. */
+  .hub[data-offscreen],
+  .hub[data-offscreen] * {
+    animation-play-state: paused !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .news-marquee-track {
+      animation: none !important;
+    }
+    .hub-bubble,
+    .hub-chevron,
+    .hub-dots > .hub-node-group > .hub-children > .hub-child {
+      transition: none !important;
+    }
+  }
+
+  /* The side column of AI Daily (NewsletterDock) sticks next to the main
+     content only when it fits the viewport whole: a sticky box taller than
+     the screen would hide its own end. */
+  @media (min-width: 1024px) and (min-height: 860px) {
+    .side-sticky {
+      position: sticky;
+      top: 1rem;
+    }
+  }
+}

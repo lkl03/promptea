@@ -7,8 +7,10 @@
 //   header     the collapsed menu (phones): opens from the keyboard, exposes
 //              aria-expanded/aria-controls, Esc closes it and returns focus;
 //              on desktop every link is reachable with Tab and has a name.
-//   home       focus is visible on the action links, "How this works", the
-//              prompt box and the Latest buttons; one <h1>; <html lang> matches.
+//   home       (v2.0.0, the hub) focus is visible on every function bubble,
+//              the Resources toggle, the prompt bar, "How it works" and the
+//              marquee; Resources opens from the keyboard and Esc folds it back
+//              with focus on the toggle; one <h1>; <html lang> matches.
 //   newsletter the first-visit card opens at ~5 s WITHOUT taking focus, is a
 //              non-modal dialog with a named close button, Esc collapses it to
 //              the pill, the pill reopens it and then focus moves into the form.
@@ -36,7 +38,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--no-sandbox"] });
 
-async function open(path, { width = 1440, height = 900, theme = "aqua", scheme = "light", storage = {} } = {}) {
+async function open(path, { width = 1440, height = 900, theme = "pureglass", scheme = "dark", storage = {} } = {}) {
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
   await page.setViewport({ width, height, deviceScaleFactor: 1, isMobile: width < 600, hasTouch: width < 600 });
@@ -87,7 +89,8 @@ for (const path of ["/en", "/es/guides", "/zh"]) {
 
 // ── home: focus visibility, heading, lang ─────────────────────────────────
 const HTML_LANG = { es: "es", en: "en", pt: "pt-BR", zh: "zh-CN" };
-for (const [lang, theme, scheme] of [["en", "aqua", "light"], ["es", "glass", "dark"], ["en", "metro", "dark"], ["zh", "glass", "light"]]) {
+// v2.0.0: Pure Glass is the only theme (forced, dark); the retired aqua/metro/glass are unreachable.
+for (const [lang, theme, scheme] of [["en", "pureglass", "dark"], ["es", "pureglass", "dark"], ["zh", "pureglass", "dark"]]) {
   const { page, context } = await open(`/${lang}`, { theme, scheme, storage: QUIET });
   const basics = await page.evaluate(() => ({ h1: document.querySelectorAll("h1").length, lang: document.documentElement.lang, navs: [...document.querySelectorAll("nav[aria-label]")].filter((n) => n.offsetParent !== null).map((n) => n.getAttribute("aria-label")) }));
   ok("home", `/${lang} ${theme}: one <h1>, <html lang="${HTML_LANG[lang]}">`, basics.h1 === 1 && basics.lang === HTML_LANG[lang], JSON.stringify(basics));
@@ -99,15 +102,20 @@ for (const [lang, theme, scheme] of [["en", "aqua", "light"], ["es", "glass", "d
       const el = document.activeElement;
       if (!el || el === document.body) return null;
       const cs = getComputedStyle(el);
-      const ring = (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0) || (cs.boxShadow && cs.boxShadow !== "none");
+      const painted = (c) => (c.outlineStyle !== "none" && parseFloat(c.outlineWidth) > 0) || (c.boxShadow && c.boxShadow !== "none");
+      // v2.0.0: the home's prompt bar paints its ring on the field wrapper (:focus-within), around the textarea and its button.
+      const wrap = el.closest(".prompt-bar-field");
+      const ring = painted(cs) || (wrap && el.tagName === "TEXTAREA" && painted(getComputedStyle(wrap)));
       const r = el.getBoundingClientRect();
-      return { tag: el.tagName, text: (el.getAttribute("aria-label") || el.textContent || el.getAttribute("placeholder") || "").trim().slice(0, 40), ring: Boolean(ring), visible: r.width > 0 && r.height > 0, href: el.getAttribute("href") };
+      return { tag: el.tagName, text: (el.getAttribute("aria-label") || el.textContent || el.getAttribute("placeholder") || "").trim().slice(0, 40), ring: Boolean(ring), visible: r.width > 0 && r.height > 0, href: el.getAttribute("href"), expanded: el.closest(".hub-node-group") ? el.getAttribute("aria-expanded") : null };
     });
     if (f) seen.push(f);
   }
   const hrefs = seen.map((s) => s.href).filter(Boolean);
-  const must = [`/${lang}/analyzer`, `/${lang}/best-ai`, `/${lang}/flow`, `/${lang}/agent-ready`, `/${lang}/how-it-works`, `/${lang}/blog`];
-  ok("home", `/${lang} ${theme}: header links, the two actions and "how it works" are reachable with Tab`, must.every((m) => hrefs.includes(m)), hrefs.slice(0, 16).join(" "));
+  // v2.0.0: every function bubble of the hub (Resources' children are reachable once it is open, below).
+  const must = [`/${lang}/analyzer`, `/${lang}/best-ai`, `/${lang}/flow`, `/${lang}/agent-ready`, `/${lang}/blog`, `/${lang}/benchmarks`, `/${lang}/how-it-works`];
+  ok("home", `/${lang} ${theme}: every function of the hub and "how it works" are reachable with Tab`, must.every((m) => hrefs.includes(m)), hrefs.slice(0, 18).join(" "));
+  ok("home", `/${lang} ${theme}: the Resources toggle is reachable with Tab`, seen.some((s) => s.tag === "BUTTON" && s.expanded !== null));
   ok("home", `/${lang} ${theme}: the prompt textarea is reachable with Tab`, seen.some((s) => s.tag === "TEXTAREA"));
   const noRing = seen.filter((s) => s.visible && !s.ring);
   ok("home", `/${lang} ${theme}: every focused control paints a focus indicator`, noRing.length === 0, noRing.slice(0, 4).map((s) => `${s.tag}:${s.text}`).join(" | "));
@@ -118,6 +126,20 @@ for (const [lang, theme, scheme] of [["en", "aqua", "light"], ["es", "glass", "d
       .map((el) => el.outerHTML.slice(0, 80))
   );
   ok("names", `/${lang} ${theme}: no link or button without an accessible name`, unnamed.length === 0, unnamed.slice(0, 3).join(" | "));
+  // v2.0.0: Resources is a disclosure — Enter opens it (its five links become focusable), Esc folds it back.
+  const toggle = ".hub-node-group button[aria-expanded]";
+  if (await page.$(toggle)) {
+    await page.focus(toggle);
+    await page.keyboard.press("Enter");
+    await sleep(250);
+    const opened = await page.evaluate((sel) => ({ expanded: document.querySelector(sel).getAttribute("aria-expanded"), inert: document.querySelector(".hub-children")?.hasAttribute("inert"), links: [...document.querySelectorAll(".hub-children a[href]")].map((a) => a.getAttribute("href")) }), toggle);
+    ok("home", `/${lang} ${theme}: Resources opens from the keyboard and exposes its five links`, opened.expanded === "true" && !opened.inert && opened.links.length === 5, JSON.stringify(opened));
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Escape");
+    await sleep(250);
+    const folded = await page.evaluate((sel) => ({ expanded: document.querySelector(sel).getAttribute("aria-expanded"), inert: document.querySelector(".hub-children")?.hasAttribute("inert"), focusBack: document.activeElement === document.querySelector(sel) }), toggle);
+    ok("home", `/${lang} ${theme}: Esc folds Resources and returns focus to its toggle`, folded.expanded === "false" && folded.inert && folded.focusBack, JSON.stringify(folded));
+  } else ok("home", `/${lang} ${theme}: the hub renders the Resources toggle`, false);
   await context.close();
 }
 for (const path of ["/en/how-it-works", "/es/benchmarks"]) {
@@ -215,20 +237,23 @@ for (const path of ["/en/how-it-works", "/es/benchmarks"]) {
 }
 
 // ── contrast ──────────────────────────────────────────────────────────────
-const CASES = [["aqua", "light"], ["glass", "light"], ["glass", "dark"], ["metro", "dark"]];
+// v2.0.0: one theme (Pure Glass, dark only).
+const CASES = [["pureglass", "dark"]];
 // v1.8.5: every element per page is held to 4.5:1, Aqua's primary button included
 // (its accent moved from #007aff to #0061cc). The analyzer adds the accent text
 // and the accent badge of the AI Daily promo, which share the same token.
+// v2.0.0: the home is the hub (function titles and their one-line descriptions),
+// the prompt bar, "How it works", the marquee and the newsletter join.
 const HOME_CONTRAST = {
-  tagline: "main header p",
-  "action title": ".home-action-title",
-  "action description": ".home-actions li p",
-  "how-this-works button": "a[href$='/how-it-works']",
-  "prompt box explanation": "form[action$='/analyzer'] h2 + p",
-  "prompt box hint": "form[action$='/analyzer'] p[aria-live]",
+  "function title": ".hub-title",
+  "function description": ".hub-tip",
+  "how-it-works link": ".home-how-link",
+  "prompt bar title": ".prompt-bar-title",
+  "prompt bar explanation": ".prompt-bar-explain",
+  "prompt bar hint": ".prompt-bar-hint",
   "primary button label": "form[action$='/analyzer'] button[type=submit]",
   "nav link": "header nav a",
-  "newsletter body": "aside section p",
+  "newsletter body": ".home-newsletter-body",
   "footer link": "footer a",
 };
 const CONTRAST_PAGES = [
@@ -237,7 +262,8 @@ const CONTRAST_PAGES = [
   ["/zh", HOME_CONTRAST],
   ["/en/analyzer", {
     "accent badge (AI Daily promo)": "main a[href$='/blog'] .badge-accent",
-    "accent link text (AI Daily promo)": "main a[href$='/blog'] .text-accent",
+    // v2.0.0: the promo is a glass chip in the analyzer hero (badge + title), no accent text any more.
+    "promo chip title (AI Daily promo)": "main a[href$='/blog'] .az-chip-strong",
   }],
 ];
 for (const [path, pick] of CONTRAST_PAGES)
@@ -310,14 +336,8 @@ for (const [theme, scheme] of CASES) {
       ok("contrast", `${theme}/${scheme}: ${r.name}`, false, "element not found");
       continue;
     }
-    // Measured for the first time in v1.8.5 and left to the owner: in Metro and Glass light the
-    // accent text and badges use each theme's own accent, below 4.5:1 there (docs/release/v1.8.5/report.md,
-    // finding N-1). Aqua, the default theme, is held to 4.5:1 everywhere.
-    const known = r.ratio < 4.5 && ((theme === "metro" && /accent (badge|link text)/.test(r.name)) || (theme === "glass" && scheme === "light" && /accent badge/.test(r.name)));
-    if (known) {
-      console.log(`known [contrast] ${path} ${theme}/${scheme}: ${r.name} ${r.ratio}:1 (pre-existing in this theme; owner decision, v1.8.5 report N-1)`);
-      continue;
-    }
+    // v2.0.0: the v1.8.5 "known" exceptions (Metro and Glass-light accents) left with those themes;
+    // Pure Glass is held to 4.5:1 everywhere.
     ok("contrast", `${path} ${theme}/${scheme}: ${r.name} ${r.ratio}:1`, r.ratio >= 4.5, `${r.size}px`);
   }
   await context.close();

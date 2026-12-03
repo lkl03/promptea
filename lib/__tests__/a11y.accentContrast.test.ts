@@ -8,10 +8,9 @@
 // and they pin Metro and Glass to their own accents (the change is Aqua-only).
 
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { readSiteCss } from "./helpers/css";
 
-const css = readFileSync(join(process.cwd(), "app", "globals.css"), "utf-8").replace(/\r\n/g, "\n");
+const css = readSiteCss();
 
 /** Custom properties declared directly in the first block opened by `selector`. */
 function block(selector: string): Record<string, string> {
@@ -109,5 +108,56 @@ describe("Aqua accent contrast (v1.8.5)", () => {
     }
     expect(block(".metro,\n[data-theme=\"metro\"] {")["--accent"]).toBe("#0078d7");
     expect(block(".glass,\n[data-theme=\"glass\"] {")["--accent"]).toBe("#0b7a53");
+  });
+});
+
+// v2.0.0 — Pure Glass is the only reachable theme. Its text sits on the canvas
+// (#0e0e10, under a dark grey mesh), on translucent glass over it, and on the
+// near-opaque panes (inputs, dialogs, toasts). Every text token must pass AA
+// on all three; the light primary pill must too.
+describe("Pure Glass contrast (v2.0.0)", () => {
+  const pg = block(':root.pureglass,\n:root[data-theme="pureglass"],\n.pureglass,\n[data-theme="pureglass"] {');
+  const canvas = parse(pg["--canvas"]);
+  const pgGrounds = [
+    canvas,
+    parse(pg["--canvas-deep"]),
+    parse(pg["--surface-raised"]),
+    over(parse(pg["--surface"]), canvas),
+    over(parse(pg["--overlay-fill"]), WHITE), // worst case: a dialog over the brightest thing possible
+    over(parse(pg["--glass-dense"]), WHITE),
+  ];
+
+  it("is a grey scale, not black, with a near-white accent", () => {
+    expect(pg["--canvas"]).toBe("#0e0e10");
+    expect(pg["--ink"]).toBe("#f4f4f5");
+    expect(pg["--accent"]).toBe("#f4f4f5");
+    expect(pg["--on-accent"]).toBe("#0e0e10");
+  });
+
+  it("ink, muted and faint ink, the accent ink and every semantic colour pass AA on every ground", () => {
+    for (const token of ["--ink", "--ink-muted", "--ink-faint", "--accent", "--accent-ink", "--info-ink", "--success", "--warning", "--danger"]) {
+      for (const bg of pgGrounds) {
+        expect(contrast(parse(pg[token]), bg), `${token}`).toBeGreaterThanOrEqual(AA);
+      }
+    }
+  });
+
+  it("badges (ink on the soft tint) pass AA on the canvas and on glass", () => {
+    for (const bg of pgGrounds.slice(0, 4)) {
+      for (const [ink, soft] of [
+        ["--accent-ink", "--accent-soft"],
+        ["--info-ink", "--info-soft"],
+        ["--success", "--success-soft"],
+        ["--warning", "--warning-soft"],
+        ["--danger", "--danger-soft"],
+      ]) {
+        expect(contrast(parse(pg[ink]), over(parse(pg[soft]), bg)), ink).toBeGreaterThanOrEqual(AA);
+      }
+    }
+  });
+
+  it("the primary pill label (on-accent over the accent) passes AA", () => {
+    expect(contrast(parse(pg["--on-accent"]), parse(pg["--accent"]))).toBeGreaterThanOrEqual(AA);
+    expect(contrast(parse(pg["--on-accent"]), parse(pg["--accent-strong"]))).toBeGreaterThanOrEqual(AA);
   });
 });

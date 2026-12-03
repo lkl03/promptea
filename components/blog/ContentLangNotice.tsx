@@ -31,16 +31,23 @@ export default function ContentLangNotice({
 }) {
   if (!(show ?? contentIsFallback(lang))) return null;
 
+  // v2.0.0 — Pure Glass: a soft pane with a small globe mark; the language links underlined.
   return (
-    <aside role="note" data-content-lang-notice className={["surface-soft border-l-4 p-4 text-sm", className].join(" ")}>
-      <p>{text}</p>
-      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-        {CONTENT_LANGS.map((cl) => (
-          <Link key={cl} href={hrefs[cl]} hrefLang={LANG_TAG[cl]} lang={LANG_TAG[cl]} className="underline underline-offset-2 hover:opacity-80">
-            {LANG_NAME[cl]}
-          </Link>
-        ))}
-      </p>
+    <aside role="note" data-content-lang-notice className={["daily-langnote surface-soft", className].join(" ")}>
+      <svg viewBox="0 0 24 24" className="daily-langnote-icon" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z" />
+      </svg>
+      <div className="min-w-0">
+        <p>{text}</p>
+        <p className="daily-langnote-links">
+          {CONTENT_LANGS.map((cl) => (
+            <Link key={cl} href={hrefs[cl]} hrefLang={LANG_TAG[cl]} lang={LANG_TAG[cl]}>
+              {LANG_NAME[cl]}
+            </Link>
+          ))}
+        </p>
+      </div>
     </aside>
   );
 }

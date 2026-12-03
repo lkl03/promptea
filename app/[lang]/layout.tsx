@@ -1,4 +1,10 @@
 // app/[lang]/layout.tsx
+// v2.0.0: library stylesheets first, ours last. glisse/styles.css (112 KB) is
+// NOT imported here: no Glisse component ships yet (the chrome uses the
+// plain-CSS glass recipe), so it would be dead, render-blocking CSS on every
+// route. When one ships, import its CSS in that client module so it lands in
+// that route's chunk; the --lg-* token block in tokens.css is ready for it.
+import "lenis/dist/lenis.css";
 import "../globals.css";
 import { getDictionary, hasLocale } from "./dictionaries";
 import { notFound } from "next/navigation";
@@ -9,14 +15,19 @@ import { Analytics } from "@vercel/analytics/next";
 import Providers from "@/components/Providers";
 import TopBar from "@/components/TopBar";
 import Footer from "@/components/Footer";
-import AnimatedBackground from "@/components/AnimatedBackground";
 import ToastProvider from "@/components/ToastProvider";
-import GlassEnhancer from "@/components/GlassEnhancer";
+import Backdrop from "@/components/motion/Backdrop";
+import Bubbles from "@/components/motion/Bubbles";
+import Cursor from "@/components/motion/Cursor";
+import SmoothScroll from "@/components/motion/SmoothScroll";
+import Reveal from "@/components/motion/Reveal";
+import MagneticField from "@/components/motion/MagneticField";
 import NewsletterNudges from "@/components/newsletter/NewsletterNudges";
 import JsonLd from "@/components/seo/JsonLd";
 import { siteGraph } from "@/lib/seo/jsonld";
 import { LOCALES, LOCALE_TAG, OG_LOCALE, getSiteUrl } from "@/lib/seo/site";
 import { LANGS, toLang, type Lang } from "@/lib/domain";
+import { ACTIVE_THEME } from "@/lib/themes";
 
 /**
  * v1.8.3 — the locales are known at build time. Without this, every page under
@@ -41,16 +52,19 @@ const GOOGLE_ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID; // e.g. "AW-1793722
 // dependency, no layout shift from late font swaps.
 const titleFont = localFont({
   src: [
+    // v2.0.0: 300/400 for the thin wordmark and the lighter Pure Glass titles.
+    { path: "../fonts/space-grotesk-latin-300-normal.woff2", weight: "300", style: "normal" },
+    { path: "../fonts/space-grotesk-latin-400-normal.woff2", weight: "400", style: "normal" },
     { path: "../fonts/space-grotesk-latin-500-normal.woff2", weight: "500", style: "normal" },
     { path: "../fonts/space-grotesk-latin-600-normal.woff2", weight: "600", style: "normal" },
     { path: "../fonts/space-grotesk-latin-700-normal.woff2", weight: "700", style: "normal" },
   ],
   variable: "--font-title",
   display: "swap",
-  // v1.8.3: only the Glass theme uses this family (Aqua and Metro use system
-  // fonts). Preloading it made every visit download ~110 KB of fonts it never
-  // drew; without the preload the browser fetches it only where it is used.
-  preload: false,
+  // v1.8.3 turned the preload off because only the Glass theme drew this
+  // family. v2.0.0: Pure Glass, the only theme, sets every title in it, so it
+  // is needed for first paint again (each file is ~13 KB).
+  preload: true,
 });
 
 const bodyFont = localFont({
@@ -61,7 +75,7 @@ const bodyFont = localFont({
   ],
   variable: "--font-body",
   display: "swap",
-  preload: false, // Glass only — see titleFont.
+  preload: true, // v2.0.0: Pure Glass body text — see titleFont.
 });
 
 const monoFont = localFont({
@@ -77,7 +91,7 @@ const SEO: Record<Lang, { title: string; description: string; keywords: string[]
   en: {
     title: "Promptea — Prompt analyzer & optimizer for GPT, Claude, Gemini, Grok",
     description:
-      "Free prompt analyzer and optimizer for ChatGPT, Claude, Gemini, Grok, DeepSeek, Kimi, Qwen, GLM, MiniMax, Doubao and Perplexity. Score, fix and rewrite prompts for text, code, data/JSON, marketing, study, image, translation and summaries.",
+      "Free prompt analyzer and optimizer for ChatGPT, Claude, Gemini, Grok, DeepSeek, Kimi, Qwen, GLM, MiniMax, Doubao and Perplexity: score, fix and rewrite prompts. Plus the best AI for each task, Flow, Agent-Ready site audits, AI Daily news and model benchmarks.",
     keywords: [
       "prompt analyzer",
       "prompt optimizer",
@@ -93,7 +107,7 @@ const SEO: Record<Lang, { title: string; description: string; keywords: string[]
   es: {
     title: "Promptea — Analizá y optimizá prompts para GPT, Claude, Gemini, Grok",
     description:
-      "Analizador y optimizador de prompts gratis para ChatGPT, Claude, Gemini, Grok, DeepSeek, Kimi, Qwen, GLM, MiniMax, Doubao y Perplexity. Puntúa, mejora y reescribe prompts para texto, código, data/JSON, marketing, estudio, imagen, traducción y resúmenes.",
+      "Analizador y optimizador de prompts gratis para ChatGPT, Claude, Gemini, Grok, DeepSeek, Kimi, Qwen, GLM, MiniMax, Doubao y Perplexity: puntuá, mejorá y reescribí tus prompts. Y además: la mejor IA para cada tarea, Flujo, auditorías Agent-Ready, IA al Día y benchmarks de modelos.",
     keywords: [
       "analizador de prompts",
       "optimizador de prompts",
@@ -108,7 +122,7 @@ const SEO: Record<Lang, { title: string; description: string; keywords: string[]
   pt: {
     title: "Promptea — Analise e otimize prompts para GPT, Claude, Gemini, Grok",
     description:
-      "Analisador e otimizador de prompts gratuito para ChatGPT, Claude, Gemini, Grok, DeepSeek, Kimi, Qwen, GLM, MiniMax, Doubao e Perplexity. Pontua, corrige e reescreve prompts de texto, código, dados/JSON, marketing, estudo, imagem, tradução e resumos.",
+      "Analisador e otimizador de prompts gratuito para ChatGPT, Claude, Gemini, Grok, DeepSeek, Kimi, Qwen, GLM, MiniMax, Doubao e Perplexity: pontue, corrija e reescreva prompts. E ainda: a melhor IA para cada tarefa, Fluxo, auditorias Agent-Ready, AI Daily e benchmarks de modelos.",
     keywords: [
       "analisador de prompts",
       "otimizador de prompts",
@@ -124,7 +138,7 @@ const SEO: Record<Lang, { title: string; description: string; keywords: string[]
   zh: {
     title: "Promptea — 适用于GPT、Claude、Gemini、Grok的提示词分析器与优化器",
     description:
-      "免费的提示词分析器与优化器，支持ChatGPT、Claude、Gemini、Grok、DeepSeek、Kimi、Qwen、GLM、MiniMax、Doubao和Perplexity。为文本、代码、数据/JSON、营销、学习、图像、翻译和摘要类提示词评分、修正并改写。",
+      "免费的提示词分析器与优化器，支持ChatGPT、Claude、Gemini、Grok、DeepSeek、Kimi、Qwen、GLM、MiniMax、Doubao和Perplexity：为提示词评分、修正并改写。另有：为任务选择最佳AI、流程、Agent-Ready网站审核、AI Daily资讯和模型基准测试。",
     keywords: [
       "提示词分析器",
       "提示词优化器",
@@ -143,20 +157,29 @@ function seoForLang(lang: Lang) {
   return { ...SEO[lang], locale: OG_LOCALE[lang] };
 }
 
+// v2.0.0: one dark theme, one browser-chrome colour (the Pure Glass canvas;
+// app/manifest.ts uses the same value).
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eaf1fe" },
-    { media: "(prefers-color-scheme: dark)", color: "#1a1a1a" },
-  ],
+  themeColor: "#0e0e10",
+  colorScheme: "dark",
 };
 
 // Persisted-theme migration. Must run BEFORE next-themes' own inline script
-// reads localStorage, so it lives at the top of <head>. v1.2 light-like themes
-// (light/paper) resolve to Aqua, dark-like (dark/night) to Metro; v1.7.0
-// retires "classic" ("Old version"), which falls back to "system". Unknown
-// values are dropped so next-themes falls back to system. Keep in sync with
-// LEGACY_THEME_MAP in lib/themes.ts (test-enforced).
-const THEME_MIGRATION_SCRIPT = `(function(){try{var k="theme",v=localStorage.getItem(k);if(!v)return;var m={light:"aqua",paper:"aqua",dark:"metro",night:"metro",classic:"system"};if(m[v]){localStorage.setItem(k,m[v]);}else if(v!=="aqua"&&v!=="metro"&&v!=="glass"&&v!=="system"){localStorage.removeItem(k);}}catch(e){}})();`;
+// reads localStorage, so it lives at the top of <head>. v2.0.0: whatever is
+// stored (the v1.2 light/paper/dark/night, the retired classic, the v1.7.0
+// aqua/metro/glass, system, or junk) becomes "pureglass". The forced theme
+// ignores storage anyway; this keeps what next-themes and the feedback form
+// read truthful. Keep the map in sync with LEGACY_THEME_MAP in lib/themes.ts
+// (test-enforced: the test executes this script).
+const THEME_MIGRATION_SCRIPT = `(function(){try{var k="theme",v=localStorage.getItem(k);if(!v)return;var m={light:"pureglass",paper:"pureglass",dark:"pureglass",night:"pureglass",classic:"pureglass",system:"pureglass",aqua:"pureglass",metro:"pureglass",glass:"pureglass"};if(v!=="pureglass"){localStorage.setItem(k,m[v]||"pureglass");}}catch(e){}})();`;
+
+// v2.0.0 motion gate. Scroll reveals hide their targets only under
+// html.motion-ok, and only this script adds it: without JavaScript (crawlers,
+// no-JS visitors) or with reduced motion requested, nothing is ever hidden.
+// It runs in <head>, before the body paints, so revealed content does not
+// flash visible → hidden → animated. CSS keeps a failsafe that shows any
+// target the reveal script did not pick up (app/styles/motion.css).
+const MOTION_GATE_SCRIPT = `(function(){try{if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion-ok");}catch(e){}})();`;
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang: rawLang } = await params;
@@ -218,10 +241,17 @@ export default async function RootLayout({
   const jsonLd = siteGraph(lang, seoForLang(lang).description);
 
   return (
-    <html lang={LOCALE_TAG[lang]} suppressHydrationWarning>
+    // v2.0.0: the theme is rendered on <html> by the server (class for
+    // Tailwind's dark variant, data-theme for the token block), so first paint,
+    // no-JS visitors and crawlers' screenshots are already Pure Glass.
+    // suppressHydrationWarning: the inline scripts add classes (motion-ok,
+    // next-themes) before React hydrates.
+    <html lang={LOCALE_TAG[lang]} className={ACTIVE_THEME} data-theme={ACTIVE_THEME} suppressHydrationWarning>
       <head>
         {/* Legacy theme migration — before next-themes boots. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_MIGRATION_SCRIPT }} />
+        {/* Scroll-reveal gate — before the body paints. */}
+        <script dangerouslySetInnerHTML={{ __html: MOTION_GATE_SCRIPT }} />
 
         {/* ✅ Google Ads (gtag.js) */}
         {GOOGLE_ADS_ID && (
@@ -250,28 +280,32 @@ export default async function RootLayout({
           bodyFont.variable,
           monoFont.variable,
           "min-h-dvh",
-          "transition-colors duration-200",
         ].join(" ")}
       >
+        {/* v2.0.0 motion layer (components/motion): two fixed canvases behind
+            everything (the grey mesh Glisse refracts, then the bubbles), the
+            custom cursor, Lenis + ScrollTrigger, the global data-reveal
+            batches and the data-magnetic hover. All client-only, all inert
+            under prefers-reduced-motion (static frames, native cursor and
+            scroll, nothing hidden). AnimatedBackground and GlassEnhancer are
+            retired with the v1.7 themes (files kept). */}
+        <Backdrop />
+        <Bubbles />
         <Providers>
           <ToastProvider>
-            <AnimatedBackground />
-            <GlassEnhancer />
             <TopBar lang={lang} dict={dict.nav} />
             {children}
-            <Footer lang={lang} appFeedbackDict={dict.appFeedback} labels={{ tech: dict.nav.footerTech, sources: dict.nav.footerSources }} />
+            <Footer lang={lang} dict={dict.footer} nav={dict.nav} appFeedbackDict={dict.appFeedback} />
             {/* The one controller of newsletter prompts (v1.8.1: first-visit card + pill; AI Daily modal; coordinates the dock) */}
             <NewsletterNudges lang={lang} dict={dict.newsletterNudge} formDict={dict.newsletter.bar} />
           </ToastProvider>
         </Providers>
+        <SmoothScroll />
+        <Reveal />
+        <MagneticField />
+        <Cursor />
         <Analytics />
       </body>
     </html>
   );
 }
-
-
-
-
-
-

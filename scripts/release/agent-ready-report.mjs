@@ -8,7 +8,7 @@
 // language, and for each one: waits for the summary, checks the sheet (the
 // score, the summary, the plan, the 21 checks, who wrote the summary), checks
 // what the print rules leave on paper (no site bar, no footer, no toolbar; ink
-// on white whatever the theme), and saves the PDF the browser would save plus
+// on white even under the dark Pure Glass theme), and saves the PDF the browser would save plus
 // a screenshot. Exit code 1 when a check fails. Local servers only.
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -38,7 +38,7 @@ const record = (name, ok, detail = "") => {
 await mkdir(OUT, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--no-sandbox"] });
 
-async function open(path, theme = "glass") {
+async function open(path, theme = "pureglass") {
   const page = await browser.newPage();
   await page.setUserAgent(UA);
   await page.setViewport({ width: 1280, height: 900, deviceScaleFactor: 1 });
@@ -70,9 +70,9 @@ let score = null;
 record("the audit was saved", Boolean(sessionId));
 
 if (sessionId) {
-  for (const [i, lang] of LANGS.entries()) {
-    // Metro (dark) for one of them: the paper must still be ink on white.
-    const theme = i === 1 ? "metro" : "glass";
+  for (const lang of LANGS) {
+    // v2.0.0: Pure Glass (dark, the only theme) for all of them: the paper must still be ink on white.
+    const theme = "pureglass";
     const page = await open(`/${lang}/agent-ready/report?s=${sessionId}`, theme);
     await page.waitForSelector(".ar-report[aria-busy=false]", { timeout: 60000 });
     await sleep(500);

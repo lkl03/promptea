@@ -79,3 +79,24 @@ export function urlFromDataTransfer(dt: DataTransfer): string | null {
   const first = text.trim().split(/\s+/)[0] ?? "";
   return first.length >= 3 && first.length <= 2000 ? first : null;
 }
+
+/** Room left above a section scrolled to: the floating site bar and the stage's rail. */
+const SCROLL_OFFSET = 96;
+
+/**
+ * v2.0.0 — scrolls the audit to an element. Through Lenis while smooth scrolling runs (a native
+ * smooth scroll and Lenis would fight over the position), natively otherwise (reduced motion:
+ * no Lenis, an instant jump). "nearest" leaves the page alone when the element's top is already
+ * in the upper part of the screen.
+ */
+export function scrollToEl(el: HTMLElement, { block = "start", reduced = false }: { block?: "start" | "center" | "nearest"; reduced?: boolean } = {}): void {
+  const top = el.getBoundingClientRect().top;
+  if (block === "nearest" && top >= 0 && top < window.innerHeight * 0.6) return;
+  const lenis = window.__lenis;
+  if (lenis && !reduced) {
+    const offset = block === "center" ? -Math.max(SCROLL_OFFSET, (window.innerHeight - el.offsetHeight) / 2) : -SCROLL_OFFSET;
+    lenis.scrollTo(el, { offset, duration: 1.2 });
+    return;
+  }
+  el.scrollIntoView({ block: block === "center" ? "center" : "start", behavior: reduced ? "auto" : "smooth" });
+}

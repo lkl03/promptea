@@ -35,6 +35,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 import { markdownPathOf } from "@/lib/seo/registry";
 import { CONTENT_LANGS, LANG_TAG, PUNCT, blogLangFor, sectionOfEdition, toLang, type ArticleLang } from "@/lib/domain";
 import ContentLangNotice from "@/components/blog/ContentLangNotice";
+import BackLink from "@/components/blog/BackLink";
 
 export const revalidate = 300;
 
@@ -192,7 +193,7 @@ export default async function BlogArticlePage({
   });
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 pt-12 pb-12 3xl:max-w-7xl">
+    <main className="daily-page">
       {/* JSON-LD: one graph (WebPage + NewsArticle + BreadcrumbList). It describes only
           content that is actually rendered below. */}
       <JsonLd
@@ -213,52 +214,52 @@ export default async function BlogArticlePage({
         )}
       />
 
-      {/* v1.7.0: article column + the newsletter dock (sticky side column on
-          lg+, slim bottom bar below). */}
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-12">
-        <div className="mx-auto w-full min-w-0 max-w-3xl">
-          <div className="text-xs opacity-70">
-            <Link href={blogSectionIndexPath(l, section)} className="hover:underline underline-offset-2">
-              {section === "tech" ? t.tech.backToTech : t.backToBlog}
-            </Link>
-          </div>
+      {/* v2.0.0 — Pure Glass: the reading column (header on the page, the body
+          on a near-opaque "paper" pane, sources as a numbered glass list) and the
+          newsletter card sticky in the side column from lg up. */}
+      <div className="daily-grid">
+        <div className="daily-main daily-main--narrow">
+          <BackLink href={blogSectionIndexPath(l, section)} label={section === "tech" ? t.tech.backToTech : t.backToBlog} />
 
           <ContentLangNotice
             lang={l}
             show={cl !== l}
             text={t.langNotice}
             hrefs={{ es: blogArticlePath("es", article.alternateSlugs.es), en: blogArticlePath("en", article.alternateSlugs.en) }}
-            className="mt-4"
+            className="mt-6"
           />
 
           {/* The article is in its own language whatever the interface language is. */}
-          <article className="mt-4" lang={LANG_TAG[cl]}>
-            <header className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2">
+          <article lang={LANG_TAG[cl]}>
+            <header className="daily-article-head" data-reveal="fade" data-bubbles-keepout>
+              <div className="daily-row-chips">
                 {editionLabel ? <span className="badge badge-info">{editionLabel}</span> : null}
                 <span className="badge badge-neutral">{categoryLabel}</span>
                 <span className="badge badge-accent">{importanceLabel}</span>
               </div>
 
-              <h1 className="font-title text-3xl sm:text-4xl font-semibold leading-tight">
-                {article.title}
-              </h1>
+              <h1 className="daily-article-title">{article.title}</h1>
 
-              <p className="text-base opacity-80">{article.deck}</p>
+              <p className="daily-article-deck">{article.deck}</p>
 
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs opacity-70">
-                <span>{article.author}</span>
-                <span aria-hidden="true">·</span>
-                <time dateTime={article.publishedAt ?? article.eventDate}>
+              <div className="daily-byline">
+                <span className="daily-byline-author">
+                  <span className="daily-byline-mark" aria-hidden="true">
+                    <span />
+                  </span>
+                  {article.author}
+                </span>
+                <span aria-hidden="true" className="daily-byline-sep">·</span>
+                <time dateTime={article.publishedAt ?? article.eventDate} className="tabular-nums">
                   {t.publishedOn.replace("{date}", formatEditorialDate(publishedDay, l))}
                 </time>
-                <span aria-hidden="true">·</span>
+                <span aria-hidden="true" className="daily-byline-sep">·</span>
                 <span>{reading}</span>
 
                 {article.eventDate !== publishedDay ? (
                   <>
-                    <span aria-hidden="true">·</span>
-                    <time dateTime={article.eventDate}>
+                    <span aria-hidden="true" className="daily-byline-sep">·</span>
+                    <time dateTime={article.eventDate} className="tabular-nums">
                       {t.eventDate.replace("{date}", formatEditorialDate(article.eventDate, l))}
                     </time>
                   </>
@@ -266,8 +267,8 @@ export default async function BlogArticlePage({
 
                 {correctedDay ? (
                   <>
-                    <span aria-hidden="true">·</span>
-                    <time dateTime={article.correction?.correctedAt ?? article.updatedAt ?? correctedDay}>
+                    <span aria-hidden="true" className="daily-byline-sep">·</span>
+                    <time dateTime={article.correction?.correctedAt ?? article.updatedAt ?? correctedDay} className="tabular-nums">
                       {t.updatedOn.replace("{date}", formatEditorialDate(correctedDay, l))}
                     </time>
                   </>
@@ -276,104 +277,103 @@ export default async function BlogArticlePage({
 
               {/* Weekly editions state the window they cover, so the reader knows
                   exactly how much time the story accounts for. */}
-              {coveredRange ? <p className="text-xs opacity-70">{coveredRange}</p> : null}
+              {coveredRange ? <p className="daily-covered">{coveredRange}</p> : null}
             </header>
 
             {/* A backdated story says so above the fold: event day, publication day
                 and the stated reason. It must never pass as same-day news. */}
             {article.backdateReason ? (
-              <aside role="note" className="mt-6 surface-soft p-4 border-l-4">
-                <div className="text-sm font-medium">
+              <aside role="note" className="daily-note">
+                <div className="daily-note-title">
                   {t.backdateNotice
                     .replace("{event}", formatEditorialDate(article.eventDate, l))
                     .replace("{published}", formatEditorialDate(publishedDay, l))}
                 </div>
-                <p className="mt-1 text-sm opacity-85">{article.backdateReason}</p>
+                <p>{article.backdateReason}</p>
               </aside>
             ) : null}
 
             {/* A correction is always visible. History is never rewritten silently. */}
             {article.correction ? (
-              <aside role="note" className="mt-6 surface-soft p-4 border-l-4">
-                <div className="text-sm font-medium">{t.correctionNotice}</div>
-                <p className="mt-1 text-sm opacity-85">{article.correction.note}</p>
+              <aside role="note" className="daily-note daily-note--warning">
+                <div className="daily-note-title">{t.correctionNotice}</div>
+                <p>{article.correction.note}</p>
               </aside>
             ) : null}
 
-            <div className="mt-8">
+            {/* The paper: body, why it matters, key takeaways, digest. Near-opaque, no bubbles behind. */}
+            <div className="daily-paper surface" data-reveal data-bubbles-keepout>
               <ArticleBody blocks={article.body} />
+
+              {article.whyItMatters.length > 0 ? (
+                <section aria-labelledby="why-it-matters" className="daily-paper-section">
+                  <h2 id="why-it-matters" className="daily-label">
+                    {t.whyItMatters}
+                  </h2>
+                  <ul className="daily-points">
+                    {article.whyItMatters.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+
+              {article.keyTakeaways.length > 0 ? (
+                <section aria-labelledby="key-takeaways" className="daily-paper-section">
+                  <h2 id="key-takeaways" className="daily-label">
+                    {t.keyTakeaways}
+                  </h2>
+                  <ul className="daily-points">
+                    {article.keyTakeaways.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+
+              {article.digestItems.length > 0 ? (
+                <section aria-labelledby="digest-items" className="daily-paper-section">
+                  <h2 id="digest-items" className="daily-label">
+                    {t.digestItems}
+                  </h2>
+                  <ul className="daily-points daily-digest">
+                    {article.digestItems.map((item, i) => (
+                      <li key={i}>
+                        {/* v1.8.9: the Chinese title the routine writes (titleZh) was stored but never shown. */}
+                        <span>{cl === "es" ? item.titleEs : cl === "zh" ? (item.titleZh ?? item.titleEn) : item.titleEn}</span>
+                        <time dateTime={item.eventDate}>{formatEditorialDate(item.eventDate, l)}</time>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
             </div>
-
-            {article.whyItMatters.length > 0 ? (
-              <section aria-labelledby="why-it-matters" className="mt-10 surface p-5">
-                <h2 id="why-it-matters" className="text-sm font-medium">
-                  {t.whyItMatters}
-                </h2>
-                <ul className="mt-3 list-disc pl-5 space-y-1.5 text-sm opacity-90">
-                  {article.whyItMatters.map((item, i) => (
-                    <li key={i}>{item}</li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-
-            {article.keyTakeaways.length > 0 ? (
-              <section aria-labelledby="key-takeaways" className="mt-4 surface p-5">
-                <h2 id="key-takeaways" className="text-sm font-medium">
-                  {t.keyTakeaways}
-                </h2>
-                <ul className="mt-3 list-disc pl-5 space-y-1.5 text-sm opacity-90">
-                  {article.keyTakeaways.map((item, i) => (
-                    <li key={i}>{item}</li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
 
             {/* Thin sourcing is disclosed in the article, not hidden in the payload. */}
             {article.singleSourceJustification ? (
-              <aside role="note" className="mt-4 surface-soft p-4 border-l-4">
-                <div className="text-sm font-medium">{t.singleSourceNotice}</div>
-                <p className="mt-1 text-sm opacity-85">{article.singleSourceJustification}</p>
+              <aside role="note" className="daily-note daily-note--warning">
+                <div className="daily-note-title">{t.singleSourceNotice}</div>
+                <p>{article.singleSourceJustification}</p>
               </aside>
             ) : null}
 
-            {article.digestItems.length > 0 ? (
-              <section aria-labelledby="digest-items" className="mt-4 surface p-5">
-                <h2 id="digest-items" className="text-sm font-medium">
-                  {t.digestItems}
-                </h2>
-                <ul className="mt-3 space-y-2 text-sm opacity-90">
-                  {article.digestItems.map((item, i) => (
-                    <li key={i} className="flex flex-wrap items-baseline gap-2">
-                      {/* v1.8.9: the Chinese title the routine writes (titleZh) was stored but never shown. */}
-                      <span>{cl === "es" ? item.titleEs : cl === "zh" ? (item.titleZh ?? item.titleEn) : item.titleEn}</span>
-                      <time dateTime={item.eventDate} className="text-xs opacity-70">
-                        {formatEditorialDate(item.eventDate, l)}
-                      </time>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-
-            <div className="mt-4">
-              <SourceList
-                sources={article.sources}
-                lang={l}
-                dict={{ sources: t.sources, primarySource: t.primarySource }}
-              />
+            <SourceList sources={article.sources} lang={l} dict={{ sources: t.sources, primarySource: t.primarySource }}>
               {/* v1.8.3: how sources are chosen and verified, one click from every article. In the
                   interface language (it is chrome, not part of the article). */}
-              <p className="mt-2 text-xs text-ink-muted" lang={LANG_TAG[l]}>
-                <Link href={`/${l}/sources`} className="underline underline-offset-2 hover:text-ink">
+              <Link href={`/${l}/sources`} className="daily-inline-link" lang={LANG_TAG[l]}>
+                {t.sourcesLink}
+              </Link>
+            </SourceList>
+            {article.sources.length === 0 ? (
+              <p className="mt-6 text-xs" lang={LANG_TAG[l]}>
+                <Link href={`/${l}/sources`} className="daily-inline-link">
                   {t.sourcesLink}
                 </Link>
               </p>
-            </div>
+            ) : null}
 
             {article.tags.length > 0 || article.companies.length > 0 || article.models.length > 0 ? (
-              <section aria-label={t.tags} className="mt-4 space-y-2">
+              <section aria-label={t.tags} className="daily-tags">
                 {[
                   { label: t.tags, values: article.tags },
                   { label: t.companies, values: article.companies },
@@ -381,12 +381,12 @@ export default async function BlogArticlePage({
                 ]
                   .filter((group) => group.values.length > 0)
                   .map((group) => (
-                    <div key={group.label} className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs opacity-70">
+                    <div key={group.label} className="daily-tag-row">
+                      <span>
                         {group.label}
                         {PUNCT[l].colon.trimEnd()}
                       </span>
-                      <ul className="flex flex-wrap gap-1.5">
+                      <ul>
                         {group.values.map((value) => (
                           <li key={value} className="badge badge-neutral">
                             {value}
@@ -399,25 +399,24 @@ export default async function BlogArticlePage({
             ) : null}
           </article>
 
-          <section aria-labelledby="blog-related" className="mt-10 surface p-5">
-            <h2 id="blog-related" className="text-sm font-medium">
+          <section aria-labelledby="blog-related" className="daily-related surface" data-reveal>
+            <h2 id="blog-related" className="daily-related-title">
               {t.relatedTitle}
             </h2>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Link className="btn btn-ghost h-9 px-4" href={`/${l}/guides`}>
+            <div className="daily-related-links">
+              <Link className="btn btn-ghost" href={`/${l}/guides`}>
                 {t.relatedGuides}
               </Link>
-              <Link className="btn btn-ghost h-9 px-4" href={`/${l}/models`}>
+              <Link className="btn btn-ghost" href={`/${l}/models`}>
                 {t.relatedModels}
               </Link>
               {modelLinks.map((m) => (
-                <Link key={m.slug} className="btn btn-ghost h-9 px-4" href={`/${l}/models/${m.slug}`}>
+                <Link key={m.slug} className="btn btn-ghost" href={`/${l}/models/${m.slug}`}>
                   {t.promptsFor.replace("{model}", m.label)}
                 </Link>
               ))}
             </div>
           </section>
-
         </div>
 
         <NewsletterDock lang={l} dict={dict.newsletterDock} formDict={dict.newsletter.bar} />

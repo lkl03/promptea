@@ -7,8 +7,9 @@
 import type { Lang } from "@/lib/domain";
 import { matchPrompt } from "@/lib/matcher";
 import { purposeForCategory } from "@/lib/matcher/handoff";
+import { computeGates } from "./checks";
 import { groupByLevel, levelsOf } from "./layout";
-import type { FlowRoute, FlowStep, FlowStepDraft } from "./types";
+import type { FlowRoute, FlowStep, FlowStepDraft, FlowStepOrigin } from "./types";
 
 /**
  * The step's own text plus the start of the main task as context: the task
@@ -31,12 +32,36 @@ export function routeStep(step: FlowStepDraft, lang: Lang, task = ""): FlowRoute
     productLabel: p.productLabel,
     reason: p.reasons[0] ?? "",
     purpose: purposeForCategory(result.detected.categories[0]?.category),
+    // v2.0.0: a coding-agent task (Claude Code, Codex…) becomes an agent worker in the exports.
+    agentic: p.profile === "codingAgent",
   };
 }
 
-/** Drafts (dependencies already normalized) → routed, levelled steps. */
-export function assembleSteps(drafts: readonly FlowStepDraft[], lang: Lang, task = ""): { steps: FlowStep[]; levels: number[][] } {
-  const levels = levelsOf(drafts.map((d) => d.dependsOn));
-  const steps = drafts.map((d, i) => ({ ...d, id: i + 1, level: levels[i]!, route: routeStep(d, lang, task) }));
+/**
+ * Drafts (dependencies already normalized) → routed, levelled steps.
+ *
+ * v2.0.0: ids follow the reading order (level, then column), which for a
+ * planner's answer is its own order whenever its levels are monotonic — they
+ * are, because a step may only depend on earlier ones. Each step gets a
+ * deterministic key (`s1`, `s2`…), its gate flag and its origin.
+ */
+export function assembleSteps(
+  drafts: readonly FlowStepDraft[],
+  lang: Lang,
+  task = "",
+  origin?: FlowStepOrigin
+): { steps: FlowStep[]; levels: number[][] } {
+  const deps = drafts.map((d) => d.dependsOn);
+  const levels = levelsOf(deps);
+  const gates = computeGates(deps);
+  const steps = drafts.map((d, i) => ({
+    ...d,
+    id: i + 1,
+    key: `s${i + 1}`,
+    level: levels[i]!,
+    route: routeStep(d, lang, task),
+    gate: gates[i]!,
+    ...(origin ? { origin } : {}),
+  }));
   return { steps, levels: groupByLevel(levels) };
 }

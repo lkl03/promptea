@@ -6,6 +6,7 @@
 import { describe, expect, test } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { readSiteCss } from "./helpers/css";
 import { devFixtureSnapshot } from "@/lib/benchmarks/dev-fixture";
 import { buildBarChart, donutArcs, providerShare, PROVIDER_SHARE_MAX_SLICES } from "@/lib/benchmarks/chart";
 import { compactTables, expandTables } from "@/lib/benchmarks/compact";
@@ -115,7 +116,7 @@ describe("compact wire format of the dashboard tables", () => {
 
 describe("ranking layout contract (v1.8.0 overlap bug)", () => {
   const dashboard = readFileSync(join(process.cwd(), "components", "benchmarks", "BenchmarkDashboard.tsx"), "utf8");
-  const css = readFileSync(join(process.cwd(), "app", "globals.css"), "utf8");
+  const css = readSiteCss();
 
   test("the picker is a grid of shrinkable equal tracks, not a fixed side column", () => {
     expect(dashboard).not.toMatch(/grid-cols-\[19rem/);

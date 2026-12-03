@@ -80,7 +80,8 @@ describe("planner prompt", () => {
   });
 
   test("call config: Haiku by default, env overrides clamped", () => {
-    expect(flowCallConfig({})).toEqual({ model: "claude-haiku-5-5", maxTokens: 3500, effort: "low", timeoutMs: 25_000 });
+    // v2.0.0: 4,000 output tokens (was 3,500) for the acceptance criteria of every step.
+    expect(flowCallConfig({})).toEqual({ model: "claude-haiku-5-5", maxTokens: 4000, effort: "low", timeoutMs: 25_000 });
     expect(flowCallConfig({ AI_FLOW_MODEL: "claude-sonnet-5-5", AI_FLOW_MAX_TOKENS: "99999", AI_FLOW_EFFORT: "medium" })).toMatchObject({
       model: "claude-sonnet-5-5",
       maxTokens: 8000,
@@ -202,6 +203,36 @@ describe("buildFlowPlan", () => {
     expect(md).toContain("## Step 2: Implement · In parallel");
     expect(md).toContain("Uses: Step 2 and Step 3");
     expect(md.match(/```text/g)).toHaveLength(4);
+  });
+
+  test("v2.0.0: markdown lists the criteria of every gated step and ends with the brief", async () => {
+    const plan = await buildFlowPlan({ task: "Add Google sign-in to my Next.js app and cover it with tests", lang: "en", userKey: "k", llmAllowed: true, fetchImpl: claudeJson(AI), env: BROWSER });
+    const dict = {
+      copyAllTitle: "Prompt flow (Promptea)",
+      rootLabel: "Main task",
+      stepLabel: "Step {n}",
+      bestAi: "Best AI",
+      usesLabel: "Uses: {steps}",
+      and: "and",
+      outputLabel: "Hands over",
+      parallelTag: "In parallel",
+    };
+    const plain = flowToMarkdown(plan, dict);
+    expect(plain).not.toContain("Check before passing it on");
+    const md = flowToMarkdown(plan, dict, { checksLabel: "Check before passing it on", brief: { title: "Coordinator brief", text: "BRIEF BODY" } });
+    // Gates: 2, 3 (branches into the join) and 4 (the leaf).
+    expect(plan.steps.map((s) => s.gate)).toEqual([false, true, true, true]);
+    expect(md.match(/- Check before passing it on:/g)).toHaveLength(3);
+    expect(md.trimEnd().endsWith("BRIEF BODY")).toBe(true);
+    expect(md).toContain("## Coordinator brief");
+    expect(md.match(/```text/g)).toHaveLength(4);
+  });
+
+  test("v2.0.0: an AI plan is v2 (keys, gates, origin)", async () => {
+    const plan = await buildFlowPlan({ task: "Add Google sign-in to my Next.js app and cover it with tests", lang: "en", userKey: "k", llmAllowed: true, fetchImpl: claudeJson(AI), env: BROWSER });
+    expect(plan.v).toBe(2);
+    expect(plan.steps.map((s) => s.key)).toEqual(["s1", "s2", "s3", "s4"]);
+    expect(plan.steps.every((s) => s.origin === "ai")).toBe(true);
   });
 
   test("Claude model ids read as names", () => {

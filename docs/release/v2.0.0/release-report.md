@@ -1,0 +1,209 @@
+# Promptea v2.0.0: reporte de la versión
+
+Fecha: 2026-12-03. Rama `claude/promptea-home-dots-redesign-ae672f`, sobre la 1.9.3 (`e32da98`), un solo PR. Nada está mergeado ni desplegado.
+
+Lo pidió el dueño después de la 1.9.3: Promptea ya no es solo «analizar un prompt», y el sitio tiene que mostrarlo. La versión pasa a 2.0.0 porque cambian a la vez la portada, la navegación, el tema y el Flujo.
+
+## 0. En una línea
+
+La portada es el logo con una burbuja por función, la barra se reduce a cuatro entradas, hay un solo tema («Pure Glass», gris oscuro con vidrio y movimiento), el logo es nuevo, todas las secciones se adaptaron y el Flujo pasa a la v2: validaciones por rama, edición, regenerar o dividir un paso, ejemplos y exportación a Claude Code, Codex y Orca.
+
+## 1. Alcance
+
+### Diseño
+- **Un solo tema, Pure Glass** (`pureglass`): escala de grises (base `#0e0e10`, no negro), vidrio translúcido y acento casi blanco. Se fuerza con `forcedTheme` de next-themes y se escribe en el servidor en `<html class="pureglass" data-theme="pureglass">`. Cualquier valor guardado se migra a `pureglass` antes del primer pintado.
+- **Aqua, Metro y Glass se retiran, no se borran:** su CSS pasó tal cual a `app/styles/legacy/` (se sigue importando, pero nunca coincide), `lib/themes.ts` los registra como `RETIRED_THEMES`, y `ThemeToggle.tsx`, `GlassEnhancer.tsx` y `AnimatedBackground.tsx` quedan en el repo sin referencias.
+- **Capa de movimiento** (`components/motion/`), toda apagada con `prefers-reduced-motion`:
+  - un fondo animado de baja resolución (`Backdrop`);
+  - burbujas en un canvas que esquivan el texto y las tarjetas (`Bubbles`);
+  - cursor propio solo con puntero fino (`Cursor`); en los campos de texto queda el nativo;
+  - scroll suave con Lenis (`SmoothScroll`), con `data-lenis-prevent` en los scrolls internos;
+  - apariciones al hacer scroll con un solo atributo, `data-reveal`, que maneja GSAP ScrollTrigger. El contenido se ve sin JavaScript: el estado oculto existe solo bajo `html.motion-ok`;
+  - hover magnético en los botones principales y en las burbujas de la portada.
+- **Logo nuevo** (`components/brand/`): el nombre en minúscula y más fino (Space Grotesk 300, dibujado como glifos SVG con `scripts/brand/build-wordmark-glyphs.mjs`) y una mascota SVG animada, el único color de la marca. Sus animaciones en reposo corren solo en el logo de la portada y por unos pocos ciclos; los logos de la barra y del pie tienen la entrada, el salto al pasar el mouse y el saludo. `BrandMascotHop.tsx` se borró.
+- **Todas las secciones adaptadas:** Analizador, Elegir IA, Flujo, Agent-Ready, IA al Día, Benchmarks, Modelos, Prompts, Guías, Glosario, Biblioteca, Cómo funciona, Acerca de, Metodología, Historial de versiones y Compartir. Los títulos de las herramientas comparten `.page-title` y el selector de modo usa etiquetas cortas en el teléfono.
+
+### Portada y navegación
+- **La portada es el hub:** el logo es el único `<h1>`, y de él salen líneas que se dibujan hacia una burbuja por función. El Analizador es la principal; Recursos es un botón que abre Prompts, Guías, Modelos, Glosario y Biblioteca. Todas son enlaces reales en el HTML del servidor.
+- **Debajo del hub:** la barra de prompt (la entrada rápida al Analizador, con `toolname="analyze_prompt"` y WebMCP), la tira de noticias y el newsletter.
+- **Salen de la portada:** las últimas notas, el adelanto de Benchmarks, el bloque de Agent-Ready y el feed de X. Los componentes quedan.
+- **Tarjetas de cada burbuja:** aparecen con hover o foco, se pueden recorrer con el mouse y se cierran con Escape. Las animaciones del hub se pausan cuando sale de pantalla. En el teléfono las burbujas cuelgan de una línea vertical.
+- **Barra:** una píldora de vidrio flotante con Herramientas ▾ · IA al Día · Benchmarks · Recursos ▾, el selector de idioma y un menú para el teléfono que se cierra cuando el foco sale de él. Son botones de despliegue, no menús ARIA, y sus enlaces están en el HTML del servidor. No hay selector de tema.
+- **Pie:** el mapa completo del sitio, con un botón para volver arriba.
+
+### Flujo v2
+- **Validaciones:** cada paso que cierra una rama lleva una validación (de 2 a 4 criterios y un prompt de revisión) pegada a su tarjeta; no es un paso más.
+- **Edición:** reordenar dentro de una fila en el árbol y una lista de edición que solo ofrece posiciones válidas; agregar, quitar y editar pasos, hasta 8.
+- **Regenerar o dividir un paso** (`POST /api/flow/step`): tiene su propio cupo, `flow_step`, de 30 por visitante por día (`AI_FLOW_STEP_USER_DAILY_LIMIT`).
+- **6 ejemplos armados** (`/flow?example=<id>`): `prompt-chaining`, `code-feature`, `research-decision`, `sales-proposal`, `data-analysis` y `blog-post`. Se enlazan desde las guías que les corresponden y no usan IA ni cupo.
+- **Biblioteca:** un flujo se guarda solo con un clic explícito, en la pestaña Flujos nueva.
+- **Exportación:** Markdown (un .md o el portapapeles), Claude Code, Codex y Orca (experimental), como .zip o como «copiar prompt de instalación». Promptea escribe los prompts y los archivos; no corre ningún agente.
+- **Telemetría nueva:** `Flow Exported`, `Flow Edited`, `Flow Saved` y `Flow Example Opened`.
+
+### Contenido, SEO y GEO
+- **Cómo funciona** se reescribió con una parte por función. Las preguntas frecuentes se actualizaron («¿Promptea es gratis?» lista los cuatro usos de IA y qué pasa en cada límite) y hay un enlace a la metodología.
+- **Una sola lista de funciones**, `lib/functions.ts`, alimenta el hub, la barra, el pie, Cómo funciona, Acerca de, `llms.txt` / `llms-full.txt` y el `featureList` del JSON-LD. Flujo y Agent-Ready ya no faltan en ninguno.
+- **Metodología:** una sección nueva, «Cómo se calcula el puntaje de Agent-Ready» (`#agent-ready`). Los chequeos, las categorías, los puntos básicos y nuevos y la sesión de 14 días se leen del código. El resumen del informe de Agent-Ready se suma a los usos de un LLM.
+- **Fechas de contenido** actualizadas en `lib/seo/dates.ts` para la portada, Cómo funciona, Acerca de, Metodología y Flujo.
+
+## 2. Decisiones
+
+- **Rutas, no subdominios.** Cada función sigue en `https://www.promptea.me/{lang}/{función}`. Pasar a `analyzer.promptea.me` y similares costaría mucho y no daría nada en SEO:
+  - **Un solo origen:** `getSiteUrl()`, `absUrl()`, `metadataBase`, los `@id` del JSON-LD, el sitemap y `seo-check` (que exige «todas las URL comparten un origen») dan por hecho un origen. Con subdominios habría que reescribir canónicas y hreflang entre hosts (4 idiomas × 7 hosts).
+  - **Descubrimiento de agentes:** `robots.txt`, `llms.txt`, `.well-known/*` (catálogo de API, ARD, server card del MCP, Agent Skills) y la clave de IndexNow son por host. Habría que replicarlos en cada subdominio o los subdominios sacarían peor puntaje en lo que mide el propio Agent-Ready de Promptea.
+  - **Estado del cliente:** la Biblioteca, el traspaso de la portada al Analizador, el estado del newsletter, el tema y el id de sesión de la telemetría viven en Web Storage, que es por origen. Se perderían o se duplicarían en cada salto entre subdominios.
+  - **Autoridad del dominio:** Google trata los subdominios casi como sitios aparte. Un dominio joven repartiría sus señales y el Analizador perdería los enlaces internos de IA al Día y de las guías.
+  - Si marketing quiere una URL corta, `promptea.me/analyzer` ya redirige a `/{idioma}/analyzer`. Un subdominio podría ser solo una redirección 301, sin contenido.
+- **Un solo tema, sin borrar los viejos.** El dueño pidió que Aqua, Metro y Glass queden en el código pero sin forma de llegar a ellos. Por eso los tests de contraste y de temas siguen leyendo sus bloques, y volver a uno es un cambio de `ACTIVE_THEME` y de `Providers.tsx`.
+- **Glisse no se carga.** Estaba previsto para la barra, los menús y el hub, pero ningún componente de Glisse llegó a la versión: el vidrio es la receta en CSS de los primitivos. Su hoja de estilos (112 KB, 916 selectores `.lg-*`) bloqueaba el render en todas las páginas sin usarse, así que se sacó del layout. Quedan la dependencia y el bloque de tokens `--lg-*`, que fija `themes.test.ts`.
+- **Las funciones viven en TypeScript, no en los diccionarios** (`lib/functions.ts`, los cuatro idiomas juntos): el orden, los nombres y la línea de cada función se cambian en un solo lugar. Un test exige que el nombre sea igual a `dict.nav[navKey]`.
+- **El cupo de regenerar o dividir es aparte** (`flow_step`, 30 por día), para que editar un flujo no gaste los 12 flujos diarios.
+- **Orca va como experimental:** su CLI de orquestación es experimental y no importa archivos de tareas. La exportación es un brief para su agente coordinador más una especificación por tarea.
+- **La exportación a Codex no pisa el AGENTS.md del repo:** la sección va en `.promptea/flows/<slug>/AGENTS.section.md` y el prompt de instalación la agrega al final del AGENTS.md existente. Ningún formato escribe un `AGENTS.md` ni un `CLAUDE.md` en la raíz.
+- **El video del recorrido se oculta** (`SHOWCASE.available = false` en `lib/showcase.ts`) hasta grabarlo de nuevo: mostraba la interfaz vieja, clara y aqua. `encode.mjs` lo vuelve a activar al codificar una grabación nueva.
+
+## 3. Mapa de archivos
+
+Entran 167 archivos modificados y 56 entradas nuevas (archivos o carpetas). Los grupos:
+
+| Área | Archivos |
+| --- | --- |
+| Tema y estilos | `app/globals.css` (ahora solo importa), `app/styles/{tokens,base,primitives,chrome,brand,motion,i18n-zh}.css`, `app/styles/sections/*.css` (una por sección), `app/styles/legacy/{aqua,metro,glass}.css`, `lib/themes.ts`, `components/Providers.tsx`, `app/[lang]/layout.tsx`, `app/manifest.ts` |
+| Movimiento | `components/motion/{Backdrop,Bubbles,Cursor,Magnetic,MagneticField,Reveal,SmoothScroll}.tsx`, `components/motion/motion.ts` |
+| Marca | `components/brand/{LogoMotion,Mascot,Wordmark}.tsx`, `components/brand/wordmarkGlyphs.ts`, `components/BrandLogo.tsx`, `app/fonts/space-grotesk-latin-{300,400}-normal.woff2`, `scripts/brand/build-wordmark-glyphs.mjs` |
+| Funciones | `lib/functions.ts` (nuevo); lo leen `components/TopBar.tsx`, `components/Footer.tsx`, el hub, `lib/seo/llms.ts`, `lib/seo/jsonld.ts`, `lib/seo/pageGraphs.ts` y `lib/seo/content/*` |
+| Portada | `app/[lang]/page.tsx`, `components/home/hub/{Hub,HubGroup,HubIcon,HubMotion}.tsx`, `components/home/hub/geometry.ts`, `components/newsletter/NewsletterJoin.tsx`, `lib/seo/content/homePage.ts` |
+| Barra y pie | `components/TopBar.tsx`, `components/LanguageSwitcher.tsx`, `components/Footer.tsx`, `components/footer/{BackToTop,FooterWordmark}.tsx` |
+| Flujo v2 | `lib/flow/{brief,checks,copy,edit,examples,placeholder,stepPlan,stepPrompt}.ts`, `lib/flow/export/{index,claudeCode,codex,orca,refs,slug,zip}.ts`, `lib/flow/{types,layout,plan,prompt,markdown}.ts`, `components/flow/{FlowBox,FlowTree,FlowEditor,FlowEdges,FlowExport,FlowStaticTree,StepMenu}.tsx`, `components/flow/hooks.ts`, `app/api/flow/step/route.ts`, `app/api/flow/example/route.ts`, `lib/ai/budget.ts`, `lib/analytics/productEvents.ts` |
+| Biblioteca | `lib/library/{flows,flowsClientStore}.ts`, `components/library/{FlowsPanel,FlowEntryCard,LibraryView}.tsx` |
+| Secciones | las páginas de `app/[lang]/*`, `components/analyzer/*`, `components/matcher/*`, `components/agentReady/*`, `components/benchmarks/*` (más `BenchSubnav`, `ProviderMark`, `SectionHead`), `components/blog/*`, `components/prompts/*` (`PromptPackView`, `ResourceHero`), `components/results/*`, `components/newsletter/*` |
+| Contenido y SEO | `lib/seo/content/{howItWorksPage,docShared}.ts` (nuevos), `lib/seo/content/{sitePages,flowContent,toolPages,guides,models}.ts`, `lib/seo/{registry,dates,llms,jsonld,pageGraphs}.ts`, `app/[lang]/how-it-works/{page,HowItWorksIndex}.tsx`, `lib/showcase.ts` |
+| Textos | `app/[lang]/dictionaries/{es,en,pt,zh}.json` (`nav`, `hub`, `flow`, `changelog.v200`; se quitó `howItWorksPage`, que ya no se leía) |
+| Versión | `package.json`, `package-lock.json` (con `gsap`, `lenis` y `glisse`), `lib/version.ts`, `CHANGELOG.md`, `app/[lang]/changelog/page.tsx`, `README.md` |
+| Scripts de QA | `scripts/release/{sweep,xfeed-check,ambient-check}.mjs` y otros, adaptados a la portada nueva y a un solo tema |
+
+## 4. Tests que cambiaron a propósito
+
+Base antes de empezar (1.9.3): 109 archivos y 2.289 tests. Ahora: 121 archivos y 2.510 tests, con los 8 del emulador omitidos como siempre.
+
+| Test | Qué cambió y por qué |
+| --- | --- |
+| `themes.test.ts` | `pureglass` es el tema activo; Aqua, Metro y Glass siguen registrados como retirados; los oscuros son Metro y Pure Glass; el script de migración lleva todo a `pureglass`; `Providers.tsx` usa `forcedTheme`. Antes fijaba tres temas seleccionables y el modo del sistema. |
+| `a11y.accentContrast.test.ts` | Suma el contraste AA de Pure Glass: cada tinta, el acento y los colores de estado sobre el fondo, el vidrio y los paneles casi opacos, más las insignias y la píldora principal. Lee el CSS dividido. |
+| `home.v181.test.ts` | Orden nuevo de la portada (hub con el `<h1>`, barra de prompt, enlace a Cómo funciona, tira de noticias, newsletter); los bloques de la 1.x salen de la portada pero sus archivos quedan; el hub lista todas las funciones como enlaces; la tira de noticias va debajo del logo. |
+| `xfeed.test.ts` | El feed de X ya no está en la portada (no hay columna lateral); el newsletter sigue, debajo de la tira. |
+| `ai.budget.test.ts` | Los cupos por visitante suman `flow_step: 30`. |
+| `flow.plan.test.ts` | El plan tiene 4.000 tokens de salida (eran 3.500) para los criterios de cada paso; el Markdown lista los criterios de los pasos validados y termina con el brief; un plan con IA es v2. |
+| `api-flow-route.spec.ts` | La respuesta es un plan v2 con claves estables, validaciones y criterios. |
+| `analytics.productEvents.spec.ts` | Los cuatro eventos nuevos del Flujo y sus valores cerrados. |
+| `a11y.scrollableTemplates.test.ts` | Los seis packs de prompts renderizan `PromptPackView`, así que los cuadros con scroll se revisan ahí, una vez. |
+| `i18n.locales.test.ts` | Revisa también los archivos nuevos sin seguimiento en git y saltea los borrados, para cubrir el código tal como está en disco. |
+| `i18n.zh.test.ts`, `overlay.surfaces.test.ts`, `benchmarks.v181.test.ts` | Leen todas las hojas de estilo con `lib/__tests__/helpers/css.ts` en vez de solo `globals.css`. Las reglas que fijan no cambiaron. |
+
+**Nuevos:** `functions.test.ts`, `motion.layer.test.ts`, `share.card.tones.test.ts`, `library.flows.test.ts`, `api-flow-step-route.spec.ts` y `flow.{brief,checks,copy,edit,examples,export,step}.test.ts`.
+
+## 5. QA
+
+### Chequeos
+
+| Qué | Resultado |
+| --- | --- |
+| `vitest`, `tsc`, `eslint` | Verde después de la última ronda de arreglos y de nuevo con este reporte (sección 9) |
+| `next build` | **No se corrió** en esta pasada. Lo corre el preview de Vercel del PR |
+
+### Barridos en un navegador real (puppeteer contra el server de desarrollo con datos de prueba, `:3050`)
+
+| Barrido | Resultado |
+| --- | --- |
+| Verificación de v2 (`shots/v2-verify`) | **64 rutas × 2 anchos (1440 y 390 px), 128 cargas**: todas 200, un solo `<h1>` por página, sin desborde horizontal, sin texto oculto, sin apariciones pendientes después del scroll y sin errores de consola |
+| `seo:check --quick` | **751 de 751** (robots, sitemap, llms, gemelos markdown, agentes, páginas clave, entrada por idioma, vistas pt y zh). Se volvió a correr después de los arreglos, con el mismo resultado |
+| `i18n-qa` | **200 cargas, 0 fallas.** 6 notas en `/zh/benchmarks`: los nombres de modelos de los datos de prueba («Demo Southgate 1…») no tienen chino, como es de esperar |
+| Revisión de código, accesibilidad, i18n, SEO y diseño | **30 hallazgos confirmados, los 30 arreglados** (sección 6). Cada arreglo visual o de teclado se comprobó en el navegador |
+
+La verificación de v2 y el `i18n-qa` se corrieron antes de la última ronda de arreglos. Esa ronda se verificó caso por caso (sección 6) y con la suite completa.
+
+### Lo que se midió en los arreglos
+- **Mascota en reposo** en `/es/glossary`, 3 s sin tocar nada: 12 layouts y 12 recálculos de estilo, 0,088 s de tareas. Antes eran unos 218 y 0,54 s.
+- **Hub fuera de pantalla:** con la página al final, solo siguen corriendo `hub-live` y la tira de noticias.
+- **Regenerar o dividir mientras se edita:** con el pedido demorado 4 s, los 16 ítems del menú, el botón de edición y las manijas de arrastre quedan deshabilitados, y se vuelven a habilitar al terminar.
+- **Títulos de las herramientas:** las cuatro páginas miden 72 px / 300 a 1440 y 40 px / 300 a 390.
+- **Menú del teléfono** a 390 px: después de 12 Tab el foco llega al enlace de modo y el menú está cerrado.
+
+### No verificado
+- `next build` y el tamaño final de los bundles.
+- Un teléfono real y un lector de pantalla real (cursor, Lenis y el hub en táctil).
+- Las exportaciones abiertas en Claude Code, Codex y Orca reales: se probaron los archivos y los prompts, no la ejecución.
+- `POST /api/flow/step` contra la API de Anthropic y el Firestore de producción: se probó con fetch inyectado y cupo en memoria.
+- Rendimiento del fondo y las burbujas en máquinas lentas: se respetan `prefers-reduced-motion` y la pausa con la pestaña oculta, pero no se midió en hardware viejo.
+
+## 6. Hallazgos de la revisión (todos arreglados)
+
+| Id | Gravedad | Hallazgo | Arreglo |
+| --- | --- | --- | --- |
+| code-1 | alta | Regenerar o dividir aplicaba la respuesta a un plan renumerado | Bloqueo en todo el plan mientras hay un pedido; la respuesta se aplica solo si la numeración es la misma (`sameNumbering`) |
+| code-2 | media | La exportación a Codex pisaba el AGENTS.md del usuario | La sección va en `.promptea/flows/<slug>/AGENTS.section.md` y se agrega al final |
+| code-3 | media | La mascota en reposo costaba unos 75 recálculos por segundo en cada página | Animaciones en reposo solo en la portada y por pocos ciclos |
+| code-4 | media | `glisse/styles.css` (112 KB) bloqueaba el render sin usarse | Se sacó del layout |
+| code-5 | baja | El hub animaba sin parar aun fuera de pantalla | `HubMotion` pausa todo con `data-offscreen`; el pulso es un anillo con transform y opacity |
+| code-7 | baja | `Flow Edited` se deduplicaba entre flujos | Se limpia al mostrar un plan nuevo |
+| code-8, seo-8, visual-13 | baja | La versión seguía en 1.9.3 | 2.0.0 en todos lados, entrada en el changelog |
+| a11y-i18n-1 | alta | El menú del teléfono quedaba abierto y tapaba el siguiente foco | Se cierra cuando el foco sale |
+| a11y-i18n-2 | alta | Escape en cualquier lado mandaba el foco a Recursos | Solo actúa con el foco dentro del grupo; salir del grupo lo cierra |
+| a11y-i18n-3 | alta | «Editar pasos» desde el menú dejaba el foco en `<body>` | El título del editor toma el foco |
+| a11y-i18n-4 | media | Mover o quitar un paso perdía el foco y no se anunciaba | El foco sigue al paso y el resultado se anuncia |
+| a11y-i18n-5 | media | Las tarjetas del hub tapaban otras etiquetas y no se podían cerrar | La del Analizador abre a la izquierda; se pueden recorrer y cerrar con Escape |
+| a11y-i18n-6 | media | Puntajes en celdas destacadas de la matriz con 4,29:1 | `text-ink-muted` |
+| a11y-i18n-7 | baja | Botones con `aria-pressed` y etiqueta cambiante | Se quitó `aria-pressed` |
+| seo-1 | media | «¿Promptea es gratis?» decía mal qué usa IA y qué pasa en el límite | Lista los cuatro usos y la alternativa de cada uno |
+| seo-2 | media | La metodología no tenía Agent-Ready | Sección `#agent-ready` y el uso de LLM del informe |
+| seo-3 | media | Acerca de describía la 1.9 | Se arma desde `lib/functions.ts` |
+| seo-4 | baja | La Biblioteca se describía solo con análisis | Menciona los flujos |
+| seo-5 | baja | En chino, Benchmarks «ordenaba por fuente y fecha» | Corregido |
+| seo-6 | baja | Decía que toda exportación baja un .zip | Markdown es un .md o el portapapeles |
+| visual-2 | alta | Cómo funciona mostraba el video de la interfaz vieja | Video oculto con un aviso compacto hasta regrabarlo |
+| visual-3 | alta | Las burbujas se veían a través de las tarjetas | Más selectores en `KEEP_OUT_SELECTOR` |
+| visual-5 | media | Seis tamaños de título entre páginas hermanas | `.page-title` compartido |
+| visual-7 | media | El selector de modo se partía en dos líneas en el teléfono | Etiquetas cortas debajo de `sm` |
+| visual-8 | media | En Benchmarks el «26» quedaba más alto en el teléfono | `justify-content: flex-end` |
+| visual-9 | media | El abanico de Recursos se pegaba a Benchmarks | Radio y ángulos nuevos |
+
+## 7. Problemas conocidos y pendientes
+
+- **El video del recorrido** está oculto hasta regrabarlo en Pure Glass (`npm run showcase:record` y `showcase:encode`).
+- **`glisse` sigue en `package.json`** y no se usa en runtime; el bloque `--lg-*` de `tokens.css` también queda (lo fija `themes.test.ts`). Se puede quitar cuando se decida que no se va a usar, o importar su CSS dentro del componente que lo use.
+- **El meta y el subtítulo de la Biblioteca** (`dict.library`) no mencionan los flujos; el resto del texto sí.
+- **Los componentes que salieron de la portada** (`LatestDaily`, `BenchmarksTeaser`, `AgentReadyFeature`) y los del sistema de temas viejo quedan en el repo sin usarse, a propósito.
+- **El paquete npm de Agent-Ready** sigue pendiente; no es parte de esta versión.
+- **Las 6 notas de i18n** en `/zh/benchmarks` vienen de los datos de prueba; en producción los nombres son los reales.
+- **Quien había elegido Aqua, Metro o Glass** pasa a Pure Glass sin opción de volver. Es lo que se pidió.
+
+## 8. Despliegue y vuelta atrás
+
+### Despliegue
+1. Revisar el PR y su preview de Vercel (el build corre ahí; instala `gsap`, `lenis` y `glisse`).
+2. En el preview, mirar a mano: la portada en escritorio y en el teléfono, el menú del teléfono, un flujo con un paso regenerado y uno dividido, una exportación de cada tipo, la pestaña Flujos de la Biblioteca y una página con `prefers-reduced-motion` activado.
+3. Mergear. No hay variables de entorno nuevas obligatorias; `AI_FLOW_STEP_USER_DAILY_LIMIT` es opcional (30 por defecto). Los cupos de `flow_step` van a `ai_quota` como los demás, con su `expiresAt`.
+4. Después del deploy:
+   - `BASE_URL=https://www.promptea.me npm run seo:check`;
+   - escanear promptea.me en `/es/agent-ready` y confirmar que sigue en 100;
+   - mirar en Vercel Analytics que lleguen los cuatro eventos nuevos del Flujo;
+   - grabar de nuevo el video del recorrido y activarlo.
+
+### Vuelta atrás
+- **Revertir el commit del merge** en `main` y desplegar. Vuelve todo a la 1.9.3: los tres temas, el selector, la portada y la barra anteriores y el Flujo v1. No hay migraciones de datos que deshacer.
+- **Qué pasa con lo que quedó en los navegadores:**
+  - el tema guardado es `pureglass`; el script de la 1.9.3 lo borra y la persona vuelve al tema del sistema (Aqua o Metro), no al que tenía antes de la 2.0;
+  - los flujos guardados en la pestaña Flujos quedan en localStorage y la 1.9.3 los ignora; vuelven si se vuelve a la 2.0.
+- **Si solo hiciera falta volver a un tema viejo**, no hace falta revertir: el CSS sigue en `app/styles/legacy/` y alcanza con cambiar `ACTIVE_THEME` en `lib/themes.ts`, el `forcedTheme` de `Providers.tsx` y el script de migración del layout.
+
+## 9. Chequeos de esta pasada
+
+Corridos en el worktree el 2026-12-03, después de escribir este reporte:
+
+| Comando | Resultado |
+| --- | --- |
+| `npx vitest run lib/__tests__/version.sync.test.ts` | **9 de 9** |
+| `npx vitest run` | **121 archivos, 2.510 tests**, verde; 1 archivo y 8 tests omitidos (el emulador de Firestore) |
+| `npx tsc --noEmit` | 0 errores |
+| `npx eslint .` | 0 errores, 0 avisos |
+| `seo:check --quick` contra `:3050` | **751 de 751** |

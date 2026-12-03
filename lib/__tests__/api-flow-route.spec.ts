@@ -47,6 +47,17 @@ describe("/api/flow", () => {
     expect(plan.levels.flat().sort()).toEqual(plan.steps.map((s: { id: number }) => s.id).sort());
   });
 
+  test("v2.0.0: the plan is v2, with stable keys, gates and checks", async () => {
+    const plan = await (await POST(req({ task: "Write a customer guide on how to migrate their online store", lang: "en" }))).json();
+    expect(plan.v).toBe(2);
+    const steps = plan.steps as Array<{ id: number; key: string; gate: boolean; checks?: string[]; dependsOn: number[] }>;
+    expect(steps.map((s) => s.key)).toEqual(steps.map((s) => `s${s.id}`));
+    expect(steps.some((s) => s.gate)).toBe(true);
+    // A leaf (nothing uses it) is always gated.
+    for (const s of steps) if (!steps.some((o) => o.dependsOn.includes(s.id))) expect(s.gate).toBe(true);
+    expect(steps.every((s) => Array.isArray(s.checks) && s.checks.length >= 2)).toBe(true);
+  });
+
   test("x-ui-lang decides the language", async () => {
     const plan = await (await POST(req({ task: "Escribir una propuesta comercial para un cliente" }, { "x-ui-lang": "pt" }))).json();
     expect(plan.lang).toBe("pt");

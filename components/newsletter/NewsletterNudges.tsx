@@ -146,6 +146,15 @@ function useTypingElsewhere(): boolean {
  * scroll, resize and once a second (results appear without either), and on
  * every navigation. Returns the "corner is clear" answers the controller needs.
  */
+/** The site footer (components/Footer.tsx), not a <footer> inside the page (a quote's attribution). */
+function siteFooter(): HTMLElement | null {
+  return document.querySelector<HTMLElement>("footer.site-footer") ?? document.querySelector<HTMLElement>("body > footer, body > * > footer:last-of-type");
+}
+/** Where the footer starts to count: its bottom part (the giant wordmark, then the credits row). */
+const FOOTER_TRIGGER = ".foot-word, .foot-bottom";
+/** The sitemap columns: on wide screens the floating surface still steps aside for the links under it. */
+const FOOTER_SITEMAP = ".foot-cols";
+
 type Clearance = { variant: CardVariant | null; card: boolean; compact: boolean; pill: boolean };
 const ALL_CLEAR: Clearance = { variant: "full", card: true, compact: true, pill: true };
 
@@ -160,8 +169,24 @@ function useClearance(pathname: string, strict: boolean): Clearance {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const obstacles: Box[] = [];
+      // v2.0.0 — the sitemap footer is tall (brand, four columns, the giant
+      // wordmark, credits): stepping aside for any of its controls hid the
+      // floating surface for the whole footer, i.e. long before the end of the
+      // page. Now the footer counts only from its bottom part (FOOTER_TRIGGER:
+      // the wordmark and the credits row) — that box, whole, is the obstacle —
+      // plus, on wide screens, the sitemap links the surface would actually sit
+      // on. Its brand block (logo, feedback, X) never counts. A footer without
+      // those parts falls back to the v1.8.7 rule (each control).
+      const footer = siteFooter();
+      const trigger = footer?.querySelector(FOOTER_TRIGGER) ?? null;
+      if (trigger) {
+        const r = trigger.getBoundingClientRect();
+        const bottom = footer!.getBoundingClientRect().bottom;
+        if (r.top < vh && bottom > 0) obstacles.push({ left: 0, top: Math.max(0, r.top), right: vw, bottom: Math.min(vh, bottom) });
+      }
       for (const el of document.querySelectorAll(obstacleSelector(strict))) {
         if (el.closest("[data-nudge-root]")) continue;
+        if (trigger && footer!.contains(el) && !(vw > CARD_COMPACT_MAX_WIDTH && el.closest(FOOTER_SITEMAP))) continue;
         const r = el.getBoundingClientRect();
         if (r.width === 0 || r.height === 0 || r.bottom <= 0 || r.top >= vh) continue;
         obstacles.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
@@ -287,6 +312,10 @@ export default function NewsletterNudges({ lang, dict, formDict }: { lang: Lang;
   useEffect(() => {
     if (kind === "none" || readyAt === null || formOpen || snap.modalOpen || autoDone.current) return;
     if (inlineFormVisible || typing) return;
+    // Phone-sized tool pages (analyzer, best-ai, flow): only the pill icon, the card never opens by
+    // itself. v2.0.0: the taller hero no longer keeps a control in the bottom band at load, so the
+    // "never cover a control" rule alone would let it open over the tool's first screen.
+    if (tool && small) return;
     if (!cardEligible(snap, readyAt)) return;
     const variant: CardVariant | null = small ? (clear.compact ? "compact" : null) : clear.variant;
     if (!variant) return;
@@ -300,7 +329,7 @@ export default function NewsletterNudges({ lang, dict, formDict }: { lang: Lang;
       track("newsletter_prompt_impression", "card");
     }, 0);
     return () => window.clearTimeout(t);
-  }, [kind, readyAt, formOpen, snap, inlineFormVisible, typing, small, clear, track]);
+  }, [kind, readyAt, formOpen, snap, inlineFormVisible, typing, small, tool, clear, track]);
 
   // Tool pages: the visitor started working (typing in the text box). The card will not open by itself
   // any more on this page load, and one that already did collapses to the pill so it never sits on the
@@ -484,16 +513,16 @@ export default function NewsletterNudges({ lang, dict, formDict }: { lang: Lang;
               aria-labelledby="nl-pill-title"
               data-newsletter-card={compact ? "compact" : "full"}
               className={[
-                "newsletter-card surface animate-toast-in shadow-lg",
+                "newsletter-card surface animate-toast-in",
                 compact ? "w-[min(26rem,calc(100vw-1.5rem))] p-3" : "max-h-[calc(100dvh-1.5rem)] w-[min(23rem,calc(100vw-1.5rem))] overflow-y-auto p-4",
               ].join(" ")}
             >
               {compact ? (
                 <div className="flex items-center gap-2.5">
-                  <span className="shrink-0 text-accent">
-                    <MailIcon className="h-5 w-5" />
+                  <span className="nl-mark">
+                    <MailIcon />
                   </span>
-                  <h2 id="nl-pill-title" className="min-w-0 flex-1 font-title text-sm font-semibold leading-snug">
+                  <h2 id="nl-pill-title" className="newsletter-card-title min-w-0 flex-1 text-[15px]">
                     {dict.panelTitle}
                   </h2>
                   <button type="button" onClick={() => setOpenedBy("user")} className="btn btn-primary h-9 shrink-0 px-3.5 text-sm">
@@ -506,17 +535,22 @@ export default function NewsletterNudges({ lang, dict, formDict }: { lang: Lang;
               ) : (
                 <>
                   <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <h2 id="nl-pill-title" className="font-title text-base font-semibold leading-snug">
-                        {dict.panelTitle}
-                      </h2>
-                      <p className="mt-1 text-sm leading-snug text-ink-muted">{dict.panelBody}</p>
+                    <div className="flex min-w-0 items-start gap-3">
+                      <span className="nl-mark">
+                        <MailIcon />
+                      </span>
+                      <div className="min-w-0 pt-1">
+                        <h2 id="nl-pill-title" className="newsletter-card-title">
+                          {dict.panelTitle}
+                        </h2>
+                        <p className="newsletter-card-body">{dict.panelBody}</p>
+                      </div>
                     </div>
                     <button type="button" onClick={() => closeCard(true)} className="btn-icon h-8 w-8 shrink-0" aria-label={dict.close} title={dict.close}>
                       <CloseIcon />
                     </button>
                   </div>
-                  <div className="mt-3">
+                  <div className="mt-4">
                     {/* Focus moves into the form only when the visitor opened the card themselves. */}
                     <SubscribeForm lang={lang} dict={formDict} autoFocus={openedBy === "user"} surface={openedBy === "auto" ? "card" : "pill"} onDone={onPillDone} />
                   </div>
@@ -524,22 +558,23 @@ export default function NewsletterNudges({ lang, dict, formDict }: { lang: Lang;
               )}
             </div>
           ) : (
-            <div className="newsletter-pill flex items-center rounded-full border border-line-strong bg-[var(--overlay-fill)] shadow-lg">
+            // v2.0.0 — a frosted glass pill: the mail mark in a small glass circle, the label, the hide button.
+            <div className="newsletter-pill">
               <button
                 ref={pillBtnRef}
                 type="button"
                 onClick={openPill}
                 aria-haspopup="dialog"
                 aria-expanded={false}
-                className={["flex h-11 items-center gap-2 rounded-full pl-4 text-sm font-medium text-ink", tool ? "pr-3 sm:pr-2" : "pr-2"].join(" ")}
+                className={["newsletter-pill-open", tool ? "pr-1.5 sm:pr-2" : "pr-2"].join(" ")}
               >
-                <span className="text-accent">
+                <span className="nl-mark">
                   <MailIcon />
                 </span>
                 {/* On phone-sized tool pages the label collapses to an icon; the accessible name stays. */}
                 <span className={tool ? "sr-only sm:not-sr-only" : undefined}>{dict.pill}</span>
               </button>
-              <button type="button" onClick={hidePill} className={["btn-icon mr-1.5 h-8 w-8 shrink-0 border-transparent bg-transparent", tool ? "hidden sm:inline-flex" : ""].join(" ")} aria-label={dict.hide} title={dict.hide}>
+              <button type="button" onClick={hidePill} className={["newsletter-pill-hide btn-icon mr-1.5 h-8 w-8 shrink-0", tool ? "hidden sm:inline-flex" : ""].join(" ")} aria-label={dict.hide} title={dict.hide}>
                 <CloseIcon />
               </button>
             </div>
@@ -553,7 +588,7 @@ export default function NewsletterNudges({ lang, dict, formDict }: { lang: Lang;
             <div className="absolute inset-0 bg-black/55 backdrop-blur-[2px]" onClick={() => closeModal(true)} aria-hidden="true" />
             <div ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="nl-modal-title" aria-describedby="nl-modal-body" className="surface relative w-full max-w-md animate-toast-in p-5 sm:p-6">
               <div className="flex items-start justify-between gap-3">
-                <h2 id="nl-modal-title" className="font-title text-xl font-semibold leading-snug">
+                <h2 id="nl-modal-title" className="nl-join-title mt-0 text-[1.625rem]">
                   {dict.modalTitle}
                 </h2>
                 <button type="button" onClick={() => closeModal(true)} className="btn-icon h-8 w-8 shrink-0" aria-label={dict.close} title={dict.close}>

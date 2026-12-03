@@ -1,0 +1,402 @@
+/* app/styles/sections/tools.css — owned by the Best AI + Share package (v2.0.0).
+   Best AI (/best-ai: components/matcher/*) and the shared result card (/share).
+   Token-based, inside @layer components so a Tailwind utility on the element
+   still wins. Glass panes come from the primitives (.surface, .surface-dense,
+   [data-glass-hover]); this file only adds what is specific to these pages.
+   Motion: entrances belong to the global reveal layer; the only local motion
+   (meter / ring / bar growth) runs under html.motion-ok, which is never set
+   without JS or under reduced motion, so the final state is the default. */
+
+@layer components {
+  /* ═════════════════════════════════════════════════════════════════════════
+     Best AI
+     ═════════════════════════════════════════════════════════════════════════ */
+
+  /* ── Composer: editor + mic + CTA on one pane ──────────────────────────── */
+  .matcher-composer {
+    border-radius: 30px;
+    transition:
+      border-color 300ms ease,
+      box-shadow 400ms var(--ease-out-expo);
+  }
+  .matcher-composer:focus-within {
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+  /* The editor inside the pane: a slightly tighter radius so the corners nest. */
+  .matcher-composer .field {
+    border-radius: 18px;
+  }
+  /* After a match the prompt stays visible but compact. */
+  .matcher-composer.is-done .az-editor-input {
+    min-height: 6rem;
+  }
+  .matcher-composer.is-pending {
+    box-shadow:
+      inset 0 1px 0 var(--glass-edge-inner),
+      0 0 0 1px rgba(255, 255, 255, 0.06),
+      0 22px 48px -22px rgba(0, 0, 0, 0.65);
+  }
+
+  .matcher-error {
+    border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+    background: var(--danger-soft);
+  }
+
+  /* ── Shared bits ───────────────────────────────────────────────────────── */
+  .matcher-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .matcher-rank {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.25rem;
+    height: 1.5rem;
+    padding-inline: 0.5rem;
+    border-radius: 9999px;
+    border: 1px solid var(--line-strong);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .matcher-h3 {
+    font-family: var(--app-font-sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--ink);
+  }
+  .matcher-section-title {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    padding-inline: 0.25rem;
+  }
+  .matcher-rule {
+    height: 1px;
+    background: linear-gradient(90deg, var(--line-strong), var(--line) 60%, transparent);
+  }
+
+  /* ── The match meter: a hairline track with a light fill ───────────────── */
+  .matcher-meter {
+    position: relative;
+    height: 3px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+  }
+  .matcher-meter.is-strong {
+    height: 4px;
+  }
+  .matcher-meter-fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    transform-origin: left center;
+    transform: scaleX(var(--v, 0));
+    background: linear-gradient(90deg, rgba(244, 244, 245, 0.45), var(--ink));
+  }
+
+  /* ── Primary pick ──────────────────────────────────────────────────────── */
+  .matcher-primary {
+    border-radius: 28px;
+  }
+  /* A soft specular corner that marks the pick without any colour. */
+  .matcher-primary::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(90% 70% at 0% 0%, rgba(255, 255, 255, 0.07), transparent 55%);
+  }
+  .matcher-primary {
+    position: relative;
+  }
+  .matcher-primary > * {
+    position: relative;
+  }
+
+  .matcher-pips {
+    display: inline-flex;
+    gap: 2px;
+    margin-right: 0.4rem;
+  }
+  .matcher-pips i {
+    width: 4px;
+    height: 9px;
+    border-radius: 2px;
+    background: currentColor;
+    opacity: 0.25;
+  }
+  .matcher-pips i.is-on {
+    opacity: 1;
+  }
+
+  .matcher-reasons {
+    display: grid;
+    gap: 0.75rem;
+    list-style: none;
+    padding: 0;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+  .matcher-reasons > li {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    gap: 0.625rem;
+  }
+  .matcher-reason-n {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    margin-top: 0.05rem;
+    border-radius: 9999px;
+    border: 1px solid var(--line-strong);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink);
+  }
+
+  .matcher-signal {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.75rem;
+    padding: 0.2rem 0.7rem;
+    border-radius: 9999px;
+    border: 1px solid var(--glass-edge);
+    background: rgba(255, 255, 255, 0.045);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    font-size: 12px;
+    line-height: 1.35;
+    color: #d4d4d8;
+  }
+
+  /* ── Alternatives ──────────────────────────────────────────────────────── */
+  .matcher-alt {
+    display: flex;
+    flex-direction: column;
+    border-radius: 22px;
+  }
+  .matcher-alt .matcher-rank {
+    color: var(--ink-muted);
+    border-color: var(--line);
+  }
+  .matcher-alt-notes dt,
+  .matcher-alt-notes dd {
+    display: inline;
+    margin: 0;
+  }
+  .matcher-alt .matcher-meter-fill {
+    background: linear-gradient(90deg, rgba(244, 244, 245, 0.3), rgba(244, 244, 245, 0.75));
+  }
+
+  /* ── Advice ────────────────────────────────────────────────────────────── */
+  .matcher-advice {
+    border-radius: 22px;
+  }
+  .matcher-tips {
+    display: grid;
+    gap: 0.625rem;
+    list-style: none;
+    padding: 0;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+  .matcher-tips > li {
+    display: grid;
+    grid-template-columns: 1rem minmax(0, 1fr);
+    gap: 0.625rem;
+  }
+  .matcher-tip-icon {
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.2rem;
+    color: var(--ink-faint);
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+     Share card (/share)
+     ═════════════════════════════════════════════════════════════════════════ */
+  .share-card {
+    border-radius: 28px;
+    position: relative;
+  }
+  .share-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(80% 60% at 0% 0%, rgba(255, 255, 255, 0.06), transparent 55%);
+  }
+  .share-card > * {
+    position: relative;
+  }
+
+  .share-label {
+    font-family: var(--app-font-sans);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  /* Score ring: hairline track, a round-capped arc in the band colour. */
+  .share-ring {
+    position: relative;
+    width: 11.5rem;
+    height: 11.5rem;
+  }
+  .share-ring-track,
+  .share-ring-arc {
+    fill: none;
+    stroke-width: 5;
+  }
+  .share-ring-track {
+    stroke: rgba(255, 255, 255, 0.07);
+  }
+  .share-ring-arc {
+    stroke: currentColor;
+    stroke-linecap: round;
+  }
+  .share-ring-value {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  /* Number + unit on one baseline, optically centred (the unit's width is
+     balanced by a matching left offset). */
+  .share-ring-num {
+    display: inline-flex;
+    align-items: baseline;
+    margin-left: 1.1rem;
+  }
+  .share-ring-num > span:first-child {
+    font-size: 3.5rem;
+    font-weight: 300;
+    letter-spacing: -0.04em;
+  }
+  .share-ring-unit {
+    margin-left: 0.15rem;
+    font-size: 1.125rem;
+    color: var(--ink-faint);
+  }
+
+  /* Before → after. */
+  .share-delta {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.55rem 0.6rem 0.55rem 1rem;
+    border-radius: 9999px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.035);
+  }
+  .share-delta > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.15;
+  }
+  .share-delta dt {
+    font-size: 10.5px;
+    color: var(--ink-faint);
+  }
+  .share-delta dd {
+    margin: 0;
+    font-family: var(--app-font-title);
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .share-delta-arrow {
+    color: var(--ink-faint);
+  }
+  .share-delta-chip {
+    padding: 0.2rem 0.55rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.06);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Breakdown bars. */
+  .share-bar {
+    height: 4px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+  }
+  .share-bar-fill {
+    height: 100%;
+    border-radius: inherit;
+    transform-origin: left center;
+    opacity: 0.9;
+  }
+
+  .share-note {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+  }
+}
+
+/* ── Growth on arrival (motion allowed only) ───────────────────────────────
+   html.motion-ok exists only with JS and motion allowed, so without it the
+   meters, the ring and the bars simply show their final state. */
+@keyframes matcher-meter-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes share-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes share-ring-draw {
+  from {
+    stroke-dashoffset: var(--ring-c);
+  }
+}
+html.motion-ok .matcher-meter-fill {
+  animation: matcher-meter-grow 1.2s var(--ease-out-expo) 350ms both;
+}
+html.motion-ok .share-bar-fill {
+  animation: share-bar-grow 1.1s var(--ease-out-expo) both;
+  animation-delay: calc(450ms + var(--i, 0) * 70ms);
+}
+html.motion-ok .share-ring-arc {
+  animation: share-ring-draw 1.6s var(--ease-out-expo) 300ms both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .matcher-meter-fill,
+  .share-bar-fill,
+  .share-ring-arc {
+    animation: none !important;
+  }
+}

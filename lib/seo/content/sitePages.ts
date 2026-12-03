@@ -14,348 +14,20 @@
 import { TARGETS, TASK_TYPES } from "@/lib/domain";
 import { FRONTIER_TOP_N } from "@/lib/benchmarks/normalize";
 import { getXLinks } from "@/lib/social";
+import { SESSION_TTL_DAYS } from "@/lib/agentReady/session";
+import { CATEGORIES, CHECK_IDS } from "@/lib/agentReady/types";
+import { CHECK_TIER, CHECK_WEIGHTS } from "@/lib/agentReady/weights";
 import { CONTENT_UPDATED, formatDay, modelsVerifiedAt } from "../dates";
-import { ENGINE, SCORE_DIMENSIONS, TARGET_SHORT, currentModels, purposeList } from "../facts";
+import { ENGINE, SCORE_DIMENSIONS, currentModels } from "../facts";
 import { STUDIO_NAME, STUDIO_URL, type Locale } from "../site";
+import { tr, type PageDoc } from "./docShared";
+import { howItWorksDoc } from "./howItWorksPage";
+import { functionItems, hubLinks } from "./homePage";
 
-export type DocBlock =
-  | { type: "p"; text: string }
-  | { type: "ul"; items: string[] }
-  | { type: "ol"; items: string[] }
-  /** Numbered procedure with a short name per step; the same data feeds the HowTo JSON-LD. */
-  | { type: "steps"; items: DocStep[] }
-  | { type: "dl"; items: Array<{ term: string; text: string }> }
-  | { type: "links"; items: Array<{ href: string; label: string }> };
+export type { DocBlock, DocSection, DocFaq, DocStep, PageDoc } from "./docShared";
+export { homeAboutDoc } from "./homePage";
+export { howItWorksDoc } from "./howItWorksPage";
 
-export type DocSection = { id: string; heading: string; blocks: DocBlock[] };
-
-export type DocFaq = { q: string; a: string };
-
-export type DocStep = { name: string; text: string };
-
-export type PageDoc = {
-  /** <title> (the layout template appends " · Promptea" unless `absoluteTitle`). */
-  title: string;
-  absoluteTitle?: boolean;
-  description: string;
-  h1: string;
-  /** Answer-first summary shown right under the heading. */
-  tldr: string;
-  sections: DocSection[];
-  faq: DocFaq[];
-  /** Ordered how-to steps, when the page teaches a procedure (becomes HowTo JSON-LD). */
-  steps?: { name: string; steps: DocStep[] };
-  updated: string;
-};
-
-// v1.8.7: zh is optional while the Chinese text is written; it falls back to English.
-const tr = (lang: Locale) => <T,>(en: T, es: T, pt: T, zh: T = en): T => ({ en, es, pt, zh })[lang];
-
-function modelFamilyList(): string {
-  return TARGETS.map((t) => TARGET_SHORT[t]).join(", ");
-}
-
-// ---------------------------------------------------------------------------
-// Home (v1.8.1: compact) and "How it works" (the long form that used to sit
-// under the home page)
-// ---------------------------------------------------------------------------
-
-/** One-paragraph answer to "what is Promptea?", shared by the home page and /how-it-works. */
-function prompteaTldr(lang: Locale): string {
-  const t = tr(lang);
-  return t(
-    `Promptea is a free web tool that reads your prompt, scores it from 0 to 100 on six criteria (${SCORE_DIMENSIONS.map((d) => d.label.en.toLowerCase()).join(", ")}), tells you what to fix and writes an improved version for the AI you pick: ${modelFamilyList()}. Works in English, Spanish, Portuguese and Chinese, no account needed.`,
-    `Promptea es una herramienta web gratuita que lee tu prompt, le pone un puntaje de 0 a 100 en seis criterios (${SCORE_DIMENSIONS.map((d) => d.label.es.toLowerCase()).join(", ")}), te dice qué corregir y escribe una versión mejorada para la IA que elijas: ${modelFamilyList()}. Funciona en español, inglés, portugués y chino, y no pide cuenta.`,
-    `O Promptea é uma ferramenta web gratuita que lê o seu prompt, dá uma pontuação de 0 a 100 em seis critérios (${SCORE_DIMENSIONS.map((d) => d.label.pt.toLowerCase()).join(", ")}), diz o que corrigir e escreve uma versão melhorada para a IA que você escolher: ${modelFamilyList()}. Funciona em português, inglês, espanhol e chinês, sem precisar de conta.`,
-    `Promptea是一款免费的网页工具：它会读取你的提示词，按六项标准（${SCORE_DIMENSIONS.map((d) => d.label.zh).join("、")}）给出0到100分的评分，告诉你该改哪里，并为你选择的AI写出改进版本：${modelFamilyList().replace(/, /g, "、")}。支持中文、英语、西班牙语和葡萄牙语，无需注册账号。`,
-  );
-}
-
-/**
- * The home page. v1.8.1: the page itself is short (logo, the two actions, the
- * prompt box, the latest stories), so its document is short too — the summary
- * and where to go. Its <title>, description and <h1> are unchanged. Everything
- * that explains the product in depth is howItWorksDoc(), one click away.
- */
-export function homeAboutDoc(lang: Locale): PageDoc {
-  const t = tr(lang);
-  return {
-    title: t(
-      "Promptea — Free prompt analyzer & optimizer for ChatGPT, Claude, Gemini",
-      "Promptea — Analizador de prompts gratis para ChatGPT, Claude, Gemini",
-      "Promptea — Analisador e otimizador de prompts grátis para ChatGPT, Claude, Gemini",
-      "Promptea——免费的提示词分析与优化工具，支持ChatGPT、Claude、Gemini",
-    ),
-    absoluteTitle: true,
-    description: t(
-      "Score any prompt 0–100 on six criteria, see what to fix and get a rewrite tuned for GPT, Claude, Gemini, Grok, Kimi, DeepSeek, Qwen, GLM, MiniMax, Doubao or Perplexity. Free, no account.",
-      "Puntuá tu prompt de 0 a 100 en seis criterios, mirá qué corregir y obtené una versión mejorada para GPT, Claude, Gemini, Grok, Kimi, DeepSeek, Qwen, GLM, MiniMax, Doubao o Perplexity. Gratis, sin cuenta.",
-      "Pontue qualquer prompt de 0 a 100 em seis critérios, veja o que corrigir e receba uma reescrita ajustada para GPT, Claude, Gemini, Grok, Kimi, DeepSeek, Qwen, GLM, MiniMax, Doubao ou Perplexity. Grátis, sem conta.",
-      "按六项标准为任意提示词打出0到100分，看清该改哪里，并获得针对GPT、Claude、Gemini、Grok、Kimi、DeepSeek、Qwen、GLM、MiniMax、Doubao或Perplexity调整过的改写版本。免费，无需注册。",
-    ),
-    h1: t(
-      "Promptea — analyze, score and optimize your AI prompts",
-      "Promptea — analizá, puntuá y optimizá tus prompts de IA",
-      "Promptea — analise, pontue e otimize seus prompts de IA",
-      "Promptea——分析、评分并优化你的AI提示词",
-    ),
-    tldr: prompteaTldr(lang),
-    sections: [
-      {
-        id: "start",
-        heading: t("What you can do on Promptea", "Qué podés hacer en Promptea", "O que você pode fazer no Promptea", "在Promptea上你可以做什么"),
-        blocks: [
-          {
-            type: "dl",
-            items: [
-              {
-                term: t("Analyze a prompt", "Analizar un prompt", "Analisar um prompt", "分析提示词"),
-                text: t(
-                  "Paste a prompt and get a 0–100 score across six criteria, what to fix and a version optimized for the AI you choose. Free, no account.",
-                  "Pegá un prompt y recibí un puntaje de 0 a 100 en seis criterios, qué corregir y una versión optimizada para la IA que elijas. Gratis, sin cuenta.",
-                  "Cole um prompt e receba uma pontuação de 0 a 100 em seis critérios, o que corrigir e uma versão otimizada para a IA que você escolher. Grátis, sem conta.",
-                  "粘贴一条提示词，即可获得按六项标准给出的0到100分评分、需要修改的地方，以及针对你所选AI优化后的版本。免费，无需注册。",
-                ),
-              },
-              {
-                term: t("Find the best AI", "Encontrar la mejor IA", "Encontrar a melhor IA", "找到最合适的AI"),
-                text: t(
-                  "Describe your task and get a ranked, explained recommendation of which AI and model fits it.",
-                  "Describí tu tarea y recibí una recomendación ordenada y explicada de qué IA y modelo conviene.",
-                  "Descreva sua tarefa e receba uma recomendação ordenada e explicada de qual IA e qual modelo combinam com ela.",
-                  "描述你的任务，获得一份排好序、附带解释的推荐，告诉你哪个AI、哪个模型最适合。",
-                ),
-              },
-              {
-                term: t("AI Daily", "IA al Día", "AI Daily", "AI Daily（AI日报）"),
-                text: t(
-                  "One verified AI story every morning, with its sources, plus a weekly digest.",
-                  "Una noticia de IA verificada cada mañana, con sus fuentes, y un resumen semanal.",
-                  "Uma notícia de IA verificada todas as manhãs, com as fontes, e um resumo semanal (em inglês e espanhol).",
-                  "每天早上一条经过核实的AI新闻，附带来源（自2026年11月起，新报道也有中文版），另有每周摘要（仅提供英文和西班牙文版本）。",
-                ),
-              },
-              {
-                term: t("Benchmarks", "Benchmarks", "Benchmarks", "基准测试"),
-                text: t(
-                  "Rankings of AI models by category, with the source, date and metric of each benchmark.",
-                  "Rankings de modelos de IA por categoría, con la fuente, la fecha y la métrica de cada benchmark.",
-                  "Rankings de modelos de IA por categoria, com a fonte, a data e a métrica de cada benchmark.",
-                  "按类别排列的AI模型排名，注明每项基准测试的来源、日期和指标。",
-                ),
-              },
-            ],
-          },
-          {
-            type: "links",
-            items: [
-              { href: `/${lang}/analyzer`, label: t("Prompt analyzer", "Analizador de prompts", "Analisador de prompts", "提示词分析器") },
-              { href: `/${lang}/best-ai`, label: t("Find the best AI", "Encontrar la mejor IA", "Encontrar a melhor IA", "找到最合适的AI") },
-              { href: `/${lang}/flow`, label: t("Prompt flow", "Flujo de prompts", "Fluxo de prompts", "提示词流程") },
-              { href: `/${lang}/blog`, label: t("AI Daily", "IA al Día", "AI Daily", "AI Daily") },
-              { href: `/${lang}/benchmarks`, label: t("Benchmarks", "Benchmarks", "Benchmarks", "基准测试") },
-              { href: `/${lang}/how-it-works`, label: t("How Promptea works", "Cómo funciona Promptea", "Como o Promptea funciona", "Promptea的工作原理") },
-            ],
-          },
-        ],
-      },
-    ],
-    faq: [],
-    updated: CONTENT_UPDATED.home,
-  };
-}
-
-/**
- * /{lang}/how-it-works — what Promptea is, how a prompt is scored, how to use
- * it, which AIs and prompt types it supports, and the FAQ. Until v1.8.0 this
- * was the long block at the bottom of the home page; the text is the same, and
- * so are the HowTo and FAQPage JSON-LD built from it (lib/seo/pageGraphs.ts).
- */
-export function howItWorksDoc(lang: Locale): PageDoc {
-  const t = tr(lang);
-  const purposes = purposeList(lang);
-  const models = currentModels();
-  const verified = formatDay(modelsVerifiedAt(), lang);
-  const howToSteps: DocStep[] = [
-    {
-      name: t("Paste your prompt", "Pegá tu prompt", "Cole seu prompt", "粘贴你的提示词"),
-      text: t("Paste the prompt you want to improve in the box on the home page or in the analyzer.", "Pegá el prompt que querés mejorar en el cuadro de la página de inicio o en el analizador.", "Cole o prompt que você quer melhorar na caixa da página inicial ou no analisador.", "把你想改进的提示词粘贴到首页或分析器的输入框中。"),
-    },
-    {
-      name: t("Choose purpose and AI", "Elegí propósito e IA", "Escolha o propósito e a IA", "选择用途和AI"),
-      text: t("Select what the prompt is for and the AI model you will use it with.", "Seleccioná para qué es el prompt y con qué modelo de IA lo vas a usar.", "Selecione para que serve o prompt e o modelo de IA com o qual você vai usá-lo.", "选择这条提示词的用途，以及你要搭配使用的AI模型。"),
-    },
-    {
-      name: t("Read the score and copy the result", "Leé el puntaje y copiá el resultado", "Leia a pontuação e copie o resultado", "查看评分并复制结果"),
-      text: t("Review the 0–100 score, the findings and the recommendations, then copy the optimized prompt or save it to your library.", "Revisá el puntaje de 0 a 100, los hallazgos y las recomendaciones, y copiá el prompt optimizado o guardalo en tu biblioteca.", "Confira a pontuação de 0 a 100, os achados e as recomendações; depois copie o prompt otimizado ou salve-o na sua biblioteca.", "查看0到100分的评分、发现的问题和建议，然后复制优化后的提示词，或把它保存到你的提示词库。"),
-    },
-  ];
-
-  const modelDl = TARGETS.map((target) => {
-    const names = currentModels(target).map((m) => m.label);
-    return { term: TARGET_SHORT[target], text: names.join(" · ") };
-  }).filter((x) => x.text);
-
-  return {
-    title: t("How Promptea works: prompt scoring, AIs and FAQ", "Cómo funciona Promptea: puntaje, IAs y preguntas", "Como o Promptea funciona: pontuação, IAs e dúvidas", "Promptea的工作原理：提示词评分、支持的AI和常见问题"),
-    description: t(
-      "What Promptea is, how a prompt gets its 0–100 score on six criteria, how to use the analyzer, which AIs and prompt types it supports, and answers to common questions.",
-      "Qué es Promptea, cómo se calcula el puntaje de 0 a 100 en seis criterios, cómo usar el analizador, qué IAs y tipos de prompt soporta, y respuestas a las preguntas frecuentes.",
-      "O que é o Promptea, como um prompt recebe a pontuação de 0 a 100 em seis critérios, como usar o analisador, as IAs compatíveis e as dúvidas mais comuns.",
-      "Promptea是什么，提示词如何按六项标准获得0到100分的评分，如何使用分析器，支持哪些AI和提示词类型，以及常见问题解答。",
-    ),
-    h1: t("How Promptea works", "Cómo funciona Promptea", "Como o Promptea funciona", "Promptea的工作原理"),
-    tldr: prompteaTldr(lang),
-    sections: [
-      {
-        id: "what-is-promptea",
-        heading: t("What is Promptea?", "¿Qué es Promptea?", "O que é o Promptea?", "Promptea是什么？"),
-        blocks: [
-          {
-            type: "p",
-            text: t(
-              "Promptea is a prompt analyzer and optimizer. You paste a prompt, choose what it is for and which AI you will use, and Promptea returns a score, the specific problems it found, concrete recommendations and an optimized prompt you can copy.",
-              "Promptea es un analizador y optimizador de prompts. Pegás un prompt, elegís para qué es y con qué IA lo vas a usar, y Promptea devuelve un puntaje, los problemas concretos que encontró, recomendaciones y un prompt optimizado que podés copiar.",
-              "O Promptea é um analisador e otimizador de prompts. Você cola um prompt, escolhe para que ele serve e qual IA vai usar, e o Promptea devolve uma pontuação, os problemas específicos que encontrou, recomendações concretas e um prompt otimizado para copiar.",
-              "Promptea是一款提示词分析和优化工具。你粘贴一条提示词，选择它的用途和你要使用的AI，Promptea就会返回评分、它发现的具体问题、可操作的建议，以及一条可以直接复制的优化后的提示词。",
-            ),
-          },
-          {
-            type: "p",
-            text: t(
-              "Around the analyzer there are four more tools: Find the best AI for a task, AI Daily (one verified AI story every morning, with its sources), model benchmarks with source and date, and a library of guides, a glossary and per-model prompt templates.",
-              "Alrededor del analizador hay cuatro herramientas más: elegir la mejor IA para una tarea, IA al Día (una noticia de IA verificada cada mañana, con sus fuentes), benchmarks de modelos con fuente y fecha, y una biblioteca de guías, glosario y plantillas de prompts por modelo.",
-              "Em volta do analisador há mais quatro ferramentas: Encontrar a melhor IA para uma tarefa, o AI Daily (uma notícia de IA verificada todas as manhãs, com as fontes), benchmarks de modelos com fonte e data, e uma biblioteca de guias, um glossário e templates de prompts por modelo.",
-              "除了分析器，Promptea还有四个工具：为任务找到最合适的AI；AI Daily（AI日报，每天早上一条经过核实的AI新闻，附带来源）；注明来源和日期的模型基准测试；以及由指南、术语表和按模型分类的提示词模板组成的资料库。",
-            ),
-          },
-        ],
-      },
-      {
-        id: "score",
-        heading: t("How a prompt is scored", "Cómo se puntúa un prompt", "Como um prompt é pontuado", "提示词如何评分"),
-        blocks: [
-          {
-            type: "p",
-            text: t(
-              "The score runs from 0 to 100 and combines six dimensions. It measures how well specified the prompt is, using fixed rules, so the same prompt always gets the same score.",
-              "El puntaje va de 0 a 100 y combina seis dimensiones. Mide qué tan bien especificado está el prompt con reglas fijas, así que el mismo prompt siempre obtiene el mismo puntaje.",
-              "A pontuação vai de 0 a 100 e combina seis dimensões. Ela mede o quanto o prompt está bem especificado, usando regras fixas, de modo que o mesmo prompt sempre recebe a mesma pontuação.",
-              "评分范围为0到100，综合六个维度。它用固定规则衡量提示词描述得是否充分，因此同一条提示词总是得到相同的评分。",
-            ),
-          },
-          { type: "dl", items: SCORE_DIMENSIONS.map((d) => ({ term: d.label[lang], text: d.measures[lang] })) },
-          {
-            type: "links",
-            items: [{ href: `/${lang}/methodology`, label: t("Read the full methodology", "Leer la metodología completa", "Ler a metodologia completa", "阅读完整的方法论") }],
-          },
-        ],
-      },
-      {
-        id: "how-to",
-        heading: t("How to analyze a prompt with Promptea", "Cómo analizar un prompt con Promptea", "Como analisar um prompt com o Promptea", "如何用Promptea分析提示词"),
-        blocks: [
-          { type: "steps", items: howToSteps },
-        ],
-      },
-      {
-        id: "supported",
-        heading: t("Supported AIs and prompt types", "IAs y tipos de prompt compatibles", "IAs e tipos de prompt compatíveis", "支持的AI和提示词类型"),
-        blocks: [
-          {
-            type: "p",
-            text: t(
-              `Promptea optimizes prompts for ${TARGETS.length} AI families and ${models.length} current models. It does not run the models: it writes prompts that follow each provider's own prompting guidance. The model list was last verified against the providers' documentation on ${verified}.`,
-              `Promptea optimiza prompts para ${TARGETS.length} familias de IA y ${models.length} modelos vigentes. No ejecuta los modelos: escribe prompts que siguen la guía de prompting de cada proveedor. La lista de modelos se verificó por última vez contra la documentación de los proveedores el ${verified}.`,
-              `O Promptea otimiza prompts para ${TARGETS.length} famílias de IA e ${models.length} modelos atuais. Ele não executa os modelos: escreve prompts que seguem as orientações de prompting de cada provedor. A lista de modelos foi verificada pela última vez na documentação dos provedores em ${verified}.`,
-              `Promptea为${TARGETS.length}个AI系列、${models.length}个当前模型优化提示词。它不运行这些模型，而是按照每家提供商自己的提示词指南来编写提示词。模型列表最近一次对照提供商文档核实是在${verified}。`,
-            ),
-          },
-          { type: "dl", items: modelDl },
-          {
-            type: "p",
-            text: t(`Prompt types: ${purposes.join(", ")}.`, `Tipos de prompt: ${purposes.join(", ")}.`, `Tipos de prompt: ${purposes.join(", ")}.`, `提示词类型：${purposes.join("、")}。`),
-          },
-          {
-            type: "links",
-            items: [
-              { href: `/${lang}/models`, label: t("Prompts by model", "Prompts por modelo", "Prompts por modelo", "按模型分类的提示词") },
-              { href: `/${lang}/guides`, label: t("Prompting guides", "Guías de prompting", "Guias de prompting", "提示词指南") },
-              { href: `/${lang}/glossary`, label: t("Glossary", "Glosario", "Glossário", "术语表") },
-            ],
-          },
-        ],
-      },
-    ],
-    steps: { name: t("How to analyze and improve a prompt with Promptea", "Cómo analizar y mejorar un prompt con Promptea", "Como analisar e melhorar um prompt com o Promptea", "如何用Promptea分析并改进提示词"), steps: howToSteps },
-    faq: [
-      {
-        q: t("What is Promptea?", "¿Qué es Promptea?", "O que é o Promptea?", "Promptea是什么？"),
-        a: t(
-          "Promptea is a free web tool that analyzes a prompt, scores it from 0 to 100 on six criteria, lists what to fix and writes an optimized version for the AI model you choose. It also recommends which AI fits a task, publishes a verified AI news story every morning (AI Daily) and shows model benchmarks with their source and date.",
-          "Promptea es una herramienta web gratuita que analiza un prompt, lo puntúa de 0 a 100 en seis criterios, lista qué corregir y escribe una versión optimizada para el modelo de IA que elijas. También recomienda qué IA conviene para una tarea, publica cada mañana una noticia de IA verificada (IA al Día) y muestra benchmarks de modelos con su fuente y fecha.",
-          "O Promptea é uma ferramenta web gratuita que analisa um prompt, dá uma pontuação de 0 a 100 em seis critérios, lista o que corrigir e escreve uma versão otimizada para o modelo de IA que você escolher. Também recomenda qual IA combina com uma tarefa, publica uma notícia de IA verificada todas as manhãs (AI Daily, em inglês e espanhol) e mostra benchmarks de modelos com fonte e data.",
-          "Promptea是一款免费的网页工具：它会分析提示词，按六项标准给出0到100分的评分，列出需要修改的地方，并为你选择的AI模型写出优化版本。它还会推荐适合某项任务的AI，每天早上发布一条经过核实的AI新闻（AI Daily，以英文和西班牙文发布，自2026年11月起新报道也有中文版），并展示注明来源和日期的模型基准测试。",
-        ),
-      },
-      {
-        q: t("Is Promptea free? Do I need an account?", "¿Promptea es gratis? ¿Necesito una cuenta?", "O Promptea é gratuito? Preciso de uma conta?", "Promptea免费吗？需要注册账号吗？"),
-        a: t(
-          "Analyzing a prompt is free and does not require an account. The weekly newsletter is optional and only asks for an email address if you choose to subscribe.",
-          "Analizar un prompt es gratis y no requiere cuenta. El newsletter semanal es opcional y solo pide un email si decidís suscribirte.",
-          "Analisar um prompt é gratuito e não exige conta. A newsletter semanal é opcional e só pede um endereço de e-mail se você decidir assinar.",
-          "分析提示词是免费的，也不需要账号。每周的邮件通讯是可选的，只有你决定订阅时才需要填写电子邮箱地址。",
-        ),
-      },
-      {
-        q: t("How does Promptea score a prompt?", "¿Cómo puntúa Promptea un prompt?", "Como o Promptea pontua um prompt?", "Promptea如何给提示词评分？"),
-        a: t(
-          `It applies fixed, deterministic rules to the text and combines six dimensions: ${SCORE_DIMENSIONS.map((d) => d.label.en.toLowerCase()).join(", ")}. The weight of each dimension depends on the kind of task it detects, and the same prompt always gets the same score. No language model decides the score. The method is public on the methodology page.`,
-          `Aplica reglas fijas y determinísticas al texto y combina seis dimensiones: ${SCORE_DIMENSIONS.map((d) => d.label.es.toLowerCase()).join(", ")}. El peso de cada dimensión depende del tipo de tarea que detecta, y el mismo prompt siempre da el mismo puntaje. Ningún modelo de lenguaje decide el puntaje. El método es público en la página de metodología.`,
-          `Ele aplica regras fixas e determinísticas ao texto e combina seis dimensões: ${SCORE_DIMENSIONS.map((d) => d.label.pt.toLowerCase()).join(", ")}. O peso de cada dimensão depende do tipo de tarefa detectado, e o mesmo prompt sempre recebe a mesma pontuação. Nenhum modelo de linguagem decide a pontuação. O método é público na página de metodologia.`,
-          `它对文本应用固定的确定性规则，并综合六个维度：${SCORE_DIMENSIONS.map((d) => d.label.zh).join("、")}。每个维度的权重取决于识别出的任务类型，同一条提示词总是得到相同的评分。评分不由任何语言模型决定。具体方法公开在方法论页面上。`,
-        ),
-      },
-      {
-        q: t("Which AI models does Promptea support?", "¿Qué modelos de IA soporta Promptea?", "Com quais modelos de IA o Promptea é compatível?", "Promptea支持哪些AI模型？"),
-        a: t(
-          `It writes prompts for ${modelFamilyList()}, with ${models.length} current models in its registry (verified against the providers' own documentation, last on ${verified}). Promptea optimizes prompts for these models; it does not run them.`,
-          `Escribe prompts para ${modelFamilyList()}, con ${models.length} modelos vigentes en su registro (verificados contra la documentación oficial de cada proveedor, por última vez el ${verified}). Promptea optimiza prompts para esos modelos; no los ejecuta.`,
-          `Ele escreve prompts para ${modelFamilyList()}, com ${models.length} modelos atuais no registro (verificados na documentação dos próprios provedores, pela última vez em ${verified}). O Promptea otimiza prompts para esses modelos; ele não os executa.`,
-          `它为${modelFamilyList().replace(/, /g, "、")}编写提示词，模型注册表中收录了${models.length}个当前模型（均对照各提供商自己的文档核实，最近一次核实于${verified}）。Promptea为这些模型优化提示词，但不运行它们。`,
-        ),
-      },
-      {
-        q: t("What kinds of prompts can I analyze?", "¿Qué tipos de prompts puedo analizar?", "Que tipos de prompt posso analisar?", "我可以分析哪些类型的提示词？"),
-        a: t(
-          `${purposes.length} purposes: ${purposes.join(", ")}. Beyond the purpose you pick, the engine detects ${TASK_TYPES.length} task types (for example debugging, data extraction or customer support) and adapts the rules to them.`,
-          `${purposes.length} propósitos: ${purposes.join(", ")}. Además del propósito que elegís, el motor detecta ${TASK_TYPES.length} tipos de tarea (por ejemplo depuración, extracción de datos o atención al cliente) y adapta las reglas a cada uno.`,
-          `${purposes.length} propósitos: ${purposes.join(", ")}. Além do propósito que você escolhe, o motor detecta ${TASK_TYPES.length} tipos de tarefa (por exemplo, depuração, extração de dados ou atendimento ao cliente) e adapta as regras a eles.`,
-          `${purposes.length}种用途：${purposes.join("、")}。除了你选择的用途，引擎还能识别${TASK_TYPES.length}种任务类型（例如调试、数据提取或客户支持），并据此调整规则。`,
-        ),
-      },
-      {
-        q: t("Does Promptea store my prompts?", "¿Promptea guarda mis prompts?", "O Promptea guarda os meus prompts?", "Promptea会保存我的提示词吗？"),
-        a: t(
-          "By default, telemetry stores only metadata (score, task type, target model, language, finding IDs), not the text of your prompt. Your prompt library lives in your own browser. Share cards carry numbers only, never the prompt. Details are in the privacy policy.",
-          "Por defecto, la telemetría guarda solo metadatos (puntaje, tipo de tarea, modelo destino, idioma, IDs de hallazgos), no el texto de tu prompt. Tu biblioteca de prompts vive en tu propio navegador. Las tarjetas para compartir llevan solo números, nunca el prompt. Los detalles están en la política de privacidad.",
-          "Por padrão, a telemetria guarda apenas metadados (pontuação, tipo de tarefa, modelo de destino, idioma, IDs dos achados), não o texto do seu prompt. Sua biblioteca de prompts fica no seu próprio navegador. Os cartões para compartilhar levam só números, nunca o prompt. Os detalhes estão na política de privacidade.",
-          "默认情况下，遥测只保存元数据（评分、任务类型、目标模型、语言、问题ID），不保存你的提示词文本。你的提示词库保存在你自己的浏览器里。分享卡片只包含数字，从不包含提示词。详情请见隐私政策。",
-        ),
-      },
-      {
-        q: t("Does a high score guarantee a better answer?", "¿Un puntaje alto garantiza una mejor respuesta?", "Uma pontuação alta garante uma resposta melhor?", "评分高就能保证得到更好的回答吗？"),
-        a: t(
-          "No. The score measures how completely a prompt is specified (goal, context, limits, output format, checkability, safety). It does not run the prompt and it cannot predict the quality of a model's answer. Use it to find gaps, then test the prompt with your model.",
-          "No. El puntaje mide qué tan completo está un prompt (objetivo, contexto, límites, formato de salida, verificabilidad, seguridad). No ejecuta el prompt y no puede predecir la calidad de la respuesta de un modelo. Usalo para encontrar huecos y después probá el prompt con tu modelo.",
-          "Não. A pontuação mede o quanto um prompt está completamente especificado (objetivo, contexto, limites, formato de saída, verificabilidade, segurança). Ela não executa o prompt e não consegue prever a qualidade da resposta de um modelo. Use-a para encontrar lacunas e depois teste o prompt com o seu modelo.",
-          "不能。评分衡量的是提示词描述得是否完整（目标、上下文、限制、输出格式、可验证性、安全性）。它不会运行提示词，也无法预测模型回答的质量。用它找出遗漏，然后再用你的模型测试这条提示词。",
-        ),
-      },
-    ],
-    updated: CONTENT_UPDATED.howItWorks,
-  };
-}
 
 // ---------------------------------------------------------------------------
 // About
@@ -406,26 +78,9 @@ export function aboutDoc(lang: Locale): PageDoc {
         id: "what",
         heading: t("What Promptea does", "Qué hace Promptea", "O que o Promptea faz", "Promptea能做什么"),
         blocks: [
-          {
-            type: "ul",
-            items: [
-              t("Prompt analyzer: a 0–100 score on six criteria, findings, recommendations and an optimized prompt per AI model.", "Analizador de prompts: puntaje de 0 a 100 en seis criterios, hallazgos, recomendaciones y un prompt optimizado por modelo de IA.", "Analisador de prompts: uma pontuação de 0 a 100 em seis critérios, achados, recomendações e um prompt otimizado por modelo de IA.", "提示词分析器：按六项标准给出0到100分的评分、发现的问题、建议，以及针对每个AI模型优化后的提示词。"),
-              t("Best AI: describe a task and get a ranked recommendation of which AI and model fits, with the reasons.", "Mejor IA: describí una tarea y recibí una recomendación ordenada de qué IA y modelo conviene, con las razones.", "Melhor IA: descreva uma tarefa e receba uma recomendação ordenada de qual IA e qual modelo combinam, com os motivos.", "最佳AI：描述一项任务，获得一份排好序的推荐，告诉你哪个AI和模型最合适，并说明理由。"),
-              t("AI Daily and the weekly digest: one verified AI story every morning, a weekly recap and a look ahead.", "IA al Día y resumen semanal: una noticia de IA verificada cada mañana, un repaso semanal y un vistazo a la semana que viene.", "AI Daily e o resumo semanal: uma notícia de IA verificada todas as manhãs, um resumo da semana e um olhar para a semana seguinte (em inglês e espanhol).", "AI Daily和每周摘要：每天早上一条经过核实的AI新闻，外加每周回顾和下周展望（以英文和西班牙文发布；自2026年11月起，新报道也有中文版）。"),
-              t("Benchmarks: rankings of AI models by category, with source, date and metric.", "Benchmarks: rankings de modelos de IA por categoría, con fuente, fecha y métrica.", "Benchmarks: rankings de modelos de IA por categoria, com fonte, data e métrica.", "基准测试：按类别排列的AI模型排名，注明来源、日期和指标。"),
-              t("Guides, glossary and per-model templates for prompt engineering.", "Guías, glosario y plantillas por modelo para prompt engineering.", "Guias, glossário e templates por modelo para engenharia de prompt.", "提示词工程指南、术语表和按模型分类的模板。"),
-            ],
-          },
-          {
-            type: "links",
-            items: [
-              { href: `/${lang}/analyzer`, label: t("Prompt analyzer", "Analizador de prompts", "Analisador de prompts", "提示词分析器") },
-              { href: `/${lang}/best-ai`, label: t("Find the best AI", "Elegir la mejor IA", "Encontrar a melhor IA", "找到最合适的AI") },
-              { href: `/${lang}/flow`, label: t("Prompt flow", "Flujo de prompts", "Fluxo de prompts", "提示词流程") },
-              { href: `/${lang}/blog`, label: "AI Daily" },
-              { href: `/${lang}/benchmarks`, label: t("Benchmarks", "Benchmarks", "Benchmarks", "基准测试") },
-            ],
-          },
+          // v2.0.0: read from lib/functions.ts (the single list of functions), like the home hub and How It Works.
+          { type: "dl", items: functionItems(lang) },
+          { type: "links", items: hubLinks(lang) },
         ],
       },
       {
@@ -535,6 +190,11 @@ export function aboutDoc(lang: Locale): PageDoc {
 export function methodologyDoc(lang: Locale): PageDoc {
   const t = tr(lang);
   const models = currentModels();
+  // Agent-Ready numbers come from its own modules, never typed here.
+  const arChecks = CHECK_IDS.length;
+  const arCategories = CATEGORIES.length;
+  const arCore = CHECK_IDS.filter((id) => CHECK_TIER[id] === "core").reduce((sum, id) => sum + CHECK_WEIGHTS[id], 0);
+  const arEmerging = CHECK_IDS.reduce((sum, id) => sum + CHECK_WEIGHTS[id], 0) - arCore;
 
   return {
     title: t("Methodology: how Promptea scores prompts, picks AIs and builds AI Daily", "Metodología: cómo Promptea puntúa prompts, elige IAs y arma IA al Día", "Metodologia: como o Promptea pontua prompts, escolhe IAs e monta o AI Daily", "方法论：Promptea如何为提示词评分、选择AI和编写AI Daily"),
@@ -605,6 +265,12 @@ export function methodologyDoc(lang: Locale): PageDoc {
               t("Optional refinement: when a provider is configured, an LLM can rewrite the optimized prompt following a strategy chosen by the engine. Providers are tried in order (by default Groq, then Anthropic’s Claude as failover). The rewrite must pass a quality gate; if it does not, or no provider is available, the deterministic prompt is returned.", "Refinado opcional: cuando hay un proveedor configurado, un LLM puede reescribir el prompt optimizado siguiendo una estrategia elegida por el motor. Los proveedores se prueban en orden (por defecto Groq y, como respaldo, Claude de Anthropic). La reescritura debe pasar un control de calidad; si no lo pasa, o no hay proveedor disponible, se devuelve el prompt determinístico.", "Refinamento opcional: quando há um provedor configurado, um LLM pode reescrever o prompt otimizado seguindo uma estratégia escolhida pelo motor. Os provedores são tentados em ordem (por padrão, Groq e depois o Claude, da Anthropic, como reserva). A reescrita precisa passar por um controle de qualidade; se não passar, ou se não houver provedor disponível, o prompt determinístico é devolvido.", "可选的润色：配置了提供商时，LLM可以按照引擎选定的策略改写优化后的提示词。提供商按顺序尝试（默认先用Groq，再以Anthropic的Claude作为备用）。改写结果必须通过质量检查；如果没有通过，或者没有可用的提供商，就返回确定性生成的提示词。"),
               t("In that step your prompt is treated as data, not as instructions; text that tries to override the instructions is removed before the rewrite and a rewrite that repeats it is rejected.", "En ese paso tu prompt se trata como dato, no como instrucciones; el texto que intenta anular las instrucciones se elimina antes de la reescritura y una reescritura que lo repite se rechaza.", "Nessa etapa o seu prompt é tratado como dado, não como instrução; texto que tenta sobrepor as instruções é removido antes da reescrita, e uma reescrita que o repita é rejeitada.", "在这一步中，你的提示词被当作数据而不是指令；试图覆盖指令的文本会在改写前被移除，重复这类文本的改写会被拒绝。"),
               t("Optional second opinion: an LLM judge can be enabled for low-confidence cases. It can only shift a separately shown blended value by at most ±10 points; the engine’s score itself is never modified.", "Segunda opinión opcional: se puede activar un juez LLM para casos de baja confianza. Solo puede mover un valor combinado que se muestra aparte, como máximo ±10 puntos; el puntaje del motor nunca se modifica.", "Segunda opinião opcional: um LLM avaliador pode ser ativado para casos de baixa confiança. Ele só pode deslocar em até ±10 pontos um valor combinado mostrado à parte; a pontuação do motor nunca é modificada.", "可选的第二意见：低置信度时可以启用LLM评审。它最多只能把一个单独显示的综合值调整±10分；引擎本身的评分永远不会被修改。"),
+              t(
+                "Agent-Ready report: the executive summary of a saved audit can be written by Claude, which is given only the audit's numbers and check results (never the audited page's text), under its own daily limit. The answer is validated; when it fails, or the limit or budget is reached, the report uses a summary written by rules, and says which one it shows. The Agent-Ready score itself never involves an LLM.",
+                "Informe de Agent-Ready: el resumen ejecutivo de una auditoría guardada lo puede escribir Claude, que recibe solo los números y los resultados de los checks (nunca el texto de la página auditada), con su propio límite diario. La respuesta se valida; si falla, o se llega al límite o al presupuesto, el informe usa un resumen escrito por reglas y dice cuál muestra. El puntaje de Agent-Ready nunca usa un LLM.",
+                "Relatório do Agent-Ready: o resumo executivo de uma auditoria salva pode ser escrito pelo Claude, que recebe só os números e os resultados das verificações (nunca o texto da página auditada), com um limite diário próprio. A resposta é validada; se falhar, ou se o limite ou o orçamento for atingido, o relatório usa um resumo escrito por regras e diz qual está mostrando. A pontuação do Agent-Ready nunca usa um LLM.",
+                "Agent-Ready报告：已保存审计的执行摘要可以由Claude撰写，它只会收到审计的数值和各项检查结果（绝不包括被审计页面的文本），并有单独的每日限额。回答会经过校验；校验失败，或达到限额或预算时，报告改用按规则写成的摘要，并注明显示的是哪一种。Agent-Ready的评分本身从不使用LLM。",
+              ),
               t("Voice dictation, when you use it, sends audio to a transcription provider only to turn it into text; the audio is not stored.", "El dictado por voz, cuando lo usás, envía el audio a un proveedor de transcripción solo para convertirlo en texto; el audio no se guarda.", "O ditado por voz, quando você o usa, envia o áudio a um provedor de transcrição apenas para convertê-lo em texto; o áudio não é guardado.", "使用语音输入时，音频会发送给转写服务提供商，仅用于转换成文字；音频不会被保存。"),
             ],
           },
@@ -652,11 +318,63 @@ export function methodologyDoc(lang: Locale): PageDoc {
             type: "ul",
             items: [
               t("The task is treated as data: sentences that try to override the instructions are removed before it is sent, and the planner is told to keep every name, number and constraint as written and to invent nothing.", "La tarea se trata como dato: las frases que intentan anular las instrucciones se eliminan antes de enviarla, y al planificador se le pide conservar cada nombre, número y restricción tal como están y no inventar nada.", "A tarefa é tratada como dado: frases que tentam sobrepor as instruções são removidas antes do envio, e o planejador é instruído a manter cada nome, número e restrição como estão e a não inventar nada.", "任务被当作数据处理：试图覆盖指令的句子会在发送前被移除；规划器被要求原样保留每个名称、数字和限制条件，不得编造任何内容。"),
+              t(
+                "Since v2.0, the step that ends each branch carries a validation gate: up to four concrete acceptance criteria and a check prompt, so a result is reviewed before the next steps use it. You can reorder steps within a row, change dependencies, add or remove steps, and regenerate or split one step; regenerating and splitting count against their own per-visitor daily limit, separate from planning. Exports (Markdown, Claude Code, Codex, and Orca as experimental) are generated in the browser from the plan; Promptea runs no agent.",
+                "Desde la v2.0, el paso que cierra cada rama trae una validación: hasta cuatro criterios de aceptación concretos y un prompt de verificación, para revisar el resultado antes de que lo usen los pasos siguientes. Podés reordenar pasos dentro de una fila, cambiar dependencias, agregar o quitar pasos, y regenerar o dividir un paso; regenerar y dividir cuentan contra su propio límite diario por visitante, aparte de la planificación. Las exportaciones (Markdown, Claude Code, Codex y Orca, experimental) se generan en el navegador a partir del plan; Promptea no corre ningún agente.",
+                "Desde a v2.0, a etapa que fecha cada ramo traz uma validação: até quatro critérios de aceite concretos e um prompt de verificação, para revisar o resultado antes que as próximas etapas o usem. Você pode reordenar etapas dentro de uma linha, mudar dependências, adicionar ou remover etapas, e regenerar ou dividir uma etapa; regenerar e dividir contam contra um limite diário próprio por visitante, separado do planejamento. As exportações (Markdown, Claude Code, Codex e Orca, experimental) são geradas no navegador a partir do plano; o Promptea não roda nenhum agente.",
+                "自v2.0起，每个分支的最后一步都带有验证点：最多四条具体的验收标准和一段验证提示词，让结果在后续步骤使用之前先被检查。你可以在同一行内调整步骤顺序、修改依赖、添加或删除步骤，也可以重新生成或拆分某一步；重新生成和拆分使用单独的每位访客每日限额，与规划分开计算。导出（Markdown、Claude Code、Codex，以及实验性的Orca）由浏览器根据方案生成；Promptea不运行任何代理。",
+              ),
               t("Claude use has a hard monthly spending cap, a daily cap and a per-visitor daily limit. Crawlers and automated clients never trigger it. When AI is not available, Promptea’s own engine builds a basic plan from templates for the detected kind of task, so the tool always answers.", "El uso de Claude tiene un tope de gasto mensual estricto, un tope diario y un límite diario por visitante. Los crawlers y los clientes automatizados nunca lo activan. Cuando la IA no está disponible, el motor propio de Promptea arma un plan básico con plantillas para el tipo de tarea detectado, así que la herramienta siempre responde.", "O uso do Claude tem um teto de gasto mensal rígido, um teto diário e um limite diário por visitante. Crawlers e clientes automatizados nunca o acionam. Quando a IA não está disponível, o motor do próprio Promptea monta um plano básico com templates para o tipo de tarefa detectado, então a ferramenta sempre responde.", "Claude的使用设有严格的每月支出上限、每日上限和每位访客的每日次数限制。爬虫和自动化客户端永远不会触发它。AI不可用时，Promptea自己的引擎会按检测到的任务类型用模板生成基础方案，因此工具总能给出结果。"),
-              t("Promptea does not store the task or the plan: they live in your browser tab. Only counters are kept (spend, requests, tokens, and a daily count per anonymous connection hash).", "Promptea no guarda la tarea ni el plan: quedan en la pestaña de tu navegador. Solo se guardan contadores (gasto, pedidos, tokens y un conteo diario por hash anónimo de conexión).", "O Promptea não guarda a tarefa nem o plano: eles ficam na aba do seu navegador. Só são guardados contadores (gasto, pedidos, tokens e uma contagem diária por hash anônimo de conexão).", "Promptea不会存储任务或方案：它们只保存在你的浏览器标签页中。只记录计数（支出、请求数、token数，以及按匿名连接哈希统计的每日次数）。"),
+              t("Promptea does not store the task or the plan: they live in your browser (and in your Library only if you click Save). Only counters are kept (spend, requests, tokens, and a daily count per anonymous connection hash).", "Promptea no guarda la tarea ni el plan: quedan en tu navegador (y en tu Biblioteca solo si tocás Guardar). Solo se guardan contadores (gasto, pedidos, tokens y un conteo diario por hash anónimo de conexión).", "O Promptea não guarda a tarefa nem o plano: eles ficam no seu navegador (e na sua Biblioteca só se você clicar em Salvar). Só são guardados contadores (gasto, pedidos, tokens e uma contagem diária por hash anônimo de conexão).", "Promptea不会存储任务或方案：它们只保存在你的浏览器中（只有点击保存才会进入你的提示词库）。只记录计数（支出、请求数、token数，以及按匿名连接哈希统计的每日次数）。"),
             ],
           },
           { type: "links", items: [{ href: `/${lang}/flow`, label: t("Prompt flow", "Flujo de prompts", "Fluxo de prompts", "提示词流程") }] },
+        ],
+      },
+      {
+        // v2.0.0
+        id: "agent-ready",
+        heading: t("How the Agent-Ready score is calculated", "Cómo se calcula el puntaje de Agent-Ready", "Como a pontuação do Agent-Ready é calculada", "Agent-Ready评分如何计算"),
+        blocks: [
+          {
+            type: "p",
+            text: t(
+              `Agent-Ready audits one public page for AI agents. It fetches a fixed set of URLs (the page, its robots.txt, sitemap, llms.txt, a markdown version and the well-known API and MCP locations) without running JavaScript, as most agents read the web, and runs ${arChecks} deterministic checks in ${arCategories} categories. No LLM decides the score: the same responses always give the same result.`,
+              `Agent-Ready audita una página pública para agentes de IA. Descarga un conjunto fijo de URLs (la página, su robots.txt, el sitemap, el llms.txt, una versión en markdown y las ubicaciones conocidas de APIs y MCP) sin ejecutar JavaScript, como leen la web la mayoría de los agentes, y corre ${arChecks} checks determinísticos en ${arCategories} categorías. Ningún LLM decide el puntaje: las mismas respuestas dan siempre el mismo resultado.`,
+              `O Agent-Ready audita uma página pública para agentes de IA. Ele baixa um conjunto fixo de URLs (a página, o robots.txt, o sitemap, o llms.txt, uma versão em markdown e os endereços conhecidos de APIs e MCP) sem executar JavaScript, como a maioria dos agentes lê a web, e roda ${arChecks} verificações determinísticas em ${arCategories} categorias. Nenhum LLM decide a pontuação: as mesmas respostas sempre dão o mesmo resultado.`,
+              `Agent-Ready面向AI智能体审计一个公开页面。它在不执行JavaScript的情况下（大多数智能体就是这样读取网页的）抓取一组固定的URL（页面本身、robots.txt、站点地图、llms.txt、Markdown版本以及API和MCP的约定地址），并在${arCategories}个类别中运行${arChecks}项确定性检查。评分不由任何LLM决定：相同的响应总是得到相同的结果。`,
+            ),
+          },
+          {
+            type: "ul",
+            items: [
+              t(
+                `The 100 points split into two halves: ${arCore} for core signals (published standards most well-built sites have had for years: text without JavaScript, semantics, meta tags, page weight, JSON-LD, Open Graph, robots.txt, a sitemap) and ${arEmerging} for emerging signals (conventions written for agents since 2023: markdown negotiation and .md twins, llms.txt, API catalogs, OpenAPI, MCP, WebMCP, Agent Skills, rules per AI bot). A strong site that has not adopted the new conventions scores high on the first half and low on the second.`,
+                `Los 100 puntos se dividen en dos mitades: ${arCore} para señales básicas (estándares publicados que la mayoría de los sitios bien hechos tienen hace años: texto sin JavaScript, semántica, metaetiquetas, peso de la página, JSON-LD, Open Graph, robots.txt, un sitemap) y ${arEmerging} para señales nuevas (convenciones escritas para agentes desde 2023: negociación de markdown y versiones .md, llms.txt, catálogos de APIs, OpenAPI, MCP, WebMCP, Agent Skills, reglas por bot de IA). Un sitio sólido que todavía no adoptó las convenciones nuevas puntúa alto en la primera mitad y bajo en la segunda.`,
+                `Os 100 pontos se dividem em duas metades: ${arCore} para sinais básicos (padrões publicados que a maioria dos sites bem feitos tem há anos: texto sem JavaScript, semântica, metatags, peso da página, JSON-LD, Open Graph, robots.txt, um sitemap) e ${arEmerging} para sinais novos (convenções escritas para agentes desde 2023: negociação de markdown e versões .md, llms.txt, catálogos de APIs, OpenAPI, MCP, WebMCP, Agent Skills, regras por bot de IA). Um site sólido que ainda não adotou as convenções novas pontua alto na primeira metade e baixo na segunda.`,
+                `100分分为两半：${arCore}分给基础信号（大多数构建良好的网站多年来就具备的公开标准：无需JavaScript的文本、语义结构、元标签、页面体积、JSON-LD、Open Graph、robots.txt、站点地图），${arEmerging}分给新兴信号（2023年以来为智能体制定的约定：Markdown协商和.md版本、llms.txt、API目录、OpenAPI、MCP、WebMCP、Agent Skills、针对各AI爬虫的规则）。一个扎实但尚未采用新约定的网站，前一半得分高、后一半得分低。`,
+              ),
+              t(
+                "Each check passes, warns or fails, and its points follow. The weights lean toward what agents demonstrably use today, and each failed or partial check comes with a concrete fix.",
+                "Cada check pasa, advierte o falla, y sus puntos lo acompañan. Los pesos se inclinan hacia lo que los agentes usan de forma comprobada hoy, y cada check que falla o queda a medias trae un arreglo concreto.",
+                "Cada verificação passa, alerta ou falha, e os pontos acompanham. Os pesos favorecem o que os agentes comprovadamente usam hoje, e cada verificação que falha ou fica pela metade traz uma correção concreta.",
+                "每项检查的结果为通过、警告或未通过，分数随之计算。权重偏向智能体目前确实会用到的内容；每个未通过或部分通过的检查都附有具体的修复方法。",
+              ),
+              t(
+                `A saved audit becomes a session your coding agent can read through Promptea's MCP server to work through the fixes. It is addressed by an unguessable id, holds no personal data and expires after ${SESSION_TTL_DAYS} days.`,
+                `Una auditoría guardada se vuelve una sesión que tu agente de código puede leer por el servidor MCP de Promptea para ir aplicando los arreglos. Se identifica con un id imposible de adivinar, no guarda datos personales y vence a los ${SESSION_TTL_DAYS} días.`,
+                `Uma auditoria salva vira uma sessão que o seu agente de código pode ler pelo servidor MCP do Promptea para aplicar as correções. Ela é identificada por um id impossível de adivinhar, não guarda dados pessoais e expira em ${SESSION_TTL_DAYS} dias.`,
+                `保存的审计会成为一个会话，你的编程智能体可以通过Promptea的MCP服务器读取它，逐项完成修复。会话用一个无法猜测的id标识，不含个人数据，${SESSION_TTL_DAYS}天后过期。`,
+              ),
+              t(
+                "The printable report adds an executive summary. Claude may write it from the audit's numbers only (see “Where an LLM is used”); otherwise the summary is written by rules.",
+                "El informe para imprimir suma un resumen ejecutivo. Lo puede escribir Claude solo a partir de los números de la auditoría (ver “Dónde se usa un LLM”); si no, el resumen lo escriben reglas.",
+                "O relatório para impressão traz um resumo executivo. O Claude pode escrevê-lo apenas a partir dos números da auditoria (veja “Onde um LLM é usado”); caso contrário, o resumo é escrito por regras.",
+                "可打印的报告附有执行摘要。Claude可以只根据审计的数值来撰写（见“哪些环节使用LLM”）；否则由规则生成摘要。",
+              ),
+            ],
+          },
+          { type: "links", items: [{ href: `/${lang}/agent-ready`, label: t("Check your site", "Revisar tu sitio", "Verificar seu site", "检查你的网站") }] },
         ],
       },
       {

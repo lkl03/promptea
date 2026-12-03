@@ -20,7 +20,8 @@ export function useToast() {
 function ToastView({ toast }: { toast: Toast }) {
   // v1.8.0: semantic tokens (the old emerald/red/sky-200 text was unreadable
   // on the light themes) over an opaque overlay fill, so page content never
-  // shows through a toast in any theme.
+  // shows through a toast in any theme. v2.0.0: .toast-surface carries the
+  // shadow (and, in Pure Glass, the frosted edge) — app/styles/primitives.css.
   const style =
     toast.type === "success"
       ? "border-success/40 bg-success-soft text-success"
@@ -29,7 +30,7 @@ function ToastView({ toast }: { toast: Toast }) {
         : "border-info/40 bg-info-soft text-info";
 
   return (
-    <div className="rounded-xl bg-[var(--overlay-fill)] shadow-lg">
+    <div className="toast-surface rounded-xl bg-[var(--overlay-fill)]">
       <div role={toast.type === "error" ? "alert" : "status"} className={["rounded-xl border px-3 py-2 text-sm font-medium", style].join(" ")}>
         {toast.message}
       </div>

@@ -9,6 +9,7 @@ import Link from "next/link";
 import type { Lang } from "@/lib/domain";
 import type { Teaser } from "@/lib/benchmarks/teaser";
 import { providerColor } from "@/lib/benchmarks/chart";
+import ProviderMark from "@/components/benchmarks/ProviderMark";
 import { formatScore } from "@/lib/benchmarks/normalize";
 import { SOURCE_INFO } from "@/lib/benchmarks/catalog";
 
@@ -43,40 +44,43 @@ export default function BenchmarksTeaser({
   const { def, rows } = teaser;
   const src = SOURCE_INFO[def.source].name;
   return (
-    <section aria-labelledby="teaser-title" className="surface p-5 sm:p-6">
+    <section aria-labelledby="teaser-title" className="surface p-5 sm:p-7" data-bubbles-keepout>
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div>
-          <h2 id="teaser-title" className="font-title text-xl font-semibold sm:text-2xl">
+          <h2 id="teaser-title" className="bm-h3">
             {dict.title}
           </h2>
-          <p className="mt-1 text-sm text-ink-muted">{dict.subtitle.replace("{benchmark}", def.label[lang])}</p>
+          <p className="mt-1.5 text-sm text-ink-muted">{dict.subtitle.replace("{benchmark}", def.label[lang])}</p>
         </div>
         <Link href={`/${lang}/benchmarks`} className="btn btn-ghost h-9 px-4">
           {dict.cta} <span aria-hidden="true">→</span>
         </Link>
       </div>
 
-      <ol className="mt-5 grid list-none grid-cols-1 gap-3 p-0">
+      <ol className="mt-6 grid list-none grid-cols-1 gap-3.5 p-0">
         {rows.map((r) => (
           <li key={r.modelId}>
             <div className="flex items-baseline justify-between gap-3 text-sm">
               <span className="min-w-0 truncate">
-                <span className="mr-1.5 tabular-nums text-ink-faint">{r.rank}</span>
+                <span className="bm-rank">{r.rank}</span>
                 <span className="font-medium text-ink">{r.name}</span>
-                <span className="ml-1.5 text-xs text-ink-muted">{r.providerLabel}</span>
+                <span className="ml-2 inline-flex items-center gap-1.5 text-xs text-ink-faint">
+                  <ProviderMark provider={r.provider} size={8} />
+                  {r.providerLabel}
+                </span>
               </span>
-              <span className="shrink-0 font-semibold tabular-nums text-ink">{formatScore(r.value, def.metric, lang)}</span>
+              <span className="bm-value shrink-0 tabular-nums">{formatScore(r.value, def.metric, lang)}</span>
             </div>
             {r.ratio > 0 ? (
-              <div aria-hidden="true" className="mt-1 h-2 rounded-sm bg-surface-soft/70">
-                <div className="h-full rounded-sm" style={{ width: `${(r.ratio * 100).toFixed(1)}%`, background: providerColor(r.provider) }} />
+              <div aria-hidden="true" className="bm-bar-track bm-bar-track-sm relative mt-1.5">
+                <div className="bm-bar-fill absolute inset-y-0 left-0" style={{ width: `${(r.ratio * 100).toFixed(1)}%`, background: providerColor(r.provider) }} />
               </div>
             ) : null}
           </li>
         ))}
       </ol>
 
-      <p className="mt-4 text-[11px] text-ink-muted">{dict.source.replace("{source}", src).replace("{date}", dateLabel ?? "")}</p>
+      <p className="mt-5 text-[11px] text-ink-faint">{dict.source.replace("{source}", src).replace("{date}", dateLabel ?? "")}</p>
     </section>
   );
 }

@@ -1,0 +1,137 @@
+/* app/styles/legacy/aqua.css — moved verbatim from globals.css in v2.0.0.
+   Aqua is retired (unreachable: the provider forces Pure Glass) but kept intact.
+   Its :root block is also the token fallback every theme overrides, and
+   lib/__tests__/a11y.accentContrast.test.ts reads it as the first ":root {". */
+/* ── Aqua (default) — light, macOS Liquid Glass ──────────────────────────── */
+:root {
+  color-scheme: light;
+
+  --canvas: #eaf1fe;
+  --canvas-deep: #e3e9f8;
+  --surface: rgba(255, 255, 255, 0.08);
+  --surface-soft: rgba(255, 255, 255, 0.5);
+  --surface-raised: #ffffff;
+  --line: rgba(120, 140, 180, 0.22);
+  --line-strong: rgba(96, 110, 140, 0.4);
+  --ink: #1d1d1f;
+  --ink-muted: #5e5e63;
+  --ink-faint: #86868b;
+  /* v1.8.5: the solid accent is #0061cc, not Apple's #007aff. With white labels
+     it measures 5.86:1 (#007aff: 4.02:1) and as text on the canvas 5.17:1
+     (#007aff: 3.54:1), so buttons, links and badges meet WCAG AA. Tints, the
+     focus ring and the selection keep the system blue hue. */
+  --accent: #0061cc;
+  --accent-strong: #0052ad;
+  /* Accent-coloured text on --accent-soft (11 px badges): 5.36:1 or more. */
+  --accent-ink: #0052ad;
+  --accent-soft: rgba(0, 122, 255, 0.12);
+  --on-accent: #ffffff;
+  --ring: rgba(0, 122, 255, 0.5);
+  --success: #248a3d;
+  --success-soft: rgba(36, 138, 61, 0.12);
+  --warning: #b36a00;
+  --warning-soft: rgba(179, 106, 0, 0.12);
+  --danger: #d70015;
+  --danger-soft: rgba(215, 0, 21, 0.1);
+  --info: #0061cc;
+  --info-ink: #0052ad;
+  --info-soft: rgba(0, 122, 255, 0.1);
+  --shadow-color: 45 65 120;
+  /* Fill for overlays (dialogs, menus): what is behind must not show through.
+     Every theme defines it; see the "Overlay surfaces" rule below. */
+  --overlay-fill: rgba(250, 252, 255, 0.95);
+
+  /* Per-theme typography (mapped to Tailwind fonts in @theme inline). */
+  --app-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --app-font-title: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --body-tracking: -0.006em;
+  --title-tracking: -0.022em;
+  --title-weight: 650;
+}
+
+/* Explicit selection keeps the same block (system maps to it via provider). */
+.aqua,
+[data-theme="aqua"] {
+  color-scheme: light;
+}
+
+/* Aqua: the reference's five-layer radial wash over a soft linear base.
+   v1.8.0: the base stays here (static); the five radial washes are now
+   separate .ambient-blob layers (see "Ambient motion" below) so they can
+   drift with transform/opacity only. At rest they sit exactly where the old
+   radial-gradient() layers did, which is also the reduced-motion rendering. */
+.aqua .ambient,
+[data-theme="aqua"] .ambient {
+  background: linear-gradient(160deg, #eaf1fe 0%, #ece9f8 45%, #eaf3fb 100%);
+  --blob-1: rgba(120, 170, 255, 0.55);
+  --blob-2: rgba(196, 150, 255, 0.5);
+  --blob-3: rgba(120, 225, 205, 0.45);
+  --blob-4: rgba(255, 175, 205, 0.42);
+  --blob-5: rgba(150, 200, 255, 0.28);
+}
+
+/* ── Aqua glass recipe (faithful to the reference implementation) ────────── */
+
+.aqua .surface,
+[data-theme="aqua"] .surface {
+  border-radius: 18px;
+  backdrop-filter: saturate(200%) blur(32px);
+  border-color: var(--line);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+    0 14px 44px rgba(45, 65, 120, 0.14),
+    0 3px 10px rgba(45, 65, 120, 0.08);
+}
+
+.aqua .btn,
+[data-theme="aqua"] .btn {
+  transition:
+    filter 150ms ease,
+    transform 150ms ease,
+    background-color 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .aqua .btn:hover:not(:disabled),
+  [data-theme="aqua"] .btn:hover:not(:disabled) {
+    filter: brightness(1.03);
+  }
+}
+.aqua .btn:active:not(:disabled),
+[data-theme="aqua"] .btn:active:not(:disabled) {
+  filter: brightness(0.97);
+}
+
+.aqua ::selection,
+[data-theme="aqua"] ::selection {
+  background: rgba(0, 122, 255, 0.22);
+  color: var(--ink);
+}
+
+/* Aqua scrollbar: rounded pill thumb. */
+[data-theme="aqua"] ::-webkit-scrollbar,
+.aqua ::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+[data-theme="aqua"] ::-webkit-scrollbar-track,
+.aqua ::-webkit-scrollbar-track {
+  background: transparent;
+}
+[data-theme="aqua"] ::-webkit-scrollbar-thumb,
+.aqua ::-webkit-scrollbar-thumb {
+  background: rgba(96, 110, 140, 0.4);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+[data-theme="aqua"] ::-webkit-scrollbar-thumb:hover,
+.aqua ::-webkit-scrollbar-thumb:hover {
+  background: rgba(96, 110, 140, 0.6);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}

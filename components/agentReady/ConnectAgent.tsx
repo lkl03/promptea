@@ -82,16 +82,16 @@ export default function ConnectAgent({ dict, lang, audit, sessionId, order, done
   const pct = order.length > 0 ? Math.round((doneCount / order.length) * 100) : 0;
 
   return (
-    <section id="ar-agent" className="surface ar-reveal ar-connect scroll-mt-20 p-4 sm:p-6" style={{ ["--i" as string]: 3 }} aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`} className="font-title text-2xl font-semibold sm:text-3xl">
+    <section id="ar-agent" className="surface ar-reveal ar-connect scroll-mt-24 p-4 sm:p-8" data-reveal data-bubbles-keepout aria-labelledby={`${id}-title`}>
+      <h2 id={`${id}-title`} className="ar-h2 font-title text-3xl sm:text-4xl">
         {t.title}
       </h2>
 
       {sessionId ? (
         <>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-muted">{t.lead}</p>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-muted sm:text-[15px]">{t.lead}</p>
 
-          <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <div className="min-w-0">
               <div className="ar-term">
                 <div className="ar-term-bar">
@@ -170,9 +170,9 @@ export default function ConnectAgent({ dict, lang, audit, sessionId, order, done
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-muted">{t.noSession}</p>
       )}
 
-      <div className="mt-6 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-8 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h3 className="text-sm font-semibold">{t.fallbackTitle}</h3>
+          <h3 className="ar-h3">{t.fallbackTitle}</h3>
           <p className="mt-0.5 text-xs text-ink-muted">{t.fallbackBody}</p>
         </div>
         <button type="button" className="btn btn-ghost h-9 shrink-0" onClick={copyPrompt} disabled={order.length === 0}>
@@ -182,7 +182,7 @@ export default function ConnectAgent({ dict, lang, audit, sessionId, order, done
 
       <p className="mt-4 text-xs text-ink-faint">
         {t.services}{" "}
-        <a href={STUDIO_URL} target="_blank" rel="noopener" className="font-medium text-accent-ink underline-offset-4 hover:underline">
+        <a href={STUDIO_URL} target="_blank" rel="noopener" className="font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink">
           {t.servicesCta}
         </a>
       </p>

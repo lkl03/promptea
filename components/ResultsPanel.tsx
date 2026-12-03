@@ -3,6 +3,13 @@
 // Results orchestrator (v1.2.0). Composition only — score, findings,
 // insights, optimized prompt, and feedback live in components/results/*.
 // Announces completion for screen readers and staggers section entrances.
+//
+// v2.0.0 (Pure Glass): one glass panel, one column, in reading order — the
+// score dial, the optimized prompt (the primary actor), the risks and
+// recommendations, the insights, then feedback and the library. Sections come
+// in through the global scroll reveals (data-reveal / data-reveal-stagger,
+// components/motion/Reveal); when a result arrives below the fold the page
+// glides to it and focus moves to the panel.
 
 import { useEffect, useRef, useState } from "react";
 import type { AnalyzeResponse } from "@/lib/analyzeClient";
@@ -12,41 +19,44 @@ import InsightsSection from "./results/InsightsSection";
 import OptimizedPromptPanel from "./results/OptimizedPromptPanel";
 import FeedbackBar from "./results/FeedbackBar";
 import SaveToLibrary from "./library/SaveToLibrary";
+import { ANALYZER_UI } from "./analyzer/copy";
+import { scrollToId, ScrollTrigger } from "./motion/motion";
 
 import type { UiDict } from "@/lib/uiDict";
 import { type Lang } from "@/lib/domain";
 
 type Dict = UiDict;
 
+const RESULTS_ID = "analyzer-results";
+
+function ResetIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 12a9 9 0 1 0 3-6.7" />
+      <path d="M3 4v5h5" />
+    </svg>
+  );
+}
+
 function SkeletonPanel() {
   return (
-    <div className="surface p-4 sm:p-5 space-y-4 animate-panel-in" aria-hidden>
-      <div className="surface-soft p-3 flex items-center justify-between gap-3">
-        <div className="h-4 w-64 skeleton" />
-        <div className="h-10 w-44 skeleton" />
+    <div className="surface az-results space-y-7 p-5 sm:p-8 animate-panel-in" aria-hidden>
+      <div className="flex flex-col items-center gap-6 sm:flex-row">
+        <div className="h-38 w-38 shrink-0 rounded-full skeleton" />
+        <div className="w-full flex-1 space-y-3">
+          <div className="h-3 w-20 skeleton" />
+          <div className="h-6 w-4/5 skeleton" />
+          <div className="h-4 w-3/5 skeleton" />
+          <div className="flex gap-2 pt-1">
+            <div className="h-6 w-28 rounded-full skeleton" />
+            <div className="h-6 w-24 rounded-full skeleton" />
+          </div>
+        </div>
       </div>
-
-      <div className="flex flex-col gap-4 xl:grid xl:grid-cols-2">
-        <div className="surface-soft p-4 space-y-4">
-          <div className="flex items-center gap-4">
-            <div className="h-33 w-33 rounded-full skeleton" />
-            <div className="space-y-2 flex-1">
-              <div className="h-4 w-3/4 skeleton" />
-              <div className="h-3 w-1/3 skeleton" />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <div className="h-4 w-40 skeleton" />
-            <div className="grid gap-2 sm:grid-cols-2">
-              <div className="h-28 w-full skeleton" />
-              <div className="h-28 w-full skeleton" />
-            </div>
-          </div>
-        </div>
-        <div className="surface-soft p-4 space-y-2">
-          <div className="h-4 w-40 skeleton" />
-          <div className="h-105 w-full skeleton rounded-2xl" />
-        </div>
+      <div className="h-64 w-full skeleton rounded-[22px]" />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="h-28 w-full skeleton" />
+        <div className="h-28 w-full skeleton" />
       </div>
     </div>
   );
@@ -87,6 +97,20 @@ export default function ResultsPanel({
     return () => window.clearTimeout(t);
   }, [result]);
 
+  // v2.0.0: bring a fresh result into view when it lands below the fold
+  // (the console is tall; on most screens the panel would start off-screen).
+  useEffect(() => {
+    if (!result) return;
+    const t = window.setTimeout(() => {
+      const el = document.getElementById(RESULTS_ID);
+      if (!el) return;
+      const top = el.getBoundingClientRect().top;
+      if (top > window.innerHeight * 0.6 || top < 0) scrollToId(RESULTS_ID, { offset: -104 });
+      else el.focus({ preventScroll: true });
+    }, 120);
+    return () => window.clearTimeout(t);
+  }, [result]);
+
   useEffect(() => {
     return () => {
       if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
@@ -94,6 +118,20 @@ export default function ResultsPanel({
   }, []);
 
   const data = visibleResult ?? result;
+
+  // The panel changes the page height by thousands of pixels; scroll-reveal
+  // triggers further down (the "about" block) were measured before it, so
+  // re-measure them once the new layout has settled.
+  const shown = !!data || isLoading;
+  const measuredRef = useRef(false);
+  useEffect(() => {
+    if (!measuredRef.current) {
+      measuredRef.current = true; // first render: nothing moved yet
+      return;
+    }
+    const t = window.setTimeout(() => ScrollTrigger.refresh(), 200);
+    return () => window.clearTimeout(t);
+  }, [shown, visibleResult]);
 
   function handleResetClick() {
     if (!data) return;
@@ -119,8 +157,11 @@ export default function ResultsPanel({
 
   return (
     <div
+      id={RESULTS_ID}
+      tabIndex={-1}
+      aria-labelledby="az-results-title"
       className={[
-        "surface p-4 sm:p-5 space-y-4",
+        "surface az-results space-y-9 px-4 py-6 sm:p-8",
         isClosing ? "animate-panel-out pointer-events-none" : "animate-panel-in",
       ].join(" ")}
     >
@@ -129,40 +170,42 @@ export default function ResultsPanel({
         {r.analysisReady}
       </div>
 
-      <div className="surface-soft p-3 items-center justify-between gap-3 hidden sm:flex">
-        <p className="text-xs text-ink-muted">{r.lockedNotice}</p>
-        <button type="button" className="btn btn-primary h-10" onClick={handleResetClick}>
+      <header className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 space-y-1.5">
+          <div className="az-kicker">{ANALYZER_UI.result[lang]}</div>
+          <h2 id="az-results-title" className="font-title text-2xl font-light tracking-[-0.03em] text-ink sm:text-[1.75rem]">
+            {r.analysisReady}
+          </h2>
+          <p className="text-xs leading-relaxed text-ink-faint">{r.lockedNotice}</p>
+        </div>
+        <button type="button" className="btn btn-ghost hidden h-10 shrink-0 px-4 sm:inline-flex" onClick={handleResetClick}>
+          <ResetIcon className="h-4 w-4" />
           {r.newPrompt}
         </button>
+      </header>
+
+      <div data-reveal>
+        <ScoreCard dict={r} lang={lang} result={data} />
       </div>
 
-      <div className="flex flex-col gap-4 xl:grid xl:grid-cols-2 xl:items-start">
-        {/* LEFT — analysis */}
-        <div className="surface-soft p-4 space-y-5">
-          <div className="stagger-item">
-            <ScoreCard dict={r} lang={lang} result={data} />
-          </div>
-          <div className="stagger-item space-y-5">
-            <FindingsSection dict={r} result={data} />
-          </div>
-          <div className="stagger-item space-y-2">
-            <InsightsSection dict={r} result={data} />
-          </div>
-        </div>
+      {/* The improved prompt (primary actor). */}
+      <OptimizedPromptPanel dict={r} lang={lang} result={data} originalPrompt={originalPrompt} />
 
-        {/* RIGHT — the improved prompt (primary actor) */}
-        <div className="stagger-item">
-          <OptimizedPromptPanel dict={r} lang={lang} result={data} originalPrompt={originalPrompt} />
-        </div>
+      <div className="space-y-9">
+        <FindingsSection dict={r} result={data} />
+        <InsightsSection dict={r} result={data} />
       </div>
 
-      <FeedbackBar dict={r} analysisId={analysisId} />
+      <div className="space-y-4">
+        <FeedbackBar dict={r} analysisId={analysisId} />
 
-      {/* v1.8.0: local-first library + shareable result card */}
-      <SaveToLibrary result={data} originalPrompt={originalPrompt} lang={lang} dict={r} shareDict={dict.share} />
+        {/* v1.8.0: local-first library + shareable result card */}
+        <SaveToLibrary result={data} originalPrompt={originalPrompt} lang={lang} dict={r} shareDict={dict.share} />
+      </div>
 
       <div className="flex justify-center sm:hidden">
-        <button type="button" className="btn btn-primary h-11 w-full" onClick={handleResetClick}>
+        <button type="button" className="btn btn-primary h-12 w-full" onClick={handleResetClick}>
+          <ResetIcon className="h-4 w-4" />
           {r.newPrompt}
         </button>
       </div>

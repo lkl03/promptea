@@ -3,7 +3,7 @@
 // v1.9.1 — the printable executive report of an Agent-Ready audit
 // (/{lang}/agent-ready/report?s=<session id>). The sheet is ReportView; "Save
 // as PDF" is the browser's print dialog, and the print rules are in
-// globals.css ("The report"). The page is addressed by a private session id:
+// app/styles/sections/agent-ready.css ("Print"). The page is addressed by a private session id:
 // it is kept out of the indexes and it is not in the sitemap.
 
 import type { Metadata } from "next";

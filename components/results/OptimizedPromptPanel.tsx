@@ -10,6 +10,7 @@ import type { AnalyzeResponse } from "@/lib/analyzeClient";
 import { useToast } from "@/components/ToastProvider";
 import { trackProductEvent } from "@/lib/analytics/productEvents";
 import { pick, PUNCT, type Lang } from "@/lib/domain";
+import { ANALYZER_UI } from "@/components/analyzer/copy";
 
 type ResultsDict = Record<string, string>;
 
@@ -86,12 +87,21 @@ export default function OptimizedPromptPanel({
   const assumptions = refinement?.assumptions ?? [];
   const questions = refinement?.followUpQuestions ?? [];
 
-  return (
-    <div className="surface-soft p-4 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">{dict.optimizedTitle}</h3>
+  const copyShort = ANALYZER_UI.copyShort[lang];
+  const isImproved = view === "improved";
+  const isCopied = isImproved ? copied : copiedOriginal;
 
-        <div className="flex items-center gap-2">
+  // v2.0.0 (Pure Glass): the primary actor of the results — a glass panel with
+  // the refinement note, then a dense code pane whose toolbar holds the
+  // Improved/Original switch and a labelled copy pill.
+  return (
+    <section className="surface az-optimized space-y-4 p-3.5 sm:p-6" aria-labelledby="az-optimized-title" data-reveal>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 id="az-optimized-title" className="az-h3 text-[1.15rem]">
+          {dict.optimizedTitle}
+        </h3>
+
+        <div className="flex flex-wrap items-center gap-2">
           {isAdaptive ? (
             <span className="badge badge-accent inline-flex items-center gap-1" title={refinement?.execution.model ?? ""}>
               <SparkIcon className="h-3 w-3" />
@@ -105,7 +115,7 @@ export default function OptimizedPromptPanel({
               </span>
             )
           )}
-          <span className={["badge", formatChoice === "json" ? "badge-info" : "badge-neutral"].join(" ")}>
+          <span className="badge badge-neutral">
             {formatChoice === "json" ? "JSON" : pick(lang, { es: "Checklist", en: "Checklist", pt: "Checklist", zh: "清单" })}
           </span>
         </div>
@@ -113,8 +123,8 @@ export default function OptimizedPromptPanel({
 
       {/* Refinement explanation — concise, only what the user gains from. */}
       {isAdaptive && refinement?.summary && (
-        <div className="rounded-lg border border-line bg-accent-soft/60 p-3 space-y-2">
-          <p className="text-sm leading-relaxed">
+        <div className="surface-soft space-y-2.5 p-4">
+          <p className="text-sm leading-relaxed text-ink">
             <span className="font-medium">
               {dict.refinementSummaryTitle}
               {PUNCT[lang].colon}
@@ -122,21 +132,21 @@ export default function OptimizedPromptPanel({
             {refinement.summary}
           </p>
           {keyImprovements.length > 0 && (
-            <ul className="space-y-1 text-sm text-ink-muted">
+            <ul className="space-y-1.5 text-sm text-ink-muted">
               {keyImprovements.slice(0, 4).map((k) => (
-                <li key={k} className="flex items-start gap-2">
-                  <span aria-hidden className="mt-0.5 text-accent">＋</span>
-                  <span>{k}</span>
+                <li key={k} className="flex items-start gap-2.5">
+                  <span aria-hidden className="mt-px text-ink">+</span>
+                  <span className="leading-relaxed">{k}</span>
                 </li>
               ))}
             </ul>
           )}
           {(assumptions.length > 0 || questions.length > 0) && (
-            <div className="grid gap-2 sm:grid-cols-2 pt-1">
+            <div className="grid gap-3 pt-1 sm:grid-cols-2">
               {assumptions.length > 0 && (
                 <div>
                   <div className="text-xs font-medium text-ink-muted">{dict.assumptionsTitle}</div>
-                  <ul className="mt-1 space-y-0.5 text-xs text-ink-faint list-disc pl-4">
+                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-ink-faint">
                     {assumptions.slice(0, 3).map((a) => (
                       <li key={a}>{a}</li>
                     ))}
@@ -146,7 +156,7 @@ export default function OptimizedPromptPanel({
               {questions.length > 0 && (
                 <div>
                   <div className="text-xs font-medium text-ink-muted">{dict.questionsTitle}</div>
-                  <ul className="mt-1 space-y-0.5 text-xs text-ink-faint list-disc pl-4">
+                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-ink-faint">
                     {questions.slice(0, 3).map((q) => (
                       <li key={q}>{q}</li>
                     ))}
@@ -158,73 +168,73 @@ export default function OptimizedPromptPanel({
         </div>
       )}
 
-      <p className="text-xs text-ink-faint leading-relaxed">{dict.optimizedNote}</p>
+      <p className="text-[13px] leading-relaxed text-ink-muted">{dict.optimizedNote}</p>
 
       {/* v1.8.2: the engine composed this prompt in another language than the
           interface (a Portuguese image request → English art direction) and says
           so. Not shown when the adaptive refiner rewrote it. */}
       {result.meta.optimizedPromptLang && !isAdaptive ? (
-        <p role="note" data-optimized-lang-note className="text-xs text-ink-muted leading-relaxed">
+        <p role="note" data-optimized-lang-note className="text-xs leading-relaxed text-ink-muted">
           {dict.optimizedInEnglish}
         </p>
       ) : null}
 
-      {/* Improved / Original comparison */}
-      {hasOriginal && (
-        <div role="tablist" aria-label={dict.compareLabel} className="inline-flex items-center rounded-full border border-line bg-surface-soft p-0.5">
-          {(["improved", "original"] as const).map((v) => (
-            <button
-              key={v}
-              id={`tab-${v}`}
-              role="tab"
-              aria-selected={view === v}
-              aria-controls="prompt-tabpanel"
-              type="button"
-              onClick={() => setView(v)}
-              className={[
-                "h-7 rounded-full px-3 text-xs font-medium transition-colors",
-                view === v ? "bg-ink text-canvas font-semibold" : "text-ink-muted hover:text-ink",
-              ].join(" ")}
-            >
-              {v === "improved" ? dict.compareImproved : dict.compareOriginal}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="field az-code">
+        <div className="az-code-bar">
+          {/* Improved / Original comparison */}
+          {hasOriginal ? (
+            <div role="tablist" aria-label={dict.compareLabel} className="az-seg">
+              {(["improved", "original"] as const).map((v) => (
+                <button
+                  key={v}
+                  id={`tab-${v}`}
+                  role="tab"
+                  aria-selected={view === v}
+                  aria-controls="prompt-tabpanel"
+                  tabIndex={view === v ? 0 : -1}
+                  type="button"
+                  onClick={() => setView(v)}
+                  onKeyDown={(e) => {
+                    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+                    e.preventDefault();
+                    const next = v === "improved" ? "original" : "improved";
+                    setView(next);
+                    requestAnimationFrame(() => document.getElementById(`tab-${next}`)?.focus());
+                  }}
+                  className="az-seg-item h-7 px-3 text-xs"
+                >
+                  {v === "improved" ? dict.compareImproved : dict.compareOriginal}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <span />
+          )}
 
-      <div
-        id="prompt-tabpanel"
-        className={[
-          "relative field p-4 whitespace-pre-wrap overflow-auto max-h-120 min-[1920px]:max-h-160",
-          "prompt-block",
-          view === "original" ? "opacity-80" : "",
-        ].join(" ")}
-        role="tabpanel"
-        aria-labelledby={hasOriginal ? `tab-${view}` : undefined}
-      >
-        {view === "improved" ? result.optimizedPrompt : originalPrompt}
-        {view === "improved" ? (
           <button
             type="button"
-            className="btn-icon absolute bottom-3 right-3 h-9 w-9 bg-surface-raised"
-            aria-label={copied ? dict.copied : dict.copy}
-            title={copied ? dict.copied : dict.copy}
-            onClick={handleCopy}
+            className={["btn h-9 gap-1.5 px-4 text-[13px]", isImproved ? "btn-primary" : "btn-ghost"].join(" ")}
+            aria-label={isCopied ? dict.copied : dict.copy}
+            title={isCopied ? dict.copied : dict.copy}
+            onClick={isImproved ? handleCopy : handleCopyOriginal}
           >
-            {copied ? <CheckIcon className="h-4 w-4 text-success" /> : <CopyIcon className="h-4 w-4" />}
+            {isCopied ? <CheckIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}
+            <span aria-hidden>{isCopied ? dict.copied : copyShort}</span>
           </button>
-        ) : (
-          <button
-            type="button"
-            className="btn-icon absolute bottom-3 right-3 h-9 w-9 bg-surface-raised"
-            aria-label={copiedOriginal ? dict.copied : dict.copy}
-            title={copiedOriginal ? dict.copied : dict.copy}
-            onClick={handleCopyOriginal}
-          >
-            {copiedOriginal ? <CheckIcon className="h-4 w-4 text-success" /> : <CopyIcon className="h-4 w-4" />}
-          </button>
-        )}
+        </div>
+
+        <div
+          id="prompt-tabpanel"
+          className="prompt-block az-code-body"
+          data-view={view}
+          data-lenis-prevent
+          tabIndex={0}
+          role={hasOriginal ? "tabpanel" : "region"}
+          aria-labelledby={hasOriginal ? `tab-${view}` : "az-optimized-title"}
+        >
+          {isImproved ? result.optimizedPrompt : originalPrompt}
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

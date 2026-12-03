@@ -2,17 +2,19 @@
 // scripts/release/ambient-check.mjs
 //
 // v1.8.1 — is the ambient background visibly moving, and is it cheap?
-// With a real Chrome, per theme/scheme it measures over a few seconds:
-//   - how far each blob travels (px and % of the viewport) and how much its
-//     scale/opacity change — "perceptible" means the fastest blob moves at
-//     least MIN_MOVE_PCT of the viewport width in the window;
+// v2.0.0: Pure Glass is the only theme (forced, dark). Its ambient layer is two
+// canvases — the grey mesh (.pg-backdrop) and the bubbles (.pg-bubbles) — so
+// motion is measured as pixel change on a sampled grid of each canvas instead
+// of CSS blob positions. With a real Chrome it measures over a few seconds:
+//   - the share of sampled canvas pixels that changed (mesh and bubbles) —
+//     "perceptible" means at least MIN_CHANGED_PCT of the samples changed;
 //   - frames per second (requestAnimationFrame), long tasks, layout and
 //     style-recalculation counts, main-thread task time (CDP Performance
 //     metrics) and layout shift — the animation must cost no layout work;
-//   - that Metro shows no blobs and that prefers-reduced-motion freezes them.
+//   - that prefers-reduced-motion freezes both canvases.
 // It also saves two screenshots taken --gap ms apart (default 4000).
 //
-//   node scripts/release/ambient-check.mjs --base=http://localhost:3182 [--out=dir] [--gap=4000]
+//   node scripts/release/ambient-check.mjs --base=http://localhost:3182 [--out=dir] [--gap=4000] [--route=/en]
 
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -21,28 +23,32 @@ import puppeteer from "puppeteer-core";
 const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, "").split(/=(.*)/s).slice(0, 2)));
 const BASE = (args.base ?? "http://localhost:3182").replace(/\/+$/, "");
 const GAP = Number(args.gap ?? 4000);
+// v2.0.0: --route=/en/about measures another page (default: the home). Git Bash: prefix MSYS_NO_PATHCONV=1.
+const ROUTE = args.route ?? "/en";
 const OUT = args.out ?? null;
 const CHROME = process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
-const MIN_MOVE_PCT = 1.5; // % of the viewport width in GAP ms, fastest blob
+const MIN_CHANGED_PCT = 1; // % of the sampled canvas pixels that changed in GAP ms
 const W = 1440;
 const H = 900;
 
 const CASES = [
-  { theme: "aqua", scheme: "light", expectMotion: true },
-  { theme: "glass", scheme: "light", expectMotion: true },
-  { theme: "glass", scheme: "dark", expectMotion: true },
-  { theme: "metro", scheme: "dark", expectMotion: false },
-  { theme: "glass", scheme: "dark", reduce: true, expectMotion: false },
+  { theme: "pureglass", scheme: "dark", expectMotion: true },
+  { theme: "pureglass", scheme: "dark", reduce: true, expectMotion: false },
 ];
 
+// A 48 × 30 grid of RGBA samples per ambient canvas (copied through a small canvas,
+// so the page's own contexts are never read back or touched).
 const read = () =>
-  [...document.querySelectorAll(".ambient-blob")]
-    .filter((b) => getComputedStyle(b).display !== "none")
-    .map((b) => {
-      const r = b.getBoundingClientRect();
-      const cs = getComputedStyle(b);
-      return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: r.width, opacity: Number(cs.opacity) };
-    });
+  [".pg-backdrop", ".pg-bubbles"].map((sel) => {
+    const c = document.querySelector(sel);
+    if (!c || !c.width || !c.height || getComputedStyle(c).display === "none") return { sel, samples: null };
+    const probe = document.createElement("canvas");
+    probe.width = 48;
+    probe.height = 30;
+    const ctx = probe.getContext("2d");
+    ctx.drawImage(c, 0, 0, probe.width, probe.height);
+    return { sel, samples: Array.from(ctx.getImageData(0, 0, probe.width, probe.height).data) };
+  });
 
 if (OUT) await mkdir(OUT, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--no-sandbox"] });
@@ -81,7 +87,7 @@ for (const c of CASES) {
     // Read-only against anything that is not local: no telemetry or other writes leave the browser.
     return LOCAL || r.method() === "GET" ? r.continue() : r.abort();
   });
-  await page.goto(`${BASE}/en`, { waitUntil: "networkidle2", timeout: 60_000 });
+  await page.goto(`${BASE}${ROUTE}`, { waitUntil: "networkidle2", timeout: 60_000 });
   await new Promise((r) => setTimeout(r, 1500)); // let hydration settle
   const cdp = await page.createCDPSession();
   await cdp.send("Performance.enable");
@@ -109,26 +115,31 @@ for (const c of CASES) {
     return { frames: window.__frames, cls: window.__cls, long: window.__long };
   });
 
-  const moves = before.map((b, i) => {
+  const changes = before.map((b, i) => {
     const a = after[i];
-    return { px: Math.hypot(a.cx - b.cx, a.cy - b.cy), scale: a.w / b.w, dOpacity: Math.abs(a.opacity - b.opacity) };
+    if (!b.samples || !a.samples) return { sel: b.sel, pct: null };
+    let changed = 0;
+    for (let k = 0; k < b.samples.length; k += 4) {
+      const d = Math.abs(a.samples[k] - b.samples[k]) + Math.abs(a.samples[k + 1] - b.samples[k + 1]) + Math.abs(a.samples[k + 2] - b.samples[k + 2]) + Math.abs(a.samples[k + 3] - b.samples[k + 3]);
+      if (d > 2) changed++;
+    }
+    return { sel: b.sel, pct: (changed / (b.samples.length / 4)) * 100 };
   });
-  const maxPx = moves.length ? Math.max(...moves.map((m) => m.px)) : 0;
-  const maxPct = (maxPx / W) * 100;
+  const missing = changes.filter((c) => c.pct === null).map((c) => c.sel);
+  const maxPct = Math.max(0, ...changes.map((c) => c.pct ?? 0));
   const fps = runtime.frames / (GAP / 1000);
   const layouts = m1.LayoutCount - m0.LayoutCount;
   const recalcs = m1.RecalcStyleCount - m0.RecalcStyleCount;
   const taskMs = Math.round((m1.TaskDuration - m0.TaskDuration) * 1000);
 
   console.log(
-    `${label}: blobs=${before.length} max move=${maxPx.toFixed(0)}px (${maxPct.toFixed(1)}% vw) in ${GAP} ms` +
-      ` | per blob px=[${moves.map((m) => m.px.toFixed(0)).join(", ")}] scale=[${moves.map((m) => m.scale.toFixed(2)).join(", ")}]` +
+    `${label}: changed pixels in ${GAP} ms: ${changes.map((c) => `${c.sel} ${c.pct === null ? "missing" : c.pct.toFixed(1) + "%"}`).join(", ")}` +
       ` | fps=${fps.toFixed(0)} longtasks=${runtime.long} layouts=${layouts} recalcs=${recalcs} main-thread=${taskMs} ms cls=${runtime.cls.toFixed(4)}`
   );
 
-  if (c.expectMotion && maxPct < MIN_MOVE_PCT) findings.push(`${label}: background barely moves (${maxPct.toFixed(2)}% of the viewport in ${GAP} ms)`);
-  if (!c.expectMotion && maxPx > 0.5) findings.push(`${label}: background should be static but moved ${maxPx.toFixed(1)}px`);
-  if (c.theme === "metro" && before.length > 0) findings.push(`${label}: Metro must stay flat but shows ${before.length} blob(s)`);
+  if (missing.length) findings.push(`${label}: ambient canvas missing or not drawn: ${missing.join(", ")}`);
+  if (c.expectMotion && maxPct < MIN_CHANGED_PCT) findings.push(`${label}: background barely moves (${maxPct.toFixed(2)}% of the samples changed in ${GAP} ms)`);
+  if (!c.expectMotion && maxPct > 0) findings.push(`${label}: background should be static but ${maxPct.toFixed(1)}% of the samples changed`);
   if (runtime.cls > 0.001) findings.push(`${label}: layout shift ${runtime.cls.toFixed(4)} while idle`);
   if (layouts > 2) findings.push(`${label}: ${layouts} layouts while idle (the animation must not trigger layout)`);
   if (runtime.long > 0) findings.push(`${label}: ${runtime.long} long task(s) while idle`);

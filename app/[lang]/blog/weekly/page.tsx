@@ -15,6 +15,8 @@ import type { Metadata } from "next";
 import { getDictionary, hasLocale } from "../../dictionaries";
 import DailyTabs from "@/components/blog/DailyTabs";
 import NewsletterDock from "@/components/newsletter/NewsletterDock";
+import { ArrowIcon } from "@/components/blog/ArticleCardItem";
+import Mascot from "@/components/brand/Mascot";
 import { listPublicEditions } from "@/lib/newsletter/server";
 import { summarizeEdition, type EditionSummary } from "@/lib/newsletter/archive";
 import { weeklyArchivePath, weeklyEditionPath } from "@/lib/newsletter/paths";
@@ -66,73 +68,97 @@ export default async function WeeklyArchivePage({ params }: { params: Promise<{ 
   const badge = (e: EditionSummary) =>
     e.status === "sent" ? <span className="badge badge-accent">{t.sentBadge}</span> : <span className="badge badge-neutral">{t.publishedBadge}</span>;
 
+  // v2.0.0 — Pure Glass: same frame as the AI Daily index (tabs, light
+  // masthead, the newest edition as the lead pane, the past ones as rows on
+  // one glass pane, the newsletter card in the side column).
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:pt-8">
+    <main className="daily-page">
       {/* A /pt view is canonicalised to the English archive, which carries the structured data. */}
       {contentIsFallback(l) ? null : <JsonLd data={registryPageGraph(lang, `/${lang}/blog/weekly`, { collection: true })} />}
       <DailyTabs lang={l} active="weekly" dict={dict.dailyTabs} />
 
-      <div className="mt-8 grid grid-cols-1 gap-10 sm:mt-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-12">
-        <div className="mx-auto w-full min-w-0 max-w-3xl">
-          <header>
-            <h1 className="font-title text-3xl font-semibold leading-tight sm:text-4xl">{t.archiveTitle}</h1>
-            <p className="mt-3 max-w-xl text-base leading-relaxed text-ink-muted">{t.archiveIntro}</p>
-            <ContentLangNotice lang={l} text={dict.blog.langNotice} hrefs={{ es: weeklyArchivePath("es"), en: weeklyArchivePath("en") }} className="mt-4" />
+      <div className="daily-grid">
+        <div className="daily-main">
+          <header data-reveal="fade" data-bubbles-keepout>
+            <p className="daily-eyebrow">
+              <span className="daily-live" aria-hidden="true" />
+              {dict.newsletter.title}
+            </p>
+            <h1 className="daily-title">{t.archiveTitle}</h1>
+            <p className="daily-tagline">{t.archiveIntro}</p>
+            <ContentLangNotice lang={l} text={dict.blog.langNotice} hrefs={{ es: weeklyArchivePath("es"), en: weeklyArchivePath("en") }} className="mt-6" />
           </header>
 
           {!archive.ok ? (
-            <section className="surface mt-10 p-8 text-center">
-              <p className="text-sm text-ink-muted">{t.unavailable}</p>
+            <section className="daily-empty surface mt-10" data-reveal="fade">
+              <p className="mt-0">{t.unavailable}</p>
             </section>
           ) : !latest ? (
-            <section className="surface mt-10 p-8 text-center sm:p-10">
-              <h2 className="font-title text-xl font-semibold">{t.emptyTitle}</h2>
-              <p className="mx-auto mt-2 max-w-md text-sm text-ink-muted">{t.empty}</p>
-              <Link className="btn btn-primary mt-5 h-9 px-4" href={`/${l}/blog`}>
-                {dict.dailyTabs.news}
-              </Link>
+            <section className="daily-empty surface mt-10" data-reveal data-bubbles-keepout>
+              <Mascot className="daily-empty-mascot" interactive={false} />
+              <h2 className="daily-empty-title">{t.emptyTitle}</h2>
+              <p>{t.empty}</p>
+              <div className="daily-empty-actions">
+                <Link className="btn btn-primary" href={`/${l}/blog`}>
+                  {dict.dailyTabs.news}
+                </Link>
+              </div>
             </section>
           ) : (
             <>
-              <section aria-labelledby="weekly-latest" className="mt-10">
-                <h2 id="weekly-latest" className="text-xs font-medium uppercase tracking-[0.14em] text-ink-muted">
+              <section aria-labelledby="weekly-latest" className="mt-10 sm:mt-12" data-reveal="scale" data-bubbles-keepout>
+                <h2 id="weekly-latest" className="daily-label mb-3 px-1">
                   {t.latestLabel}
                 </h2>
-                <Link href={weeklyEditionPath(l, latest.editionId)} className="surface blog-lead group mt-3 block p-6 sm:p-8">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
-                    {badge(latest)}
-                    <span className="tabular-nums">{weekRange(latest, l, t.weekOf)}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{count(latest)}</span>
+                <Link href={weeklyEditionPath(l, latest.editionId)} className="daily-lead surface" data-glass-hover>
+                  <div className="daily-row-chips">{badge(latest)}</div>
+                  <h3 className="daily-lead-title">{latest.headline[cl]}</h3>
+                  <p className="daily-lead-deck">{latest.deck[cl]}</p>
+                  <div className="daily-lead-foot">
+                    <p className="daily-row-meta mt-0">
+                      <span className="tabular-nums">{weekRange(latest, l, t.weekOf)}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{count(latest)}</span>
+                    </p>
+                    <span className="daily-read">
+                      {t.readEdition}
+                      <span className="daily-read-arrow" aria-hidden="true">
+                        <ArrowIcon />
+                      </span>
+                    </span>
                   </div>
-                  <h3 className="blog-row-title font-title mt-3 text-2xl font-semibold leading-snug sm:text-3xl">{latest.headline[cl]}</h3>
-                  <p className="mt-3 max-w-2xl text-base leading-relaxed text-ink-muted">{latest.deck[cl]}</p>
-                  <p className="mt-5 text-sm font-medium text-accent">
-                    {t.readEdition} <span aria-hidden="true" className="blog-row-arrow inline-block">→</span>
-                  </p>
                 </Link>
               </section>
 
               {past.length > 0 ? (
                 <section aria-labelledby="weekly-past" className="mt-12">
-                  <h2 id="weekly-past" className="border-b border-line pb-3 font-title text-lg font-semibold">
-                    {t.archiveLabel}
-                  </h2>
-                  <ul>
-                    {past.map((e) => (
-                      <li key={e.editionId} className="border-b border-line last:border-b-0">
-                        <Link href={weeklyEditionPath(l, e.editionId)} className="blog-row group -mx-3 block rounded-xl px-3 py-5">
-                          <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
-                            <span className="tabular-nums">{weekRange(e, l, t.weekOf)}</span>
-                            <span aria-hidden="true">·</span>
-                            <span>{count(e)}</span>
-                          </div>
-                          <h3 className="blog-row-title font-title mt-1.5 text-lg font-semibold leading-snug">{e.headline[cl]}</h3>
-                          <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-ink-muted">{e.deck[cl]}</p>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="daily-section-head">
+                    <h2 id="weekly-past" className="daily-section-title">
+                      {t.archiveLabel}
+                    </h2>
+                  </div>
+                  <div className="daily-list surface" data-bubbles-keepout>
+                    <ul data-reveal-stagger="0.06">
+                      {past.map((e) => (
+                        <li key={e.editionId}>
+                          <Link href={weeklyEditionPath(l, e.editionId)} className="daily-row">
+                            <div className="daily-row-body">
+                              <p className="daily-row-meta mt-0">
+                                <span className="tabular-nums">{weekRange(e, l, t.weekOf)}</span>
+                                <span aria-hidden="true">·</span>
+                                <span>{count(e)}</span>
+                              </p>
+                              <h3 className="daily-row-title mt-2.5">{e.headline[cl]}</h3>
+                              <p className="daily-row-deck line-clamp-2">{e.deck[cl]}</p>
+                            </div>
+                            <span className="daily-row-go" aria-hidden="true">
+                              <ArrowIcon />
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </section>
               ) : null}
             </>

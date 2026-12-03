@@ -4,7 +4,8 @@
 // Options derive from the verified model registry; only selectable models
 // are offered.
 
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
+import Step from "./Step";
 import type { Lang, TargetAI } from "@/lib/domain";
 import { defaultModelIdForTarget, getModelsForTarget, TARGET_GROUPS } from "@/lib/models";
 
@@ -38,58 +39,72 @@ export default function TargetPicker({
 }) {
   const models = useMemo(() => (target ? getModelsForTarget(target) : []), [target]);
 
-  const selectClass =
-    "field h-10 w-44 sm:w-52 px-3 disabled:opacity-50 disabled:cursor-not-allowed";
+  const targetId = useId();
+  const modelId_ = useId();
 
+  // v2.0.0: a numbered step with two glass selects side by side (stacked on
+  // phones). Each select has a visible caption that labels it.
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 sm:gap-x-3">
-      <span className="w-full text-center text-sm text-ink-muted sm:w-auto">{writingForLabel}</span>
+    <div className="space-y-3.5">
+      <Step n={1} done={!!target && !!modelId}>
+        {writingForLabel}
+      </Step>
 
-      <select
-        aria-label={targetModelLabel}
-        className={selectClass}
-        value={target ?? ""}
-        onChange={(e) => {
-          const v = e.target.value as TargetAI | "";
-          if (!v) {
-            onTargetChange(null, "");
-            return;
-          }
-          onTargetChange(v, defaultModelIdForTarget(v));
-        }}
-        disabled={disabled}
-      >
-        <option value="" disabled>
-          {dict.providerPlaceholder}
-        </option>
-        {TARGET_GROUPS.map((t) => (
-          <option key={t.target} value={t.target}>
-            {t.label}
-          </option>
-        ))}
-      </select>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="min-w-0">
+          <label htmlFor={targetId} className="az-caption">
+            {targetModelLabel}
+          </label>
+          <select
+            id={targetId}
+            className="field az-select"
+            data-empty={!target}
+            value={target ?? ""}
+            onChange={(e) => {
+              const v = e.target.value as TargetAI | "";
+              if (!v) {
+                onTargetChange(null, "");
+                return;
+              }
+              onTargetChange(v, defaultModelIdForTarget(v));
+            }}
+            disabled={disabled}
+          >
+            <option value="" disabled>
+              {dict.providerPlaceholder}
+            </option>
+            {TARGET_GROUPS.map((t) => (
+              <option key={t.target} value={t.target}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+        </div>
 
-      <span className="text-sm text-ink-faint" aria-hidden>
-        {dict.modelHelper}
-      </span>
-
-      <select
-        aria-label={dict.modelLabel}
-        className={selectClass}
-        value={modelId}
-        onChange={(e) => onModelChange(e.target.value)}
-        disabled={disabled || !target}
-      >
-        <option value="" disabled>
-          {target ? dict.modelPlaceholderEnabled : dict.modelPlaceholderDisabled}
-        </option>
-        {models.map((m) => (
-          <option key={m.id} value={m.id}>
-            {m.label}
-            {m.status === "preview" ? " (preview)" : ""}
-          </option>
-        ))}
-      </select>
+        <div className="min-w-0">
+          <label htmlFor={modelId_} className="az-caption">
+            {dict.modelLabel}
+          </label>
+          <select
+            id={modelId_}
+            className="field az-select"
+            data-empty={!modelId}
+            value={modelId}
+            onChange={(e) => onModelChange(e.target.value)}
+            disabled={disabled || !target}
+          >
+            <option value="" disabled>
+              {target ? dict.modelPlaceholderEnabled : dict.modelPlaceholderDisabled}
+            </option>
+            {models.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.label}
+                {m.status === "preview" ? " (preview)" : ""}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
     </div>
   );
 }

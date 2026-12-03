@@ -11,7 +11,7 @@
 import type { ModelProfile, ModelScore } from "@/lib/benchmarks/model";
 import { MAX_COMPARE } from "@/lib/benchmarks/model";
 import { formatPrice, formatScore } from "@/lib/benchmarks/normalize";
-import { providerColor } from "@/lib/benchmarks/chart";
+import ProviderMark from "./ProviderMark";
 import { type Lang } from "@/lib/domain";
 
 export type FrontierQuickCopy = {
@@ -52,40 +52,40 @@ export default function FrontierQuick({
   if (!leaders.length) return null;
   const top = leaders.slice(0, MAX_COMPARE).map((l) => l.profile.modelId);
   return (
-    <div className="mt-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="mt-10">
+      <div className="flex flex-wrap items-end justify-between gap-4" data-reveal>
         <div className="min-w-0">
-          <h3 className="font-title text-lg font-semibold text-ink">{copy.title.replace("{benchmark}", benchmarkLabel)}</h3>
-          <p className="mt-0.5 max-w-2xl text-sm text-ink-muted">{copy.intro}</p>
+          <h3 className="bm-h3">{copy.title.replace("{benchmark}", benchmarkLabel)}</h3>
+          <p className="mt-1.5 max-w-2xl text-sm text-ink-muted">{copy.intro}</p>
         </div>
-        <button type="button" className="btn btn-ghost h-9 px-3.5 text-sm" onClick={() => onCompareTop(top)} aria-haspopup="dialog">
+        <button type="button" className="btn btn-ghost h-10 px-4 text-sm" onClick={() => onCompareTop(top)} aria-haspopup="dialog">
           {copy.compareTop.replace("{n}", String(top.length))}
         </button>
       </div>
-      <ol className="m-0 mt-3 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
+      <ol className="m-0 mt-6 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger="0.06">
         {leaders.map(({ profile: m, score }) => {
           const checked = compareIds.includes(m.modelId);
           const full = !checked && compareIds.length >= MAX_COMPARE;
           return (
-            <li key={m.modelId} className="surface-soft flex min-w-0 flex-col p-4">
-              <div className="flex items-start justify-between gap-2">
+            <li key={m.modelId} className="bm-leader surface flex min-w-0 flex-col p-5" data-glass-hover data-checked={checked || undefined}>
+              <div className="flex items-start justify-between gap-3">
                 <p className="m-0 min-w-0">
-                  <span className="mr-1.5 tabular-nums text-ink-faint">#{score.rank}</span>
-                  <span className="font-semibold text-ink [overflow-wrap:anywhere]">{m.name}</span>
-                  <span className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-muted">
-                    <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full" style={{ background: providerColor(m.provider) }} />
+                  <span className="bm-leader-rank">#{score.rank}</span>
+                  <span className="mt-2 block font-medium leading-snug text-ink [overflow-wrap:anywhere]">{m.name}</span>
+                  <span className="mt-1 flex items-center gap-1.5 text-xs text-ink-faint">
+                    <ProviderMark provider={m.provider} size={9} />
                     {m.providerLabel}
                   </span>
                 </p>
-                <span className="shrink-0 text-lg font-semibold tabular-nums text-accent">{formatScore(score.value, score.def.metric, lang)}</span>
+                <span className="bm-leader-score shrink-0 tabular-nums">{formatScore(score.value, score.def.metric, lang)}</span>
               </div>
-              <p className="mt-2 text-xs text-ink-muted">{copy.qualifiers.replace("{n}", String(m.frontier.length)).replace("{total}", String(frontierTotal))}</p>
-              <p className="mt-0.5 text-xs tabular-nums text-ink-muted">{m.price ? `${formatPrice(m.price.inputPerM, lang)} / ${formatPrice(m.price.outputPerM, lang)}` : copy.noPrice}</p>
-              <div className="mt-auto flex items-center justify-between gap-2 pt-3">
-                <button type="button" className="btn btn-primary h-9 px-3.5 text-sm" onClick={() => onOpen(m.modelId)} aria-haspopup="dialog" aria-label={`${copy.analyze}: ${m.name}`}>
+              <p className="mt-4 border-t border-line pt-3 text-xs text-ink-muted">{copy.qualifiers.replace("{n}", String(m.frontier.length)).replace("{total}", String(frontierTotal))}</p>
+              <p className="mt-1 text-xs tabular-nums text-ink-faint">{m.price ? `${formatPrice(m.price.inputPerM, lang)} / ${formatPrice(m.price.outputPerM, lang)}` : copy.noPrice}</p>
+              <div className="mt-auto flex items-center justify-between gap-2 pt-5">
+                <button type="button" className="btn btn-secondary h-9 px-4 text-sm" onClick={() => onOpen(m.modelId)} aria-haspopup="dialog" aria-label={`${copy.analyze}: ${m.name}`}>
                   {copy.analyze}
                 </button>
-                <label className="flex cursor-pointer items-center gap-2 text-xs text-ink-muted">
+                <label className="bm-check-label flex cursor-pointer items-center gap-2 text-xs text-ink-muted">
                   <input type="checkbox" className="bm-compare-check h-4 w-4" checked={checked} disabled={full} onChange={() => onToggleCompare(m.modelId)} aria-label={compareLabel.replace("{name}", m.name)} />
                   <span aria-hidden="true">{compareCol}</span>
                 </label>

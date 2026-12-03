@@ -7,9 +7,8 @@
 // (in-flight fetch aborted on re-submit or reset) and the prompt text is
 // always preserved through recoverable errors.
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import ResultsPanel from "./ResultsPanel";
-import HowItWorks from "./HowItWorks";
 import { useToast } from "./ToastProvider";
 import { getSessionId } from "@/lib/telemetry/session";
 import { trackAppEvent } from "@/lib/telemetry/appEvents.client";
@@ -25,6 +24,8 @@ import PromptEditor from "./analyzer/PromptEditor";
 import AttachmentsPanel from "./analyzer/AttachmentsPanel";
 import FormatPicker from "./analyzer/FormatPicker";
 import VoiceRecorderButton from "./voice/VoiceRecorderButton";
+import Step from "./analyzer/Step";
+import { ANALYZER_UI } from "./analyzer/copy";
 import { HANDOFF_KEY, type HandoffPayload } from "@/lib/matcher/handoff";
 
 import type { UiDict } from "@/lib/uiDict";
@@ -166,8 +167,8 @@ function AnalyzingSteps({ steps }: { steps: string[] }) {
     return () => window.clearInterval(id);
   }, [steps.length]);
   return (
-    <span aria-live="polite" className="inline-flex items-center gap-2">
-      <span className="progress-sweep inline-block h-1 w-10 rounded-full bg-surface-soft" aria-hidden />
+    <span aria-live="polite" className="inline-flex items-center gap-2.5">
+      <span className="az-cta-bar progress-sweep" aria-hidden />
       {steps[index]}
     </span>
   );
@@ -205,6 +206,8 @@ export default function PromptBox({
   const [error, setError] = useState<string | null>(null);
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const editorId = useId();
+  const ctaHintId = useId();
   const lockedRef = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -457,101 +460,148 @@ export default function PromptBox({
     requestAnimationFrame(() => textareaRef.current?.focus());
   }
 
+  const ui = ANALYZER_UI;
+  const missing = [
+    !target ? ui.needTarget[lang] : null,
+    !purpose ? ui.needPurpose[lang] : null,
+    prompt.trim().length === 0 ? ui.needPrompt[lang] : null,
+  ].filter((x): x is string => !!x);
+
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-5 2xl:max-w-6xl">
-      <TargetPicker
-        dict={dict.analyzer}
-        targetModelLabel={dict.app.targetModel}
-        writingForLabel={dict.app.writingFor}
-        lang={lang}
-        target={target}
-        modelId={modelId}
-        disabled={locked}
-        onTargetChange={(next, nextModelId) => {
-          // Only the visitor's own pick (prefill / handoff / example set the target elsewhere).
-          if (next && next !== target) trackProductEvent({ name: "Target Changed", lang, target: next });
-          setTarget(next);
-          setModelId(nextModelId);
-        }}
-        onModelChange={setModelId}
-      />
+    <div className="mx-auto w-full space-y-6">
+      {/* v2.0.0 (Pure Glass): the console. One frosted panel holds the five
+          steps; a light sweeps its top edge while the analysis runs. */}
+      <div className="surface az-console p-5 sm:p-8" aria-busy={isPending || undefined}>
+        <div className="az-progress" data-active={isPending} aria-hidden />
 
-      <PurposePicker
-        label={dict.analyzer.purposeLabel}
-        lang={lang}
-        purpose={purpose}
-        disabled={locked}
-        onChange={setPurpose}
-      />
+        <div className="space-y-7">
+          <TargetPicker
+            dict={dict.analyzer}
+            targetModelLabel={dict.app.targetModel}
+            writingForLabel={dict.app.writingFor}
+            lang={lang}
+            target={target}
+            modelId={modelId}
+            disabled={locked}
+            onTargetChange={(next, nextModelId) => {
+              // Only the visitor's own pick (prefill / handoff / example set the target elsewhere).
+              if (next && next !== target) trackProductEvent({ name: "Target Changed", lang, target: next });
+              setTarget(next);
+              setModelId(nextModelId);
+            }}
+            onModelChange={setModelId}
+          />
 
-      <PromptEditor
-        ref={textareaRef}
-        dict={dict.analyzer}
-        placeholder={dict.app.placeholder}
-        value={prompt}
-        disabled={locked}
-        onChange={setPrompt}
-        onSubmit={analyze}
-        onTryExample={loadExample}
-      />
+          <PurposePicker
+            label={dict.analyzer.purposeLabel}
+            lang={lang}
+            purpose={purpose}
+            disabled={locked}
+            onChange={setPurpose}
+          />
 
-      {!locked && (
-        <VoiceRecorderButton
-          lang={lang}
-          dict={dict.voice}
-          disabled={locked}
-          hasExistingText={prompt.trim().length > 0}
-          onInsert={(text) => {
-            setPrompt(text);
-            requestAnimationFrame(() => textareaRef.current?.focus());
-          }}
-          onAppend={(text) => {
-            setPrompt((prev) => (prev.trim().length > 0 ? `${prev.trimEnd()}\n\n${text}` : text));
-            requestAnimationFrame(() => textareaRef.current?.focus());
-          }}
-        />
-      )}
+          <div className="space-y-3.5">
+            <Step n={3} htmlFor={editorId} done={prompt.trim().length > 0}>
+              {dict.analyzer.editorLabel}
+            </Step>
+            <PromptEditor
+              ref={textareaRef}
+              id={editorId}
+              dict={dict.analyzer}
+              placeholder={dict.app.placeholder}
+              value={prompt}
+              disabled={locked}
+              onChange={setPrompt}
+              onSubmit={analyze}
+              onTryExample={loadExample}
+            />
+          </div>
 
-      <AttachmentsPanel
-        dict={dict.analyzer}
-        hasPurpose={!!purpose}
-        attachmentsEnabled={attachmentsEnabled}
-        attachments={attachments}
-        disabled={locked}
-        onChange={setAttachments}
-        onError={setError}
-      />
+          <div className="space-y-3.5">
+            <Step n={4} hint={ui.optional[lang]} done={attachments.length > 0}>
+              {ui.contextStep[lang]}
+            </Step>
+            <div className="surface-soft az-tools divide-y divide-line">
+              {!locked && (
+                <div className="p-3.5 sm:p-4">
+                  <VoiceRecorderButton
+                    lang={lang}
+                    dict={dict.voice}
+                    disabled={locked}
+                    hasExistingText={prompt.trim().length > 0}
+                    onInsert={(text) => {
+                      setPrompt(text);
+                      requestAnimationFrame(() => textareaRef.current?.focus());
+                    }}
+                    onAppend={(text) => {
+                      setPrompt((prev) => (prev.trim().length > 0 ? `${prev.trimEnd()}\n\n${text}` : text));
+                      requestAnimationFrame(() => textareaRef.current?.focus());
+                    }}
+                  />
+                </div>
+              )}
+              <div className="p-3.5 sm:p-4">
+                <AttachmentsPanel
+                  dict={dict.analyzer}
+                  hasPurpose={!!purpose}
+                  attachmentsEnabled={attachmentsEnabled}
+                  attachments={attachments}
+                  disabled={locked}
+                  onChange={setAttachments}
+                  onError={setError}
+                />
+              </div>
+            </div>
+          </div>
 
-      <FormatPicker
-        label={dict.analyzer.formatLabel}
-        checklistLabel={dict.analyzer.formatChecklist}
-        jsonLabel={dict.analyzer.formatJson}
-        lang={lang}
-        value={format}
-        disabled={locked}
-        onChange={setFormat}
-      />
+          <div className="az-divider" />
 
-      <div className="flex items-center justify-center gap-3">
-        <HowItWorks lang={lang} />
-      </div>
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <FormatPicker
+              label={dict.analyzer.formatLabel}
+              checklistLabel={dict.analyzer.formatChecklist}
+              jsonLabel={dict.analyzer.formatJson}
+              lang={lang}
+              value={format}
+              disabled={locked}
+              onChange={setFormat}
+            />
 
-      <div className="flex justify-center">
-        <button
-          onClick={analyze}
-          disabled={!canAnalyze || locked}
-          className={[
-            "btn h-11 w-full sm:w-64 text-[15px]",
-            canAnalyze && !locked ? "btn-primary" : "btn-primary opacity-35 cursor-not-allowed",
-          ].join(" ")}
-          aria-disabled={!canAnalyze || locked}
-        >
-          {isPending ? <AnalyzingSteps steps={dict.analyzer.analyzingSteps} /> : dict.app.analyze}
-        </button>
+            <div className="flex flex-col items-stretch gap-2.5 md:items-end">
+              <button
+                type="button"
+                onClick={analyze}
+                disabled={!canAnalyze || locked}
+                aria-describedby={ctaHintId}
+                data-pending={isPending || undefined}
+                className="btn btn-primary az-cta w-full md:w-auto md:min-w-56"
+              >
+                {isPending ? (
+                  <AnalyzingSteps steps={dict.analyzer.analyzingSteps} />
+                ) : (
+                  <>
+                    {dict.app.analyze}
+                    <span className="az-cta-arrow" aria-hidden>
+                      →
+                    </span>
+                  </>
+                )}
+              </button>
+              <p id={ctaHintId} className="text-center text-xs text-ink-faint md:text-right">
+                {locked
+                  ? dict.app.lockedNotice
+                  : missing.length > 0
+                    ? `${ui.needLead[lang]} ${missing.join(" · ")}`
+                    : ui.ready[lang]}
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
 
       {error && (
-        <div role="alert" className="surface-soft border-danger/40 p-3 text-sm text-danger">
+        <div role="alert" className="surface-soft flex items-start gap-2.5 border-danger/40 p-3.5 text-sm text-danger">
+          <span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-danger" />
           {error}
         </div>
       )}

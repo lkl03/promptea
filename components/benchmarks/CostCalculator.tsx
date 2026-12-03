@@ -21,7 +21,9 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { BenchmarkTable } from "@/lib/benchmarks/normalize";
 import { PROVIDER_TO_PROMPTEA } from "@/lib/benchmarks/catalog";
-import { costRows, formatTokens, formatUsd, providerColor, sortCostRows, type CostSort } from "@/lib/benchmarks/chart";
+import { costRows, formatTokens, formatUsd, sortCostRows, type CostSort } from "@/lib/benchmarks/chart";
+import ProviderMark from "./ProviderMark";
+import { SectionHead } from "./SectionHead";
 import { formatScore } from "@/lib/benchmarks/normalize";
 import { INTL_LOCALE, PUNCT, type Lang } from "@/lib/domain";
 
@@ -94,6 +96,8 @@ export default function CostCalculator({
   const sorted = useMemo(() => sortCostRows(rows, sort), [rows, sort]);
   const visible = all ? sorted : sorted.slice(0, SHOWN);
 
+  const isPreset = (p: keyof typeof PRESETS) => inTok === PRESETS[p].input && outTok === PRESETS[p].output && requests === PRESETS[p].requests;
+
   function applyPreset(p: keyof typeof PRESETS) {
     setInTok(PRESETS[p].input);
     setOutTok(PRESETS[p].output);
@@ -106,52 +110,49 @@ export default function CostCalculator({
     .replace("{n}", requests.toLocaleString(locale))
     .replace("{benchmark}", table.def.label[lang]);
 
-  const field = "field h-10 w-full px-3 text-sm tabular-nums";
+  const field = "field h-11 w-full px-4 text-[15px] tabular-nums";
 
   return (
     <div>
-      <h2 id="bm-calc-title" className="font-title text-2xl font-semibold">
-        {copy.title}
-      </h2>
-      <p className="mt-1 max-w-3xl text-sm text-ink-muted">{copy.intro}</p>
+      <SectionHead index="03" id="bm-calc-title" title={copy.title} intro={copy.intro} />
 
-      <div className="surface mt-4 p-4 sm:p-5">
-        <div role="group" aria-label={copy.presets} className="mb-4 flex flex-wrap items-center gap-2">
-          <span className="text-xs text-ink-muted">
+      <div className="bm-panel surface mt-7 p-4 sm:p-7" data-reveal data-bubbles-keepout>
+        <div role="group" aria-label={copy.presets} className="mb-5 flex flex-wrap items-center gap-2">
+          <span className="mr-1 text-xs text-ink-faint">
             {copy.presets}
             {PUNCT[lang].colon.trimEnd()}
           </span>
-          <button type="button" className="pill !h-7 !px-2.5" onClick={() => applyPreset("chat")}>
+          <button type="button" className="pill !h-8 !px-3.5" aria-pressed={isPreset("chat")} onClick={() => applyPreset("chat")}>
             {copy.presetChat}
           </button>
-          <button type="button" className="pill !h-7 !px-2.5" onClick={() => applyPreset("doc")}>
+          <button type="button" className="pill !h-8 !px-3.5" aria-pressed={isPreset("doc")} onClick={() => applyPreset("doc")}>
             {copy.presetDoc}
           </button>
-          <button type="button" className="pill !h-7 !px-2.5" onClick={() => applyPreset("agent")}>
+          <button type="button" className="pill !h-8 !px-3.5" aria-pressed={isPreset("agent")} onClick={() => applyPreset("agent")}>
             {copy.presetAgent}
           </button>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <label className="flex flex-col gap-1 text-xs text-ink-muted">
+          <label className="bm-label">
             {copy.inputTokens}
             <input inputMode="numeric" value={inTok.toLocaleString(locale)} onChange={(e) => setInTok(parse(e.target.value, MAX_TOKENS))} className={field} />
           </label>
-          <label className="flex flex-col gap-1 text-xs text-ink-muted">
+          <label className="bm-label">
             {copy.outputTokens}
             <input inputMode="numeric" value={outTok.toLocaleString(locale)} onChange={(e) => setOutTok(parse(e.target.value, MAX_TOKENS))} className={field} />
           </label>
-          <label className="flex flex-col gap-1 text-xs text-ink-muted">
+          <label className="bm-label">
             {copy.requests}
             <input inputMode="numeric" value={requests.toLocaleString(locale)} onChange={(e) => setRequests(parse(e.target.value, MAX_REQUESTS))} className={field} />
           </label>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-ink-muted" aria-live="polite">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-ink-faint" aria-live="polite">
             {summary}
           </p>
-          <div role="group" aria-label={copy.sortLabel} className="flex flex-wrap items-center gap-1.5">
+          <div role="group" aria-label={copy.sortLabel} className="bm-seg">
             {(
               [
                 ["value", copy.sortValue],
@@ -159,7 +160,7 @@ export default function CostCalculator({
                 ["score", copy.sortScore],
               ] as const
             ).map(([k, label]) => (
-              <button key={k} type="button" className="pill !h-7 !px-2.5" aria-pressed={sort === k} onClick={() => setSort(k)}>
+              <button key={k} type="button" className="bm-seg-item" aria-pressed={sort === k} onClick={() => setSort(k)}>
                 {label}
               </button>
             ))}
@@ -167,14 +168,14 @@ export default function CostCalculator({
         </div>
 
         {rows.length === 0 ? (
-          <p className="surface-soft mt-4 p-4 text-sm text-ink-muted">{copy.empty}</p>
+          <p className="surface-soft mt-5 p-4 text-sm text-ink-muted">{copy.empty}</p>
         ) : (
-          <div className="surface-soft mt-3 overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left text-sm">
+          <div className="bm-table-wrap mt-4 overflow-x-auto" data-lenis-prevent>
+            <table className="bm-table w-full min-w-[640px] text-left text-sm">
               <caption className="sr-only">{summary}</caption>
-              <thead>
-                <tr className="border-b border-line text-xs uppercase tracking-wide text-ink-muted">
-                  <th scope="col" className="px-3 py-3 font-medium">{copy.colModel}</th>
+              <thead className="bm-thead">
+                <tr>
+                  <th scope="col" className="bm-sticky-col sticky left-0 z-10 px-3 py-3 font-medium">{copy.colModel}</th>
                   <th scope="col" className="px-3 py-3 text-right font-medium">{copy.colScore}</th>
                   <th scope="col" className="px-3 py-3 text-right font-medium">{copy.colCost}</th>
                   <th scope="col" className="px-3 py-3 text-right font-medium">{copy.colPerPoint}</th>
@@ -188,16 +189,16 @@ export default function CostCalculator({
                   return (
                     <tr
                       key={r.modelId}
-                      className={["border-b border-line last:border-b-0", active ? "bg-accent-soft" : ""].join(" ")}
+                      data-active={active || undefined}
                       onMouseEnter={() => onHighlight(r.modelId)}
                       onMouseLeave={() => onHighlight(null)}
                     >
-                      <th scope="row" className="px-3 py-2.5 font-normal">
-                        <span aria-hidden="true" className="mr-2 inline-block h-2 w-2 rounded-full align-middle" style={{ background: providerColor(r.provider) }} />
+                      <th scope="row" className="bm-sticky-col sticky left-0 z-[1] min-w-[11.5rem] px-3 py-2.5 font-normal sm:min-w-0">
+                        <ProviderMark provider={r.provider} size={9} className="mr-2 -mt-0.5" />
                         <span className="font-medium text-ink">{r.name}</span>
-                        <span className="ml-1.5 text-xs text-ink-muted">{r.providerLabel}</span>
+                        <span className="ml-1.5 text-xs text-ink-faint">{r.providerLabel}</span>
                         {promptea ? (
-                          <Link href={`/${lang}/models/${promptea.modelPage}`} className="ml-2 text-xs text-accent hover:underline">
+                          <Link href={`/${lang}/models/${promptea.modelPage}`} className="bm-guide-link ml-2 text-xs">
                             {copy.guide}
                           </Link>
                         ) : null}
@@ -205,7 +206,7 @@ export default function CostCalculator({
                       <td className="px-3 py-2.5 text-right tabular-nums">{formatScore(table.def.metric === "accuracy" || table.def.metric === "f1" ? r.score / 100 : r.score, table.def.metric, lang)}</td>
                       <td className="px-3 py-2.5 text-right tabular-nums">{formatUsd(r.cost, locale)}</td>
                       <td className="px-3 py-2.5 text-right tabular-nums text-ink-muted">{r.costPerPoint === null ? "—" : formatUsd(r.costPerPoint, locale)}</td>
-                      <td className="px-3 py-2.5 text-right font-medium tabular-nums">{formatUsd(r.cost * requests, locale)}</td>
+                      <td className="px-3 py-2.5 text-right font-medium tabular-nums text-ink">{formatUsd(r.cost * requests, locale)}</td>
                     </tr>
                   );
                 })}
@@ -215,19 +216,19 @@ export default function CostCalculator({
         )}
 
         {sorted.length > SHOWN ? (
-          <button type="button" className="mt-3 text-sm text-accent hover:underline" onClick={() => setAll((v) => !v)} aria-expanded={all}>
+          <button type="button" className="btn btn-ghost mt-4 h-9 px-4 text-sm" onClick={() => setAll((v) => !v)} aria-expanded={all}>
             {all ? copy.showLess : copy.showAll.replace("{n}", String(sorted.length))}
           </button>
         ) : null}
 
-        <p className="mt-3 text-[11px] leading-snug text-ink-muted">
+        <p className="mt-4 text-[11px] leading-snug text-ink-faint">
           {copy.estimate}
           {excluded > 0 ? ` ${copy.excluded.replace("{n}", String(excluded))}` : ""}
         </p>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line p-3">
+        <div className="bm-inline-cta mt-6 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-ink">{copy.bestAiTitle}</p>
-          <Link href={`/${lang}/best-ai`} className="btn btn-ghost h-8 px-3 text-xs">
+          <Link href={`/${lang}/best-ai`} className="btn btn-ghost h-9 px-4 text-sm">
             {copy.bestAiCta} →
           </Link>
         </div>

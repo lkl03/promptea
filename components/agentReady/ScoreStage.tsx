@@ -111,7 +111,7 @@ export default function ScoreStage({ dict, lang, phase, site, probes, checks, au
     : "";
 
   return (
-    <section id="ar-score" className="surface ar-hero ar-phase scroll-mt-20" data-phase={phase} data-level={result ? audit.level : undefined} aria-label={t.label} aria-busy={!result}>
+    <section id="ar-score" className="surface ar-hero ar-phase scroll-mt-24" data-bubbles-keepout data-phase={phase} data-level={result ? audit.level : undefined} aria-label={t.label} aria-busy={!result}>
       <div className="ar-hero-ring">
         <ScoreRing
           statuses={statuses}
@@ -143,9 +143,9 @@ export default function ScoreStage({ dict, lang, phase, site, probes, checks, au
       <div className="ar-hero-body">
         {result ? (
           <div className="ar-hero-result">
-            <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">{t.label}</p>
-            <h2 className="mt-1 font-title text-2xl font-semibold break-words sm:text-3xl">{hostOf(audit.pageUrl)}</h2>
-            <p className="ar-level mt-1 font-title text-lg font-semibold">{level}</p>
+            <p className="ar-kicker">{t.label}</p>
+            <h2 className="ar-site mt-2 font-title text-3xl break-words sm:text-4xl">{hostOf(audit.pageUrl)}</h2>
+            <p className="ar-level mt-1.5 font-title text-lg">{level}</p>
             {/* One line that changes with the segment under the pointer or the focus; the level's hint otherwise. */}
             <p className="ar-hero-caption mt-1 text-sm text-ink-muted" aria-live="polite">
               {active ? describe(active) : t.levelHints[audit.level]}
@@ -182,7 +182,7 @@ export default function ScoreStage({ dict, lang, phase, site, probes, checks, au
               ))}
             </ul>
 
-            <div className="mt-5 flex flex-wrap items-center gap-2">
+            <div className="mt-6 flex flex-wrap items-center gap-2">
               {actions}
               <button type="button" className="btn btn-ghost h-9" onClick={onRescan}>
                 {t.rescan}
@@ -206,8 +206,8 @@ export default function ScoreStage({ dict, lang, phase, site, probes, checks, au
           </div>
         ) : (
           <div className="ar-hero-scan">
-            <p className="font-title text-xl font-semibold break-words sm:text-2xl">{fmt(p.title, { site })}</p>
-            <p className="mt-1 text-sm text-ink-muted" role="status">
+            <p className="ar-site font-title text-2xl break-words sm:text-3xl">{fmt(p.title, { site })}</p>
+            <p className="mt-2 text-sm text-ink-muted" role="status">
               {checking ? p.checking : p.fetching}
             </p>
             <ol className="ar-probes mt-4" aria-label={p.probesAria}>

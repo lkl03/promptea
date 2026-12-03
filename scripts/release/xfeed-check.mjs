@@ -6,7 +6,8 @@
 //
 //   node scripts/release/xfeed-check.mjs --base=http://localhost:3181 [--langs=es,en,pt] [--json=out.json]
 //
-// Per page (home and AI Daily) × language × width × theme, with and without JavaScript:
+// Per page (AI Daily) × language × width, with and without JavaScript (v2.0.0: the X card left the
+// home and stays on AI Daily only; Pure Glass is the only theme):
 //   - the card is in the server HTML (works without JavaScript, crawlable);
 //   - the page makes NO request to X, twimg, Elfsight or Buffer (no third-party script,
 //     image or frame), and the card contains no <img>, <iframe> or <script>;
@@ -43,7 +44,7 @@ const ok = (name, pass, detail = "") => {
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--no-sandbox"] });
 
-async function run({ path, width, js = true, theme = "aqua", scheme = "light" }) {
+async function run({ path, width, js = true, theme = "pureglass", scheme = "dark" }) {
   const name = `${path} ${width}px ${theme}/${scheme}${js ? "" : " no-JS"}`;
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
@@ -129,7 +130,7 @@ async function run({ path, width, js = true, theme = "aqua", scheme = "light" })
   await context.close();
 }
 
-const PAGES = (lang) => [`/${lang}`, `/${lang}/blog`];
+const PAGES = (lang) => [`/${lang}/blog`];
 for (const lang of LANGS_) {
   for (const path of PAGES(lang)) {
     for (const width of [1440, 375]) {
@@ -139,9 +140,7 @@ for (const lang of LANGS_) {
     }
   }
 }
-// Themes and schemes on one page; no-JavaScript on both pages.
-for (const [theme, scheme] of [["metro", "dark"], ["glass", "light"], ["glass", "dark"], ["aqua", "dark"]]) await run({ path: `/${LANGS_[0]}`, width: 1440, theme, scheme });
-await run({ path: `/${LANGS_[0]}`, width: 1440, js: false });
+// No-JavaScript on AI Daily.
 await run({ path: `/${LANGS_[0]}/blog`, width: 1440, js: false });
 
 await browser.close();

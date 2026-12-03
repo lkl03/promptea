@@ -5,6 +5,13 @@
 // other two modes, in every language. The interactive part is FlowBox; the
 // explainer and the FAQ below are server-rendered (and the FAQ is the page's
 // FAQPage structured data, so it is visible text, word for word).
+//
+// v2.0.0 (Flujo v2), Pure Glass: the new UI copy (lib/flow/copy.ts) is picked
+// here for one language and handed to FlowBox with the prearmed example chips
+// (routing them needs the server matcher). Below the tool, server-rendered:
+// the export targets, what a validation gate is, and one example flow drawn
+// as a static tree (visible content without JavaScript).
+// The four sections reveal on scroll (data-reveal; visible without JS).
 
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -12,10 +19,13 @@ import { notFound } from "next/navigation";
 import JsonLd from "@/components/seo/JsonLd";
 import ModeSwitcher from "@/components/ModeSwitcher";
 import FlowBox from "@/components/flow/FlowBox";
+import FlowStaticTree from "@/components/flow/FlowStaticTree";
 import { registryPageGraph } from "@/lib/seo/pageGraphs";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { pick, toLang, type Lang } from "@/lib/domain";
-import { flowFaq } from "@/lib/seo/content/flowContent";
+import { flowFaq, flowPageCopy } from "@/lib/seo/content/flowContent";
+import { flowUiCopy } from "@/lib/flow/copy";
+import { exampleChips, examplePlan } from "@/lib/flow/examples";
 import { markdownPathOf } from "@/lib/seo/registry";
 import { getDictionary, hasLocale } from "../dictionaries";
 
@@ -44,26 +54,29 @@ export default async function FlowPage({ params }: { params: Promise<{ lang: str
   const dict = await getDictionary(l);
   const t = dict.flow;
   const faq = flowFaq(l);
+  const copy = flowUiCopy(l);
+  const page = flowPageCopy(l);
+  const example = examplePlan("prompt-chaining", l);
 
   return (
-    <main className="px-4 pb-12 pt-8 sm:pt-10">
+    <main className="flow-page px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
       <JsonLd data={registryPageGraph(l, `/${l}/flow`, { aboutSoftware: true, faq })} />
       <div className="mx-auto w-full max-w-6xl">
-        <header className="text-center">
-          <h1 className="font-title text-3xl font-semibold tracking-tight sm:text-4xl">{t.title}</h1>
-          <p className="mx-auto mt-3 max-w-2xl text-sm opacity-80 sm:text-base">{t.subtitle}</p>
+        <header className="text-center" data-bubbles-keepout>
+          <h1 className="page-title mx-auto max-w-3xl">{t.title}</h1>
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">{t.subtitle}</p>
         </header>
 
         <div className="mt-6">
           <ModeSwitcher lang={l} active="flow" dict={dict.mode} />
         </div>
 
-        <div className="mt-8">
-          <FlowBox dict={dict} lang={l} />
+        <div className="mt-8" data-bubbles-keepout>
+          <FlowBox dict={dict} lang={l} copy={copy} chips={exampleChips(l)} />
         </div>
 
-        <section aria-labelledby="flow-how" className="mx-auto mt-14 max-w-3xl">
-          <h2 id="flow-how" className="font-title text-xl font-semibold">
+        <section aria-labelledby="flow-how" className="mx-auto mt-16 max-w-3xl" data-bubbles-keepout data-reveal="">
+          <h2 id="flow-how" className="font-title text-2xl font-normal tracking-[-0.025em]">
             {t.howTitle}
           </h2>
           <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-ink-muted">
@@ -72,15 +85,49 @@ export default async function FlowPage({ params }: { params: Promise<{ lang: str
             ))}
           </ol>
           <p className="mt-4 text-sm">
-            <Link href={`/${l}/guides/prompt-chaining`} className="font-medium text-accent-ink underline-offset-4 hover:underline">
+            <Link href={`/${l}/guides/prompt-chaining`} className="flow-link">
               {t.guideLink}
             </Link>
           </p>
         </section>
 
-        <section aria-labelledby="flow-faq" className="mx-auto mt-10 max-w-3xl">
-          <h2 id="flow-faq" className="font-title text-xl font-semibold">
-            {pick(l, { es: "Preguntas frecuentes", en: "Frequently asked questions", pt: "Perguntas frequentes", zh: "常见问题" })}
+        <section aria-labelledby="flow-example" className="mx-auto mt-14 max-w-5xl" data-bubbles-keepout data-reveal="">
+          <div className="mx-auto max-w-3xl">
+            <h2 id="flow-example" className="font-title text-2xl font-normal tracking-[-0.025em]">
+              {page.exampleTitle}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink-muted">{page.exampleLead}</p>
+          </div>
+          <div className="mt-6">
+            <FlowStaticTree plan={example} dict={t} copy={copy} />
+          </div>
+          <p className="mt-5 text-center text-sm">
+            <a href={`/${l}/flow?example=prompt-chaining`} className="flow-link">
+              {page.exampleOpen}
+            </a>
+          </p>
+        </section>
+
+        <section aria-labelledby="flow-exports" className="mx-auto mt-14 max-w-3xl" data-bubbles-keepout data-reveal="">
+          <h2 id="flow-exports" className="font-title text-2xl font-normal tracking-[-0.025em]">
+            {page.exportsTitle}
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-ink-muted">{page.exportsLead}</p>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {page.targets.map((target) => (
+              <li key={target.name} className="surface-soft p-4">
+                <h3 className="text-sm font-semibold">{target.name}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-ink-muted">{target.text}</p>
+              </li>
+            ))}
+          </ul>
+          <h3 className="mt-8 font-title text-lg font-medium">{page.gatesTitle}</h3>
+          <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{page.gatesText}</p>
+        </section>
+
+        <section aria-labelledby="flow-faq" className="mx-auto mt-14 max-w-3xl" data-bubbles-keepout data-reveal="">
+          <h2 id="flow-faq" className="font-title text-2xl font-normal tracking-[-0.025em]">
+            {page.faqTitle}
           </h2>
           <div className="mt-3 space-y-3">
             {faq.map((item) => (

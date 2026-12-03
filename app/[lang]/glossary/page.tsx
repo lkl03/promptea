@@ -8,7 +8,10 @@ import type { Metadata } from "next";
 
 import { glossary } from "@/lib/seo/content/glossary";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { pick, toLang } from "@/lib/domain";
+import { pick, PUNCT, toLang } from "@/lib/domain";
+import ResourceHero from "@/components/prompts/ResourceHero";
+import { Arrow, KeepExploring } from "@/components/prompts/ResourceLinks";
+import { RS } from "@/components/prompts/copy";
 
 export async function generateMetadata({
   params,
@@ -57,23 +60,24 @@ export default async function GlossaryIndexPage({ params }: { params: Promise<{ 
     });
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 pt-12 pb-12 3xl:max-w-7xl">
+    <main className="rs-page">
       <JsonLd data={registryPageGraph(l, `/${l}/glossary`, { collection: true })} />
-      <div className="mx-auto max-w-3xl text-center space-y-2">
-        <h1 className="font-title text-3xl sm:text-4xl font-semibold">{title}</h1>
-        <p className="opacity-80 text-sm sm:text-base">{subtitle}</p>
+      <ResourceHero lang={l} crumbs={[{ label: pick(l, RS.glossary) }]} title={title} lede={subtitle}>
+        <ul className="rs-stats">
+          <li>
+            {glossary.length}
+            {PUNCT[l].gap}
+            {pick(l, RS.termsCount)}
+          </li>
+        </ul>
+      </ResourceHero>
 
-        <div className="pt-2 text-xs opacity-70">
-          <Link href={`/${l}`} className="hover:underline underline-offset-2">
-            {pick(l, { es: "← Volver al inicio", en: "← Back to home", pt: "← Voltar ao início", zh: "← 返回首页" })}
-          </Link>
-        </div>
-      </div>
-
-      {/* ✅ SEO editorial block */}
-      <section className="mt-10 surface p-5">
-        <h2 className="text-sm font-medium">{pick(l, { es: "Start here", en: "Start here", pt: "Comece por aqui", zh: "从这里开始" })}</h2>
-        <div className="mt-2 space-y-2 text-sm opacity-85">
+      {/* SEO editorial block */}
+      <section className="surface surface-dense rs-intro" aria-labelledby="start-title" data-reveal="" data-bubbles-keepout="">
+        <div>
+          <h2 id="start-title" className="rs-intro-title">
+            {pick(l, { es: "Por dónde empezar", en: "Start here", pt: "Comece por aqui", zh: "从这里开始" })}
+          </h2>
           <p>
             {pick(l, {
               es: "Este glosario explica conceptos que suelen romper prompts: ambigüedad, falta de delimitación, outputs inconsistentes o inventados. Cada término incluye definición corta y un ejemplo listo para copiar.",
@@ -90,32 +94,45 @@ export default async function GlossaryIndexPage({ params }: { params: Promise<{ 
               zh: "如果需要严格的输出，先从严格JSON开始。如果想针对每款AI调整提示词，请查看按模型分类的提示词。",
             })}
           </p>
-
-          <div className="flex flex-wrap gap-2 pt-2">
-            <Link className="btn btn-ghost h-9 px-4" href={`/${l}/guides/json-output`}>
-              {pick(l, { es: "Guía: JSON estricto", en: "Guide: Strict JSON", pt: "Guia: JSON estrito", zh: "指南：严格JSON" })}
-            </Link>
-            <Link className="btn btn-ghost h-9 px-4" href={`/${l}/models`}>
-              {pick(l, { es: "Prompts por modelo", en: "Prompts by model", pt: "Prompts por modelo", zh: "按模型分类的提示词" })}
-            </Link>
-            <Link className="btn btn-ghost h-9 px-4" href={`/${l}/prompts`}>
-              {pick(l, { es: "Packs de prompts", en: "Prompt packs", pt: "Pacotes de prompts", zh: "提示词合集" })}
-            </Link>
-          </div>
         </div>
+        <ul className="rs-intro-links">
+          <li>
+            <Link href={`/${l}/guides/json-output`}>
+              {pick(l, { es: "Guía: JSON estricto", en: "Guide: Strict JSON", pt: "Guia: JSON estrito", zh: "指南：严格JSON" })}
+              <Arrow />
+            </Link>
+          </li>
+          <li>
+            <Link href={`/${l}/models`}>
+              {pick(l, RS.models)}
+              <Arrow />
+            </Link>
+          </li>
+          <li>
+            <Link href={`/${l}/prompts`}>
+              {pick(l, RS.packs)}
+              <Arrow />
+            </Link>
+          </li>
+        </ul>
       </section>
 
-      <div className="mt-8 grid gap-3 sm:grid-cols-2">
+      <ul className="rs-grid" data-dense="">
         {glossary.map((t) => (
-          <Link key={t.slug} href={`/${l}/glossary/${t.slug}`} className="surface p-4 space-y-2">
-            <div className="text-sm font-medium">{t.title[l]}</div>
-            <div className="text-sm opacity-80">{t.description[l]}</div>
-            <div className="text-xs opacity-70">{pick(l, { es: "Ver término →", en: "View term →", pt: "Ver termo →", zh: "查看术语 →" })}</div>
-          </Link>
+          <li key={t.slug} data-reveal="">
+            <Link href={`/${l}/glossary/${t.slug}`} className="surface rs-card">
+              <span className="rs-card-title">{t.title[l]}</span>
+              <span className="rs-card-desc">{t.description[l]}</span>
+              <span className="rs-card-go">
+                {pick(l, RS.viewTerm)}
+                <Arrow />
+              </span>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
+
+      <KeepExploring lang={l} current="glossary" />
     </main>
   );
 }
-
-

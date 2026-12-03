@@ -21,6 +21,7 @@ import { guideLang, guides } from "@/lib/seo/content/guides";
 import { glossary } from "@/lib/seo/content/glossary";
 import { modelPages } from "@/lib/seo/content/models";
 import { landings } from "@/lib/seo/content/landings";
+import { FUNCTIONS } from "@/lib/functions";
 import { CONTENT_LANGS, TARGETS, contentIsFallback, contentLangFor, isContentLang, type ContentLang } from "@/lib/domain";
 import { aboutDoc, homeAboutDoc, howItWorksDoc, methodologyDoc } from "./content/sitePages";
 import { CONTENT_UPDATED, formatDay, newest, toDay } from "./dates";
@@ -118,18 +119,29 @@ const SECTIONS: readonly Section[] = [
 
 export function summaryText(lang: Locale): string {
   const t = tr(lang);
+  // v2.0.0: Promptea is a hub of functions (lib/functions.ts), described as such; the
+  // languages are the four of the interface (AI Daily: es/en, plus zh since 2026-11).
   return t(
-    "Promptea is a free prompt analyzer and optimizer: it scores a prompt from 0 to 100 on six criteria, lists what to fix and writes an optimized version for the AI model you choose. It also recommends which AI fits a task, publishes one verified AI story a day (AI Daily) and shows AI model benchmarks with source and date. Available in English, Spanish and Portuguese (AI Daily in English and Spanish). Designed and developed by eterlab.",
-    "Promptea es un analizador y optimizador de prompts gratuito: puntúa un prompt de 0 a 100 en seis criterios, lista qué corregir y escribe una versión optimizada para el modelo de IA que elijas. También recomienda qué IA conviene para una tarea, publica una noticia de IA verificada por día (IA al Día) y muestra benchmarks de modelos con fuente y fecha. Disponible en español e inglés. Diseñada y desarrollada por eterlab.",
-    "O Promptea é um analisador e otimizador de prompts gratuito: pontua um prompt de 0 a 100 em seis critérios, lista o que corrigir e escreve uma versão otimizada para o modelo de IA que você escolher. Também recomenda qual IA combina com uma tarefa, publica uma notícia de IA verificada por dia (AI Daily, em inglês e espanhol) e mostra benchmarks de modelos de IA com fonte e data. Disponível em inglês, espanhol e português. Design e desenvolvimento da eterlab.",
-    "Promptea是一款免费的提示词分析与优化工具：它按六项标准给提示词打0到100分，列出需要修改的地方，并针对你选择的AI模型写出优化后的版本。它还会推荐适合某项任务的AI，每天发布一条经过核实的AI新闻（AI Daily），并展示附有来源和日期的AI模型基准测试。提供英文、西班牙文、葡萄牙文和简体中文版本（AI Daily以英文和西班牙文发布，自2026年11月起新报道也有中文版）。由eterlab设计和开发。",
+    "Promptea is a free set of AI tools: a prompt analyzer and optimizer (a 0–100 score on six criteria, what to fix and an optimized version for the AI model you choose), a recommender of the best AI for a task, Flow (a big task turned into a tree of ready-to-paste prompts), Agent-Ready (an audit of how well AI agents can read a website, with fixes), AI Daily (one verified AI story a day), AI model benchmarks with source and date, and prompt packs, guides, per-model advice and a glossary. Available in English, Spanish, Portuguese and Chinese (AI Daily in English and Spanish, and in Chinese for new stories since November 2026). Designed and developed by eterlab.",
+    "Promptea es un conjunto de herramientas de IA gratuitas: un analizador y optimizador de prompts (puntaje de 0 a 100 en seis criterios, qué corregir y una versión optimizada para el modelo de IA que elijas), un recomendador de la mejor IA para cada tarea, Flujo (una tarea grande convertida en un árbol de prompts listos para pegar), Agent-Ready (una auditoría de qué tan bien leen un sitio web los agentes de IA, con los arreglos), IA al Día (una noticia de IA verificada por día), benchmarks de modelos de IA con fuente y fecha, y packs de prompts, guías, consejos por modelo y un glosario. Disponible en español, inglés, portugués y chino (IA al Día en español e inglés, y en chino para las notas nuevas desde noviembre de 2026). Diseñada y desarrollada por eterlab.",
+    "O Promptea é um conjunto de ferramentas de IA gratuitas: um analisador e otimizador de prompts (pontuação de 0 a 100 em seis critérios, o que corrigir e uma versão otimizada para o modelo de IA que você escolher), um recomendador da melhor IA para cada tarefa, o Fluxo (uma tarefa grande transformada em uma árvore de prompts prontos para colar), o Agent-Ready (uma avaliação do quanto os agentes de IA conseguem ler um site, com as correções), o AI Daily (uma notícia de IA verificada por dia, em inglês e espanhol), benchmarks de modelos de IA com fonte e data, e pacotes de prompts, guias, dicas por modelo e um glossário. Disponível em português, inglês, espanhol e chinês. Design e desenvolvimento da eterlab.",
+    "Promptea是一组免费的AI工具：提示词分析与优化器（按六项标准打0到100分，指出需要修改的地方，并针对你选择的AI模型写出优化版本）、为任务推荐最合适AI的推荐器、流程（Flow，把大任务拆成一棵可直接粘贴的提示词树）、Agent-Ready（评估AI智能体能否顺利读懂一个网站，并给出修复方案）、AI Daily（每天一条经过核实的AI新闻）、附来源和日期的AI模型基准测试，以及提示词合集、指南、各模型写法建议和术语表。提供英文、西班牙文、葡萄牙文和简体中文版本（AI Daily以英文和西班牙文发布，自2026年11月起新报道也有中文版）。由eterlab设计和开发。",
   );
+}
+
+/** v2.0.0 — the functions line of the key facts: every function of the hub, in its order. */
+function functionsFact(lang: Locale): string {
+  const t = tr(lang);
+  const names = FUNCTIONS.map((f) => (f.children ? `${f.title[lang]} (${f.children.map((c) => c.title[lang]).join(lang === "zh" ? "、" : ", ")})` : f.title[lang]));
+  const list = names.join(lang === "zh" ? "、" : ", ");
+  return t(`Functions: ${list}.`, `Funciones: ${list}.`, `Funções: ${list}.`, `功能：${list}。`);
 }
 
 function keyFacts(lang: Locale): string[] {
   const t = tr(lang);
   const models = currentModels();
   return [
+    functionsFact(lang),
     t(
       `Score: 0–100, from six dimensions — ${SCORE_DIMENSIONS.map((d) => d.label.en.toLowerCase()).join(", ")}. Deterministic rules, no LLM decides the score.`,
       `Puntaje: 0–100, a partir de seis dimensiones — ${SCORE_DIMENSIONS.map((d) => d.label.es.toLowerCase()).join(", ")}. Reglas determinísticas, ningún LLM decide el puntaje.`,

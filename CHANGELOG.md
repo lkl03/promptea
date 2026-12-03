@@ -4,6 +4,37 @@ All notable changes to Promptea are documented here.
 
 ---
 
+## v2.0.0 — 2026-12-03
+
+**Promptea grew past "analyze a prompt": a new home, a new navbar, one "Pure Glass" theme and Flow v2.** One PR; the report is [`docs/release/v2.0.0/release-report.md`](./docs/release/v2.0.0/release-report.md). The npm package is still pending.
+
+### Design
+- **One theme, "Pure Glass"** (`pureglass`): dark greyscale (base `#0e0e10`, not black) with translucent glass and a near-white accent, forced through next-themes `forcedTheme` and rendered server-side on `<html class="pureglass" data-theme="pureglass">`. Aqua, Metro and Glass are disabled and unreachable, not deleted: their CSS moved verbatim to `app/styles/legacy/` (still imported, never matched), `ThemeToggle`, `GlassEnhancer` and `AnimatedBackground` stay in the repo unreferenced, and stored values migrate to `pureglass`.
+- **The stylesheet is split:** `app/globals.css` imports `app/styles/{tokens,base,primitives,chrome,brand,motion,i18n-zh}.css` and one file per section in `app/styles/sections/`. Tests read the whole set through `lib/__tests__/helpers/css.ts`.
+- **Motion layer** (`components/motion/`, all of it respects `prefers-reduced-motion`): a low-res animated backdrop, a bubbles canvas that keeps out of text and cards, a custom cursor on fine pointers only, Lenis smooth scroll, scroll reveals through one `data-reveal` attribute driven by GSAP ScrollTrigger (content is visible without JavaScript) and magnetic hover on primary buttons and the home dots. New dependencies: `gsap`, `lenis` and `glisse`.
+- **Logo** (`components/brand/`): a thinner lowercase "promptea" wordmark (Space Grotesk 300, drawn as SVG glyphs) and an animated SVG mascot with moving parts, the only colour in the brand. Its idle loops run only on the home logo, for a few cycles; the header and footer logos keep the entrance, hover hop and wave. `BrandMascotHop.tsx` is gone.
+- **Every section restyled** on shared primitives: Analyzer, Best AI, Flow, Agent-Ready, AI Daily, Benchmarks, Models, Prompts, Guides, Glossary, Library, How It Works, About, Methodology, Changelog and Share. Tool pages share one `.page-title`; the mode switcher uses short labels on phones.
+
+### Home and navigation
+- **The home is the hub:** the logo as the only `<h1>`, with lines that draw in to one bubble per function, read from `lib/functions.ts` (Analyzer as the main dot, Find the best AI, Flow, Agent-Ready, AI Daily, Benchmarks, and Resources fanning out Prompts, Guides, Models, Glossary and Library; all of them real links in the server HTML). Under it: the prompt bar (the Analyzer's quick entry), the news strip and the newsletter. Latest stories, the Benchmarks teaser, the Agent-Ready block and the X feed left the home; their components stay. Hover and focus cards can be hovered and dismissed with Escape; the hub's animations pause when it is off screen. On phones the dots hang from a trunk line.
+- **Navbar:** a floating glass pill with Tools ▾ · AI Daily · Benchmarks · Resources ▾ (disclosure buttons, links in the server HTML), the language switcher and a mobile sheet that closes when focus leaves it. No theme toggle. `NAV_LINKS` is derived from `lib/functions.ts`.
+- **Footer:** the full sitemap, with a back-to-top button.
+
+### Flow v2
+- **Gates:** every step that ends a branch carries a validation gate (2 to 4 criteria and a check prompt), attached to the card instead of being an extra step.
+- **Editing:** reorder within a row in the tree, and an edit list that only offers valid positions; add, remove and edit steps (up to 8).
+- **Regenerate or split one step** (`POST /api/flow/step`): its own `flow_step` budget, 30 per visitor per day (`AI_FLOW_STEP_USER_DAILY_LIMIT`). While a step is being regenerated or split, every edit that could renumber the steps waits, and an answer drafted for an older numbering is dropped instead of being wired to the wrong steps.
+- **6 ready-made examples** (`/flow?example=<id>`: prompt chaining, a code feature, a research decision, a sales proposal, a data analysis and a blog post), linked from the matching guides. No AI and no quota.
+- **Library:** a flow is saved only on an explicit click, in the Library's new Flows tab.
+- **Exports:** Markdown (one .md or the clipboard), Claude Code, Codex and Orca (experimental) as a .zip or a "copy setup prompt". The Codex export ships its AGENTS.md section as `.promptea/flows/<slug>/AGENTS.section.md`, and the setup prompt appends it to the repo's AGENTS.md, never replacing it. Promptea writes the prompts and the files; it runs no agent.
+- **Telemetry:** `Flow Exported`, `Flow Edited`, `Flow Saved` and `Flow Example Opened`.
+
+### Content, SEO and GEO
+- **How It Works** rewritten for SEO/GEO with one part per function, its FAQ updated ("Is Promptea free?" lists every AI use and what happens at each limit), and a link to the methodology. The product tour video is hidden until it is re-recorded in the new UI.
+- **One list of functions** (`lib/functions.ts`) feeds the hub, the navbar, the footer, How It Works, the About page, `llms.txt` / `llms-full.txt` and the JSON-LD `featureList`, so Flow and Agent-Ready are no longer missing from any of them.
+- **Methodology** gains "How the Agent-Ready score is calculated" (checks, categories, core/emerging points and the 14-day session, read from the code) and lists the Agent-Ready report summary among the LLM uses.
+- **Paths stay paths:** every function remains `/{lang}/{function}` on the one origin; no subdomains.
+
 ## Hotfix on v1.9.3 — 2026-12-02: the AI labs as suggested sites, and the report summary's wording
 
 - **Suggested sites:** `anthropic.com` and `openai.com` join the five of v1.9.2 (`components/agentReady/DropCanvas.tsx`), to test the score against the two AI labs' own home pages. On 2026-12-02 they score 39 (core 71, emerging 4) and 35 (core 63, emerging 4). Their findings were checked by hand: neither home page has JSON-LD, llms.txt, an API catalog, rules per AI bot or markdown on request. Their documentation sites carry those signals instead: `docs.claude.com` scores 69 and `developers.openai.com` 56.

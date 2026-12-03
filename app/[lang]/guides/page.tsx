@@ -8,7 +8,10 @@ import type { Metadata } from "next";
 
 import { guideLang, guides } from "@/lib/seo/content/guides";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { LANG_TAG, pick, toLang } from "@/lib/domain";
+import { LANG_TAG, pick, PUNCT, toLang } from "@/lib/domain";
+import ResourceHero from "@/components/prompts/ResourceHero";
+import { Arrow, KeepExploring } from "@/components/prompts/ResourceLinks";
+import { RS } from "@/components/prompts/copy";
 
 export async function generateMetadata({
   params,
@@ -53,23 +56,24 @@ export default async function GuidesIndexPage({ params }: { params: Promise<{ la
     });
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 pt-12 pb-12 3xl:max-w-7xl">
+    <main className="rs-page">
       <JsonLd data={registryPageGraph(l, `/${l}/guides`, { collection: true })} />
-      <div className="mx-auto max-w-3xl text-center space-y-2">
-        <h1 className="font-title text-3xl sm:text-4xl font-semibold">{title}</h1>
-        <p className="opacity-80 text-sm sm:text-base">{subtitle}</p>
+      <ResourceHero lang={l} crumbs={[{ label: pick(l, RS.guides) }]} title={title} lede={subtitle}>
+        <ul className="rs-stats">
+          <li>
+            {guides.length}
+            {PUNCT[l].gap}
+            {pick(l, RS.guidesCount)}
+          </li>
+        </ul>
+      </ResourceHero>
 
-        <div className="pt-2 text-xs opacity-70">
-          <Link href={`/${l}`} className="hover:underline underline-offset-2">
-            {pick(l, { es: "← Volver al inicio", en: "← Back to home", pt: "← Voltar ao início", zh: "← 返回首页" })}
-          </Link>
-        </div>
-      </div>
-
-      {/* ✅ SEO body content */}
-      <section className="mt-10 surface p-5">
-        <h2 className="text-sm font-medium">{pick(l, { es: "Por dónde empezar", en: "Start here", pt: "Comece por aqui", zh: "从这里开始" })}</h2>
-        <div className="mt-2 space-y-2 text-sm opacity-85">
+      {/* SEO body content */}
+      <section className="surface surface-dense rs-intro" aria-labelledby="start-title" data-reveal="" data-bubbles-keepout="">
+        <div>
+          <h2 id="start-title" className="rs-intro-title">
+            {pick(l, { es: "Por dónde empezar", en: "Start here", pt: "Comece por aqui", zh: "从这里开始" })}
+          </h2>
           <p>
             {pick(l, {
               es: "Si tus resultados varían mucho entre modelos o te devuelve cosas vagas, estas guías te ayudan a estructurar prompts con objetivos medibles: formato, restricciones, ejemplos y criterios de calidad.",
@@ -86,40 +90,58 @@ export default async function GuidesIndexPage({ params }: { params: Promise<{ la
               zh: "小建议：把一篇指南和一个对应模型的模板搭配使用，上手更快，结果也更稳定。",
             })}
           </p>
-
-          <div className="flex flex-wrap gap-2 pt-2">
-            <Link className="btn btn-ghost h-9 px-4" href={`/${l}/guides/json-output`}>
-              {pick(l, { es: "Guía: JSON estricto", en: "Guide: Strict JSON", pt: "Guia: JSON estrito", zh: "指南：严格JSON" })}
-            </Link>
-            <Link className="btn btn-ghost h-9 px-4" href={`/${l}/models`}>
-              {pick(l, { es: "Prompts por modelo", en: "Prompts by model", pt: "Prompts por modelo", zh: "按模型分类的提示词" })}
-            </Link>
-            <Link className="btn btn-ghost h-9 px-4" href={`/${l}/prompts`}>
-              {pick(l, { es: "Packs de prompts", en: "Prompt packs", pt: "Pacotes de prompts", zh: "提示词合集" })}
-            </Link>
-          </div>
         </div>
+        <ul className="rs-intro-links">
+          <li>
+            <Link href={`/${l}/guides/json-output`}>
+              {pick(l, { es: "Guía: JSON estricto", en: "Guide: Strict JSON", pt: "Guia: JSON estrito", zh: "指南：严格JSON" })}
+              <Arrow />
+            </Link>
+          </li>
+          <li>
+            <Link href={`/${l}/models`}>
+              {pick(l, RS.models)}
+              <Arrow />
+            </Link>
+          </li>
+          <li>
+            <Link href={`/${l}/prompts`}>
+              {pick(l, RS.packs)}
+              <Arrow />
+            </Link>
+          </li>
+        </ul>
       </section>
 
-      <div className="mt-8 grid gap-3 sm:grid-cols-2">
-        {guides.map((g) => (
-          <Link key={g.slug} href={`/${l}/guides/${g.slug}`} className="surface p-4 space-y-2">
-            <div className="text-sm font-medium" lang={guideLang(g, l) === l ? undefined : LANG_TAG[guideLang(g, l)]}>
-              {g.title[guideLang(g, l)]}
-              {guideLang(g, l) === l ? null : <span className="badge badge-neutral ml-2 align-middle" lang={LANG_TAG[l]}>{dict.guides.inEnglish}</span>}
-            </div>
-            <div className="text-sm opacity-80" lang={guideLang(g, l) === l ? undefined : LANG_TAG[guideLang(g, l)]}>{g.description[guideLang(g, l)]}</div>
-            <div className="text-xs opacity-70">{pick(l, { es: "Abrir guía →", en: "Open guide →", pt: "Abrir guia →", zh: "打开指南 →" })}</div>
-          </Link>
-        ))}
-      </div>
+      <ul className="rs-grid" data-dense="">
+        {guides.map((g) => {
+          const gl = guideLang(g, l);
+          const other = gl === l ? undefined : LANG_TAG[gl];
+          return (
+            <li key={g.slug} data-reveal="">
+              <Link href={`/${l}/guides/${g.slug}`} className="surface rs-card">
+                <span className="rs-card-title" lang={other}>
+                  {g.title[gl]}
+                  {other ? (
+                    <span className="badge badge-neutral" lang={LANG_TAG[l]}>
+                      {dict.guides.inEnglish}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="rs-card-desc" lang={other}>
+                  {g.description[gl]}
+                </span>
+                <span className="rs-card-go">
+                  {pick(l, RS.openGuide)}
+                  <Arrow />
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
 
-      {/* Internal note (not rendered):
-          Link guides from Home + Footer and from model/pack pages.
-          More internal links = fewer “Discovered: not indexed” URLs.
-      */}
+      <KeepExploring lang={l} current="guides" />
     </main>
   );
 }
-
-

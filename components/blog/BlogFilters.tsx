@@ -32,6 +32,10 @@
 // category/date/sort via filtersToQuery, and the form carries the current
 // edition back through a hidden input. Whichever one the reader touches, the
 // other survives.
+//
+// v2.0.0 — Pure Glass: the search is one glass pill with the button inset, the
+// chips scroll sideways on phones, the folded filters close the chip row and
+// open into a dense glass pane. Styles: app/styles/sections/daily.css.
 
 import Link from "next/link";
 
@@ -72,8 +76,7 @@ export type BlogFiltersDict = {
   categoryLabels: Record<string, string>;
 };
 
-const LABEL_CLASS = "block text-xs font-medium text-ink-muted";
-const CONTROL_CLASS = "field mt-1.5 h-9 w-full px-3";
+const CONTROL_CLASS = "field";
 
 export default function BlogFilters({
   lang,
@@ -132,53 +135,36 @@ export default function BlogFilters({
       : [];
 
   return (
-    <form
-      method="GET"
-      action={base}
-      role="search"
-      aria-label={dict.heading}
-      className="mt-7 sm:mt-8"
-    >
-      {/* ── Search: the only prominent control on the page ─────────────────
-          Constrained and centred. A full-width search across the container
-          would look like a database console, not a masthead. */}
-      <div className="flex w-full max-w-xl items-center gap-2">
+    <form method="GET" action={base} role="search" aria-label={dict.heading} className="daily-tools">
+      {/* ── Search: one glass pill, the button inset on its right ─────────── */}
+      <div className="daily-search field">
         <label htmlFor="blog-filter-q" className="sr-only">
           {dict.searchLabel}
         </label>
-
-        <div className="relative min-w-0 flex-1">
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.4-3.4" />
-          </svg>
-
-          <input
-            id="blog-filter-q"
-            name="q"
-            type="search"
-            // Mirrors the cap parseFilters() applies, so the browser refuses
-            // what the server would truncate anyway.
-            maxLength={120}
-            defaultValue={filters.q ?? ""}
-            placeholder={dict.searchPlaceholder}
-            // text-base below `sm` on purpose: iOS Safari zooms the viewport
-            // when a focused input is under 16px, and this is the one control
-            // on the page a phone user is guaranteed to tap.
-            className="field h-11 w-full pl-10 pr-3 text-base placeholder:text-ink-faint sm:text-sm"
-          />
-        </div>
-
-        <button type="submit" className="btn btn-primary h-11 shrink-0 px-4 sm:px-5">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="daily-search-icon"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.4-3.4" />
+        </svg>
+        <input
+          id="blog-filter-q"
+          name="q"
+          type="search"
+          // Mirrors the cap parseFilters() applies, so the browser refuses
+          // what the server would truncate anyway.
+          maxLength={120}
+          defaultValue={filters.q ?? ""}
+          placeholder={dict.searchPlaceholder}
+        />
+        <button type="submit" className="btn btn-primary">
           {dict.searchAction}
         </button>
       </div>
@@ -190,20 +176,16 @@ export default function BlogFilters({
       {filters.edition ? <input type="hidden" name="edition" value={filters.edition} /> : null}
 
       {/* ── Facet bar ──────────────────────────────────────────────────────
-          Edition first because it is the one facet that is always meaningful:
-          four values, one line, each a crawlable URL. */}
-      <div className="mt-4 flex w-full flex-wrap items-center gap-x-3 gap-y-2">
+          Edition chips (each a crawlable URL; one sideways-scrolling row on
+          phones), "clear", and the folded secondary filters at the end of the
+          row. Opened, the disclosure takes a line of its own. */}
+      <div className="daily-facets">
         {editionChips.length > 0 ? (
-          <div role="group" aria-label={dict.editionLabel} className="flex min-w-0 flex-wrap items-center gap-1.5">
+          <div role="group" aria-label={dict.editionLabel} className="daily-chips" data-lenis-prevent>
             {editionChips.map((chip) => {
               const active = filters.edition === chip.value;
               return (
-                <Link
-                  key={chip.value ?? "all"}
-                  href={editionHref(chip.value)}
-                  aria-current={active ? "page" : undefined}
-                  className="pill h-9 px-3.5"
-                >
+                <Link key={chip.value ?? "all"} href={editionHref(chip.value)} aria-current={active ? "page" : undefined} className="pill">
                   {chip.label}
                 </Link>
               );
@@ -214,147 +196,87 @@ export default function BlogFilters({
         {/* A link, not a reset button: clearing must produce the clean URL so
             the reader lands on the canonical, indexable front page. */}
         {anythingActive ? (
-          <Link
-            href={base}
-            className="text-xs text-ink-muted underline-offset-4 transition-colors hover:text-ink hover:underline"
-          >
+          <Link href={base} className="daily-clear">
             {dict.clear}
           </Link>
         ) : null}
+
+        {/* ── Everything else, folded away ─────────────────────────────────
+            A native <details>: no state, no JavaScript, and its controls are
+            submitted with the form whether it is open or closed. */}
+        <details open={disclosureOpen} className="daily-more">
+          <summary className="summary-pill pill">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
+              <path d="M4 6h16M7 12h10M10 18h4" />
+            </svg>
+
+            <span>{dict.moreFilters}</span>
+
+            {secondaryCount > 0 ? (
+              <>
+                <span aria-hidden="true" className="badge badge-accent px-1.5 tabular-nums">
+                  {secondaryCount}
+                </span>
+                <span className="sr-only">{dict.activeCount.replace("{n}", String(secondaryCount))}</span>
+              </>
+            ) : null}
+
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="summary-chevron h-3.5 w-3.5">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
+
+          <div className="daily-more-panel surface surface-dense">
+            <div>
+              <label htmlFor="blog-filter-company">{dict.companyLabel}</label>
+              <select id="blog-filter-company" name="company" defaultValue={filters.company ?? ""} className={CONTROL_CLASS}>
+                <option value="">{dict.allCompanies}</option>
+                {companies.map((company) => (
+                  <option key={company} value={company}>
+                    {company}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="blog-filter-category">{dict.categoryLabel}</label>
+              <select id="blog-filter-category" name="category" defaultValue={filters.category ?? ""} className={CONTROL_CLASS}>
+                <option value="">{dict.allCategories}</option>
+                {categories.map((category) => (
+                  <option key={category} value={category}>
+                    {dict.categoryLabels[category] ?? category}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="blog-filter-sort">{dict.sortLabel}</label>
+              <select id="blog-filter-sort" name="sort" defaultValue={filters.sort} className={CONTROL_CLASS}>
+                <option value="newest">{dict.sortNewest}</option>
+                <option value="oldest">{dict.sortOldest}</option>
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="blog-filter-from">{dict.fromLabel}</label>
+              <input id="blog-filter-from" name="from" type="date" defaultValue={filters.from ?? ""} className={CONTROL_CLASS} />
+            </div>
+
+            <div>
+              <label htmlFor="blog-filter-to">{dict.toLabel}</label>
+              <input id="blog-filter-to" name="to" type="date" defaultValue={filters.to ?? ""} className={CONTROL_CLASS} />
+            </div>
+
+            <div className="flex items-end">
+              <button type="submit" className="btn btn-primary">
+                {dict.apply}
+              </button>
+            </div>
+          </div>
+        </details>
       </div>
-
-      {/* ── Everything else, folded away ───────────────────────────────────
-          A native <details>: no state, no JavaScript, and its controls are
-          submitted with the form whether it is open or closed. */}
-      <details open={disclosureOpen} className="mt-2.5 w-full">
-        <summary className="summary-pill pill h-9 gap-1.5 px-3.5">
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="h-3.5 w-3.5"
-          >
-            <path d="M4 6h16M7 12h10M10 18h4" />
-          </svg>
-
-          <span>{dict.moreFilters}</span>
-
-          {secondaryCount > 0 ? (
-            <>
-              <span aria-hidden="true" className="badge badge-accent px-1.5 tabular-nums">
-                {secondaryCount}
-              </span>
-              <span className="sr-only">
-                {dict.activeCount.replace("{n}", String(secondaryCount))}
-              </span>
-            </>
-          ) : null}
-
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="summary-chevron h-3.5 w-3.5"
-          >
-            <path d="m6 9 6 6 6-6" />
-          </svg>
-        </summary>
-
-        <div className="surface-soft mt-3 grid gap-3 p-4 text-left sm:grid-cols-2 lg:grid-cols-3">
-          <div>
-            <label htmlFor="blog-filter-company" className={LABEL_CLASS}>
-              {dict.companyLabel}
-            </label>
-            <select
-              id="blog-filter-company"
-              name="company"
-              defaultValue={filters.company ?? ""}
-              className={CONTROL_CLASS}
-            >
-              <option value="">{dict.allCompanies}</option>
-              {companies.map((company) => (
-                <option key={company} value={company}>
-                  {company}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="blog-filter-category" className={LABEL_CLASS}>
-              {dict.categoryLabel}
-            </label>
-            <select
-              id="blog-filter-category"
-              name="category"
-              defaultValue={filters.category ?? ""}
-              className={CONTROL_CLASS}
-            >
-              <option value="">{dict.allCategories}</option>
-              {categories.map((category) => (
-                <option key={category} value={category}>
-                  {dict.categoryLabels[category] ?? category}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="blog-filter-sort" className={LABEL_CLASS}>
-              {dict.sortLabel}
-            </label>
-            <select
-              id="blog-filter-sort"
-              name="sort"
-              defaultValue={filters.sort}
-              className={CONTROL_CLASS}
-            >
-              <option value="newest">{dict.sortNewest}</option>
-              <option value="oldest">{dict.sortOldest}</option>
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="blog-filter-from" className={LABEL_CLASS}>
-              {dict.fromLabel}
-            </label>
-            <input
-              id="blog-filter-from"
-              name="from"
-              type="date"
-              defaultValue={filters.from ?? ""}
-              className={CONTROL_CLASS}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="blog-filter-to" className={LABEL_CLASS}>
-              {dict.toLabel}
-            </label>
-            <input
-              id="blog-filter-to"
-              name="to"
-              type="date"
-              defaultValue={filters.to ?? ""}
-              className={CONTROL_CLASS}
-            />
-          </div>
-
-          <div className="flex items-end sm:col-span-2 sm:justify-end lg:col-span-1 lg:justify-start">
-            <button type="submit" className="btn btn-primary h-9 w-full px-4 sm:w-auto lg:w-full">
-              {dict.apply}
-            </button>
-          </div>
-        </div>
-      </details>
     </form>
   );
 }

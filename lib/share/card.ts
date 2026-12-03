@@ -82,11 +82,29 @@ export function qualityBand(score: number): "weak" | "fair" | "good" | "excellen
   return "excellent";
 }
 
-/** Score colours for the card (the Promptea palette, readable on the card's light background). */
-export function bandColor(score: number): string {
-  if (score < 50) return "#c2362f";
-  if (score < 75) return "#b36a00";
-  return "#1b7f4c";
+/** The three score tones of the card: < 50 danger, < 75 warning, otherwise success. */
+export type BandTone = "danger" | "warning" | "success";
+export function bandTone(score: number): BandTone {
+  if (score < 50) return "danger";
+  if (score < 75) return "warning";
+  return "success";
+}
+
+/**
+ * Score colours per card surface. `light` is the Open Graph image's light card
+ * (app/api/share/card, next/og has no CSS variables); `dark` is the Pure Glass
+ * card of /share: the desaturated semantic tokens (tokens.css --danger,
+ * --warning, --success), each ≥ 4.5:1 on the densest dark pane (#1a1a1d) and
+ * on the canvas. Test-enforced by lib/__tests__/share.card.tones.test.ts.
+ */
+export const BAND_COLORS: Record<"light" | "dark", Record<BandTone, string>> = {
+  light: { danger: "#c2362f", warning: "#b36a00", success: "#1b7f4c" },
+  dark: { danger: "#f19191", warning: "#e6c375", success: "#86d9a6" },
+};
+
+/** Score colour for the card. Defaults to the light card (the OG image). */
+export function bandColor(score: number, surface: "light" | "dark" = "light"): string {
+  return BAND_COLORS[surface][bandTone(score)];
 }
 
 const TARGET_NAMES: Record<string, string> = { gpt: "GPT", claude: "Claude", gemini: "Gemini", grok: "Grok", kimi: "Kimi", deepseek: "DeepSeek", perplexity: "Perplexity", qwen: "Qwen", glm: "GLM", minimax: "MiniMax", doubao: "Doubao" };

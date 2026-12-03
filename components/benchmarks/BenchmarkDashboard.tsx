@@ -36,6 +36,7 @@ import { expandTables, type CompactTable } from "@/lib/benchmarks/compact";
 import { buildBenchHash, buildModelIndex, compareModels, frontierLeaders, MAX_COMPARE, parseBenchHash } from "@/lib/benchmarks/model";
 import type { FrontierMatrix as Matrix } from "@/lib/benchmarks/chart";
 import BenchDialog from "./BenchDialog";
+import { Chevron, SectionHead } from "./SectionHead";
 import ModelPanel, { type BenchmarkTexts, type ModelCopy } from "./ModelPanel";
 import CompareView, { type CompareCopy } from "./CompareView";
 import FrontierMatrix, { type MatrixCopy } from "./FrontierMatrix";
@@ -218,15 +219,12 @@ export default function BenchmarkDashboard({
   const sourceLine = copy.sourceLine.replace("{source}", SOURCE_INFO[table.def.source].name).replace("{date}", dateLabel ?? "");
 
   return (
-    <div className="space-y-16">
+    <div className="space-y-24 sm:space-y-28">
       {/* ── Ranking ─────────────────────────────────────────────── */}
-      <section id="ranking" aria-labelledby="bm-ranking-title" className="scroll-mt-24">
-        <h2 id="bm-ranking-title" className="font-title text-2xl font-semibold">
-          {copy.rankingTitle}
-        </h2>
-        <p className="mt-1 max-w-3xl text-sm text-ink-muted">{copy.rankingIntro}</p>
+      <section id="ranking" aria-labelledby="bm-ranking-title" className="bm-section scroll-mt-28">
+        <SectionHead index="01" id="bm-ranking-title" title={copy.rankingTitle} intro={copy.rankingIntro} />
 
-        <div role="group" aria-label={copy.category} className="mt-5 flex flex-wrap gap-2">
+        <div role="group" aria-label={copy.category} className="bm-cats mt-7" data-lenis-prevent>
           {categories.map((c) => (
             <button key={c} type="button" className="pill" aria-pressed={c === category} onClick={() => chooseCategory(c)}>
               {CATEGORY_LABELS[c][lang]}
@@ -241,7 +239,7 @@ export default function BenchmarkDashboard({
             truncate instead of widening the card; 1, 2 or 6 benchmarks all fit.
             On phones a category with many benchmarks (Design has a dozen-plus)
             becomes one horizontally scrollable row, so the chart stays near. */}
-        <ul aria-label={copy.benchmarks} data-many={inCategory.length > PICKER_SCROLL_FROM ? "" : undefined} className="bm-picker m-0 mt-5 grid list-none gap-2 p-0">
+        <ul aria-label={copy.benchmarks} data-many={inCategory.length > PICKER_SCROLL_FROM ? "" : undefined} className="bm-picker m-0 mt-5 grid list-none gap-2.5 p-0" data-lenis-prevent>
           {inCategory.map((t) => {
             const top = t.rows[0];
             const selected = t.def.key === table.def.key;
@@ -251,19 +249,16 @@ export default function BenchmarkDashboard({
                   type="button"
                   aria-pressed={selected}
                   onClick={() => choose(t.def.key)}
-                  className={[
-                    "surface-soft block h-full w-full min-w-0 p-3 text-left transition-colors",
-                    selected ? "!border-accent !bg-accent-soft" : "hover:border-line-strong",
-                  ].join(" ")}
+                  className="bm-pick block h-full w-full min-w-0 text-left"
                 >
                   <span className="block truncate text-sm font-medium text-ink">{t.def.label[lang]}</span>
-                  <span className="mt-1 flex min-w-0 items-baseline justify-between gap-2 text-xs text-ink-muted">
+                  <span className="mt-2 flex min-w-0 items-baseline justify-between gap-2 text-xs text-ink-muted">
                     <span className="min-w-0 flex-1 truncate">
                       {copy.leader}
                       {PUNCT[lang].colon}
-                      <span className="font-medium text-ink">{top.name}</span>
+                      <span className="text-ink">{top.name}</span>
                     </span>
-                    <span className="shrink-0 text-sm font-semibold tabular-nums text-accent">{formatScore(top.value, t.def.metric, lang)}</span>
+                    <span className="bm-pick-score shrink-0 tabular-nums">{formatScore(top.value, t.def.metric, lang)}</span>
                   </span>
                 </button>
               </li>
@@ -272,22 +267,22 @@ export default function BenchmarkDashboard({
         </ul>
 
         {/* The chart (bars) + who those models belong to (donut) */}
-        <div className="surface mt-4 min-w-0 p-4 sm:p-5">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-ink-muted">{sourceLine}</p>
-            <div role="group" aria-label={copy.topN} className="flex flex-wrap items-center gap-1.5">
+        <div className="bm-panel surface mt-5 min-w-0 p-4 sm:p-7" data-bubbles-keepout>
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <p className="bm-meta">{sourceLine}</p>
+            <div role="group" aria-label={copy.topN} className="bm-seg">
               {TOP_OPTIONS.filter((n) => n <= Math.max(5, table.rows.length) || n === 5).map((n) => (
-                <button key={n} type="button" className="pill !h-7 !px-2.5" aria-pressed={n === topN} onClick={() => setTopN(n)}>
+                <button key={n} type="button" className="bm-seg-item" aria-pressed={n === topN} onClick={() => setTopN(n)}>
                   {copy.topLabel.replace("{n}", String(n))}
                 </button>
               ))}
             </div>
           </div>
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] lg:gap-8">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] lg:gap-10">
             <div className="min-w-0">
               <BenchmarkBars model={bars} def={table.def} lang={lang} copy={copy.bars} highlightId={highlightId} onHighlight={setHighlightId} onOpen={openModel} openLabel={copy.model.open} />
             </div>
-            <div className="min-w-0 border-t border-line pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+            <div className="min-w-0 border-t border-line pt-7 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
               <ProviderShareDonut
                 slices={share}
                 total={bars.bars.length}
@@ -300,9 +295,12 @@ export default function BenchmarkDashboard({
           </div>
         </div>
 
-        <details className="surface-soft mt-5 p-4">
-          <summary className="cursor-pointer text-sm font-medium text-ink">{copy.fullTable.replace("{n}", String(table.rows.length))}</summary>
-          <div className="mt-4">
+        <details className="bm-disclosure mt-4">
+          <summary className="bm-disclosure-summary">
+            <span>{copy.fullTable.replace("{n}", String(table.rows.length))}</span>
+            <Chevron />
+          </summary>
+          <div className="mt-5">
             <BenchmarkTableView
               table={table}
               lang={lang}
@@ -322,15 +320,12 @@ export default function BenchmarkDashboard({
       </section>
 
       {/* ── Cost / performance ──────────────────────────────────── */}
-      <section id="value" aria-labelledby="bm-value-title" className="scroll-mt-24">
-        <h2 id="bm-value-title" className="font-title text-2xl font-semibold">
-          {copy.valueTitle}
-        </h2>
-        <p className="mt-1 max-w-3xl text-sm text-ink-muted">{copy.valueIntro}</p>
-        <p className="mt-3 text-xs text-ink-muted">
-          {copy.valueFor.replace("{benchmark}", table.def.label[lang])} · {sourceLine}
-        </p>
-        <div className="surface mt-3 p-4 sm:p-5">
+      <section id="value" aria-labelledby="bm-value-title" className="bm-section scroll-mt-28">
+        <SectionHead index="02" id="bm-value-title" title={copy.valueTitle} intro={copy.valueIntro} />
+        <div className="bm-panel surface mt-7 p-4 sm:p-7" data-reveal data-bubbles-keepout>
+          <p className="bm-meta mb-5">
+            {copy.valueFor.replace("{benchmark}", table.def.label[lang])} · {sourceLine}
+          </p>
           <PriceScoreScatter
             points={scatter.points}
             excluded={scatter.excluded}
@@ -346,20 +341,21 @@ export default function BenchmarkDashboard({
       </section>
 
       {/* ── Cost calculator ─────────────────────────────────────── */}
-      <section id="calculator" aria-labelledby="bm-calc-title" className="scroll-mt-24">
+      <section id="calculator" aria-labelledby="bm-calc-title" className="bm-section scroll-mt-28">
         <CostCalculator table={table} lang={lang} copy={copy.calc} highlightId={highlightId} onHighlight={setHighlightId} />
       </section>
 
       {/* ── Frontier models (v1.8.7: quick comparison + matrix, with the panel and "Compare") ── */}
-      <section id="frontier" aria-labelledby="bm-frontier" className="scroll-mt-24">
-        <h2 id="bm-frontier" className="font-title text-2xl font-semibold">
-          {frontier.title}
-        </h2>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink">{frontier.def}</p>
-        <details className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-muted">
-          <summary className="cursor-pointer text-ink">{frontier.whyLabel}</summary>
-          <p className="mt-2">{frontier.why}</p>
-        </details>
+      <section id="frontier" aria-labelledby="bm-frontier" className="bm-section scroll-mt-28">
+        <SectionHead index="04" id="bm-frontier" title={frontier.title} intro={frontier.def}>
+          <details className="bm-why text-sm leading-relaxed text-ink-muted">
+            <summary className="bm-why-summary">
+              <span>{frontier.whyLabel}</span>
+              <Chevron />
+            </summary>
+            <p className="mt-2">{frontier.why}</p>
+          </details>
+        </SectionHead>
         <FrontierQuick
           leaders={leaders.models}
           benchmarkLabel={leaderLabel}
@@ -378,7 +374,7 @@ export default function BenchmarkDashboard({
           }}
         />
         {frontier.matrix && frontier.matrix.rows.length > 0 ? (
-          <div className="mt-6">
+          <div className="mt-10" data-reveal>
             <FrontierMatrix
               matrix={frontier.matrix}
               lang={lang}
@@ -391,7 +387,7 @@ export default function BenchmarkDashboard({
               onToggleCompare={toggleCompare}
             />
             {frontier.total > frontier.matrix.rows.length ? (
-              <p className="mt-2 text-[11px] text-ink-muted">{frontier.more.replace("{n}", String(frontier.matrix.rows.length)).replace("{total}", String(frontier.total))}</p>
+              <p className="mt-3 text-xs text-ink-faint">{frontier.more.replace("{n}", String(frontier.matrix.rows.length)).replace("{total}", String(frontier.total))}</p>
             ) : null}
           </div>
         ) : null}
@@ -399,14 +395,19 @@ export default function BenchmarkDashboard({
 
       {/* ── Comparison bar: sticks to the bottom while the dashboard is on screen ── */}
       {compareIds.length > 0 ? (
-        <div role="region" aria-label={copy.compare.title} className="bm-compare-bar sticky bottom-3 z-30 mx-auto flex w-fit max-w-full flex-wrap items-center gap-2 rounded-xl border border-line-strong bg-[var(--overlay-fill)] px-3 py-2 shadow-lg">
-          <span className="text-sm text-ink" aria-live="polite">
+        <div role="region" aria-label={copy.compare.title} className="bm-compare-bar sticky bottom-4 z-30 mx-auto flex w-fit max-w-full flex-wrap items-center gap-2">
+          <span className="flex items-center gap-2 pl-2 pr-1 text-sm text-ink" aria-live="polite">
+            <span aria-hidden="true" className="bm-compare-dots">
+              {Array.from({ length: MAX_COMPARE }, (_, i) => (
+                <span key={i} data-on={i < compareIds.length || undefined} />
+              ))}
+            </span>
             {copy.compare.bar.replace("{n}", String(compareIds.length)).replace("{max}", String(MAX_COMPARE))}
           </span>
-          <button type="button" className="btn btn-primary h-9 px-3.5 text-sm" onClick={() => setCompareOpen(true)} aria-haspopup="dialog" disabled={compareIds.length < 2}>
+          <button type="button" className="btn btn-primary h-9 px-4 text-sm" onClick={() => setCompareOpen(true)} aria-haspopup="dialog" disabled={compareIds.length < 2}>
             {copy.compare.view}
           </button>
-          <button type="button" className="btn btn-ghost h-9 px-3 text-sm" onClick={() => setCompare([])}>
+          <button type="button" className="btn btn-ghost h-9 px-3.5 text-sm" onClick={() => setCompare([])}>
             {copy.compare.clear}
           </button>
         </div>

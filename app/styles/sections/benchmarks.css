@@ -1,0 +1,1040 @@
+/* app/styles/sections/benchmarks.css — owned by the Benchmarks + Models package (P4).
+   /benchmarks (dashboard, charts, dialogs), the home teaser, /models and /models/[slug].
+   Pure Glass: greyscale glass, light Space Grotesk titles, the provider palette of
+   lib/benchmarks/chart.ts (muted, with shapes) as the only colour in the charts. */
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v1.8.0 — benchmark charts
+   ═══════════════════════════════════════════════════════════════════════════ */
+@keyframes barGrow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.bm-bar-fill {
+  transform-origin: left center;
+  animation: barGrow 720ms var(--ease-out-expo) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bm-bar-fill {
+    animation: none;
+  }
+}
+/* v1.8.1 — benchmark picker: equal tracks that can shrink (minmax(0,1fr)), so a
+   long leader name truncates inside its card instead of pushing it wider than
+   the track (the overlap bug of v1.8.0). auto-fill keeps a lone benchmark at
+   card width instead of stretching it across the page. */
+.bm-picker {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+}
+/* Phones, many benchmarks in one category: a single scrollable row with snap
+   points instead of a tall stack between the category pills and the chart. */
+@media (max-width: 639px) {
+  .bm-picker[data-many] {
+    /* !important: these compete with the element's own utilities (grid, m-0, p-0). */
+    display: flex !important;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+    padding-block: 0.25rem 0.75rem !important;
+    margin-inline: -1rem !important;
+    padding-inline: 1rem !important;
+    scroll-padding-inline: 1rem;
+    scrollbar-width: none;
+  }
+  .bm-picker[data-many]::-webkit-scrollbar {
+    display: none;
+  }
+  .bm-picker[data-many] > li {
+    flex: 0 0 78%;
+    scroll-snap-align: start;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v2.0.0 — Pure Glass
+   ═══════════════════════════════════════════════════════════════════════════ */
+@layer components {
+  /* ── Type ──────────────────────────────────────────────────────────────── */
+  .bm-title {
+    font-family: var(--app-font-title);
+    font-weight: 300;
+    font-size: clamp(2.6rem, 1.5rem + 4.4vw, 4.75rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .bm-lede {
+    margin-top: 1.5rem;
+    max-width: 40rem;
+    font-size: clamp(1rem, 0.94rem + 0.3vw, 1.175rem);
+    line-height: 1.6;
+    color: var(--ink-muted);
+    text-wrap: pretty;
+  }
+  .bm-h2 {
+    font-family: var(--app-font-title);
+    font-weight: 300;
+    font-size: clamp(1.85rem, 1.35rem + 1.7vw, 2.75rem);
+    line-height: 1.06;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .bm-h3 {
+    font-family: var(--app-font-title);
+    font-weight: 400;
+    font-size: clamp(1.2rem, 1.1rem + 0.4vw, 1.45rem);
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .bm-fig-title {
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .bm-kicker {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .bm-meta {
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+
+  /* ── Hero ──────────────────────────────────────────────────────────────── */
+  .bm-hero {
+    max-width: 58rem;
+  }
+  .bm-live {
+    margin-top: 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.85rem;
+    font-size: 12px;
+  }
+  .bm-live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    height: 28px;
+    padding-inline: 0.8rem;
+    border-radius: 9999px;
+    border: 1px solid var(--glass-edge);
+    background: rgba(255, 255, 255, 0.045);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .bm-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: var(--success);
+    animation: bm-pulse 2.6s var(--ease-out-expo) infinite;
+  }
+  @keyframes bm-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(134, 217, 166, 0.5); }
+    70%, 100% { box-shadow: 0 0 0 7px rgba(134, 217, 166, 0); }
+  }
+  .bm-stats {
+    margin-top: 2.75rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, max-content));
+    gap: 1rem 3.5rem;
+  }
+  .bm-stat {
+    display: flex;
+    flex-direction: column-reverse;
+    /* In column-reverse, flex-end packs to the TOP: the values share one line
+       even when a label wraps to two (phones). */
+    justify-content: flex-end;
+    padding-left: 1rem;
+    border-left: 1px solid var(--line-strong);
+  }
+  .bm-stat-value {
+    font-family: var(--app-font-title);
+    font-weight: 300;
+    font-size: clamp(1.9rem, 1.5rem + 1.4vw, 2.75rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .bm-stat-label {
+    margin-top: 0.55rem;
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+
+  /* ── Sticky in-page nav: a glass pill on the overlay fill ──────────────── */
+  .bm-subnav {
+    top: 12px;
+    margin-top: 2.75rem;
+    width: fit-content;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 4px;
+    border-radius: 9999px;
+    border: 1px solid var(--glass-edge);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015)),
+      var(--overlay-fill);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.09),
+      0 2px 6px rgba(0, 0, 0, 0.3),
+      0 18px 40px -18px rgba(0, 0, 0, 0.8);
+    scrollbar-width: none;
+  }
+  .bm-subnav::-webkit-scrollbar {
+    display: none;
+  }
+  .bm-subnav-list {
+    gap: 2px;
+  }
+  .bm-subnav-link {
+    display: block;
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    font-size: 13.5px;
+    white-space: nowrap;
+    color: var(--ink-muted);
+    transition:
+      background-color 250ms ease,
+      color 200ms ease,
+      box-shadow 250ms ease;
+  }
+  .bm-subnav-link:focus-visible {
+    outline-offset: -2px;
+    border-radius: 9999px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .bm-subnav-link:hover:not([aria-current]) {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.06);
+    }
+  }
+  .bm-subnav-link[aria-current] {
+    color: var(--ink);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 6px 16px -8px rgba(0, 0, 0, 0.7);
+  }
+
+  /* ── Section heads ─────────────────────────────────────────────────────── */
+  .bm-section-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 1.1rem;
+    align-items: baseline;
+    max-width: 50rem;
+  }
+  .bm-section-index {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--ink-faint);
+    transform: translateY(-0.35em);
+  }
+  .bm-section-intro {
+    grid-column: 2;
+    margin-top: 0.9rem;
+    max-width: 44rem;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink-muted);
+    text-wrap: pretty;
+  }
+
+  .bm-section-extra {
+    grid-column: 2;
+    margin-top: 0.85rem;
+  }
+
+  /* ── Category pills: wrap on desktop, one scrollable row on phones ─────── */
+  .bm-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .bm-cats > .pill {
+    height: 2.25rem;
+    padding-inline: 1rem;
+    font-size: 13px;
+  }
+
+  /* ── Benchmark picker cards ────────────────────────────────────────────── */
+  .bm-pick {
+    position: relative;
+    padding: 14px 16px 13px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.035);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    transition:
+      transform 450ms var(--ease-out-expo),
+      background-color 250ms ease,
+      border-color 250ms ease,
+      box-shadow 300ms ease;
+  }
+  .bm-pick-score {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    transition: color 250ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .bm-pick:hover:not([aria-pressed="true"]) {
+      background-color: rgba(255, 255, 255, 0.06);
+      border-color: var(--line-strong);
+    }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .bm-pick:hover:not([aria-pressed="true"]) {
+      transform: translateY(-2px);
+    }
+  }
+  .bm-pick[aria-pressed="true"] {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 14px 32px -18px rgba(0, 0, 0, 0.9);
+  }
+  .bm-pick[aria-pressed="true"] .bm-pick-score {
+    color: var(--ink);
+  }
+  /* A specular line along the top edge of the selected card. */
+  .bm-pick[aria-pressed="true"]::before {
+    content: "";
+    position: absolute;
+    inset-inline: 18px;
+    top: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  }
+  .bm-picker[data-many] .bm-pick:focus-visible {
+    outline-offset: -2px;
+    border-radius: 16px;
+  }
+
+  /* ── Segmented control (Top N, calculator sort) ────────────────────────── */
+  .bm-seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 9999px;
+    border: 1px solid var(--line);
+    background: rgba(0, 0, 0, 0.28);
+    box-shadow:
+      inset 0 1px 2px rgba(0, 0, 0, 0.45),
+      0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+  .bm-seg-item {
+    height: 28px;
+    padding-inline: 12px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    transition:
+      background-color 250ms ease,
+      color 200ms ease,
+      box-shadow 250ms ease;
+  }
+  .bm-seg-item:focus-visible {
+    outline-offset: 1px;
+    border-radius: 9999px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .bm-seg-item:hover:not([aria-pressed="true"]) {
+      color: var(--ink);
+    }
+  }
+  .bm-seg-item[aria-pressed="true"] {
+    color: var(--ink);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.07));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 4px 12px -6px rgba(0, 0, 0, 0.8);
+  }
+
+  /* ── Bars (ranking, teaser, model panel, comparison) ───────────────────── */
+  .bm-bar-row {
+    margin-inline: -8px;
+    padding: 6px 8px 7px;
+    border-radius: 12px;
+    transition: background-color 200ms ease;
+  }
+  .bm-bar-row[data-active] {
+    background: rgba(255, 255, 255, 0.045);
+  }
+  .bm-rank {
+    display: inline-block;
+    min-width: 1.5em;
+    margin-right: 0.35rem;
+    font-size: 12px;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+  }
+  .bm-value {
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .bm-bar-track {
+    height: 6px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .bm-bar-track-sm {
+    height: 5px;
+  }
+  .bm-bar-fill {
+    border-radius: 9999px;
+    transition: opacity 250ms ease;
+  }
+  /* The specular top of each bar. */
+  .bm-bar-fill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 70%);
+  }
+  .bm-bars[data-dim] .bm-bar-row:not([data-active]) .bm-bar-fill {
+    opacity: 0.32;
+  }
+  .bm-gridline {
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .bm-whisker {
+    background: var(--ink);
+    opacity: 0.85;
+  }
+
+  /* ── Model names that open the analysis; small links ───────────────────── */
+  .bm-model-link {
+    text-align: left;
+    text-decoration-line: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.16);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 200ms ease, color 200ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .bm-model-link:hover {
+      text-decoration-color: rgba(255, 255, 255, 0.65);
+    }
+  }
+  .bm-model-link:focus-visible {
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .bm-guide-link,
+  .bm-link {
+    color: var(--ink-muted);
+    text-decoration-line: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.2);
+    text-underline-offset: 3px;
+    transition: color 200ms ease, text-decoration-color 200ms ease;
+  }
+  .bm-guide-link {
+    font-size: 12px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .bm-guide-link:hover,
+    .bm-link:hover {
+      color: var(--ink);
+      text-decoration-color: rgba(255, 255, 255, 0.6);
+    }
+  }
+
+  /* ── Donut ─────────────────────────────────────────────────────────────── */
+  .bm-donut-slice {
+    transition: opacity 250ms ease;
+  }
+  .bm-donut + table tr {
+    transition: opacity 250ms ease;
+  }
+  .bm-donut + table tr[data-dim] {
+    opacity: 0.45;
+  }
+  .bm-other-swatch {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: repeating-linear-gradient(45deg, var(--ink-faint) 0 1.5px, transparent 1.5px 3.5px);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  }
+
+  /* ── Scatter ───────────────────────────────────────────────────────────── */
+  .bm-tip {
+    border-radius: 14px;
+    border: 1px solid var(--glass-edge-inner);
+    background:
+      radial-gradient(120% 60% at 0% 0%, rgba(255, 255, 255, 0.05), transparent 45%),
+      var(--overlay-fill);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 18px 40px -16px rgba(0, 0, 0, 0.85);
+    animation: bm-tip-in 260ms var(--ease-out-expo) both;
+  }
+  @keyframes bm-tip-in {
+    from {
+      opacity: 0;
+      translate: 0 4px;
+    }
+  }
+
+  /* ── Tables: a near-opaque well (the overlay fill), sticky heads on it ─── */
+  .bm-table-wrap {
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: var(--overlay-fill);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    scrollbar-width: thin;
+  }
+  .bm-table-wrap:focus-visible {
+    outline-offset: 2px;
+    border-radius: 16px;
+  }
+  .bm-thead th {
+    background: var(--overlay-fill);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--ink-faint);
+    box-shadow: inset 0 -1px 0 var(--line-strong);
+  }
+  .bm-table tbody tr {
+    border-bottom: 1px solid var(--line);
+    transition: background-color 160ms ease;
+  }
+  .bm-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .bm-table tbody tr[data-active] {
+    background: rgba(255, 255, 255, 0.05);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .bm-table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+  }
+  .bm-table :is(button, a):focus-visible {
+    outline-offset: 1px;
+  }
+  .bm-table-plain thead tr {
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .bm-table-plain tbody tr:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .bm-sticky-col {
+    background: var(--overlay-fill);
+    box-shadow: 1px 0 0 var(--line);
+  }
+
+  /* Frontier matrix cells: a quiet tile for a top-5 position. */
+  .bm-cell-in {
+    display: inline-block;
+    min-width: 4rem;
+    padding: 6px 10px;
+    border-radius: 10px;
+  }
+  .bm-cell-rank {
+    color: var(--ink-muted);
+  }
+  .bm-cell[data-top] .bm-cell-in {
+    background: rgba(255, 255, 255, 0.07);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .bm-cell[data-top] .bm-cell-rank {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* ── Compare checkbox ──────────────────────────────────────────────────── */
+  .bm-compare-check {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-grid;
+    place-content: center;
+    margin: 0;
+    vertical-align: middle;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.04);
+    cursor: pointer;
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease;
+  }
+  .bm-compare-check::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    background: var(--on-accent);
+    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+    transform: scale(0);
+    transition: transform 260ms var(--ease-spring);
+  }
+  .bm-compare-check:checked {
+    background: #f4f4f5;
+    border-color: #f4f4f5;
+  }
+  .bm-compare-check:checked::before {
+    transform: scale(1);
+  }
+  .bm-compare-check:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .bm-compare-check:focus-visible {
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .bm-compare-check:hover:not(:disabled):not(:checked) {
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+  }
+
+  /* ── Comparison bar (sticks to the bottom while comparing) ─────────────── */
+  .bm-compare-bar {
+    padding: 6px;
+    border-radius: 24px;
+    border: 1px solid var(--glass-edge-inner);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02)),
+      var(--overlay-fill);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 24px 60px -20px rgba(0, 0, 0, 0.9);
+    animation: bm-rise-in 520ms var(--ease-out-expo) both;
+  }
+  .bm-compare-dots {
+    display: inline-flex;
+    gap: 3px;
+  }
+  .bm-compare-dots > span {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.18);
+    transition: background-color 300ms ease, transform 300ms var(--ease-spring);
+  }
+  .bm-compare-dots > span[data-on] {
+    background: var(--ink);
+    transform: scale(1.15);
+  }
+  @keyframes bm-rise-in {
+    from {
+      opacity: 0;
+      translate: 0 16px;
+    }
+  }
+
+  /* ── Frontier leader cards ─────────────────────────────────────────────── */
+  .bm-leader-rank {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    border: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+  }
+  .bm-leader-score {
+    font-family: var(--app-font-title);
+    font-weight: 300;
+    font-size: 2rem;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    color: var(--ink);
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .bm-leader.surface[data-checked] {
+    border-color: rgba(255, 255, 255, 0.34);
+  }
+
+  /* ── Disclosures, callouts, small cards ────────────────────────────────── */
+  .bm-disclosure {
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+  .bm-disclosure > :not(summary) {
+    margin-inline: 18px;
+    margin-bottom: 18px;
+  }
+  .bm-disclosure-summary,
+  .bm-why-summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  .bm-disclosure-summary::-webkit-details-marker,
+  .bm-why-summary::-webkit-details-marker {
+    display: none;
+  }
+  .bm-disclosure-summary::marker,
+  .bm-why-summary::marker {
+    content: "";
+  }
+  .bm-disclosure-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 15px 18px;
+    border-radius: 18px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    transition: background-color 200ms ease;
+  }
+  .bm-disclosure[open] > .bm-disclosure-summary {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    box-shadow: inset 0 -1px 0 var(--line);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .bm-disclosure-summary:hover {
+      background: rgba(255, 255, 255, 0.035);
+    }
+  }
+  .bm-disclosure-summary:focus-visible {
+    outline-offset: -2px;
+    border-radius: 18px;
+  }
+  .bm-why-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--ink);
+    text-decoration-line: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.2);
+    text-underline-offset: 4px;
+  }
+  .bm-disclosure-chevron {
+    color: var(--ink-faint);
+    transition: rotate 350ms var(--ease-out-expo);
+  }
+  details[open] > summary .bm-disclosure-chevron {
+    rotate: 180deg;
+  }
+  .bm-about-card {
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.025);
+  }
+  .bm-callout {
+    position: relative;
+    padding: 16px 18px 16px 24px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.035);
+  }
+  .bm-callout::before {
+    content: "";
+    position: absolute;
+    left: 11px;
+    top: 16px;
+    bottom: 16px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--ink-faint);
+  }
+  .bm-callout[data-tone="warning"]::before {
+    background: var(--warning);
+  }
+  .bm-inline-cta {
+    padding: 12px 12px 12px 18px;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .bm-label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+
+  /* ── Dialog (model analysis, comparison) ───────────────────────────────── */
+  .bm-scrim {
+    background: rgba(9, 9, 11, 0.62);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    animation: bm-fade 300ms ease both;
+  }
+  .bm-dialog {
+    animation: bm-sheet-in 560ms var(--ease-out-expo) both;
+  }
+  @media (min-width: 640px) {
+    .bm-dialog {
+      animation-name: bm-dialog-in;
+      animation-duration: 480ms;
+    }
+  }
+  @keyframes bm-fade {
+    from { opacity: 0; }
+  }
+  @keyframes bm-sheet-in {
+    from {
+      opacity: 0;
+      translate: 0 48px;
+    }
+  }
+  @keyframes bm-dialog-in {
+    from {
+      opacity: 0;
+      scale: 0.97;
+      translate: 0 12px;
+    }
+  }
+  .bm-dialog-head {
+    box-shadow: inset 0 -1px 0 var(--line);
+  }
+  .bm-dialog-foot {
+    box-shadow: inset 0 1px 0 var(--line);
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .bm-dialog-title {
+    font-family: var(--app-font-title);
+    font-weight: 400;
+    font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.7rem);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  .bm-dialog-h3 {
+    font-family: var(--app-font-title);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .bm-tile {
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.035);
+  }
+  .bm-chip {
+    padding: 6px 12px;
+    border-radius: 9999px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 13px;
+  }
+
+  /* ── /models and /models/[slug] (v2.0.0) ─────────────────────────────── */
+  .md-family {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 13px;
+    color: var(--ink-faint);
+  }
+  .md-title {
+    font-family: var(--app-font-title);
+    font-weight: 300;
+    font-size: clamp(2.1rem, 1.35rem + 3vw, 3.75rem);
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+    text-wrap: balance;
+    max-width: 22ch;
+  }
+  .md-card {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .md-card-name {
+    font-family: var(--app-font-title);
+    font-weight: 300;
+    font-size: 1.9rem;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+  }
+  .md-card-title {
+    font-size: 14.5px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .md-card-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--ink-muted);
+    transition: color 200ms ease;
+  }
+  .md-card-arrow {
+    display: inline-block;
+    transition: transform 320ms var(--ease-out-expo);
+  }
+  .md-card:hover .md-card-open,
+  .md-card:focus-visible .md-card-open {
+    color: var(--ink);
+  }
+  .md-card:hover .md-card-arrow,
+  .md-card:focus-visible .md-card-arrow {
+    transform: translateX(3px);
+  }
+  .md-tip {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    align-items: baseline;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+  }
+  .md-tip:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .md-tip-n {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+  }
+  .md-pre {
+    margin: 0;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: rgba(0, 0, 0, 0.22);
+    color: var(--ink);
+    scrollbar-width: thin;
+  }
+  .md-reg-name {
+    font-family: var(--app-font-title);
+    font-weight: 400;
+    font-size: 1.15rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .md-specs {
+    border-top: 1px solid var(--line);
+  }
+  .md-specs > dt,
+  .md-specs > dd {
+    margin: 0;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .md-specs > dt {
+    color: var(--ink-faint);
+    padding-right: 0.75rem;
+  }
+  .md-specs > dd {
+    font-variant-numeric: tabular-nums;
+  }
+  .md-guidance {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--line);
+  }
+
+  /* ── Phones ────────────────────────────────────────────────────────────── */
+  @media (max-width: 639px) {
+    .bm-cats {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      margin-inline: -1rem;
+      padding: 0.25rem 1rem 0.5rem;
+      scrollbar-width: none;
+    }
+    .bm-cats::-webkit-scrollbar {
+      display: none;
+    }
+    .bm-cats > .pill {
+      flex: none;
+    }
+    .bm-cats > .pill:focus-visible {
+      outline-offset: 1px;
+    }
+    .bm-stats {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    .bm-stat {
+      padding-left: 0.75rem;
+    }
+    .bm-subnav {
+      margin-inline: -0.25rem;
+    }
+    .bm-subnav-link {
+      padding: 0.45rem 0.85rem;
+      font-size: 13px;
+    }
+    .bm-section-head {
+      column-gap: 0.75rem;
+    }
+    .bm-section-intro,
+    .bm-section-extra {
+      grid-column: 1 / -1;
+    }
+    .bm-section-intro {
+      font-size: 14.5px;
+    }
+    .bm-disclosure > :not(summary) {
+      margin-inline: 12px;
+      margin-bottom: 12px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .md-card-arrow {
+      transition: none;
+    }
+    .bm-live-dot,
+    .bm-compare-bar,
+    .bm-tip {
+      animation: none;
+    }
+    .bm-dialog,
+    .bm-scrim {
+      animation: bm-fade 200ms ease both;
+    }
+  }
+}
+
+/* The select arrow: unlayered, because the .field primitive paints its
+   background with the shorthand (which would reset a layered image). */
+:is(.pureglass, [data-theme="pureglass"]) select.field.bm-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23a1a1aa' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 14px 14px;
+}
+:is(.pureglass, [data-theme="pureglass"]) select.field.bm-select option {
+  background: #18181b;
+  color: var(--ink);
+}

@@ -31,7 +31,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { CHECK_EFFORT, CHECK_TIER } from "@/lib/agentReady/weights";
 import type { Audit, CheckId, CheckResult } from "@/lib/agentReady/types";
 import type { AgentReadyDict } from "@/lib/uiDict";
-import { fmt, openChecks, unplanned, type SessionState } from "./shared";
+import { fmt, openChecks, scrollToEl, unplanned, type SessionState } from "./shared";
 
 const PLAN = "lane:plan";
 const FINDINGS = "lane:findings";
@@ -91,7 +91,7 @@ function CardBody({ check, dict, inPlan, index, total, done, canMark, onAdd, onR
             {copy.title}
             <span className="sr-only"> ({dict.status[check.status]})</span>
           </h4>
-          <span className="badge badge-accent shrink-0">{fmt(b.points, { n: gain % 1 === 0 ? gain : gain.toFixed(1) })}</span>
+          <span className="ar-gain">{fmt(b.points, { n: gain % 1 === 0 ? gain : gain.toFixed(1) })}</span>
         </div>
         <button type="button" className="ar-card-act" onClick={inPlan ? onRemove : onAdd} aria-label={`${inPlan ? b.remove : b.add}: ${copy.title}`} title={inPlan ? b.remove : b.add}>
           <span aria-hidden="true">{inPlan ? "−" : "+"}</span>
@@ -170,8 +170,8 @@ function Lane({ id, title, count, hint, children, action }: { id: string; title:
   const headingId = useId();
   return (
     <section ref={setNodeRef} className="ar-lane" data-over={isOver} aria-labelledby={headingId}>
-      <div className="mb-2 flex min-h-8 items-center justify-between gap-2 px-1">
-        <h3 id={headingId} className="text-sm font-semibold">
+      <div className="mb-2.5 flex min-h-8 items-center justify-between gap-2 px-1.5">
+        <h3 id={headingId} className="ar-h3">
           {title} <span className="font-normal text-ink-faint tabular-nums">({count})</span>
         </h3>
         {action}
@@ -209,7 +209,7 @@ export default function FindingsBoard({ dict, audit, state, canMark, onPlanChang
     if (!focus) return;
     const el = document.getElementById(`ar-check-${focus.id}`);
     if (!el) return;
-    el.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
+    scrollToEl(el, { block: "center", reduced });
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reacting to a choice made on the score ring
     setFlash(focus.id);
     el.querySelector<HTMLElement>(".ar-card-more")?.focus({ preventScroll: true });
@@ -310,8 +310,8 @@ export default function FindingsBoard({ dict, audit, state, canMark, onPlanChang
   const activeCheck = active ? byId.get(active) : undefined;
 
   return (
-    <section id="ar-findings" className="surface ar-reveal scroll-mt-20 p-4 sm:p-6" style={{ ["--i" as string]: 2 }} aria-labelledby={`${dndId}-title`}>
-      <h2 id={`${dndId}-title`} className="font-title text-xl font-semibold sm:text-2xl">
+    <section id="ar-findings" className="surface ar-reveal scroll-mt-24 p-4 sm:p-8" data-reveal data-bubbles-keepout aria-labelledby={`${dndId}-title`}>
+      <h2 id={`${dndId}-title`} className="ar-h2 font-title text-2xl sm:text-3xl">
         {b.title}
       </h2>
 
@@ -319,7 +319,7 @@ export default function FindingsBoard({ dict, audit, state, canMark, onPlanChang
         <p className="mt-3 text-sm text-ink-muted">{b.allPassed}</p>
       ) : (
         <>
-          <p className="mt-1 text-sm text-ink-muted">{b.hint}</p>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">{b.hint}</p>
           <p className="sr-only">{b.keyboardHint}</p>
           <DndContext
             id={dndId}
@@ -334,7 +334,7 @@ export default function FindingsBoard({ dict, audit, state, canMark, onPlanChang
             }}
             accessibility={{ announcements, screenReaderInstructions: { draggable: b.keyboardHint } }}
           >
-            <div className="ar-board mt-4" data-carrying={active ? "true" : undefined}>
+            <div className="ar-board mt-6" data-carrying={active ? "true" : undefined}>
               <Lane
                 id={FINDINGS}
                 title={b.findings}
@@ -395,7 +395,7 @@ export default function FindingsBoard({ dict, audit, state, canMark, onPlanChang
       )}
 
       {passed.length > 0 ? (
-        <details className="mt-5 text-sm">
+        <details className="ar-passed mt-6 text-sm">
           <summary className="cursor-pointer font-medium text-ink-muted">{fmt(b.passed, { n: passed.length })}</summary>
           <ul className="m-0 mt-2 flex list-none flex-wrap gap-1.5 p-0">
             {passed.map((c) => (

@@ -7,9 +7,14 @@
 // the page, and the privacy notice at the top says so. Features: search,
 // favourites filter, copy (optimized / original), delete one or all (two-step,
 // inline — no window.confirm), re-analyze, share, auto-save toggle.
+//
+// v2.0.0 (Flujo v2): two tabs, "Prompts | Flows" (role="tablist"; the Flows
+// tab is components/library/FlowsPanel.tsx). `?tab=flows` opens the Flows
+// tab (the flow page's "Saved · Open library" link); the URL follows the tab.
+// Pure Glass: no emoji decoration (the favourites filter has a star icon).
 
 import Link from "next/link";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { getLibraryServerSnapshot, getLibrarySnapshot, libraryActions, subscribeLibrary } from "@/lib/library/clientStore";
 import { scoreDelta, searchEntries, type LibraryEntry } from "@/lib/library/store";
 import { purposeLabel } from "@/lib/purposes";
@@ -17,6 +22,7 @@ import { isPurpose, INTL_LOCALE, type Lang } from "@/lib/domain";
 import ShareButton, { type ShareDict } from "@/components/share/ShareButton";
 import { useToast } from "@/components/ToastProvider";
 import { trackProductEvent } from "@/lib/analytics/productEvents";
+import FlowsPanel, { type FlowsPanelProps } from "./FlowsPanel";
 
 export type LibraryDict = Record<string, string>;
 
@@ -139,7 +145,7 @@ function EntryCard({ entry, lang, t, shareDict }: { entry: LibraryEntry; lang: L
   );
 }
 
-export default function LibraryView({ lang, t, shareDict }: { lang: Lang; t: LibraryDict; shareDict: ShareDict }) {
+function PromptsPanel({ lang, t, shareDict }: { lang: Lang; t: LibraryDict; shareDict: ShareDict }) {
   const lib = useSyncExternalStore(subscribeLibrary, getLibrarySnapshot, getLibraryServerSnapshot);
   const [query, setQuery] = useState("");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
@@ -149,33 +155,28 @@ export default function LibraryView({ lang, t, shareDict }: { lang: Lang; t: Lib
 
   if (!lib.hydrated) {
     return (
-      <div className="min-h-[30rem]">
-        <p className="surface-soft p-6 text-sm text-ink-muted" role="status">
-          {t.loading}
-        </p>
-      </div>
+      <p className="surface-soft p-6 text-sm text-ink-muted" role="status">
+        {t.loading}
+      </p>
     );
   }
 
   return (
-    <div className="min-h-[30rem]">
-      <p role="note" className="surface-soft border-l-4 p-4 text-sm leading-relaxed text-ink" style={{ borderLeftColor: "var(--accent)" }}>
-        {t.privacy}
-      </p>
-
+    <div>
       {lib.saveFailed ? (
         <p role="alert" className="mt-3 text-sm text-danger">
           {t.saveFailed}
         </p>
       ) : null}
 
-      <div className="mt-5 flex flex-wrap items-end gap-3">
+      <div className="flex flex-wrap items-end gap-3">
         <label className="flex min-w-[14rem] flex-1 flex-col gap-1 text-xs text-ink-muted">
           {t.search}
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchPlaceholder} className="field h-10 px-3 text-sm" />
         </label>
         <button type="button" className="pill !h-10" aria-pressed={favoritesOnly} onClick={() => setFavoritesOnly((v) => !v)}>
-          ★ {t.favoritesOnly}
+          <StarIcon filled />
+          <span className="ml-1.5">{t.favoritesOnly}</span>
         </button>
         <label className="flex h-10 items-center gap-2 text-sm text-ink-muted">
           <input type="checkbox" checked={lib.autoSave} onChange={(e) => libraryActions.setAutoSave(e.target.checked)} className="h-4 w-4 accent-[var(--accent)]" />
@@ -231,6 +232,116 @@ export default function LibraryView({ lang, t, shareDict }: { lang: Lang; t: Lib
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+type Tab = "prompts" | "flows";
+
+export default function LibraryView({
+  lang,
+  t,
+  shareDict,
+  flows,
+}: {
+  lang: Lang;
+  t: LibraryDict;
+  shareDict: ShareDict;
+  /** v2.0.0: the Flows tab. Without it the view is the prompts list alone. */
+  flows?: Omit<FlowsPanelProps, "lang" | "common">;
+}) {
+  const [tab, setTab] = useState<Tab>("prompts");
+  const baseId = useId();
+  const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({ prompts: null, flows: null });
+
+  // `?tab=flows` (read once after hydration, so the page stays static).
+  useEffect(() => {
+    if (!flows) return;
+    if (new URLSearchParams(window.location.search).get("tab") === "flows") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the URL, not available during SSR.
+      setTab("flows");
+    }
+  }, [flows]);
+
+  function choose(next: Tab, focus = false) {
+    setTab(next);
+    if (focus) tabRefs.current[next]?.focus();
+    try {
+      const url = new URL(window.location.href);
+      if (next === "flows") url.searchParams.set("tab", "flows");
+      else url.searchParams.delete("tab");
+      window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+    } catch {
+      // ignore
+    }
+  }
+
+  function onTabKey(e: KeyboardEvent<HTMLButtonElement>) {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "Home" || e.key === "End") {
+      e.preventDefault();
+      const next: Tab = e.key === "Home" ? "prompts" : e.key === "End" ? "flows" : tab === "prompts" ? "flows" : "prompts";
+      choose(next, true);
+    }
+  }
+
+  const privacy = (
+    <p role="note" className="surface-soft border-l-4 p-4 text-sm leading-relaxed text-ink" style={{ borderLeftColor: "var(--line-strong)" }}>
+      {t.privacy}
+    </p>
+  );
+
+  if (!flows) {
+    return (
+      <div className="min-h-[30rem]">
+        {privacy}
+        <div className="mt-5">
+          <PromptsPanel lang={lang} t={t} shareDict={shareDict} />
+        </div>
+      </div>
+    );
+  }
+
+  const tabs: Array<{ id: Tab; label: string }> = [
+    { id: "prompts", label: flows.t.tabPrompts },
+    { id: "flows", label: flows.t.tabFlows },
+  ];
+
+  return (
+    <div className="min-h-[30rem]">
+      {privacy}
+      <div role="tablist" aria-label={flows.t.tablistAria} className="library-tabs mt-5">
+        {tabs.map((x) => (
+          <button
+            key={x.id}
+            ref={(el) => {
+              tabRefs.current[x.id] = el;
+            }}
+            type="button"
+            role="tab"
+            id={`${baseId}-tab-${x.id}`}
+            aria-selected={tab === x.id}
+            aria-controls={`${baseId}-panel-${x.id}`}
+            tabIndex={tab === x.id ? 0 : -1}
+            className="library-tab"
+            onClick={() => choose(x.id)}
+            onKeyDown={onTabKey}
+          >
+            {x.label}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id={`${baseId}-panel-prompts`} aria-labelledby={`${baseId}-tab-prompts`} hidden={tab !== "prompts"} className="mt-5">
+        {tab === "prompts" ? <PromptsPanel lang={lang} t={t} shareDict={shareDict} /> : null}
+      </div>
+      <div role="tabpanel" id={`${baseId}-panel-flows`} aria-labelledby={`${baseId}-tab-flows`} hidden={tab !== "flows"} className="mt-5">
+        {tab === "flows" ? (
+          <FlowsPanel
+            lang={lang}
+            {...flows}
+            common={{ loading: t.loading, search: t.search, favoritesOnly: t.favoritesOnly, emptySearch: t.emptySearch, saveFailed: t.saveFailed }}
+          />
+        ) : null}
+      </div>
     </div>
   );
 }

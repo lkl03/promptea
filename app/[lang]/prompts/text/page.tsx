@@ -1,18 +1,10 @@
 // app/[lang]/prompts/text/page.tsx
-import Link from "next/link";
 import { hasLocale } from "../../dictionaries";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { pick, toLang, type Lang } from "@/lib/domain";
-
-function buildOpenLink(lang: Lang, purpose: string, target: string, prompt: string) {
-  const qp = new URLSearchParams();
-  qp.set("purpose", purpose);
-  qp.set("target", target);
-  qp.set("prompt", prompt);
-  return `/${lang}/analyzer?${qp.toString()}`;
-}
+import { pick, toLang } from "@/lib/domain";
+import PromptPackView from "@/components/prompts/PromptPackView";
 
 export async function generateMetadata({
   params,
@@ -469,74 +461,5 @@ Regras:
     },
   ];
 
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faq.map((x) => ({
-      "@type": "Question",
-      name: x.q,
-      acceptedAnswer: { "@type": "Answer", text: x.a },
-    })),
-  };
-
-  return (
-    <main className="mx-auto w-full max-w-6xl px-4 pt-12 pb-12 3xl:max-w-7xl">
-      {/* JSON-LD FAQ */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
-
-      <div className="mx-auto max-w-3xl text-center space-y-2">
-        <h1 className="font-title text-3xl sm:text-4xl font-semibold">{title}</h1>
-        <p className="opacity-80 text-sm sm:text-base">{subtitle}</p>
-
-        <div className="pt-2 flex flex-wrap items-center justify-center gap-3 text-xs opacity-70">
-          <Link href={`/${l}/prompts`} className="hover:underline underline-offset-2">
-            {pick(l, { es: "← Ver todos los packs", en: "← View all packs", pt: "← Ver todos os pacotes", zh: "← 查看全部合集" })}
-          </Link>
-          <Link href={`/${l}/analyzer`} className="btn btn-primary h-8 px-3 text-xs">
-            {pick(l, { es: "Abrir analizador →", en: "Open Analyzer →", pt: "Abrir o analisador →", zh: "打开分析器 →" })}
-          </Link>
-        </div>
-      </div>
-
-      <div className="mt-8 grid gap-3 sm:grid-cols-2">
-        {examples.map((ex, idx) => {
-          const href = buildOpenLink(l, ex.purpose, ex.target, ex.prompt);
-          return (
-            <div key={ex.title} className="surface min-w-0 p-4 space-y-3">
-              <div id={`example-${idx}-title`} className="text-sm font-medium">{ex.title}</div>
-              {/* v1.8.4: scrolls inside; focusable so it can be scrolled from the keyboard (WCAG 2.1.1). */}
-              <pre tabIndex={0} role="group" aria-labelledby={`example-${idx}-title`} className="surface-soft p-3 text-xs whitespace-pre-wrap break-words [overflow-wrap:anywhere] max-h-56 overflow-auto">{ex.prompt}</pre>
-
-              <div className="flex items-center justify-between gap-3">
-                <div className="text-xs opacity-70">
-                  {pick(l, {
-                    es: "Se abre en el analizador con el prompt precargado.",
-                    en: "Opens the analyzer with the prompt prefilled.",
-                    pt: "Abre o analisador com o prompt já preenchido.",
-                    zh: "将在分析器中打开，并预先填入该提示词。",
-                  })}
-                </div>
-                <Link href={href} className="btn btn-primary h-9 px-4">
-                  {pick(l, { es: "Abrir en Promptea", en: "Open in Promptea", pt: "Abrir no Promptea", zh: "在Promptea中打开" })}
-                </Link>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* FAQ visible */}
-      <section className="mt-10 surface p-5">
-        <div className="text-sm font-medium">{pick(l, { es: "Preguntas frecuentes", en: "FAQ", pt: "Perguntas frequentes", zh: "常见问题" })}</div>
-        <div className="mt-3 space-y-2">
-          {faq.map((x) => (
-            <details key={x.q} className="surface-soft p-3 rounded-2xl">
-              <summary className="cursor-pointer text-sm font-medium">{x.q}</summary>
-              <div className="mt-2 text-sm opacity-80">{x.a}</div>
-            </details>
-          ))}
-        </div>
-      </section>
-    </main>
-  );
+  return <PromptPackView lang={l} pack="text" title={title} subtitle={subtitle} examples={examples} faq={faq} />;
 }

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { isContentLang, pick, toLang, type Lang } from "@/lib/domain";
+import ResourceHero from "@/components/prompts/ResourceHero";
 
 /** v1.8.7: the h1 and the <title> say the same thing in each language (it was "Changelog" in all). */
 const changelogTitle = (l: Lang) => pick(l, { es: "Historial de versiones", en: "Changelog", pt: "Histórico de versões", zh: "更新日志" });
@@ -34,18 +35,47 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
   const dict = await getDictionary(lang);
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-10 space-y-6">
+    <main className="rs-page" data-width="narrow">
       <JsonLd data={registryPageGraph(lang, `/${lang}/changelog`, {})} />
-      <h1 className="text-2xl font-semibold">{changelogTitle(lang)}</h1>
+      <ResourceHero
+        lang={lang}
+        crumbs={[{ label: changelogTitle(lang) }]}
+        title={changelogTitle(lang)}
+        lede={pick(lang, {
+          es: "Todo lo que cambió en Promptea, versión por versión: funciones nuevas, mejoras y correcciones.",
+          en: "Everything that changed in Promptea, release by release: new features, improvements and fixes.",
+          pt: "Tudo o que mudou no Promptea, versão por versão: novos recursos, melhorias e correções.",
+          zh: "Promptea的每一次更新：新功能、改进和修复，按版本列出。",
+        })}
+      />
 
-      {/* v1.9.3 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.9.3</div>
-          <div className="text-xs opacity-70">{dict.changelog.v193.released}</div>
+      {/* v2.0.0: one timeline. Each release is a .changelog-entry; its version is the
+          h2 "text-lg font-medium" that lib/__tests__/version.sync.test.ts reads — a new
+          release copies the newest entry, class string included, onto the top. */}
+      <div className="changelog-list">
+
+      {/* v2.0.0 */}
+      <div className="changelog-entry" id="v2-0-0" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v2.0.0</h2>
+          <div className="changelog-entry-date">{dict.changelog.v200.released}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
+          {dict.changelog.v200.items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </div>
+
+      {/* v1.9.3 */}
+      <div className="changelog-entry" id="v1-9-3" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.9.3</h2>
+          <div className="changelog-entry-date">{dict.changelog.v193.released}</div>
+        </div>
+
+        <ul className="changelog-entry-list">
           {dict.changelog.v193.items.map((item) => (
             <li key={item}>{item}</li>
           ))}
@@ -53,13 +83,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.9.2 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.9.2</div>
-          <div className="text-xs opacity-70">{dict.changelog.v192.released}</div>
+      <div className="changelog-entry" id="v1-9-2" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.9.2</h2>
+          <div className="changelog-entry-date">{dict.changelog.v192.released}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           {dict.changelog.v192.items.map((item) => (
             <li key={item}>{item}</li>
           ))}
@@ -67,13 +97,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.9.1 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.9.1</div>
-          <div className="text-xs opacity-70">{dict.changelog.v191.released}</div>
+      <div className="changelog-entry" id="v1-9-1" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.9.1</h2>
+          <div className="changelog-entry-date">{dict.changelog.v191.released}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           {dict.changelog.v191.items.map((item) => (
             <li key={item}>{item}</li>
           ))}
@@ -81,13 +111,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.9.0 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.9.0</div>
-          <div className="text-xs opacity-70">{dict.changelog.v190.released}</div>
+      <div className="changelog-entry" id="v1-9-0" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.9.0</h2>
+          <div className="changelog-entry-date">{dict.changelog.v190.released}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           {dict.changelog.v190.items.map((item) => (
             <li key={item}>{item}</li>
           ))}
@@ -95,13 +125,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.8.9 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.8.9</div>
-          <div className="text-xs opacity-70">{dict.changelog.v189.released}</div>
+      <div className="changelog-entry" id="v1-8-9" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.8.9</h2>
+          <div className="changelog-entry-date">{dict.changelog.v189.released}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           {dict.changelog.v189.items.map((item) => (
             <li key={item}>{item}</li>
           ))}
@@ -109,13 +139,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.8.8 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.8.8</div>
-          <div className="text-xs opacity-70">{dict.changelog.v188.released}</div>
+      <div className="changelog-entry" id="v1-8-8" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.8.8</h2>
+          <div className="changelog-entry-date">{dict.changelog.v188.released}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           {dict.changelog.v188.items.map((item) => (
             <li key={item}>{item}</li>
           ))}
@@ -123,13 +153,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.8.7 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.8.7</div>
-          <div className="text-xs opacity-70">{dict.changelog.v187.released}</div>
+      <div className="changelog-entry" id="v1-8-7" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.8.7</h2>
+          <div className="changelog-entry-date">{dict.changelog.v187.released}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           {dict.changelog.v187.items.map((item) => (
             <li key={item}>{item}</li>
           ))}
@@ -137,13 +167,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.8.6 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.8.6</div>
-          <div className="text-xs opacity-70">{dict.changelog.v186.released}</div>
+      <div className="changelog-entry" id="v1-8-6" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.8.6</h2>
+          <div className="changelog-entry-date">{dict.changelog.v186.released}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           {dict.changelog.v186.items.map((item) => (
             <li key={item}>{item}</li>
           ))}
@@ -151,13 +181,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.8.5 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.8.5</div>
-          <div className="text-xs opacity-70">{dict.changelog.v185.released}</div>
+      <div className="changelog-entry" id="v1-8-5" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.8.5</h2>
+          <div className="changelog-entry-date">{dict.changelog.v185.released}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           {dict.changelog.v185.items.map((item) => (
             <li key={item}>{item}</li>
           ))}
@@ -165,13 +195,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.8.4 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.8.4</div>
-          <div className="text-xs opacity-70">{dict.changelog.v184.released}</div>
+      <div className="changelog-entry" id="v1-8-4" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.8.4</h2>
+          <div className="changelog-entry-date">{dict.changelog.v184.released}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           {dict.changelog.v184.items.map((item) => (
             <li key={item}>{item}</li>
           ))}
@@ -179,13 +209,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.8.3 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.8.3</div>
-          <div className="text-xs opacity-70">{dict.changelog.v183.released}</div>
+      <div className="changelog-entry" id="v1-8-3" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.8.3</h2>
+          <div className="changelog-entry-date">{dict.changelog.v183.released}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           {dict.changelog.v183.items.map((item) => (
             <li key={item}>{item}</li>
           ))}
@@ -193,13 +223,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.8.2 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.8.2</div>
-          <div className="text-xs opacity-70">{dict.changelog.v182.released}</div>
+      <div className="changelog-entry" id="v1-8-2" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.8.2</h2>
+          <div className="changelog-entry-date">{dict.changelog.v182.released}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           {dict.changelog.v182.items.map((item) => (
             <li key={item}>{item}</li>
           ))}
@@ -207,13 +237,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.8.1 — the card's text lives in the dictionaries (dict.changelog), so a new locale needs no change here */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.8.1</div>
-          <div className="text-xs opacity-70">{dict.changelog.v181.released}</div>
+      <div className="changelog-entry" id="v1-8-1" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.8.1</h2>
+          <div className="changelog-entry-date">{dict.changelog.v181.released}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           {dict.changelog.v181.items.map((item) => (
             <li key={item}>{item}</li>
           ))}
@@ -221,13 +251,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.8.0 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.8.0</div>
-          <div className="text-xs opacity-70">{dict.changelog.v180.released}</div>
+      <div className="changelog-entry" id="v1-8-0" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.8.0</h2>
+          <div className="changelog-entry-date">{dict.changelog.v180.released}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           {dict.changelog.v180.items.map((item) => (
             <li key={item}>{item}</li>
           ))}
@@ -238,20 +268,20 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
           cards moved to the dictionaries). A language added later (pt) reads the English text and
           is told so; the wrapper carries lang="en" so the markup does not claim otherwise. */}
       {olderInEnglish ? (
-        <p role="note" data-content-lang-notice className="surface-soft border-l-4 p-4 text-sm">
+        <p role="note" data-content-lang-notice className="changelog-notice">
           {dict.changelog.olderNotice}
         </p>
       ) : null}
 
-      <div className="space-y-6" lang={olderInEnglish ? "en" : undefined}>
+      <div className="changelog-group" lang={olderInEnglish ? "en" : undefined}>
       {/* v1.7.3 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.7.3</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 05-11-2026" : "Released: 2026-11-05"}</div>
+      <div className="changelog-entry" id="v1-7-3" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.7.3</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 05-11-2026" : "Released: 2026-11-05"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Nueva guía: prompts de IA para analizar a la competencia, con perfiles armados solo a partir de fuentes públicas, una tabla comparativa justa y opciones de posicionamiento que citan la evidencia que las respalda."
@@ -271,13 +301,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.7.2 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.7.2</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 29-10-2026" : "Released: 2026-10-29"}</div>
+      <div className="changelog-entry" id="v1-7-2" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.7.2</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 29-10-2026" : "Released: 2026-10-29"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Nueva guía: cómo probar un mismo prompt en ChatGPT, Claude, Gemini, Grok y DeepSeek, con criterios escritos de antemano, casos difíciles y plantillas para evaluar las respuestas sin saber qué modelo las escribió."
@@ -302,13 +332,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.7.1 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.7.1</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 22-10-2026" : "Released: 2026-10-22"}</div>
+      <div className="changelog-entry" id="v1-7-1" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.7.1</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 22-10-2026" : "Released: 2026-10-22"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Nueva guía: ¿qué tan largo tiene que ser un prompt? Cómo darte cuenta si el tuyo es demasiado corto o demasiado largo, qué recortar y cómo ordenar un prompt largo, con plantillas para ampliarlo o achicarlo."
@@ -333,13 +363,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.7.0 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.7.0</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 09-10-2026" : "Released: 2026-10-09"}</div>
+      <div className="changelog-entry" id="v1-7-0" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.7.0</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 09-10-2026" : "Released: 2026-10-09"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Nueva página de inicio: las noticias de IA de las últimas 72 horas, el logo con nuestra mascota y cuatro accesos directos — Analizar prompt, Elegir la mejor IA, IA al día y Benchmarks — más un video que muestra la app en uso."
@@ -379,13 +409,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.6.2 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.6.2</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 08-10-2026" : "Released: 2026-10-08"}</div>
+      <div className="changelog-entry" id="v1-6-2" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.6.2</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 08-10-2026" : "Released: 2026-10-08"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Nueva guía: prompts de IA para reuniones, para armar la agenda, sacar decisiones y tareas con responsable de una transcripción y redactar el seguimiento sin inventar compromisos."
@@ -410,13 +440,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.6.1 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.6.1</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 01-10-2026" : "Released: 2026-10-01"}</div>
+      <div className="changelog-entry" id="v1-6-1" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.6.1</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 01-10-2026" : "Released: 2026-10-01"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Guía de Perplexity actualizada: Sonar dejó de tener soporte el 27-09-2026, así que la guía ahora explica cómo elegir entre los presets fast, low, medium y high de la nueva Agent API, con los consejos de prompting de la propia Perplexity y plantillas renovadas."
@@ -441,13 +471,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.6.0 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.6.0</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 24-09-2026" : "Released: 2026-09-24"}</div>
+      <div className="changelog-entry" id="v1-6-0" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.6.0</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 24-09-2026" : "Released: 2026-09-24"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Catálogo de modelos verificado de nuevo contra la documentación oficial de cada proveedor: llegan Claude Opus 5.5 (el nuevo Claude por defecto) y Fable 5.1, GPT-6 Astra, Sol y Luna, Gemini 3.8 y 3.7 Flash, Grok 4.7, DeepSeek Flash (V4.1) y los presets de la Agent API de Perplexity. Los modelos reemplazados quedan como legacy, así que los links viejos siguen funcionando."
@@ -472,13 +502,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.5.3 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.5.3</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 24-09-2026" : "Released: 2026-09-24"}</div>
+      <div className="changelog-entry" id="v1-5-3" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.5.3</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 24-09-2026" : "Released: 2026-09-24"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Nueva guía: Prompts de IA para investigación — dónde la IA agrega valor real en investigación (sintetizá texto que vos proporcionás, identificá brechas en argumentos, generá hipótesis, estructurá revisiones de literatura), qué no puede hacer la IA (recuperar o verificar fuentes, garantizar exactitud de citas), cómo obtener outputs confiables, y dos plantillas: análisis de brechas de literatura y extractor de resumen de lectura y afirmaciones clave."
@@ -503,13 +533,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.5.2 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.5.2</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 17-09-2026" : "Released: 2026-09-17"}</div>
+      <div className="changelog-entry" id="v1-5-2" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.5.2</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 17-09-2026" : "Released: 2026-09-17"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Nueva guía: Cómo hacer prompts para modelos de razonamiento — qué hace diferente a los modelos que piensan paso a paso (o3, Claude thinking, Gemini thinking), qué especificar vs. dejarle al modelo, por qué las instrucciones explícitas de proceso suelen ser contraproducentes, y dos plantillas: razonamiento complejo de varios pasos y análisis estructurado con justificación."
@@ -534,13 +564,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.5.1 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.5.1</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 14-09-2026" : "Released: 2026-09-14"}</div>
+      <div className="changelog-entry" id="v1-5-1" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.5.1</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 14-09-2026" : "Released: 2026-09-14"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "El formulario de suscripción al newsletter se reubica como una barra compacta debajo de los filtros en IA al Día — hacé clic en \"Suscribirme\" para expandir el formulario inline."
@@ -555,13 +585,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.5.0 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.5.0</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 14-09-2026" : "Released: 2026-09-14"}</div>
+      <div className="changelog-entry" id="v1-5-0" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.5.0</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 14-09-2026" : "Released: 2026-09-14"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "IA al Día ahora puede publicar dos historias por día — una edición matutina y la edición existente de la noche — con deduplicación cruzada entre ejecuciones y cinco nuevas categorías editoriales (código abierto, agentes, benchmarks, negocios, energía)."
@@ -591,13 +621,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.4.7 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.4.7</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 10-09-2026" : "Released: 2026-09-10"}</div>
+      <div className="changelog-entry" id="v1-4-7" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.4.7</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 10-09-2026" : "Released: 2026-09-10"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Nueva guía: Prompts de IA para desarrolladores de software — dónde la IA realmente ahorra tiempo a desarrolladores (code review, descripciones de PRs, debugging, documentación, explicación de código desconocido), qué no puede hacer la IA de forma confiable en desarrollo, y dos plantillas: prompt de code review y generador de descripción de PR."
@@ -622,13 +652,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.4.6 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.4.6</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 03-09-2026" : "Released: 2026-09-03"}</div>
+      <div className="changelog-entry" id="v1-4-6" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.4.6</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 03-09-2026" : "Released: 2026-09-03"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Nueva guía: Prompts de IA para equipos legales — dónde la IA ayuda genuinamente (redacción de cláusulas, revisión de documentos por temas específicos, resumen de jurisprudencia, extracción estructurada de contratos), qué no puede hacer la IA en el trabajo legal y qué verificar, y dos plantillas: primer borrador de cláusula contractual y revisión de contrato por riesgo específico."
@@ -653,13 +683,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.4.5 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.4.5</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 31-08-2026" : "Released: 2026-08-31"}</div>
+      <div className="changelog-entry" id="v1-4-5" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.4.5</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 31-08-2026" : "Released: 2026-08-31"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Nueva guía: Prompts de IA para soporte al cliente — dónde encaja la IA en los flujos de soporte (respuestas a tickets, FAQs, resúmenes de escalación), cómo mantener las respuestas en la voz de tu marca, y dos plantillas: respuesta de primer contacto a ticket y resumen de escalación para traspaso a especialista."
@@ -684,13 +714,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.4.4 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.4.4</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 20-08-2026" : "Released: 2026-08-20"}</div>
+      <div className="changelog-entry" id="v1-4-4" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.4.4</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 20-08-2026" : "Released: 2026-08-20"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Nueva guía: Plantillas de prompt para resumir — por qué la mayoría de los prompts de resumen fallan, qué los hace confiables, y dos plantillas: resumen de documento/artículo y resumen estructurado de notas de reunión con tablas de decisiones e ítems de acción."
@@ -715,13 +745,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.4.3 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.4.3</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 13-08-2026" : "Released: 2026-08-13"}</div>
+      <div className="changelog-entry" id="v1-4-3" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.4.3</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 13-08-2026" : "Released: 2026-08-13"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Nueva guía: Prompts para Perplexity — cuándo elegirlo sobre un modelo estático, cómo restringir tipos de fuentes, patrones para investigación del estado actual y comparaciones competitivas con datos en tiempo real."
@@ -746,13 +776,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.4.2 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.4.2</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 08-08-2026" : "Released: 2026-08-08"}</div>
+      <div className="changelog-entry" id="v1-4-2" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.4.2</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 08-08-2026" : "Released: 2026-08-08"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "AI Daily ahora se abre con un buscador grande y a la vista, igual al de la página principal: entrás, escribís y listo, sin tener que pasar por un panel de opciones."
@@ -777,13 +807,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.4.1 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.4.1</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 08-08-2026" : "Released: 2026-08-08"}</div>
+      <div className="changelog-entry" id="v1-4-1" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.4.1</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 08-08-2026" : "Released: 2026-08-08"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Ahora podés buscar en el archivo de AI Daily: escribís y busca en títulos, bajadas y etiquetas de todas las notas publicadas."
@@ -813,13 +843,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.4.0 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.4.0</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 08-08-2026" : "Released: 2026-08-08"}</div>
+      <div className="changelog-entry" id="v1-4-0" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.4.0</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 08-08-2026" : "Released: 2026-08-08"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Nueva sección AI Daily (/blog): una nota por día sobre lo que pasó en IA, en español y en inglés, con índice propio y feed RSS por idioma."
@@ -854,13 +884,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.3.2 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.3.2</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 06-08-2026" : "Released: 2026-08-06"}</div>
+      <div className="changelog-entry" id="v1-3-2" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.3.2</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 06-08-2026" : "Released: 2026-08-06"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Nueva guía: Prompts para Kimi — cómo aprovechar su ventana de contexto grande para Q&A sobre documentos largos, síntesis de investigación multi-fuente y anclaje preciso en el documento."
@@ -885,13 +915,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.3.1 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.3.1</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 04-08-2026" : "Released: 2026-08-04"}</div>
+      <div className="changelog-entry" id="v1-3-1" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.3.1</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 04-08-2026" : "Released: 2026-08-04"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Historial de versiones puesto al día: esta página ahora documenta v1.2.1, v1.2.2, v1.2.3 y v1.3.0, que faltaban desde julio."
@@ -916,13 +946,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.3.0 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.3.0</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 04-08-2026" : "Released: 2026-08-04"}</div>
+      <div className="changelog-entry" id="v1-3-0" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.3.0</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 04-08-2026" : "Released: 2026-08-04"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Promptea ahora tiene dos modos con rutas propias: Mejorar prompt (el analizador de siempre, evolucionado) y Elegir la mejor IA, una experiencia nueva que te dice qué IA conviene para el prompt que ya tenés."
@@ -967,13 +997,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.2.3 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.2.3</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 30-07-2026" : "Released: 2026-07-30"}</div>
+      <div className="changelog-entry" id="v1-2-3" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.2.3</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 30-07-2026" : "Released: 2026-07-30"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Nueva guía: Zero-shot prompting — cuándo funciona sin ejemplos y cuándo conviene pasar a few-shot, cómo arreglar resultados inconsistentes y las restricciones que hacen confiable un prompt de solo instrucciones."
@@ -998,13 +1028,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.2.2 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.2.2</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 23-07-2026" : "Released: 2026-07-23"}</div>
+      <div className="changelog-entry" id="v1-2-2" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.2.2</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 23-07-2026" : "Released: 2026-07-23"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Nueva guía: Prompt chaining — cómo dividir tareas complejas en pasos secuenciales de IA, los tres patrones de encadenado (secuencial, con ramas, con loops) y sus modos de falla más comunes."
@@ -1029,13 +1059,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.2.1 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.2.1</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 16-07-2026" : "Released: 2026-07-16"}</div>
+      <div className="changelog-entry" id="v1-2-1" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.2.1</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 16-07-2026" : "Released: 2026-07-16"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Nueva guía: System prompts — cómo escribir instrucciones persistentes para ChatGPT, Claude y Gemini que moldean todas las respuestas sin repetirte: persona, alcance, formatos por defecto y reglas de escalado."
@@ -1060,13 +1090,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.2.0 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.2.0</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 12-07-2026" : "Released: 2026-07-12"}</div>
+      <div className="changelog-entry" id="v1-2-0" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.2.0</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 12-07-2026" : "Released: 2026-07-12"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Rediseño completo: nueva tipografía, cuatro temas (Día, Atardecer, Noche y Papel) con tokens semánticos y contraste AA, fondo ambiental calmo y bloques de prompt en fuente mono."
@@ -1106,13 +1136,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.1.6 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.1.6</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 09-07-2026" : "Released: 2026-07-09"}</div>
+      <div className="changelog-entry" id="v1-1-6" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.1.6</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 09-07-2026" : "Released: 2026-07-09"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Nueva guía: Prompts para DeepSeek — código con restricciones estrictas, extracción de JSON, y razonamiento analítico paso a paso."
@@ -1142,13 +1172,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.1.5 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.1.5</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 02-07-2026" : "Released: 2026-07-02"}</div>
+      <div className="changelog-entry" id="v1-1-5" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.1.5</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 02-07-2026" : "Released: 2026-07-02"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Nueva guía: Prompts para Gemini — control de formato con plantillas visibles, Q&A con grounding y cómo evitar verbosidad."
@@ -1178,13 +1208,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.1.4 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.1.4</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 24-06-2026" : "Released: 2026-06-24"}</div>
+      <div className="changelog-entry" id="v1-1-4" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.1.4</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 24-06-2026" : "Released: 2026-06-24"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Nueva guía: Role prompting — cómo asignar personas de experto para mejores respuestas, con templates de asesor y revisor."
@@ -1214,13 +1244,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.1.3 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.1.3</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 17-06-2026" : "Released: 2026-06-17"}</div>
+      <div className="changelog-entry" id="v1-1-3" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.1.3</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 17-06-2026" : "Released: 2026-06-17"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Registro de modelos actualizado con los últimos modelos de OpenRouter: GPT-5.5 y GPT-5.5 Pro, Claude Fable 5 y Opus 4.8, Gemini 3.5 Flash, Grok 4.3 y Grok Build 0.1, DeepSeek V4 Pro y Flash."
@@ -1250,13 +1280,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.1.2 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.1.2</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 31-05-2026" : "Released: 2026-05-31"}</div>
+      <div className="changelog-entry" id="v1-1-2" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.1.2</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 31-05-2026" : "Released: 2026-05-31"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Navegación persistente: wordmark de Promptea + links a Analizador, Prompts, Guías, Modelos y Glosario en todas las páginas públicas."
@@ -1326,13 +1356,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.1.1 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.1.1</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 30-04-2026" : "Released: 2026-04-30"}</div>
+      <div className="changelog-entry" id="v1-1-1" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.1.1</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 30-04-2026" : "Released: 2026-04-30"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Análisis de prompts más adaptable: el output ahora cambia según el modelo (GPT, Claude, Gemini, Grok, DeepSeek, Kimi) y muestra notas específicas para el modelo elegido."
@@ -1402,13 +1432,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.1.0 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.1.0</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 10-03-2026" : "Released: 2026-03-10"}</div>
+      <div className="changelog-entry" id="v1-1-0" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.1.0</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 10-03-2026" : "Released: 2026-03-10"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Motor refinado y más personalizado según el tipo de tarea: scoring, findings y recomendaciones ahora distinguen mejor entre resumen, traducción, código, datos, estudio, marketing y otros casos."
@@ -1463,13 +1493,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.0.3 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.0.3</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 08-02-2026" : "Released: 2026-02-08"}</div>
+      <div className="changelog-entry" id="v1-0-3" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.0.3</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 08-02-2026" : "Released: 2026-02-08"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Mejoras SEO/Indexación: reducción de URLs de ruido y consolidación de rutas canónicas para evitar duplicados."
@@ -1489,13 +1519,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.0.2 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.0.2</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 03-02-2026" : "Released: 2026-02-03"}</div>
+      <div className="changelog-entry" id="v1-0-2" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.0.2</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 03-02-2026" : "Released: 2026-02-03"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Nuevos packs SEO: Text y Data/JSON (plantillas copy-paste + deep links que precargan Promptea)."
@@ -1531,13 +1561,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.0.1 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.0.1</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 30-01-2026" : "Released: 2026-01-30"}</div>
+      <div className="changelog-entry" id="v1-0-1" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.0.1</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 30-01-2026" : "Released: 2026-01-30"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>
             {isEs
               ? "Packs de prompts con páginas SEO-friendly (Study, Code, Marketing, Image) + deep links que precargan Promptea."
@@ -1554,13 +1584,13 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
       </div>
 
       {/* v1.0.0 */}
-      <div className="surface-soft p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-4">
-          <div className="text-lg font-medium">v1.0.0</div>
-          <div className="text-xs opacity-70">{isEs ? "Lanzado: 27-01-2026" : "Released: 2026-01-27"}</div>
+      <div className="changelog-entry" id="v1-0-0" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v1.0.0</h2>
+          <div className="changelog-entry-date">{isEs ? "Lanzado: 27-01-2026" : "Released: 2026-01-27"}</div>
         </div>
 
-        <ul className="list-disc pl-5 text-sm opacity-90 space-y-1">
+        <ul className="changelog-entry-list">
           <li>{isEs ? "Motor modularizado + tests de idempotencia." : "Modular engine + idempotency tests."}</li>
           <li>
             {isEs
@@ -1575,6 +1605,7 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
           </li>
           <li>{isEs ? "Telemetría en Firestore con TTL + feedback del usuario." : "Firestore telemetry with TTL + user feedback."}</li>
         </ul>
+      </div>
       </div>
       </div>
     </main>

@@ -2,9 +2,10 @@
 
 // components/home/ShowcaseVideo.tsx
 //
-// v1.7.0 — the product showcase on the hub. The video is a real automated
-// recording of the v1.7.0 interface (see scripts/showcase/README.md for how
-// to regenerate it); lib/showcase.ts says whether the rendered files exist.
+// v1.7.0 — the product showcase. The video is a real automated recording of
+// the v1.7.0 interface (see scripts/showcase/README.md for how to regenerate
+// it); lib/showcase.ts says whether the rendered files exist. Since v1.8.1 it
+// lives on /how-it-works.
 //
 // Loading and motion:
 //   - preload="none" + a poster: nothing but the poster is fetched until the
@@ -15,8 +16,14 @@
 //   - Native controls (play/pause, seek, fullscreen, captions) are always on.
 //   - WebM (VP9) first, MP4 (H.264) fallback; captions in both languages (a
 //     WebVTT track, off by default because the frames carry the same strip).
+//
+// v2.0.0 (Pure Glass): the player sits in a frosted glass frame (.showcase-*
+// in app/styles/sections/howitworks.css). The recording shows the earlier,
+// light interface, so it rests slightly dimmed on the dark page and comes to
+// full brightness while it plays or is hovered/focused. The frame is a keep-out
+// zone for the background bubbles and the native player scrolls natively.
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SHOWCASE, SHOWCASE_LANG } from "@/lib/showcase";
 import { LANG_NAME, type Lang } from "@/lib/domain";
 
@@ -26,11 +33,24 @@ export default function ShowcaseVideo({ lang, caption, pending, title }: Props) 
   const ref = useRef<HTMLVideoElement | null>(null);
   const userPaused = useRef(false);
   const auto = useRef(false);
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     const video = ref.current;
     if (!video || !SHOWCASE.available) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const onPlay = () => setPlaying(true);
+    const onStop = () => setPlaying(false);
+    video.addEventListener("play", onPlay);
+    video.addEventListener("pause", onStop);
+    video.addEventListener("ended", onStop);
+    const unbindState = () => {
+      video.removeEventListener("play", onPlay);
+      video.removeEventListener("pause", onStop);
+      video.removeEventListener("ended", onStop);
+    };
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return unbindState;
 
     const onPause = () => {
       // A pause we did not cause (controls, keyboard) is the visitor's choice.
@@ -57,23 +77,29 @@ export default function ShowcaseVideo({ lang, caption, pending, title }: Props) 
     return () => {
       io.disconnect();
       video.removeEventListener("pause", onPause);
+      unbindState();
     };
   }, []);
 
   if (!SHOWCASE.available) {
     return (
-      <div className="surface-soft flex aspect-video items-center justify-center p-6 text-center text-sm text-ink-muted">
-        {pending}
+      <div className="showcase-frame showcase-pending surface" data-bubbles-keepout="">
+        <span className="showcase-pending-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+            <path d="M5.5 3.8v8.4L12.5 8 5.5 3.8Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+          </svg>
+        </span>
+        <span>{pending}</span>
       </div>
     );
   }
 
   return (
-    <figure className="m-0">
-      <div className="surface overflow-hidden p-1.5 sm:p-2">
+    <figure className="showcase m-0">
+      <div className="showcase-frame surface" data-bubbles-keepout="" data-playing={playing ? "" : undefined}>
         <video
           ref={ref}
-          className="block aspect-video w-full rounded-[14px] bg-canvas-deep"
+          className="showcase-video"
           controls
           muted
           playsInline
@@ -89,7 +115,7 @@ export default function ShowcaseVideo({ lang, caption, pending, title }: Props) 
           <track kind="captions" src={SHOWCASE.captions[lang]} srcLang={SHOWCASE_LANG[lang]} label={LANG_NAME[SHOWCASE_LANG[lang]]} />
         </video>
       </div>
-      <figcaption className="mt-2 text-center text-xs text-ink-muted">{caption}</figcaption>
+      <figcaption className="showcase-caption">{caption}</figcaption>
     </figure>
   );
 }

@@ -17,6 +17,9 @@
 // The whole row is a single Link, so there is exactly one tab stop per article
 // and the click target is the full band. Nothing inside is interactive for
 // that reason.
+//
+// v2.0.0 — Pure Glass: the rows live on one glass pane (BlogIndexView), the
+// lead is a pane of its own; all styling in app/styles/sections/daily.css.
 
 import Link from "next/link";
 
@@ -96,87 +99,92 @@ export default function ArticleCardItem({
   if (featured) {
     const tags = card.tags.slice(0, 3);
 
+    // v2.0.0 — the lead story: one glass pane (it lifts and a sheen crosses it
+    // on hover, see primitives.css), a light headline, the deck, and a foot
+    // with the date and a "read" affordance.
     return (
       <article>
-        <Link href={href} className="blog-lead surface block p-6 sm:p-8">
-          <div className="flex flex-wrap items-center gap-1.5">
+        <Link href={href} className="daily-lead surface" data-glass-hover>
+          <div className="daily-row-chips">
             <span className="badge badge-accent">{dict.featured}</span>
             {editionLabel ? <span className="badge badge-info">{editionLabel}</span> : null}
             <span className="badge badge-neutral">{categoryLabel}</span>
           </div>
 
-          <h2 lang={contentLangTag} className="blog-row-title font-title mt-4 text-2xl font-semibold leading-tight sm:text-[1.75rem]">
+          <h2 lang={contentLangTag} className="daily-lead-title">
             {card.title}
           </h2>
 
-          <p lang={contentLangTag} className="mt-3 line-clamp-3 max-w-[62ch] text-base leading-relaxed text-ink-muted">
+          <p lang={contentLangTag} className="daily-lead-deck line-clamp-3">
             {card.deck}
           </p>
 
-          {tags.length > 0 ? (
-            <ul className="mt-5 flex flex-wrap gap-1.5">
+          <div className="daily-lead-foot">
+            <p className="daily-row-meta mt-0">
+              <time dateTime={machineDate} className="tabular-nums">
+                {displayDate}
+              </time>
+              <span aria-hidden="true">·</span>
+              <span>{reading}</span>
               {tags.map((tag) => (
-                <li key={tag} className="badge badge-neutral">
+                <span key={tag} className="badge badge-neutral">
                   {tag}
-                </li>
+                </span>
               ))}
-            </ul>
-          ) : null}
-
-          <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
-            <time dateTime={machineDate} className="tabular-nums">
-              {displayDate}
-            </time>
-            <span aria-hidden="true">·</span>
-            <span>{reading}</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-medium text-accent">{dict.readArticle}</span>
-            <span className="blog-row-arrow inline-block text-accent" aria-hidden="true">
-              →
+            </p>
+            <span className="daily-read">
+              {dict.readArticle}
+              <span className="daily-read-arrow" aria-hidden="true">
+                <ArrowIcon />
+              </span>
             </span>
-          </p>
+          </div>
         </Link>
       </article>
     );
   }
 
+  // v2.0.0 — a row of the list pane: date column (md+), chips, headline, deck,
+  // reading time, and a small arrow circle that fills on hover.
   return (
     <article>
-      <Link
-        href={href}
-        // The negative margin lets the hover band bleed past the text column
-        // while the row's own padding keeps the headline flush with the section
-        // rule above it. `main` has matching horizontal padding, so the bleed
-        // can never create a horizontal scrollbar.
-        className="blog-row -mx-3 grid gap-x-6 gap-y-2 rounded-xl px-3 py-6
-                   sm:-mx-4 sm:px-4 sm:py-7 md:grid-cols-[7rem_minmax(0,1fr)]"
-      >
-        <time dateTime={machineDate} className="text-xs tabular-nums text-ink-muted md:pt-1">
+      <Link href={href} className="daily-row daily-row--dated">
+        <time dateTime={machineDate} className="daily-row-date">
           {displayDate}
         </time>
 
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-1.5">
+        <div className="daily-row-body">
+          <div className="daily-row-chips">
             <span className="badge badge-neutral">{categoryLabel}</span>
             {editionLabel ? <span className="badge badge-info">{editionLabel}</span> : null}
           </div>
 
-          <h3 lang={contentLangTag} className="blog-row-title font-title mt-2 text-lg font-semibold leading-snug sm:text-xl md:text-[1.375rem]">
+          <h3 lang={contentLangTag} className="daily-row-title">
             {card.title}
           </h3>
 
-          <p lang={contentLangTag} className="mt-2 line-clamp-2 max-w-[68ch] text-[0.9375rem] leading-relaxed text-ink-muted sm:text-base">
+          <p lang={contentLangTag} className="daily-row-deck line-clamp-2">
             {card.deck}
           </p>
 
-          <p className="mt-3 flex items-center gap-1.5 text-xs text-ink-muted">
+          <p className="daily-row-meta">
             <span>{reading}</span>
-            <span className="blog-row-arrow inline-block" aria-hidden="true">
-              →
-            </span>
           </p>
         </div>
+
+        <span className="daily-row-go" aria-hidden="true">
+          <ArrowIcon />
+        </span>
       </Link>
     </article>
+  );
+}
+
+/** The arrow of the row and of the lead's "read" circle. */
+export function ArrowIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 8h10M9 4l4 4-4 4" />
+    </svg>
   );
 }

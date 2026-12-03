@@ -154,6 +154,13 @@ export default function FormatExplainModal({ lang }: Props) {
     };
   }, [open]);
 
+  const blocks = [
+    { title: copy.checklistTitle, lines: copy.checklistBody },
+    { title: copy.jsonTitle, lines: copy.jsonBody },
+    { title: copy.recommendationTitle, lines: copy.recommendation },
+  ];
+
+  // v2.0.0 (Pure Glass): an inline text trigger and a dense glass dialog.
   return (
     <>
       <button
@@ -162,8 +169,7 @@ export default function FormatExplainModal({ lang }: Props) {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="text-xs underline decoration-dotted underline-offset-2 text-ink-muted
-                   hover:text-ink rounded transition-colors"
+        className="az-link text-xs decoration-dotted"
       >
         {copy.trigger}
       </button>
@@ -176,26 +182,23 @@ export default function FormatExplainModal({ lang }: Props) {
             aria-modal="true"
             aria-labelledby={titleId}
             aria-describedby={descId}
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center px-3 py-4"
+            className="fixed inset-0 z-50 flex items-end justify-center px-3 py-4 sm:items-center"
           >
-            <div
-              className="absolute inset-0 bg-black/55 backdrop-blur-sm"
-              onClick={handleClose}
-              aria-hidden
-            />
+            <div className="az-scrim az-scrim-in absolute inset-0" onClick={handleClose} aria-hidden />
             <div
               className={[
-                "relative z-10 w-full max-w-md",
-                "surface p-5 sm:p-6 shadow-xl",
-                "max-h-[88dvh] overflow-y-auto",
+                "az-modal-in relative z-10 w-full max-w-md",
+                "surface p-6 sm:p-7",
+                "max-h-[88dvh] overflow-y-auto overscroll-contain",
               ].join(" ")}
+              data-lenis-prevent
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h2 id={titleId} className="font-title text-lg sm:text-xl font-semibold">
+                  <h2 id={titleId} className="font-title text-xl font-light tracking-[-0.03em] text-ink sm:text-2xl">
                     {copy.title}
                   </h2>
-                  <p id={descId} className="mt-1 text-sm opacity-80">
+                  <p id={descId} className="mt-2 text-sm leading-relaxed text-ink-muted">
                     {copy.intro}
                   </p>
                 </div>
@@ -206,45 +209,28 @@ export default function FormatExplainModal({ lang }: Props) {
                   aria-label={copy.close}
                   className="btn-icon h-9 w-9 shrink-0"
                 >
-                  ×
+                  <span aria-hidden>×</span>
                 </button>
               </div>
 
-              <div className="mt-4 grid gap-3">
-                <section className="surface-soft p-3">
-                  <div className="text-sm font-medium">{copy.checklistTitle}</div>
-                  <ul className="mt-1 space-y-1 text-sm opacity-85 list-disc pl-5">
-                    {copy.checklistBody.map((line) => (
-                      <li key={line}>{line}</li>
-                    ))}
-                  </ul>
-                </section>
-
-                <section className="surface-soft p-3">
-                  <div className="text-sm font-medium">{copy.jsonTitle}</div>
-                  <ul className="mt-1 space-y-1 text-sm opacity-85 list-disc pl-5">
-                    {copy.jsonBody.map((line) => (
-                      <li key={line}>{line}</li>
-                    ))}
-                  </ul>
-                </section>
-
-                <section className="surface-soft p-3">
-                  <div className="text-sm font-medium">{copy.recommendationTitle}</div>
-                  <ul className="mt-1 space-y-1 text-sm opacity-85 list-disc pl-5">
-                    {copy.recommendation.map((line) => (
-                      <li key={line}>{line}</li>
-                    ))}
-                  </ul>
-                </section>
+              <div className="mt-5 grid gap-2.5">
+                {blocks.map((b) => (
+                  <section key={b.title} className="surface-soft p-4">
+                    <h3 className="text-sm font-medium text-ink">{b.title}</h3>
+                    <ul className="mt-2 space-y-1.5 text-sm text-ink-muted">
+                      {b.lines.map((line) => (
+                        <li key={line} className="flex items-start gap-2.5">
+                          <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-ink-faint" aria-hidden />
+                          <span className="leading-relaxed">{line}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
               </div>
 
-              <div className="mt-5 flex justify-end">
-                <button
-                  type="button"
-                  className="btn btn-primary h-10 px-5"
-                  onClick={handleClose}
-                >
+              <div className="mt-6 flex justify-end">
+                <button type="button" className="btn btn-primary h-10 px-6" onClick={handleClose}>
                   {copy.close}
                 </button>
               </div>

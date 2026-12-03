@@ -346,20 +346,9 @@
     }
   },
   "hub": {
-    "tagline": "Better prompts, the right AI, and the news that matters.",
     "marqueeLabel": "Last 72 h",
     "marqueePause": "Pause headlines",
     "marqueePlay": "Resume headlines",
-    "cards": {
-      "daily": {
-        "title": "AI Daily",
-        "body": "One verified AI story a day, the weekly digest, and the archive."
-      },
-      "benchmarks": {
-        "title": "Benchmarks",
-        "body": "Frontier model rankings by category, with source, date and metric."
-      }
-    },
     "promptBox": {
       "title": "Paste your prompt and analyze it",
       "label": "Your prompt",
@@ -398,21 +387,6 @@
       "title": "The week in AI, in your inbox",
       "body": "Every Monday, the AI stories that mattered. No spam: unsubscribe any time."
     },
-    "actionsAria": "What you can do here",
-    "actions": {
-      "analyze": {
-        "title": "Analyze a prompt",
-        "body": "Score it, see what to fix and get an optimized version."
-      },
-      "bestAi": {
-        "title": "Find the best AI",
-        "body": "Describe your task and we tell you which model fits, and why."
-      },
-      "flow": {
-        "title": "Split a task into steps",
-        "body": "Describe the task and get back a chain of prompts, with the best AI for each step."
-      }
-    },
     "agentReady": {
       "eyebrow": "New · Agent-Ready",
       "title": "Can AI agents read your site?",
@@ -430,7 +404,12 @@
       "videoTitle": "Agent-Ready walkthrough"
     },
     "howItWorks": "How this works",
-    "sideAria": "Follow Promptea"
+    "dots": {
+      "aria": "Promptea's tools",
+      "resourcesToggle": "Show resources",
+      "resourcesHide": "Hide resources",
+      "badgeNew": "New"
+    }
   },
   "analyzerPage": {
     "title": "Prompt analyzer",
@@ -484,7 +463,7 @@
     "metaDescription": "Your recent prompt analyses, saved only in your browser.",
     "title": "Prompt library",
     "subtitle": "Your recent analyses, with the original prompt, the optimized one and the score.",
-    "privacy": "Private: these prompts never leave your browser. They are saved on this device, with no account and no sync, and we have no access to them. If you clear the site data, they are gone.",
+    "privacy": "Private: these prompts and flows never leave your browser. They are saved on this device, with no account and no sync, and we have no access to them. If you clear the site data, they are gone.",
     "autoSave": "Save my analyses automatically",
     "search": "Search",
     "searchPlaceholder": "Search your prompts…",
@@ -569,23 +548,21 @@
     "footerTech": "Tech",
     "footerSources": "Sources",
     "flow": "Flow",
-    "agentReady": "Agent-Ready"
-  },
-  "howItWorksPage": {
-    "breadcrumb": "Breadcrumb",
-    "home": "Home",
-    "inShort": "In short:",
-    "ctaAnalyze": "Analyze a prompt",
-    "ctaBestAi": "Find the best AI",
-    "tourTitle": "A quick tour of Promptea",
-    "tourBody": "A real tour of the app: analyze a prompt, copy the optimized version, pick an AI, read the news, and explore benchmarks.",
-    "tourCaption": "Automated recording of the interface with a demo prompt. Recorded on an earlier version: the home page looks different today, the steps are the same.",
-    "tourPending": "The demo video is being generated.",
-    "moreAria": "Read more",
-    "methodology": "Read the full methodology",
-    "about": "About Promptea"
+    "agentReady": "Agent-Ready",
+    "tools": "Tools",
+    "resources": "Resources"
   },
   "changelog": {
+    "v200": {
+      "released": "Released: 2026-12-03",
+      "items": [
+        "New “Pure Glass” design: one dark greyscale theme with translucent glass, a moving background with bubbles, a custom cursor and scroll effects. Every section was adapted to the new design, and the Aqua, Metro and Glass themes are retired.",
+        "The home page is now the logo with one bubble per function: Analyzer, Find the best AI, Flow, Agent-Ready, AI Daily, Benchmarks and Resources (Prompts, Guides, Models, Glossary and Library).",
+        "A simpler navigation bar (Tools, AI Daily, Benchmarks and Resources) and a new logo: a thinner wordmark and a mascot with more movement.",
+        "Flow v2: a validation gate at the end of each branch, reorder and edit steps, regenerate or split one step, 6 ready-made examples (also linked from the guides), save to the Flows tab of your Library, and export to Claude Code, Codex or Orca (experimental).",
+        "“How it works” was rewritten with one part per function, and the methodology explains how the Agent-Ready score is calculated."
+      ]
+    },
     "v193": {
       "released": "Released: 2026-12-02",
       "items": [
@@ -1212,5 +1189,29 @@
         "a": "The audit of the public page you scanned, your fix plan and which fixes are done, for 14 days. No account, no email, no IP address. Anyone with the audit's link can see it, so share the link only with people or agents you trust."
       }
     ]
+  },
+  "footer": {
+    "aria": "Footer navigation",
+    "tagline": "Better prompts, the right AI, and the news that matters.",
+    "tools": "Tools",
+    "news": "News & data",
+    "resources": "Resources",
+    "promptea": "Promptea",
+    "home": "Home",
+    "howItWorks": "How it works",
+    "about": "About",
+    "methodology": "Methodology",
+    "sources": "Sources",
+    "changelog": "Changelog",
+    "privacy": "Privacy",
+    "tech": "Tech",
+    "weekly": "Weekly digest",
+    "rss": "AI Daily RSS",
+    "rssTech": "Tech RSS",
+    "llms": "llms.txt",
+    "follow": "Follow us on X",
+    "credit": "designed and developed by {studio}.",
+    "version": "Version {version}",
+    "backToTop": "Back to top"
   }
 }

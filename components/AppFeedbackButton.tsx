@@ -171,7 +171,7 @@ export default function AppFeedbackButton({
         ref={triggerRef}
         type="button"
         onClick={openModal}
-        className="hover:underline underline-offset-2 transition-all ease-in-out"
+        className="hover:underline underline-offset-2"
       >
         {dict.open}
       </button>

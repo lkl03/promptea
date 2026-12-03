@@ -13,6 +13,11 @@ import JsonLd from "@/components/seo/JsonLd";
 import PageMeta from "@/components/seo/PageMeta";
 import { glossaryGraph } from "@/lib/seo/pageGraphs";
 import { pick, LANGS, LANG_TAG, toLang, type Lang } from "@/lib/domain";
+import CopyTemplateButton from "@/components/guides/CopyTemplateButton";
+import ResourceHero from "@/components/prompts/ResourceHero";
+import FaqList from "@/components/prompts/FaqList";
+import { RS } from "@/components/prompts/copy";
+import { modelLabel } from "@/lib/promptTemplates";
 
 function buildOpenLink(lang: Lang, purpose: string, target: string, prompt: string) {
   const qp = new URLSearchParams();
@@ -70,124 +75,138 @@ export default async function GlossaryTermPage({
   const relatedGuides = (term.relatedGuides ?? []).flatMap((s) => guides.filter((g) => g.slug === s));
   const relatedTerms = (term.relatedTerms ?? []).flatMap((s) => glossary.filter((g) => g.slug === s));
 
+  const openLabel = pick(l, RS.openInPromptea);
+  const exampleTitle = pick(l, { es: "Ejemplo copy-paste", en: "Copy-paste example", pt: "Exemplo pronto para copiar", zh: "可直接复制的示例" });
+
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 pt-12 pb-12 3xl:max-w-7xl">
+    <main className="rs-page" data-width="read">
       {/* JSON-LD: one graph (WebPage + DefinedTerm + BreadcrumbList + FAQPage) */}
       <JsonLd data={glossaryGraph(term, l, updated)} />
 
-      <div className="mx-auto max-w-3xl text-center space-y-2">
-        <h1 className="font-title text-3xl sm:text-4xl font-semibold">{term.title[l]}</h1>
-        <p className="opacity-80 text-sm sm:text-base">{term.description[l]}</p>
+      <ResourceHero
+        lang={l}
+        size="md"
+        crumbs={[{ label: pick(l, RS.glossary), href: `/${l}/glossary` }, { label: term.title[l] }]}
+        title={term.title[l]}
+        lede={term.description[l]}
+      >
         <PageMeta lang={l} updated={updated} markdownPath={markdownPathOf(`/${l}/glossary/${slug}`)} />
+      </ResourceHero>
 
-        <div className="pt-2 text-xs opacity-70">
-          <Link href={`/${l}/glossary`} className="hover:underline underline-offset-2">
-            {pick(l, { es: "← Volver al glosario", en: "← Back to glossary", pt: "← Voltar ao glossário", zh: "← 返回术语表" })}
-          </Link>
+      <div className="rs-read">
+        <div className="rs-read-main">
+          {/* What it means */}
+          <section aria-labelledby="meaning-title" className="surface surface-dense rs-prose" data-reveal="" data-bubbles-keepout="">
+            <h2 id="meaning-title">{pick(l, { es: "Qué significa", en: "What it means", pt: "O que significa", zh: "含义" })}</h2>
+            <ul>
+              {term.body[l].map((b, i) => (
+                <li key={i}>{b}</li>
+              ))}
+            </ul>
+          </section>
+
+          {/* Example */}
+          <section aria-labelledby="example-title" className="rs-section">
+            <div className="rs-section-head">
+              <h2 id="example-title" className="rs-h2">
+                {exampleTitle}
+              </h2>
+              <p className="rs-section-note">{pick(l, RS.opensHint)}</p>
+            </div>
+            <article className="surface rs-template" data-reveal="">
+              {/* v1.8.4: scrolls inside; focusable so it can be scrolled from the keyboard (WCAG 2.1.1). */}
+              <pre tabIndex={0} role="group" aria-labelledby="example-title" data-lenis-prevent="" className="rs-prompt whitespace-pre-wrap break-words [overflow-wrap:anywhere] max-h-72 overflow-auto">{term.example.prompt[l]}</pre>
+              <div className="rs-template-foot">
+                <span className="rs-template-tag">
+                  {pick(l, RS.forModel)}
+                  {l === "zh" ? "" : " "}
+                  {modelLabel(term.example.target)}
+                </span>
+                <div className="rs-template-actions">
+                  <CopyTemplateButton lang={l} text={term.example.prompt[l]} title={term.title[l]} />
+                  <Link href={href} className="btn btn-primary h-9 px-4" aria-label={`${openLabel}: ${term.title[l]}`}>
+                    {openLabel}
+                  </Link>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          {/* FAQ visible */}
+          <FaqList lang={l} items={faq} />
         </div>
-      </div>
 
-      {/* ✅ SEO editorial block */}
-      <section className="mt-8 surface p-5">
-        <h2 className="text-sm font-medium">{pick(l, { es: "Cómo aplicarlo en prompts", en: "How to apply it in prompts", pt: "Como aplicar em prompts", zh: "如何在提示词中运用" })}</h2>
-        <div className="mt-2 space-y-2 text-sm opacity-85">
-          <p>
-            {pick(l, {
-              es: "Usá este concepto para reducir ambigüedad y mejorar consistencia. Si tu output necesita formato estricto, combiná esto con una guía de JSON y un template por modelo.",
-              en: "Use this concept to reduce ambiguity and improve consistency. If you need strict formatting, combine it with a JSON guide and a per-model template.",
-              pt: "Use este conceito para reduzir a ambiguidade e melhorar a consistência. Se precisar de formato estrito, combine-o com um guia de JSON e um template por modelo.",
-              zh: "用这个概念减少歧义、提高一致性。如果需要严格的格式，可以把它和JSON指南以及按模型区分的模板结合使用。",
-            })}
-          </p>
-          {relatedGuides.length > 0 || relatedTerms.length > 0 ? (
-            <div className="space-y-2 pt-2">
-              {relatedGuides.length > 0 ? (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs opacity-70">{pick(l, { es: "Guías relacionadas:", en: "Related guides:", pt: "Guias relacionados:", zh: "相关指南：" })}</span>
-                  {relatedGuides.map((g) => (
-                    // An untranslated guide keeps its English title, marked as English (v1.8.7).
-                    <Link key={g.slug} className="btn btn-ghost h-9 px-4" href={`/${l}/guides/${g.slug}`} lang={guideLang(g, l) === l ? undefined : LANG_TAG[guideLang(g, l)]}>
+        {/* SEO editorial block */}
+        <aside className="rs-aside" aria-labelledby="apply-title" data-bubbles-keepout="">
+          <div className="rs-aside-block">
+            <h2 id="apply-title" className="rs-aside-title">
+              {pick(l, { es: "Cómo aplicarlo en prompts", en: "How to apply it in prompts", pt: "Como aplicar em prompts", zh: "如何在提示词中运用" })}
+            </h2>
+            <p className="rs-aside-text">
+              {pick(l, {
+                es: "Usá este concepto para reducir ambigüedad y mejorar consistencia. Si tu output necesita formato estricto, combiná esto con una guía de JSON y un template por modelo.",
+                en: "Use this concept to reduce ambiguity and improve consistency. If you need strict formatting, combine it with a JSON guide and a per-model template.",
+                pt: "Use este conceito para reduzir a ambiguidade e melhorar a consistência. Se precisar de formato estrito, combine-o com um guia de JSON e um template por modelo.",
+                zh: "用这个概念减少歧义、提高一致性。如果需要严格的格式，可以把它和JSON指南以及按模型区分的模板结合使用。",
+              })}
+            </p>
+          </div>
+          {relatedGuides.length > 0 ? (
+            <div className="rs-aside-block">
+              <h3 className="rs-aside-title">{pick(l, { es: "Guías relacionadas", en: "Related guides", pt: "Guias relacionados", zh: "相关指南" })}</h3>
+              <ul className="rs-chips">
+                {relatedGuides.map((g) => (
+                  // An untranslated guide keeps its English title, marked as English (v1.8.7).
+                  <li key={g.slug}>
+                    <Link className="pill" href={`/${l}/guides/${g.slug}`} lang={guideLang(g, l) === l ? undefined : LANG_TAG[guideLang(g, l)]}>
                       {g.title[guideLang(g, l)]}
                     </Link>
-                  ))}
-                </div>
-              ) : null}
-              {relatedTerms.length > 0 ? (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs opacity-70">{pick(l, { es: "Términos relacionados:", en: "Related terms:", pt: "Termos relacionados:", zh: "相关术语：" })}</span>
-                  {relatedTerms.map((t) => (
-                    <Link key={t.slug} className="btn btn-ghost h-9 px-4" href={`/${l}/glossary/${t.slug}`}>
-                      {t.title[l]}
-                    </Link>
-                  ))}
-                </div>
-              ) : null}
+                  </li>
+                ))}
+              </ul>
             </div>
           ) : null}
-          <div className="flex flex-wrap gap-2 pt-2">
-            <Link className="btn btn-ghost h-9 px-4" href={`/${l}/guides/json-output`}>
-              {pick(l, { es: "JSON estricto", en: "Strict JSON", pt: "JSON estrito", zh: "严格JSON" })}
-            </Link>
-            <Link className="btn btn-ghost h-9 px-4" href={`/${l}/models`}>
-              {pick(l, { es: "Modelos", en: "Models", pt: "Modelos", zh: "模型" })}
-            </Link>
-            <Link className="btn btn-ghost h-9 px-4" href={`/${l}/prompts`}>
-              {pick(l, { es: "Packs", en: "Packs", pt: "Pacotes", zh: "提示词合集" })}
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Qué significa */}
-      <section className="mt-10 surface p-5">
-        <div className="text-sm font-medium">{pick(l, { es: "Qué significa", en: "What it means", pt: "O que significa", zh: "含义" })}</div>
-        <ul className="mt-3 list-disc pl-5 text-sm opacity-90 space-y-1">
-          {term.body[l].map((b, i) => (
-            <li key={i}>{b}</li>
-          ))}
-        </ul>
-      </section>
-
-      {/* Ejemplo */}
-      <section className="mt-10">
-        <div id="example-title" className="text-sm font-medium">{pick(l, { es: "Ejemplo copy-paste", en: "Copy-paste example", pt: "Exemplo pronto para copiar", zh: "可直接复制的示例" })}</div>
-
-        <article className="mt-3 surface p-4 space-y-3">
-          {/* v1.8.4: scrolls inside; focusable so it can be scrolled from the keyboard (WCAG 2.1.1). */}
-          <pre tabIndex={0} role="group" aria-labelledby="example-title" className="surface-soft p-3 text-xs whitespace-pre-wrap max-h-56 overflow-auto">{term.example.prompt[l]}</pre>
-
-          <div className="flex items-center justify-between gap-3">
-            <div className="text-xs opacity-70">
-              {pick(l, {
-                es: "Se abre en el analizador con el prompt precargado.",
-                en: "Opens the analyzer with the prompt prefilled.",
-                pt: "Abre o analisador com o prompt já preenchido.",
-                zh: "将在分析器中打开，并预先填入该提示词。",
-              })}
+          {relatedTerms.length > 0 ? (
+            <div className="rs-aside-block">
+              <h3 className="rs-aside-title">{pick(l, { es: "Términos relacionados", en: "Related terms", pt: "Termos relacionados", zh: "相关术语" })}</h3>
+              <ul className="rs-chips">
+                {relatedTerms.map((t) => (
+                  <li key={t.slug}>
+                    <Link className="pill" href={`/${l}/glossary/${t.slug}`}>
+                      {t.title[l]}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <Link href={href} className="btn btn-primary h-9 px-4">
-              {pick(l, { es: "Abrir en Promptea", en: "Open in Promptea", pt: "Abrir no Promptea", zh: "在Promptea中打开" })}
-            </Link>
+          ) : null}
+          <div className="rs-aside-block">
+            <h3 className="rs-aside-title">{pick(l, RS.keepExploring)}</h3>
+            <ul className="rs-chips">
+              <li>
+                <Link className="pill" href={`/${l}/guides/json-output`}>
+                  {pick(l, { es: "JSON estricto", en: "Strict JSON", pt: "JSON estrito", zh: "严格JSON" })}
+                </Link>
+              </li>
+              <li>
+                <Link className="pill" href={`/${l}/models`}>
+                  {pick(l, { es: "Modelos", en: "Models", pt: "Modelos", zh: "模型" })}
+                </Link>
+              </li>
+              <li>
+                <Link className="pill" href={`/${l}/prompts`}>
+                  {pick(l, { es: "Packs", en: "Packs", pt: "Pacotes", zh: "提示词合集" })}
+                </Link>
+              </li>
+              <li>
+                <Link className="pill" href={`/${l}/glossary`}>
+                  {pick(l, RS.glossary)}
+                </Link>
+              </li>
+            </ul>
           </div>
-        </article>
-      </section>
-
-      {/* FAQ visible */}
-      {faq.length > 0 && (
-        <section className="mt-10 surface p-5">
-          <div className="text-sm font-medium">{pick(l, { es: "Preguntas frecuentes", en: "FAQ", pt: "Perguntas frequentes", zh: "常见问题" })}</div>
-          <div className="mt-3 space-y-2">
-            {faq.map((x) => (
-              <details key={x.q} className="surface-soft p-3 rounded-2xl">
-                <summary className="cursor-pointer text-sm font-medium">{x.q}</summary>
-                <div className="mt-2 text-sm opacity-80">{x.a}</div>
-              </details>
-            ))}
-          </div>
-        </section>
-      )}
+        </aside>
+      </div>
     </main>
   );
 }
-
-

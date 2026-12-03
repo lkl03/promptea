@@ -1,0 +1,254 @@
+/* app/styles/tokens.css — v2.0.0
+   Design tokens and the Tailwind mapping. Holds the `dark` custom variant and
+   the @theme inline map (Tailwind reads both from here, the file is inlined by
+   app/globals.css right after @import "tailwindcss"). Theme token blocks: the
+   legacy ones (Aqua = the :root fallback, Metro, Glass) live in legacy/*.css;
+   Pure Glass, the only reachable theme since v2.0, is defined below. */
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Promptea theme layer (v1.3.0)
+
+   Architecture:
+   - One semantic token set (canvas/surface/line/ink/accent/states) defined as
+     CSS custom properties per theme. Components use ONLY semantic utilities
+     (bg-surface, text-ink-muted, border-line…) — never raw palette values —
+     so adding a theme means adding one block here, not touching components.
+   - Themes (v1.7.0): aqua (light, macOS Liquid Glass), metro (dark, Windows 8
+     Metro), glass (Promptea's own glass material; follows system preference
+     between a light and a dark material). next-themes stamps class +
+     data-theme on <html>; system preference maps to aqua/metro via the
+     provider's value map. "classic" was retired in v1.7.0.
+   - Faithful ports: Aqua reproduces pro-all-in-one's layered radial wash,
+     saturate(200%)+blur glass recipe, Apple accents and SF type metrics;
+     Metro reproduces the flat tiles, azure #0078D7, Segoe UI light ramp, and
+     the universal no-radius/no-shadow rule.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* Tailwind `dark:` variant → the dark-based themes (metro; v2.0.0: pureglass,
+   the only reachable one, so `dark:` utilities always apply). */
+@custom-variant dark (&:where(.metro, .metro *, [data-theme="metro"], [data-theme="metro"] *, .pureglass, .pureglass *, [data-theme="pureglass"], [data-theme="pureglass"] *));
+
+/* ── Tailwind v4 semantic color + font mapping ───────────────────────────── */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-canvas-deep: var(--canvas-deep);
+  --color-surface: var(--surface);
+  --color-surface-soft: var(--surface-soft);
+  --color-surface-raised: var(--surface-raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+
+  --font-sans: var(--app-font-sans);
+  --font-title: var(--app-font-title);
+  --font-mono: var(--font-mono), ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  /* Motion vocabulary */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  /* v2.0.0 (ported from Estudio Operar): expo-out for everything that enters
+     or moves, a soft overshoot for pops, dots and knobs. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Pure Glass (v2.0.0) — the only reachable theme
+
+   Dark mixed with glass, in a grey scale, NOT black: the page is a slow grey
+   mesh (components/motion/Backdrop) with translucent panes over it, so the
+   translucency reads. Ink is near-white, the accent is near-white too
+   (primary buttons are light pills on dark glass), semantic colours are kept
+   but desaturated, and the mascot's mint is the only colour of the brand.
+
+   Selector: `:root.pureglass` / `:root[data-theme]` as well as the bare forms.
+   This file is inlined BEFORE legacy/aqua.css, whose bare :root block holds the
+   fallback tokens at the same specificity (0,1,0); the :root-qualified forms
+   (0,2,0) win on <html> whatever the order. The bare forms cover Glisse's
+   portals (they copy data-theme onto the layer they render) and any subtree
+   that sets the theme itself.
+
+   Contrast (WCAG 2.x, body-size text, test-enforced by
+   lib/__tests__/a11y.accentContrast.test.ts) on the canvas and on the densest
+   pane: ink ≥ 15:1, ink-muted ≥ 7:1, ink-faint ≥ 4.5:1, every semantic colour
+   ≥ 4.5:1. Text that sits on glass sits on panes dense enough to keep it
+   (see primitives.css: long text and inputs get near-opaque panes).
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root.pureglass,
+:root[data-theme="pureglass"],
+.pureglass,
+[data-theme="pureglass"] {
+  color-scheme: dark;
+
+  --canvas: #0e0e10;
+  --canvas-deep: #09090b;
+  --surface: rgba(30, 30, 34, 0.55);
+  --surface-soft: rgba(255, 255, 255, 0.045);
+  --surface-raised: #1c1c20;
+  --line: rgba(255, 255, 255, 0.07);
+  --line-strong: rgba(255, 255, 255, 0.13);
+  --ink: #f4f4f5;
+  --ink-muted: #a1a1aa;
+  --ink-faint: #8a8a93;
+  --accent: #f4f4f5;
+  --accent-strong: #ffffff;
+  --accent-ink: #e4e4e7;
+  --accent-soft: rgba(255, 255, 255, 0.1);
+  --on-accent: #0e0e10;
+  --ring: #f4f4f5;
+  --success: #86d9a6;
+  --success-soft: rgba(134, 217, 166, 0.12);
+  --warning: #e6c375;
+  --warning-soft: rgba(230, 195, 117, 0.12);
+  --danger: #f19191;
+  --danger-soft: rgba(241, 145, 145, 0.12);
+  --info: #9fb8ec;
+  --info-ink: #9fb8ec;
+  --info-soft: rgba(159, 184, 236, 0.12);
+  --shadow-color: 0 0 0;
+  /* Dialogs, menus, toasts: near-opaque, what is behind must not show through. */
+  --overlay-fill: rgba(24, 24, 27, 0.97);
+
+  /* Glass material inputs (the recipe lives in primitives.css). */
+  --glass-fill-top: rgba(255, 255, 255, 0.075);
+  --glass-fill-bottom: rgba(255, 255, 255, 0.02);
+  --glass-base: rgba(28, 28, 32, 0.5);
+  --glass-edge: rgba(255, 255, 255, 0.09);
+  --glass-edge-inner: rgba(255, 255, 255, 0.14);
+  --glass-shine: rgba(255, 255, 255, 0.06);
+  --glass-dense: rgba(26, 26, 29, 0.96);
+  --glass-blur: 18px;
+  /* The moving sheen of interactive glass on hover. */
+  --glass-sheen: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.07) 50%, transparent 62%);
+
+  /* Typography. The fonts themselves are wired at body scope below: next/font
+     declares --font-body/--font-title on <body>, and a custom property is
+     resolved where it is declared, so on :root they would be empty. */
+  --app-font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --app-font-title: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --body-tracking: -0.006em;
+  --title-tracking: -0.025em;
+  --title-weight: 500;
+
+  /* Pure Glass mesh + bubble palette, read by components/motion (JS reads
+     nothing from CSS for speed; these document the values it draws). */
+  --pg-dot-1: #3a3a40;
+  --pg-dot-2: #6b6b72;
+  --pg-dot-3: #a1a1a8;
+  --pg-dot-4: #e4e4e7;
+}
+
+/* Glisse ("Liquid Glass") — its dark token set, re-tuned to greys. Glisse only
+   knows data-theme="light"|"dark" and its rules are :where() (zero
+   specificity), so this block simply wins. Saturation is pointless on grey
+   (and costs GPU), the rim is brighter than Glisse's dark default so edges
+   read on a grey mesh, filled buttons are a dark grey (Glisse hard-codes their
+   label white), and the destructive red is the desaturated danger. Never
+   restyle .lg-* with Tailwind utilities: Glisse CSS is unlayered.
+   v2.0.0: no Glisse component ships yet and its stylesheet is not imported
+   (see app/[lang]/layout.tsx); these tokens wait for the first one. */
+:root.pureglass,
+:root[data-theme="pureglass"],
+.pureglass,
+[data-theme="pureglass"] {
+  --lg-foreground: #f4f4f5;
+  --lg-muted: rgba(228, 228, 231, 0.62);
+  --lg-glass: rgba(38, 38, 42, 0.48);
+  --lg-sidebar-glass: rgba(22, 22, 25, 0.55);
+  --lg-sidebar-selection: rgba(255, 255, 255, 0.1);
+  --lg-glass-active: rgba(70, 70, 76, 0.6);
+  --lg-glass-clear: rgba(255, 255, 255, 0.1);
+  --lg-glass-clear-active: rgba(255, 255, 255, 0.2);
+  --lg-edge: rgba(255, 255, 255, 0.09);
+  --lg-drop: rgba(0, 0, 0, 0.3);
+  --lg-selection: rgba(255, 255, 255, 0.14);
+  --lg-tab-selection: transparent;
+  --lg-tab-well: rgba(0, 0, 0, 0.28);
+  --lg-tab-vivid: #fff 18%;
+  --lg-lens: rgba(255, 255, 255, 0.055);
+  --lg-lens-drop: transparent;
+  --lg-segment-track: transparent;
+  --lg-segment-thumb: rgba(228, 228, 231, 0.28);
+  --lg-segment-label: #f4f4f5;
+  --lg-segment-lens: transparent;
+  --lg-surface: rgba(26, 26, 29, 0.9);
+  --lg-surface-edge: rgba(255, 255, 255, 0.13);
+  --lg-shadow: rgba(0, 0, 0, 0.45);
+  --lg-highlight: rgba(228, 228, 231, 0.13);
+  --lg-hover: rgba(255, 255, 255, 0.08);
+  --lg-separator: rgba(228, 228, 231, 0.14);
+  --lg-destructive: #f19191;
+  --lg-track: rgba(228, 228, 231, 0.3);
+  --lg-rail: rgba(255, 255, 255, 0.1);
+  --lg-within: rgba(255, 255, 255, 0.08);
+  --lg-within-active: rgba(255, 255, 255, 0.16);
+  --lg-dialog-action: rgba(255, 255, 255, 0.14);
+  --lg-dialog-action-active: rgba(255, 255, 255, 0.22);
+  --lg-on: #a1a1aa;
+  --lg-fill: #3f3f46;
+  --lg-ring: rgba(244, 244, 245, 0.6);
+  --lg-lens-shine: 1;
+  --lg-rim-shine: 0.22;
+  --lg-saturate: 1;
+  --lg-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+  --lg-field-glass: rgba(90, 90, 98, 0.3);
+  --lg-field-glass-active: rgba(130, 130, 140, 0.36);
+  --lg-field-saturate: 1;
+  --lg-field-gain: 1.08;
+  --lg-field-shine: 0.27;
+  --lg-field-outline: rgba(0, 0, 0, 0.25);
+  --lg-field-shade: rgba(0, 0, 0, 0.2);
+  --lg-field-inner: transparent;
+  --lg-placeholder: rgba(244, 244, 245, 0.62);
+  --lg-input-clear: rgba(255, 255, 255, 0.55);
+  --lg-vibrant: #7c7c7c;
+  --lg-vibrant-blend: plus-lighter;
+  --lg-vibrant-icon: 0.65;
+}
+
+/* Fonts at body scope (see the typography note above): Inter for text, Space
+   Grotesk for titles, both self-hosted. Layered in base so a font utility on
+   an element still wins. The Chinese variant is in i18n-zh.css. */
+@layer base {
+  :is(.pureglass, [data-theme="pureglass"]) body {
+    --app-font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --app-font-title: var(--font-title), var(--font-body), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--app-font-sans);
+    /* Clear, not the canvas colour: <html> carries #0e0e10 (base.css), and the
+       motion canvases sit at a negative z-index inside <body>. An opaque body
+       background is painted after them and would hide the mesh and bubbles. */
+    background-color: transparent;
+  }
+  :is(.pureglass, [data-theme="pureglass"]) :is(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--app-font-title);
+  }
+}
+
+/* More contrast requested: firmer hairlines and a brighter muted ink. */
+@media (prefers-contrast: more) {
+  :root.pureglass,
+  :root[data-theme="pureglass"],
+  .pureglass,
+  [data-theme="pureglass"] {
+    --line: rgba(255, 255, 255, 0.2);
+    --line-strong: rgba(255, 255, 255, 0.32);
+    --ink-muted: #c4c4cc;
+    --ink-faint: #a8a8b0;
+    --glass-edge: rgba(255, 255, 255, 0.22);
+  }
+}
