@@ -224,6 +224,22 @@ export default function TopBar({ lang, dict }: { lang: Lang; dict: NavDict }) {
 
   useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
 
+  // The pill's width, published as --site-nav-w: the home's news strip shares
+  // the header's row and starts where the pill ends (home.css .home-top).
+  useEffect(() => {
+    const bar = rootRef.current?.querySelector<HTMLElement>(".site-header-bar");
+    if (!bar || typeof ResizeObserver === "undefined") return;
+    const root = document.documentElement;
+    const publish = () => root.style.setProperty("--site-nav-w", `${Math.ceil(bar.getBoundingClientRect().width)}px`);
+    publish();
+    const ro = new ResizeObserver(publish);
+    ro.observe(bar);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty("--site-nav-w");
+    };
+  }, []);
+
   const items: Item[] = linkFunctions().map((f: LinkFunction) => {
     const href = functionHref(lang, f);
     return {

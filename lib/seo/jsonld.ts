@@ -197,6 +197,8 @@ export function softwareApplicationNode(lang: Locale, description: string, siteU
     image: ref(ids.logo),
     publisher: ref(ids.organization),
     creator: ref(ids.studio),
+    // v2.0.0: the page that tells an AI agent how to read and use the site.
+    softwareHelp: { "@type": "CreativeWork", name: "Promptea for AI agents", url: `${o}/${lang}/agents`, encodingFormat: ["text/html", "text/markdown"] },
     offers: {
       "@type": "Offer",
       price: "0",

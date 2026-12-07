@@ -346,7 +346,9 @@
     }
   },
   "hub": {
-    "marqueeLabel": "Last 72 h",
+    "agentsAsk": "Are you an agent?",
+    "agentsGo": "Come in here",
+    "marqueeLabel": "Latest AI news",
     "marqueePause": "Pause headlines",
     "marqueePlay": "Resume headlines",
     "promptBox": {
@@ -560,7 +562,9 @@
         "The home page is now the logo with one bubble per function: Analyzer, Find the best AI, Flow, Agent-Ready, AI Daily, Benchmarks and Resources (Prompts, Guides, Models, Glossary and Library).",
         "A simpler navigation bar (Tools, AI Daily, Benchmarks and Resources) and a new logo: a thinner wordmark and a mascot with more movement.",
         "Flow v2: a validation gate at the end of each branch, reorder and edit steps, regenerate or split one step, 6 ready-made examples (also linked from the guides), save to the Flows tab of your Library, and export to Claude Code, Codex or Orca (experimental).",
-        "“How it works” was rewritten with one part per function, and the methodology explains how the Agent-Ready score is calculated."
+        "“How it works” was rewritten with one part per function, and the methodology explains how the Agent-Ready score is calculated.",
+      "Touches before release: a slightly bolder logo, a grey mascot that turns mint green on hover and waves now and then, the latest AI news at the top next to the navbar, scrollbars that match the design, and the background bubbles no longer drift between the functions on the home page.",
+      "New page “Promptea for AI agents” (Are you an agent? Come in here): how to read the site as markdown and what a program can use (llms.txt, the public API, MCP and WebMCP)."
       ]
     },
     "v193": {
@@ -1204,6 +1208,7 @@
     "sources": "Sources",
     "changelog": "Changelog",
     "privacy": "Privacy",
+    "agents": "For AI agents",
     "tech": "Tech",
     "weekly": "Weekly digest",
     "rss": "AI Daily RSS",

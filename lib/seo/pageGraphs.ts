@@ -72,7 +72,7 @@ export function homeGraph(doc: PageDoc, lang: Locale): JsonLdNode {
   );
 }
 
-export type DocPageKind = "about" | "methodology" | "how-it-works" | "sources";
+export type DocPageKind = "about" | "methodology" | "how-it-works" | "sources" | "agents";
 
 /** /about, /methodology, /how-it-works (which carries the HowTo of its steps) and /sources (v1.8.3: about the organization, like /about). */
 export function docPageGraph(i: { doc: PageDoc; lang: Locale; path: string; kind: DocPageKind; label: string }): JsonLdNode {
@@ -89,7 +89,7 @@ export function docPageGraph(i: { doc: PageDoc; lang: Locale; path: string; kind
       about: ref(i.kind === "about" || i.kind === "sources" ? entityIds().organization : entityIds().software),
       markdownUrl: absUrl(markdownPathOf(i.path)),
     }),
-    i.kind === "methodology"
+    i.kind === "methodology" || i.kind === "agents"
       ? articleNode({ lang: i.lang, url, headline: i.doc.h1, description: i.doc.description, dateModified: i.doc.updated, type: "TechArticle" })
       : null,
     breadcrumbNode(url, crumbs(i.lang, [{ name: i.label, path: i.path }])),

@@ -123,6 +123,9 @@ export function proxy(request: NextRequest) {
     // Link headers (RFC 8288): where a program finds the site index, the API
     // catalog and, when the page has one, its markdown twin.
     const links = [...AGENT_LINKS];
+    // v2.0.0: the page for AI agents, in the language of the page being served (RFC 8631 service-doc).
+    const pageLocale = locales.find((locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`));
+    if (pageLocale) links.push(`</${pageLocale}/agents>; rel="service-doc"; type="text/html"`);
     if (twin) {
       links.push(`<${pathname}.md>; rel="alternate"; type="text/markdown"`);
     }

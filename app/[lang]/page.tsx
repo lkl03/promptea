@@ -4,7 +4,11 @@
 // so the home is the map of them and nothing else, in reading order:
 //
 //   0. the site header (components/TopBar.tsx; its small logo steps aside here,
-//      the big one is this page's <h1>);
+//      the big one is this page's <h1>) and, in the same row, the news strip:
+//      "Latest AI news", AI Daily headlines from the last 72 hours (hidden
+//      when nothing qualifies). v2.0.0, second pass: it used to sit under the
+//      prompt bar; now the navbar pill is at the left and the strip fills the
+//      row to its right (home.css .home-top);
 //   1. the hub (components/home/hub): the logo — the page's only <h1>, with the
 //      rest of the heading for screen readers and search engines — and thin
 //      lines radiating to one glass bubble per function, read from
@@ -16,10 +20,8 @@
 //   2. the Analyzer's quick entry: a slim prompt bar (paste a prompt, land in
 //      the analyzer with it loaded; also the WebMCP tool `analyze_prompt`),
 //      and the link to How it works;
-//   3. the news marquee: AI Daily headlines from the last 72 hours (hidden
-//      when nothing qualifies);
-//   4. the weekly newsletter sign-up;
-//   5. the footer (the full sitemap).
+//   3. the weekly newsletter sign-up;
+//   4. the footer (the full sitemap).
 //
 // What left the page in v2.0 (the components stay in the repo): the action
 // links (the hub replaces them), the Agent-Ready feature block, "Latest in AI
@@ -104,6 +106,15 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       {/* WebPage node of the home (+ the list of functions it links to), tied to the site-wide graph. */}
       <JsonLd data={homeGraph(doc, l)} />
 
+      {/* 0. The news strip, in the header's row: the navbar pill sits at the left and this fills
+          the rest (on phones: strip at the left, the menu pill at the right). Renders nothing
+          when no story of the last 72 h qualifies; the navbar then stays centred. */}
+      {marquee.length > 0 ? (
+        <div className="home-top">
+          <NewsMarquee items={marquee} lang={l} dict={{ label: t.marqueeLabel, pause: t.marqueePause, play: t.marqueePlay }} />
+        </div>
+      ) : null}
+
       {/* 1. The hub: the logo with a bubble per function around it. */}
       <Hub lang={l} dict={t.dots}>
         {/* The logo stays the visual element; BrandLogo contributes the text "Promptea" and the
@@ -131,16 +142,27 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             </span>
           </Link>
         </p>
+        {/* v2.0.0: the door for AI agents (people get the newsletter pill). Server-rendered, a
+            plain link: an agent reading the HTML or the accessibility tree finds it. */}
+        <p className="home-agents">
+          <Link href={`/${l}/agents`} className="home-agents-pill" data-agent-entry="">
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="home-agents-icon" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="4.5" y="8" width="15" height="10.5" rx="3.2" />
+              <path d="M12 8V4.6M9.4 13v1.2M14.6 13v1.2M2.6 12.4v2.4M21.4 12.4v2.4" />
+              <circle cx="12" cy="3.6" r="1" />
+            </svg>
+            <span className="home-agents-q">{t.agentsAsk}</span>
+            <span className="home-agents-go">
+              {t.agentsGo}
+              <span aria-hidden="true" className="home-how-arrow">
+                →
+              </span>
+            </span>
+          </Link>
+        </p>
       </div>
 
-      {/* 3. News marquee (renders nothing when no story of the last 72 h qualifies). */}
-      {marquee.length > 0 ? (
-        <div className="home-news" data-reveal>
-          <NewsMarquee items={marquee} lang={l} dict={{ label: t.marqueeLabel, pause: t.marqueePause, play: t.marqueePlay }} />
-        </div>
-      ) : null}
-
-      {/* 4. The weekly newsletter. */}
+      {/* 3. The weekly newsletter. */}
       <section aria-labelledby="home-newsletter-title" className="home-newsletter surface" data-reveal data-bubbles-keepout="40">
         <div className="home-newsletter-copy">
           <h2 id="home-newsletter-title" className="home-newsletter-title">

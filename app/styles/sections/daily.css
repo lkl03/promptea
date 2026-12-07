@@ -1535,8 +1535,6 @@
      clip them and the document grew ~2,300px past the footer. Positioned, the
      box contains and clips them. Guarded by scripts/release/scroll-end.mjs. */
   position: relative;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
   /* The last lines fade out under the edge: there is more below. */
   -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 36px), rgba(0, 0, 0, 0.25));
   mask-image: linear-gradient(180deg, #000 calc(100% - 36px), rgba(0, 0, 0, 0.25));

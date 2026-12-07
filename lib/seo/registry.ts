@@ -233,6 +233,23 @@ export const CORE_PAGES: readonly CorePage[] = [
     markdown: true,
   },
   {
+    // v2.0.0: the entry page for AI agents (how to read and use the site from a program).
+    id: "agents",
+    slug: "agents",
+    section: "about",
+    title: { en: "Promptea for AI agents", es: "Promptea para agentes de IA", pt: "Promptea para agentes de IA", zh: "面向AI智能体的Promptea" },
+    description: {
+      en: "Start here if you are an AI agent: where the site's text lives as markdown (llms.txt, .md twins), the public API and OpenAPI, the MCP server card, the WebMCP tool and the .well-known documents.",
+      es: "Empezá acá si sos un agente de IA: dónde está el texto del sitio en markdown (llms.txt, gemelos .md), la API pública y su OpenAPI, la server card de MCP, la herramienta WebMCP y los documentos .well-known.",
+      pt: "Comece aqui se você é um agente de IA: onde está o texto do site em markdown (llms.txt, versões .md), a API pública e o OpenAPI, o server card de MCP, a ferramenta WebMCP e os documentos .well-known.",
+      zh: "AI智能体请从这里开始：本站的markdown文本在哪里（llms.txt、.md版本）、公开API与OpenAPI、MCP服务器卡片、WebMCP工具以及.well-known文档。",
+    },
+    updated: CONTENT_UPDATED.agents,
+    changeFrequency: "monthly",
+    priority: 0.6,
+    markdown: true,
+  },
+  {
     id: "changelog",
     slug: "changelog",
     section: "about",

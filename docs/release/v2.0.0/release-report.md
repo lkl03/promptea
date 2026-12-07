@@ -20,7 +20,7 @@ La portada es el logo con una burbuja por función, la barra se reduce a cuatro 
   - scroll suave con Lenis (`SmoothScroll`), con `data-lenis-prevent` en los scrolls internos;
   - apariciones al hacer scroll con un solo atributo, `data-reveal`, que maneja GSAP ScrollTrigger. El contenido se ve sin JavaScript: el estado oculto existe solo bajo `html.motion-ok`;
   - hover magnético en los botones principales y en las burbujas de la portada.
-- **Logo nuevo** (`components/brand/`): el nombre en minúscula y más fino (Space Grotesk 300, dibujado como glifos SVG con `scripts/brand/build-wordmark-glyphs.mjs`) y una mascota SVG animada, el único color de la marca. Sus animaciones en reposo corren solo en el logo de la portada y por unos pocos ciclos; los logos de la barra y del pie tienen la entrada, el salto al pasar el mouse y el saludo. `BrandMascotHop.tsx` se borró.
+- **Logo nuevo** (`components/brand/`): el nombre en minúscula y más fino (Space Grotesk 400 desde la segunda pasada, sección 10; dibujado como glifos SVG con `scripts/brand/build-wordmark-glyphs.mjs`) y una mascota SVG animada, el único color de la marca. Sus animaciones en reposo corren solo en el logo de la portada y por unos pocos ciclos; los logos de la barra y del pie tienen la entrada, el salto al pasar el mouse y el saludo. `BrandMascotHop.tsx` se borró.
 - **Todas las secciones adaptadas:** Analizador, Elegir IA, Flujo, Agent-Ready, IA al Día, Benchmarks, Modelos, Prompts, Guías, Glosario, Biblioteca, Cómo funciona, Acerca de, Metodología, Historial de versiones y Compartir. Los títulos de las herramientas comparten `.page-title` y el selector de modo usa etiquetas cortas en el teléfono.
 
 ### Portada y navegación
@@ -73,7 +73,7 @@ Entran 167 archivos modificados y 56 entradas nuevas (archivos o carpetas). Los 
 | Marca | `components/brand/{LogoMotion,Mascot,Wordmark}.tsx`, `components/brand/wordmarkGlyphs.ts`, `components/BrandLogo.tsx`, `app/fonts/space-grotesk-latin-{300,400}-normal.woff2`, `scripts/brand/build-wordmark-glyphs.mjs` |
 | Funciones | `lib/functions.ts` (nuevo); lo leen `components/TopBar.tsx`, `components/Footer.tsx`, el hub, `lib/seo/llms.ts`, `lib/seo/jsonld.ts`, `lib/seo/pageGraphs.ts` y `lib/seo/content/*` |
 | Portada | `app/[lang]/page.tsx`, `components/home/hub/{Hub,HubGroup,HubIcon,HubMotion}.tsx`, `components/home/hub/geometry.ts`, `components/newsletter/NewsletterJoin.tsx`, `lib/seo/content/homePage.ts` |
-| Barra y pie | `components/TopBar.tsx`, `components/LanguageSwitcher.tsx`, `components/Footer.tsx`, `components/footer/{BackToTop,FooterWordmark}.tsx` |
+| Barra y pie | `components/TopBar.tsx`, `components/LanguageSwitcher.tsx`, `components/Footer.tsx`, `components/footer/BackToTop.tsx` (`FooterWordmark.tsx` se borró en la segunda pasada) |
 | Flujo v2 | `lib/flow/{brief,checks,copy,edit,examples,placeholder,stepPlan,stepPrompt}.ts`, `lib/flow/export/{index,claudeCode,codex,orca,refs,slug,zip}.ts`, `lib/flow/{types,layout,plan,prompt,markdown}.ts`, `components/flow/{FlowBox,FlowTree,FlowEditor,FlowEdges,FlowExport,FlowStaticTree,StepMenu}.tsx`, `components/flow/hooks.ts`, `app/api/flow/step/route.ts`, `app/api/flow/example/route.ts`, `lib/ai/budget.ts`, `lib/analytics/productEvents.ts` |
 | Biblioteca | `lib/library/{flows,flowsClientStore}.ts`, `components/library/{FlowsPanel,FlowEntryCard,LibraryView}.tsx` |
 | Secciones | las páginas de `app/[lang]/*`, `components/analyzer/*`, `components/matcher/*`, `components/agentReady/*`, `components/benchmarks/*` (más `BenchSubnav`, `ProviderMark`, `SectionHead`), `components/blog/*`, `components/prompts/*` (`PromptPackView`, `ResourceHero`), `components/results/*`, `components/newsletter/*` |
@@ -207,3 +207,53 @@ Corridos en el worktree el 2026-12-03, después de escribir este reporte:
 | `npx tsc --noEmit` | 0 errores |
 | `npx eslint .` | 0 errores, 0 avisos |
 | `seo:check --quick` contra `:3050` | **751 de 751** |
+
+## 10. Segunda pasada (2026-12-06)
+
+Ajustes pedidos por el dueño después de ver el preview. Sigue siendo v2.0.0, sin publicar.
+
+### Qué cambió
+- **Nombre del logo, un paso más grueso:** Space Grotesk Regular 400 en lugar de Light 300. El script acepta `--weight=300|400|500`. La caja casi no cambia (4578×863), así que `GAP` y `MASCOT_H` quedan igual. Capturas: `wordmark-400-*.png` y `wordmark-500-*.png`.
+- **Mascota:**
+  - Arreglo: desaparecía medio segundo después de pasarle el mouse. Al terminar el salto, la animación de entrada volvía a coincidir y arrancaba desde opacidad 0. `LogoMotion` ahora marca la entrada como terminada.
+  - Rediseño para un sitio gris: en reposo está en escala de grises y pasa a verde menta con hover, con foco de teclado y durante 2,6 s después de un toque. En el logo de la portada mantiene un movimiento tranquilo (sube y baja, parpadea, saluda cada 8 s). Con `prefers-reduced-motion` no se mueve nada.
+  - Costo: ahora es una pila de capas HTML (un SVG por parte móvil) animadas solo con transform y opacity. Los layouts en reposo de la portada bajaron de unos 75 por segundo a 0,2.
+- **Burbujas del fondo fuera del hub:** el hub es una zona "calma" (`data-bubbles-calm`). Las burbujas se desvanecen del todo antes de entrar y no reaccionan al mouse mientras está sobre el hub.
+- **Abanico de Recursos:** se abre con hover y queda abierto mientras el mouse viaja hasta una píldora (un puente invisible más 380 ms de gracia). Un click lo fija. Tab y Escape funcionan. La tarjeta de cada píldora aparece en un único lugar debajo del abanico, sin tapar a las siguientes. Las píldoras ya no tienen el efecto magnético, que las corría de debajo del mouse. En el teléfono los enlaces del árbol miden 44 px de alto.
+- **Tira de noticias:** pasó de abajo de la barra de prompt a la fila de la barra de navegación, solo en la portada: barra a la izquierda y "Últimas noticias de IA" a la derecha. En el teléfono va a la izquierda del botón de menú, con un punto en lugar del texto. En el resto de las páginas la barra sigue centrada y no hay tira. Si no hay titulares de las últimas 72 horas, la barra queda centrada.
+- **Barras de scroll:** finas y translúcidas, a tono con Pure Glass, en la página y en todos los scrolls internos. Usan `::-webkit-scrollbar` donde existe y `scrollbar-color` / `scrollbar-width` en el resto (Firefox). Las propiedades estándar se declaran solo donde no existen los pseudo-elementos de WebKit, porque en Chromium los apagan.
+- **Pie:** se quitó el "promptea" gigante (`components/footer/FooterWordmark.tsx` y su CSS).
+- **Página para agentes de IA** (`/{lang}/agents`, `lib/seo/content/agentsPage.ts`), en los cuatro idiomas:
+  - Contenido: qué es Promptea, cómo leerlo en markdown, qué puede llamar un programa (`GET /api/benchmarks` y su OpenAPI, el servidor MCP de una auditoría de Agent-Ready, la herramienta WebMCP `analyze_prompt`, los documentos `.well-known`), qué es solo para personas y cómo citar.
+  - Para personas: una píldora debajo de la barra de prompt ("¿Sos un agente? Entrá acá") y un enlace en el pie.
+  - Para programas: una línea al principio de `llms.txt` y su gemelo en la lista, `softwareHelp` en el JSON-LD de SoftwareApplication, la cabecera `Link: </{lang}/agents>; rel="service-doc"` en todas las páginas, el sitemap, el gemelo `/{lang}/agents.md` y `Accept: text/markdown`.
+  - No se copia en `llms-full.txt`: ese archivo tiene un presupuesto de tamaño (el español quedaba en 331 KB contra un tope de 330) y la página describe el sitio, no es contenido.
+- **Prototipo de barra lateral** (`components/nav-preview/`): una columna de iconos que se expande con hover, foco o al fijarla, y un panel deslizable en el teléfono. Existe solo con `next dev` o en un build hecho con `NEXT_PUBLIC_NAV_PREVIEW=1` (se activa con `?nav=sidebar` o con el selector "Preview"). En cualquier otro build `next.config.ts` resuelve el módulo a un componente vacío: se comprobó que el build de producción no contiene su código ni su CSS.
+
+### Decisiones
+- **Mascota: combinación de las dos propuestas.** Gris en reposo para que no compita con el contenido en un sitio monocromo, y verde menta como respuesta al hover para que el color siga siendo de la marca. El movimiento permanente queda solo en el logo grande de la portada, donde es el protagonista; en la barra y el pie solo hay entrada, salto y saludo.
+- **Navegación: se recomienda mantener la barra superior.** El sitio tiene cuatro entradas de primer nivel, que entran cómodas en una píldora. La barra lateral ocupa 68 px permanentes de ancho en todas las páginas, compite con el hub de la portada (que ya es el mapa de funciones) y en el teléfono termina siendo el mismo menú desplegable. Conviene revisarlo si las funciones de primer nivel pasan de siete u ocho, o si aparecen secciones con sub-navegación propia.
+- **Entrada para agentes como enlace fijo, no flotante.** Ya hay una píldora flotante (el newsletter); una segunda taparía contenido en el teléfono. Un enlace en el HTML del servidor es además lo que un agente encuentra.
+
+### Tests que cambiaron a propósito
+- `home.v181.test.ts`: la tira va antes del hub y el enlace a la página de agentes va después de "Cómo funciona".
+- **Nuevo:** `agentsPage.test.ts` (la página, dónde se anuncia, que sus enlaces existen y que el prototipo no entra en producción).
+
+### Chequeos de la segunda pasada (2026-12-06)
+
+| Comando | Resultado |
+| --- | --- |
+| `npx tsc --noEmit` | 0 errores |
+| `npx eslint .` | 0 errores, 0 avisos |
+| `npx vitest run` | **122 archivos, 2.515 tests**, verde; 1 archivo y 8 tests omitidos (el emulador de Firestore) |
+| `npx next build` | OK; `/[lang]/agents` generada en los cuatro idiomas |
+| `seo-check.mjs` completo contra `next start` (`:3060`, datos de prueba) | **1.114 de 1.114** |
+| Barrido con puppeteer, 20 rutas × 1440 y 390 (`:3050`) | sin errores de consola, sin desborde horizontal, un solo `<h1>` |
+| Sin JavaScript y con `prefers-reduced-motion` (portada, agentes, analizador, IA al Día) | contenido visible en los 16 casos |
+
+### No verificado en esta pasada
+- Firefox y Safari reales: las barras de scroll se probaron solo en Chromium. La rama de Firefox usa las propiedades estándar.
+- El reporte PDF de Agent-Ready con una auditoría real: se comprobó en modo impresión que la mascota sale en color, no un PDF completo.
+- Quedan unos 75 recálculos de estilo por segundo en la portada en reposo. Vienen de las animaciones del hub, que ya estaban; no de la mascota. No se tocó.
+
+Capturas de esta pasada: `.claude/shots-iter2/` (carpeta local, fuera del repo).

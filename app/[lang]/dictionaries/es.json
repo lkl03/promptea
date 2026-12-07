@@ -346,7 +346,9 @@
     }
   },
   "hub": {
-    "marqueeLabel": "Últimas 72 h",
+    "agentsAsk": "¿Sos un agente?",
+    "agentsGo": "Entrá acá",
+    "marqueeLabel": "Últimas noticias de IA",
     "marqueePause": "Pausar titulares",
     "marqueePlay": "Reanudar titulares",
     "promptBox": {
@@ -560,7 +562,9 @@
         "La portada ahora es el logo con una burbuja por función: Analizador, Elegir la mejor IA, Flujo, Agent-Ready, IA al Día, Benchmarks y Recursos (Prompts, Guías, Modelos, Glosario y Biblioteca).",
         "Una barra de navegación más simple (Herramientas, IA al Día, Benchmarks y Recursos) y un logo nuevo: el nombre más fino y una mascota con más movimiento.",
         "Flujo v2: una validación al final de cada rama, reordenar y editar pasos, regenerar o dividir un paso, 6 ejemplos listos (también desde las guías), guardar en la pestaña Flujos de tu Biblioteca y exportar a Claude Code, Codex u Orca (experimental).",
-        "«Cómo funciona» se reescribió con una parte por función, y la metodología explica cómo se calcula el puntaje de Agent-Ready."
+        "«Cómo funciona» se reescribió con una parte por función, y la metodología explica cómo se calcula el puntaje de Agent-Ready.",
+      "Retoques antes de publicar: el logo un poco más grueso, la mascota en gris que se pone verde menta al pasarle el mouse y saluda de a ratos, las últimas noticias de IA arriba junto a la barra, barras de scroll a tono con el diseño, y las burbujas del fondo ya no se meten entre las funciones de la portada.",
+      "Nueva página «Promptea para agentes de IA» (¿Sos un agente? Entrá acá): cómo leer el sitio en markdown y qué se puede usar desde un programa (llms.txt, la API pública, MCP y WebMCP)."
       ]
     },
     "v193": {
@@ -1204,6 +1208,7 @@
     "sources": "Fuentes",
     "changelog": "Historial de versiones",
     "privacy": "Privacidad",
+    "agents": "Para agentes de IA",
     "tech": "Tech",
     "weekly": "Resumen semanal",
     "rss": "RSS de IA al Día",

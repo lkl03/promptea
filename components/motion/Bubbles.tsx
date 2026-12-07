@@ -22,6 +22,13 @@ import { REDUCED_MOTION_QUERY, watchMedia } from "./motion";
   over a bubble by forgetting the attribute; bubbles stay in the gutters and
   the gaps between blocks.
 
+  Calm zones (v2.0.0, second pass): an element marked `data-bubbles-calm` is
+  structure the atmosphere stays out of altogether — the home hub, whose own
+  glass dots must not be confused with these bubbles. Inside it the bubbles
+  fade to nothing (not to 6 %), over the feather given by its
+  data-bubbles-keepout, and while the pointer is over it the pointer repels
+  nothing: the background holds still around the thing being used.
+
   Cost: one canvas, one rAF capped at ~30 fps, DPR ≤ 2, sprites rendered once
   and stamped with drawImage + globalAlpha (no per-frame gradients or colour
   strings), keep-out rects re-read at most every 250 ms or after a scroll
@@ -54,7 +61,7 @@ type Particle = {
   oy: number;
 };
 
-type KeepOut = { l: number; t: number; r: number; b: number; feather: number };
+type KeepOut = { l: number; t: number; r: number; b: number; feather: number; calm: boolean };
 
 /** A hollow glass bubble: faint body, brighter rim, a specular arc top-left. */
 function bubbleSprite(): HTMLCanvasElement {
@@ -174,21 +181,38 @@ export default function Bubbles() {
         if (r.bottom < -KEEP_OUT_FEATHER || r.top > h + KEEP_OUT_FEATHER || r.width === 0) return;
         const explicit = el.dataset.bubblesKeepout;
         const f = Number(explicit);
-        next.push({ l: r.left, t: r.top, r: r.right, b: r.bottom, feather: f > 0 ? f : explicit !== undefined ? KEEP_OUT_FEATHER : IMPLICIT_FEATHER });
+        next.push({
+          l: r.left,
+          t: r.top,
+          r: r.right,
+          b: r.bottom,
+          feather: f > 0 ? f : explicit !== undefined ? KEEP_OUT_FEATHER : IMPLICIT_FEATHER,
+          calm: el.dataset.bubblesCalm !== undefined,
+        });
       });
       keepOuts = next;
     };
 
-    /** 0.06 behind a keep-out, 1 clear of it, a smooth ramp across the feather. */
+    /** 0.06 behind a keep-out (0 behind a calm zone), 1 clear of it, a smooth ramp across the feather. */
     const keepOutFade = (x: number, y: number) => {
-      let fade = 1;
+      let alpha = 1;
       for (const k of keepOuts) {
         const dx = Math.max(k.l - x, 0, x - k.r);
         const dy = Math.max(k.t - y, 0, y - k.b);
         const d = Math.hypot(dx, dy);
-        if (d < k.feather) fade = Math.min(fade, d / k.feather);
+        if (d >= k.feather) continue;
+        const fade = d / k.feather;
+        const floor = k.calm ? 0 : 0.06;
+        alpha = Math.min(alpha, floor + (1 - floor) * fade * fade);
       }
-      return 0.06 + 0.94 * fade * fade;
+      return alpha;
+    };
+    /** The pointer repels nothing while it is over a calm zone (the home hub). */
+    const pointerIsCalm = () => {
+      for (const k of keepOuts) {
+        if (k.calm && mouse.x >= k.l && mouse.x <= k.r && mouse.y >= k.t && mouse.y <= k.b) return true;
+      }
+      return false;
     };
 
     const draw = (now: number, moving: boolean) => {
@@ -201,6 +225,7 @@ export default function Bubbles() {
       ctx.clearRect(0, 0, w, h);
       const t = now * 0.001;
       const span = h + 120;
+      const repel = !pointerIsCalm();
 
       for (const p of particles) {
         if (moving) {
@@ -221,7 +246,7 @@ export default function Bubbles() {
         const dy = by - mouse.y;
         const dist = Math.hypot(dx, dy);
         const reach = 130 + p.r * 2;
-        if (dist < reach && dist > 0.01) {
+        if (repel && dist < reach && dist > 0.01) {
           const f = (1 - dist / reach) * 48;
           tx = (dx / dist) * f;
           ty = (dy / dist) * f;

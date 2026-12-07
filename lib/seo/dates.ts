@@ -31,6 +31,8 @@ export const CONTENT_UPDATED = {
   howItWorks: "2026-12-03",
   about: "2026-12-03",
   methodology: "2026-12-03",
+  /** v2.0.0: /agents, the entry page for AI agents. */
+  agents: "2026-12-06",
   analyzer: "2026-11-14",
   bestAi: "2026-11-14",
   /** v1.8.9: /flow, the prompt flow; v2.0.0: Flujo v2 explainer, example tree and FAQ. */

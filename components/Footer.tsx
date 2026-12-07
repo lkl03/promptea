@@ -12,19 +12,18 @@
 //               Privacy · RSS (AI Daily, Tech) · llms.txt
 //
 // Above the columns: the logo (a link home), the tagline, the feedback button
-// and the X link. Below: Operar's giant thin wordmark rising in on scroll
-// (FooterWordmark), then version, credit and "back to top".
+// and the X link. Below: version, credit and "back to top". (The first v2.0.0
+// preview had Operar's giant "promptea" word under the columns; the owner
+// dropped it.)
 //
 // Labels: dict.footer (new in v2.0, four languages) and dict.nav for the
 // function names, so the bar, the menus and the footer say the same thing.
-// Server component; the two interactive bits (wordmark, back to top) are
-// small islands.
+// Server component; "back to top" is a small island.
 
 import Link from "next/link";
 import AppFeedbackButton from "@/components/AppFeedbackButton";
 import BrandLogo from "@/components/BrandLogo";
 import BackToTop from "@/components/footer/BackToTop";
-import FooterWordmark from "@/components/footer/FooterWordmark";
 import { APP_VERSION } from "@/lib/version";
 import type { AppFeedbackDict, FooterDict } from "@/lib/uiDict";
 import type { NavDict } from "@/components/TopBar";
@@ -80,6 +79,7 @@ export default function Footer({
         { href: `${l}/about`, label: dict.about },
         { href: `${l}/methodology`, label: dict.methodology },
         { href: `${l}/sources`, label: dict.sources },
+        { href: `${l}/agents`, label: dict.agents },
         { href: `${l}/changelog`, label: dict.changelog },
         { href: `${l}/privacy`, label: dict.privacy },
       ],
@@ -139,8 +139,6 @@ export default function Footer({
             ))}
           </nav>
         </div>
-
-        <FooterWordmark />
 
         <div className="foot-bottom">
           <span className="foot-version">{dict.version.replace("{version}", APP_VERSION)}</span>

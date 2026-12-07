@@ -70,8 +70,8 @@ describe("home page structure", () => {
   // one bubble per function; under it the analyzer's quick entry, the link to How
   // it works, the news marquee and the newsletter. The v1.8 blocks left the page
   // (their components stay, used elsewhere or kept for later).
-  test("reading order: logo inside the hub, prompt bar + how it works, marquee, newsletter", () => {
-    const order = ["<Hub ", "<h1", "</Hub>", "<HomePromptBox", "/how-it-works", "<NewsMarquee", "<SubscribeForm"];
+  test("reading order: marquee, logo inside the hub, prompt bar + how it works + agents entry, newsletter", () => {
+    const order = ["<NewsMarquee", "<Hub ", "<h1", "</Hub>", "<HomePromptBox", "/how-it-works", "/agents", "<SubscribeForm"];
     const at = order.map((m) => home.indexOf(m));
     expect(at.every((i) => i > 0), JSON.stringify(at)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
@@ -188,10 +188,11 @@ describe("news marquee on the home page", () => {
   const file = read("app", "[lang]", "page.tsx");
   const home = file.slice(file.indexOf("export default async function"));
 
-  test("it sits under the hub and the prompt bar, fed by the same query as AI Daily", () => {
+  test("it sits above the hub, in the header row, fed by the same query as AI Daily", () => {
     expect(home).toMatch(/<NewsMarquee /);
-    expect(home.indexOf("<NewsMarquee ")).toBeGreaterThan(home.indexOf("<h1"));
-    expect(home.indexOf("<NewsMarquee ")).toBeGreaterThan(home.indexOf("<HomePromptBox"));
+    // v2.0.0 (second pass): the strip moved up, into the header's row, before the hub.
+    expect(home).toMatch(/<div className="home-top">\s*<NewsMarquee /);
+    expect(home.indexOf("<NewsMarquee ")).toBeLessThan(home.indexOf("<Hub "));
     expect(file).toMatch(/selectMarqueeItems\(articles, new Date\(\)\)/);
     // v1.9.1 hotfix: from the cached rows shared with the AI Daily index.
     expect(file.match(/loadPublishedCards\(/g)).toHaveLength(1);

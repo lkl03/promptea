@@ -8,10 +8,10 @@
    Unlayered on purpose: these are the logo's own rules, nothing should
    restyle them by accident, and SVG transforms must not lose to a utility.
 
-   Motion budget: the idle loops (float, blink, wave, twinkle) are CSS
-   animations of transform / opacity on a few small SVG groups. They run only
-   on the home's hero logo, for a few cycles, pause while it is off-screen and
-   do not exist under reduced motion; the header logo never idles. Hidden
+   Motion budget: the mascot's idle loop (float, blink, wave, twinkle) animates
+   transform / opacity of HTML-level layers, so it is composited; it runs only
+   on the home's hero logo, pauses while it is off-screen and does not exist
+   under reduced motion; the header logo never idles. Hidden
    entrance states apply only under html.motion-ok (set by the root layout's
    head script when motion is allowed), so without JavaScript, in print and for
    reduced-motion users the logo is always complete. */
@@ -28,9 +28,6 @@
    more than its full height (868), so a "risen-from" letter is fully hidden. */
 .wm-l {
   transform-box: view-box;
-}
-.wm-cell .wm-l {
-  transition: fill 300ms ease;
 }
 
 @keyframes wm-rise {
@@ -52,32 +49,12 @@
     transform: none;
   }
 }
-@keyframes wm-failsafe {
-  to {
-    transform: none;
-  }
-}
 
 @media (prefers-reduced-motion: no-preference) {
   /* Intro (Estudio Operar's logo rise): once, on first paint. */
   html.motion-ok .wm[data-entrance="intro"] .wm-l {
     animation: wm-rise 760ms var(--ease-out-expo) both;
     animation-delay: calc(var(--wm-delay, 0ms) + 120ms + var(--i) * 38ms);
-  }
-
-  /* Reveal: held below until .is-in (FooterWordmark), then rises letter by
-     letter. Unbound (the island never ran), a failsafe shows it after 2.5 s. */
-  html.motion-ok .wm[data-entrance="reveal"]:not(.is-in) .wm-l {
-    transform: translateY(1000px);
-    animation: wm-failsafe 0.6s var(--ease-out-expo) 2.5s forwards;
-  }
-  html.motion-ok .wm[data-entrance="reveal"][data-bound]:not(.is-in) .wm-l {
-    animation: none;
-  }
-  html.motion-ok .wm[data-entrance="reveal"] .wm-l {
-    transition:
-      transform 1.2s var(--ease-out-expo) calc(var(--i) * 35ms),
-      fill 300ms ease;
   }
 
   /* Hover / tap: one spring wave across the letters (LogoMotion). */
@@ -88,34 +65,56 @@
 }
 
 /* ── Mascot ──────────────────────────────────────────────────────────────── */
+/* Layers (components/brand/Mascot.tsx): every moving part is an HTML-level box
+   stacked on the same 360 × 280 grid, so its transform / opacity animation is
+   composited (no style + layout per frame, unlike an animated SVG child). */
 .mascot {
   display: block;
   /* The hop pivots on the feet. */
   transform-origin: 50% 96%;
+  /* Monochrome at rest: the mint artwork through a greyscale filter reads as a
+     light-grey glass figure on the grey site. The mint comes back on hover /
+     focus of the logo and for a moment after a tap (.is-lit). */
+  filter: grayscale(1) brightness(1.04);
+  transition: filter 420ms ease;
 }
-.mascot-svg {
+.mascot:hover,
+.mascot.is-lit,
+.brand-logo:hover .mascot,
+a:focus-visible .mascot {
+  filter: none;
+}
+.mascot-art {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.m-layer {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
+  pointer-events: none;
 }
-/* Pivots, in the mascot's viewBox units (360 × 280). */
+/* Pivots, as fractions of the 360 × 280 grid. */
 .m-eye-l {
-  transform-origin: 94px 134px;
+  transform-origin: 26.11% 47.86%; /* 94, 134 */
 }
 .m-eye-r {
-  transform-origin: 208px 115px;
+  transform-origin: 57.78% 41.07%; /* 208, 115 */
 }
 .m-arm {
-  transform-origin: 258px 172px;
+  transform-origin: 71.67% 61.43%; /* 258, 172 */
 }
-.m-spark {
-  transform-box: fill-box;
-  transform-origin: center;
+.m-sparkles {
+  transform-origin: 91% 21%;
 }
-/* Eye-follow: the face leans a few units toward the pointer. */
+/* Eye-follow: the face leans a little toward the pointer (% of the mascot's box). */
 .m-face {
-  transform: translate(calc(var(--look-x, 0) * 7px), calc(var(--look-y, 0) * 5px));
+  transform: translate(calc(var(--look-x, 0) * 1.95%), calc(var(--look-y, 0) * 1.8%));
   transition: transform 700ms var(--ease-out-expo);
 }
 
@@ -125,7 +124,7 @@
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-6px);
+    transform: translateY(-2.2%);
   }
 }
 /* One blink mid-cycle, a double blink at the end: never metronomic. */
@@ -145,40 +144,42 @@
     transform: scaleY(0.08);
   }
 }
-/* Every 9 s the arm waves (the rest of the cycle it rests). */
+/* A calm hello: the arm waves twice, slowly, then rests for most of the cycle. */
 @keyframes m-wave-idle {
   0%,
-  70%,
-  88%,
+  52%,
   100% {
     transform: rotate(0deg);
   }
-  73% {
-    transform: rotate(-16deg);
+  60% {
+    transform: rotate(-15deg);
   }
-  76.5% {
-    transform: rotate(9deg);
+  68% {
+    transform: rotate(7deg);
   }
-  80% {
-    transform: rotate(-13deg);
+  76% {
+    transform: rotate(-12deg);
   }
-  83.5% {
-    transform: rotate(5deg);
+  84% {
+    transform: rotate(4deg);
+  }
+  92% {
+    transform: rotate(0deg);
   }
 }
 @keyframes m-twinkle {
   0%,
-  70%,
+  52%,
   100% {
-    opacity: 0.55;
-    transform: scale(0.85);
+    opacity: 0.5;
+    transform: scale(0.88);
   }
-  76% {
+  64% {
     opacity: 1;
-    transform: scale(1.18);
+    transform: scale(1.14);
   }
   84% {
-    opacity: 0.9;
+    opacity: 0.85;
     transform: scale(1);
   }
 }
@@ -236,34 +237,36 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Idle loops only on the home's hero logo (the <h1> in .hub-logo), and only
-     for a few cycles (~25 s), then it rests. Animating SVG children cannot be
-     composited: an endless loop on the sticky header logo cost ~60 style +
-     layout passes a second on every page. The header and footer logos keep
-     the one-shot entrance, hover hop, wave and sparkle burst below. */
+  /* The calm idle loop — float, blink, a slow hello every 8 s, a twinkle with
+     it — runs on the home's hero logo (the <h1> in .hub-logo) for as long as
+     it is on screen. Every layer animates transform / opacity only, on the
+     compositor. The header logo does not idle (a waving logo over every page
+     would nag); it keeps the entrance, the hover hop, wave and sparkle burst. */
   .hub-logo .m-bob {
-    animation: m-bob 3.6s ease-in-out 7;
+    animation: m-bob 4.2s ease-in-out infinite;
   }
   .hub-logo .m-eye {
-    animation: m-blink 7s linear 4;
+    animation: m-blink 7s linear infinite;
   }
   .hub-logo .m-eye-r {
     /* The far eye closes a hair later: reads as one natural blink. */
     animation-delay: 30ms;
   }
   .hub-logo .m-arm {
-    animation: m-wave-idle 9s ease-in-out 3;
+    animation: m-wave-idle 8s ease-in-out infinite;
   }
-  .hub-logo .m-spark {
-    animation: m-twinkle 9s ease-in-out 3;
-    animation-delay: calc(var(--i) * 90ms);
+  .hub-logo .m-sparkles {
+    animation: m-twinkle 8s ease-in-out infinite;
   }
   /* Nobody is looking: stop the loops (LogoMotion's IntersectionObserver). */
-  .mascot.is-offscreen :is(.m-bob, .m-eye, .m-arm, .m-spark) {
+  .mascot.is-offscreen :is(.m-bob, .m-eye, .m-arm, .m-sparkles) {
     animation-play-state: paused;
   }
 
-  /* Entrance: pops up after the wordmark's letters have risen. */
+  /* Entrance: pops up after the wordmark's letters have risen. LogoMotion
+     marks it data-entrance="done" when it has played, so taking the hop's
+     class off later cannot start it again (it used to: the mascot vanished
+     for half a second after every hover). */
   html.motion-ok .mascot[data-entrance="intro"]:not(.is-hopping) {
     animation: m-pop 700ms var(--ease-spring) both;
     animation-delay: calc(var(--wm-delay, 0ms) + 460ms);
@@ -276,13 +279,21 @@
   .mascot.is-waving .m-arm {
     animation: m-wave-once 860ms ease-in-out both;
   }
-  .mascot.is-waving .m-spark {
+  .mascot.is-waving .m-sparkles {
     animation: m-burst 700ms var(--ease-spring) both;
-    animation-delay: calc(var(--i) * 70ms);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot {
+    transition: none;
   }
 }
 
 @media print {
+  .mascot {
+    filter: none;
+  }
   .m-face {
     transform: none;
   }

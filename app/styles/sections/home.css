@@ -40,6 +40,8 @@
      ═════════════════════════════════════════════════════════════════════════ */
   .hub {
     position: relative;
+    /* Above the blocks that follow: its hover cards may hang past its bottom edge. */
+    z-index: 2;
     /* Height of the logo heading; the tree's trunk is aligned on it. */
     --hub-logo-h: 46px;
     /* The stem of the wordmark's "p": 29 / 868 of the logo's height from its left edge. */
@@ -384,12 +386,12 @@
   }
   .hub-dots > .hub-node-group > .hub-children > .hub-child {
     position: relative;
-    padding: 0.45rem 0;
+    padding: 0 0 0.35rem;
   }
   .hub-dots > .hub-node-group > .hub-children > .hub-child > .hub-child-line {
     position: absolute;
     left: -1.6rem;
-    top: 1.05rem;
+    top: 1.375rem;
     width: 1.1rem;
     height: 1px;
     background: var(--hub-line);
@@ -403,6 +405,8 @@
     text-decoration: none;
     border-radius: 9999px;
     -webkit-tap-highlight-color: transparent;
+    /* A 44 px touch target in the tree (the radial pills set their own height). */
+    min-height: 2.75rem;
   }
   .hub-child-dot:focus-visible {
     outline: 2px solid var(--ring);
@@ -422,7 +426,7 @@
     letter-spacing: -0.01em;
   }
   .hub-child-tip {
-    margin: 0.1rem 0 0 1.1rem;
+    margin: -0.45rem 0 0 1.1rem;
     font-size: 0.8125rem;
     line-height: 1.45;
     color: var(--ink-muted);
@@ -663,6 +667,12 @@
     }
 
     /* ── The Resources fan ─────────────────────────────────────────────── */
+    /* The dot stays above its children: they slide out from behind it, and a
+       quick click on the dot while the fan opens can never land on a pill
+       that is still passing over it. */
+    .hub-dots > .hub-node-group > .hub-float {
+      z-index: 1;
+    }
     .hub-dots > .hub-node-group > .hub-children {
       position: absolute;
       left: 0;
@@ -675,6 +685,28 @@
     }
     .hub-dots > .hub-node-group > .hub-children::before {
       display: none;
+    }
+    /* Open: an invisible hit area over the fan's sector (from the dot's rim to
+       past the pills), so the pointer never "leaves" the group in the gaps
+       between the dot and a pill or between two pills (HubGroup closes a
+       hover-opened fan when the pointer leaves it). */
+    .hub-dots > .hub-node-group[data-expanded="true"] > .hub-children::before {
+      display: block;
+      left: calc(var(--r) + 4 * var(--u));
+      top: calc(-96 * var(--u));
+      bottom: auto;
+      /* Ends with the pills (their centres reach 168 units out), never past them:
+         it must not widen the page on a 900–1024 px screen. */
+      width: calc(120 * var(--u) + 2.8rem);
+      height: calc(250 * var(--u));
+      background: none;
+      transform: none;
+      animation: none;
+      pointer-events: auto;
+    }
+    .hub-dots > .hub-node-group[data-tip="right"][data-expanded="true"] > .hub-children::before {
+      left: auto;
+      right: calc(var(--r) + 4 * var(--u));
     }
     .hub-node-group[data-ready][data-expanded="false"] > .hub-children {
       display: block;
@@ -741,15 +773,18 @@
           0 12px 26px -14px rgba(0, 0, 0, 0.9);
       }
     }
-    /* The children's one-liners: a small card under the pill on hover / focus. */
+    /* The children's one-liners share ONE slot, under the fan (each card is
+       placed from its own pill back to the same point of the group), so the
+       card of a pill never covers the pills after it, and moving along the
+       fan swaps the text in place. */
     .hub-dots > .hub-node-group > .hub-children > .hub-child > .hub-child-tip {
       position: absolute;
-      left: 0;
-      top: 1.5rem;
-      width: 12.5rem;
+      left: calc((184 - var(--dx)) * var(--u));
+      top: calc((148 - var(--dy)) * var(--u));
+      width: 14rem;
       margin: 0;
       padding: 0.55rem 0.7rem;
-      translate: var(--tip-x, -50%) 4px;
+      translate: -100% 4px;
       font-size: 0.78rem;
       line-height: 1.4;
       color: #d4d4d8;
@@ -769,21 +804,22 @@
     .hub-dots > .hub-node-group > .hub-children > .hub-child:is(:hover, :focus-within) {
       z-index: 3;
     }
-    /* A group near the stage's edge opens its cards towards the logo, so a hidden card never widens the page. */
-    .hub-dots > .hub-node-group[data-tip="left"] > .hub-children > .hub-child > .hub-child-tip {
-      --tip-x: -85%;
-    }
+    /* A mirrored fan (a group on the left of the stage) mirrors the slot. */
     .hub-dots > .hub-node-group[data-tip="right"] > .hub-children > .hub-child > .hub-child-tip {
-      --tip-x: -15%;
+      left: calc((-184 - var(--dx)) * var(--u));
+      translate: 0 4px;
     }
     .hub-dots > .hub-node-group > .hub-children > .hub-child:is(:hover, :focus-within) > .hub-child-tip {
       opacity: 1;
       visibility: visible;
-      translate: var(--tip-x, -50%) 0;
+      translate: -100% 0;
       transition:
         opacity 200ms ease 80ms,
         translate 400ms var(--ease-out-expo) 80ms,
         visibility 0s;
+    }
+    .hub-dots > .hub-node-group[data-tip="right"] > .hub-children > .hub-child:is(:hover, :focus-within) > .hub-child-tip {
+      translate: 0 0;
     }
     /* Folded: the children gather back into the Resources bubble. */
     .hub-node-group[data-ready][data-expanded="false"] > .hub-children > .hub-child {
@@ -953,17 +989,111 @@
     transition: translate 350ms var(--ease-out-expo);
   }
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .home-how-link:hover .home-how-arrow {
+    .home-how-link:hover .home-how-arrow,
+    .home-agents-pill:hover .home-how-arrow {
       translate: 3px 0;
     }
+  }
+
+  /* The door for AI agents (v2.0.0, second pass): a quiet glass pill under the
+     prompt bar. People have the newsletter pill; this one is for whoever reads
+     the page as a program, so it is a plain server-rendered link. */
+  .home-agents {
+    margin: 0.55rem 0 0;
+    text-align: center;
+  }
+  .home-agents-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.95rem 0.4rem 0.7rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.035);
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+    transition:
+      color 200ms ease,
+      border-color 200ms ease,
+      background-color 200ms ease;
+  }
+  .home-agents-icon {
+    width: 1.05rem;
+    height: 1.05rem;
+    flex: none;
+    transition: color 200ms ease;
+  }
+  .home-agents-go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--ink);
+  }
+  .home-agents-pill:hover {
+    color: var(--ink);
+    border-color: rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .home-agents-pill:hover .home-agents-icon {
+    color: var(--accent);
+  }
+  .home-agents-pill:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 
   /* ═════════════════════════════════════════════════════════════════════════
      News marquee (components/home/NewsMarquee.tsx)
      ═════════════════════════════════════════════════════════════════════════ */
-  .home-news {
-    max-width: 56rem;
-    margin: 4rem auto 0;
+  /* The strip lives in the header's row (v2.0.0, second pass). The header is
+     sticky and 54 px of pill + 6 px of padding tall at its bottom; the strip is
+     pulled up by exactly that, so it sits level with the pill, and leaves the
+     pill's width free (TopBar publishes it as --site-nav-w; the fallbacks are
+     generous so nothing overlaps before hydration):
+       - lg and up: pill at the LEFT, strip to its right;
+       - below lg:  the small menu pill at the RIGHT, strip to its left.
+     The header's own strip does not take pointer events, so the headlines
+     under it stay clickable; the strip scrolls away with the page while the
+     pill stays. */
+  .home-top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 54px;
+    margin: -60px calc(var(--site-nav-w, 7.5rem) + 0.5rem - 8px) 6px -8px;
+  }
+  .home-top .news-marquee {
+    width: 100%;
+    min-height: 54px;
+    padding-inline: 0.7rem 0.65rem;
+  }
+  @media (max-width: 639.98px) {
+    /* Phones: the label is the live dot alone (the text stays for screen readers). */
+    .home-top .news-marquee {
+      gap: 0.55rem;
+    }
+    .home-top .news-marquee-label {
+      padding: 0 0.55rem;
+    }
+    .home-top .news-marquee-label-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+  @media (min-width: 640px) {
+    .home-top {
+      margin-inline: -20px calc(var(--site-nav-w, 7.5rem) + 0.5rem - 20px);
+    }
+  }
+  @media (min-width: 1024px) {
+    .home-top {
+      margin-inline: calc(var(--site-nav-w, 36rem) + 0.75rem) 0;
+    }
   }
   .news-marquee {
     display: flex;

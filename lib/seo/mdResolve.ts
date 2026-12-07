@@ -12,6 +12,7 @@ import { glossary } from "@/lib/seo/content/glossary";
 import { guideLang, guides } from "@/lib/seo/content/guides";
 import { landings } from "@/lib/seo/content/landings";
 import { modelPages } from "@/lib/seo/content/models";
+import { agentsDoc } from "./content/agentsPage";
 import { aboutDoc, homeAboutDoc, howItWorksDoc, methodologyDoc } from "./content/sitePages";
 import { sourcesDoc } from "./content/sourcesPage";
 import { TOOL_PAGE_IDS, isToolPageId, toolPageDoc } from "./content/toolPages";
@@ -44,6 +45,7 @@ export function staticMarkdownPaths(): string[][] {
     ["how-it-works"],
     ["about"],
     ["methodology"],
+    ["agents"],
     ["sources"],
     ["benchmarks"],
     // v1.9.0: the three tools.
@@ -67,6 +69,7 @@ export async function resolveMarkdown(lang: Locale, segments: string[]): Promise
     if (kind === "how-it-works") return { htmlPath, body: docMarkdown(howItWorksDoc(lang), lang, url) };
     if (kind === "about") return { htmlPath, body: docMarkdown(aboutDoc(lang), lang, url) };
     if (kind === "methodology") return { htmlPath, body: docMarkdown(methodologyDoc(lang), lang, url) };
+    if (kind === "agents") return { htmlPath, body: docMarkdown(agentsDoc(lang), lang, url) };
     if (kind === "sources") return { htmlPath, body: docMarkdown(sourcesDoc(lang), lang, url) };
     if (isToolPageId(kind)) return { htmlPath, body: docMarkdown(toolPageDoc(kind, lang), lang, url) };
     if (kind === "benchmarks") {

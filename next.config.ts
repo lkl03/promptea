@@ -27,7 +27,17 @@ export const SECURITY_HEADERS = [
   { key: "Permissions-Policy", value: "microphone=(self), camera=(), geolocation=(), payment=(), usb=(), browsing-topics=()" },
 ];
 
+/**
+ * v2.0.0 — the sidebar prototype (components/nav-preview) is only bundled under
+ * `next dev` or in a build made with NEXT_PUBLIC_NAV_PREVIEW=1. Anywhere else
+ * its module resolves to an empty component, so neither its code nor its CSS
+ * ships. (A condition in the layout alone does not do it: the bundler still
+ * emits the chunk of a dynamic import it can see.)
+ */
+const NAV_PREVIEW = process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_NAV_PREVIEW === "1";
+
 const nextConfig: NextConfig = {
+  turbopack: NAV_PREVIEW ? {} : { resolveAlias: { "@/components/nav-preview/SideNav": "./components/nav-preview/SideNavOff.tsx" } },
   trailingSlash: false,
   // Do not advertise the framework in every response.
   poweredByHeader: false,

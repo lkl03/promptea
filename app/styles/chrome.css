@@ -580,6 +580,18 @@
     .site-header {
       padding-top: 16px;
     }
+    /* The home with its news strip: the pill moves to the LEFT of the page's
+       column (same 75 rem / 2 rem gutters as .home-main) and the strip fills
+       the row to its right (home.css .home-top). Without headlines there is
+       no strip and the pill stays centred, as on every other page. */
+    body:has(.home-top) .site-header[data-home] {
+      max-width: 75rem;
+      margin-inline: auto;
+      padding-inline: 2rem;
+    }
+    body:has(.home-top) .site-header[data-home] .site-header-bar {
+      margin-inline: 0 auto;
+    }
     .site-header-bar {
       width: fit-content;
       max-width: calc(100% - 8px);
@@ -621,9 +633,7 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   v2.0.0 — Footer: the sitemap on one glass panel (components/Footer.tsx),
-   with Estudio Operar's giant word at the bottom (FooterWordmark; the letter
-   rise itself is in brand.css).
+   v2.0.0 — Footer: the sitemap on one glass panel (components/Footer.tsx).
    ═══════════════════════════════════════════════════════════════════════════ */
 @layer components {
   .site-footer {
@@ -758,20 +768,6 @@
   .foot-link-file {
     font-family: var(--font-mono);
     font-size: 12.5px;
-  }
-
-  .foot-word {
-    margin-top: clamp(36px, 6vw, 64px);
-    color: #e4e4e7;
-  }
-  .foot-word .wm {
-    width: 100%;
-    height: auto;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .foot-word .wm-cell:hover .wm-l {
-      fill: #a6f3c0;
-    }
   }
 
   .foot-bottom {

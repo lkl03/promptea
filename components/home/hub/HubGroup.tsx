@@ -13,9 +13,18 @@
 // not announced). The button is a plain disclosure (aria-expanded +
 // aria-controls), not a menu. Escape closes the group and returns focus to
 // the button; a press outside closes it too.
+//
+// v2.0.0 (second pass) — with a mouse the fan also opens on hover: entering
+// the dot (or anything of the group) opens it at once, leaving closes it after
+// a short grace period, so crossing the gap between the dot and a pill, or
+// between two pills, never folds it (home.css adds an invisible hit area over
+// the fan's sector for the same reason). A click pins it open (it then stays
+// until a second click, Escape or a press outside); touch and keyboard only
+// ever toggle. The children's one-liners share ONE slot under the fan
+// (home.css), so a card can no longer cover the next pills.
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 
 export type HubGroupChild = {
   id: string;
@@ -43,6 +52,9 @@ type Props = {
 
 const noopSubscribe = () => () => {};
 
+/** Grace period before a hover-opened fan folds once the pointer has left it. */
+const HOVER_CLOSE_MS = 380;
+
 export default function HubGroup({ title, body, icon, showLabel, hideLabel, items, nodeProps }: Props) {
   const uid = useId();
   const listId = `${uid}-list`;
@@ -53,6 +65,19 @@ export default function HubGroup({ title, body, icon, showLabel, hideLabel, item
   // then on the group starts closed (the server HTML shows it open).
   const ready = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const [open, setOpen] = useState(false);
+  // Pinned = opened (or confirmed) by a click / the keyboard: hover-out does not close it.
+  const pinned = useRef(false);
+  const closeTimer = useRef(0);
+  const cancelClose = useCallback(() => {
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = 0;
+  }, []);
+  const close = useCallback(() => {
+    cancelClose();
+    pinned.current = false;
+    setOpen(false);
+  }, [cancelClose]);
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
   useEffect(() => {
     if (!open) return;
@@ -61,11 +86,11 @@ export default function HubGroup({ title, body, icon, showLabel, hideLabel, item
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented || !rootRef.current?.contains(document.activeElement)) return;
       e.preventDefault();
-      setOpen(false);
+      close();
       buttonRef.current?.focus();
     };
     const onDown = (e: PointerEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) close();
     };
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onDown);
@@ -73,7 +98,7 @@ export default function HubGroup({ title, body, icon, showLabel, hideLabel, item
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onDown);
     };
-  }, [open]);
+  }, [open, close]);
 
   const expanded = !ready || open;
 
@@ -87,7 +112,23 @@ export default function HubGroup({ title, body, icon, showLabel, hideLabel, item
       // Focus leaving the group (Tab past its last child) closes it, like the navbar's menus.
       onBlur={(e) => {
         const next = e.relatedTarget as Node | null;
-        if (open && next && !e.currentTarget.contains(next)) setOpen(false);
+        if (open && next && !e.currentTarget.contains(next)) close();
+      }}
+      // Mouse only: hover opens, leaving closes after a grace period (unless pinned by a click).
+      onPointerEnter={(e) => {
+        if (e.pointerType !== "mouse") return;
+        cancelClose();
+        setOpen(true);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType !== "mouse" || pinned.current) return;
+        cancelClose();
+        closeTimer.current = window.setTimeout(() => {
+          closeTimer.current = 0;
+          // Keyboard focus inside keeps it open: closing would drop the focused link.
+          if (rootRef.current?.contains(document.activeElement) && document.activeElement !== buttonRef.current) return;
+          setOpen(false);
+        }, HOVER_CLOSE_MS);
       }}
     >
       <div className="hub-float">
@@ -99,7 +140,16 @@ export default function HubGroup({ title, body, icon, showLabel, hideLabel, item
           aria-controls={listId}
           aria-describedby={cardId}
           title={expanded ? hideLabel : showLabel}
-          onClick={() => setOpen((o) => !o)}
+          onClick={() => {
+            cancelClose();
+            // Already open because the pointer is on it: the click pins it instead of folding it.
+            if (open && !pinned.current) {
+              pinned.current = true;
+              return;
+            }
+            pinned.current = !open;
+            setOpen(!open);
+          }}
           data-magnetic="0.3"
           data-magnetic-max="12"
         >
@@ -135,7 +185,9 @@ export default function HubGroup({ title, body, icon, showLabel, hideLabel, item
             }
           >
             <span className="hub-child-line" aria-hidden="true" />
-            <Link href={c.href} className="hub-child-dot" aria-describedby={`${uid}-c${j}`} data-magnetic="0.25" data-magnetic-max="8">
+            {/* No magnet on the pills: small targets that slide away from the pointer are hard to hit
+                (and a pulled pill could leave the stage and widen the page). */}
+            <Link href={c.href} className="hub-child-dot" aria-describedby={`${uid}-c${j}`}>
               <span className="hub-child-pin" aria-hidden="true" />
               <span className="hub-child-title">{c.title}</span>
             </Link>

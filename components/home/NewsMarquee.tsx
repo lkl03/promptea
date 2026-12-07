@@ -16,8 +16,11 @@
 //     horizontally scrollable row.
 //   - When every headline fits, nothing moves and nothing is duplicated.
 //
-// v2.0.0 — restyled as a slim glass strip under the hub (home.css): a live
-// label with a soft pulse, hairline separators, the edges fading out.
+// v2.0.0 — restyled as a slim glass strip (home.css): a live label with a soft
+// pulse, hairline separators, the edges fading out. Second pass: it moved from
+// under the hub to the header's row, right of the navbar pill ("Latest AI
+// news"); on phones the label is just the live dot (its text stays for screen
+// readers) so the headlines get the room.
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -92,7 +95,7 @@ export default function NewsMarquee({ items, lang, dict }: { items: MarqueeItem[
     <section aria-label={dict.label} className="news-marquee">
       <span className="news-marquee-label">
         <span aria-hidden="true" className="news-marquee-live" />
-        {dict.label}
+        <span className="news-marquee-label-text">{dict.label}</span>
       </span>
 
       <div

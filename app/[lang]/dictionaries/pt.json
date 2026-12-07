@@ -346,7 +346,9 @@
     }
   },
   "hub": {
-    "marqueeLabel": "Últimas 72 h",
+    "agentsAsk": "Você é um agente?",
+    "agentsGo": "Entre aqui",
+    "marqueeLabel": "Últimas notícias de IA",
     "marqueePause": "Pausar manchetes",
     "marqueePlay": "Retomar manchetes",
     "promptBox": {
@@ -560,7 +562,9 @@
         "A página inicial agora é o logo com uma bolha por função: Analisador, Encontrar a melhor IA, Fluxo, Agent-Ready, AI Daily, Benchmarks e Recursos (Prompts, Guias, Modelos, Glossário e Biblioteca).",
         "Uma barra de navegação mais simples (Ferramentas, AI Daily, Benchmarks e Recursos) e um logo novo: o nome mais fino e um mascote com mais movimento.",
         "Fluxo v2: uma validação no fim de cada ramo, reordenar e editar etapas, regenerar ou dividir uma etapa, 6 exemplos prontos (também a partir dos guias), salvar na aba Fluxos da sua Biblioteca e exportar para Claude Code, Codex ou Orca (experimental).",
-        "“Como funciona” foi reescrito com uma parte por função, e a metodologia explica como a pontuação do Agent-Ready é calculada."
+        "“Como funciona” foi reescrito com uma parte por função, e a metodologia explica como a pontuação do Agent-Ready é calculada.",
+      "Retoques antes de publicar: o logo um pouco mais encorpado, a mascote em cinza que fica verde-menta ao passar o mouse e acena de vez em quando, as últimas notícias de IA no topo, ao lado da barra, barras de rolagem no tom do design, e as bolhas do fundo não entram mais entre as funções da home.",
+      "Nova página “Promptea para agentes de IA” (Você é um agente? Entre aqui): como ler o site em markdown e o que um programa pode usar (llms.txt, a API pública, MCP e WebMCP)."
       ]
     },
     "v193": {
@@ -1204,6 +1208,7 @@
     "sources": "Fontes",
     "changelog": "Histórico de versões",
     "privacy": "Privacidade",
+    "agents": "Para agentes de IA",
     "tech": "Tech",
     "weekly": "Resumo semanal",
     "rss": "RSS do AI Daily",

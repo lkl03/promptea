@@ -284,6 +284,17 @@ export function buildLlmsTxt(i: LlmsInput): string {
     ),
     "",
   );
+  // v2.0.0: the page written for whoever is reading this file. It links the HTML URL: the
+  // markdown twin is listed once, with every other page, under "About".
+  out.push(
+    t(
+      `AI agents: how to read and use this site from a program (markdown, the public API, MCP, WebMCP) is in [Promptea for AI agents](${absUrl(`/${i.lang}/agents`)}).`,
+      `Agentes de IA: cómo leer y usar este sitio desde un programa (markdown, la API pública, MCP, WebMCP) está en [Promptea para agentes de IA](${absUrl(`/${i.lang}/agents`)}).`,
+      `Agentes de IA: como ler e usar este site a partir de um programa (markdown, a API pública, MCP, WebMCP) está em [Promptea para agentes de IA](${absUrl(`/${i.lang}/agents`)}).`,
+      `AI智能体：如何以程序方式读取和使用本站（markdown、公开API、MCP、WebMCP），见[面向AI智能体的Promptea](${absUrl(`/${i.lang}/agents`)})。`,
+    ),
+    "",
+  );
 
   for (const s of SECTIONS) {
     const items = urls.filter((u) => u.section === s.section);

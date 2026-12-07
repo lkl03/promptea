@@ -88,7 +88,7 @@ export default function Hub({ lang, dict, children }: Props) {
   const dots = hubDots(FUNCTIONS);
 
   return (
-    <div className="hub" data-bubbles-keepout="40">
+    <div className="hub" data-bubbles-keepout="110" data-bubbles-calm="">
       <HubMotion />
       <div
         className="hub-stage"

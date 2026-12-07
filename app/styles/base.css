@@ -93,32 +93,68 @@
   color: #0e0e10;
 }
 
-/* WebKit/Blink scrollbars: a rounded grey thumb on a clear track. */
+/* ── Scrollbars (v2.0.0, second pass) ────────────────────────────────────
+   Pure Glass everywhere: a translucent light thumb (the same "light on dark
+   glass" as the pills and cards), brighter under the pointer and while
+   dragged, on a barely-there track with a hairline edge. The page's bar is
+   13 px; every inner scroller (tables, code, menus, lists, text areas) gets
+   the slim 9 px version of the same thing.
+
+   Two engines, two mechanisms:
+   - Chromium / Edge / Safari: ::-webkit-scrollbar. In Chromium a
+     scrollbar-color or scrollbar-width on an element switches these rules OFF
+     for it, so the standard properties below are only given to browsers that
+     do not know ::-webkit-scrollbar, and section CSS must not set them.
+   - Firefox: scrollbar-color (inherited from the root) + thin inner bars. */
+:is(.pureglass, [data-theme="pureglass"]) {
+  --sb-thumb: rgba(255, 255, 255, 0.22);
+  --sb-thumb-hover: rgba(255, 255, 255, 0.38);
+  --sb-thumb-active: rgba(255, 255, 255, 0.52);
+  --sb-track: rgba(255, 255, 255, 0.022);
+  --sb-edge: rgba(255, 255, 255, 0.055);
+}
 :is(.pureglass, [data-theme="pureglass"]) ::-webkit-scrollbar {
-  width: 11px;
-  height: 11px;
+  width: 9px;
+  height: 9px;
 }
 :is(.pureglass, [data-theme="pureglass"]) ::-webkit-scrollbar-track {
   background: transparent;
 }
 :is(.pureglass, [data-theme="pureglass"]) ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #52525b, #3f3f46);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), var(--sb-thumb)) padding-box;
+  border: 2px solid transparent;
   border-radius: 999px;
-  border: 3px solid transparent;
-  background-clip: content-box;
+}
+:is(.pureglass, [data-theme="pureglass"]) ::-webkit-scrollbar-thumb:horizontal {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.3), var(--sb-thumb)) padding-box;
 }
 :is(.pureglass, [data-theme="pureglass"]) ::-webkit-scrollbar-thumb:hover {
-  background: #71717a;
-  border: 3px solid transparent;
-  background-clip: content-box;
+  background: var(--sb-thumb-hover) padding-box;
+}
+:is(.pureglass, [data-theme="pureglass"]) ::-webkit-scrollbar-thumb:active {
+  background: var(--sb-thumb-active) padding-box;
 }
 :is(.pureglass, [data-theme="pureglass"]) ::-webkit-scrollbar-corner {
   background: transparent;
 }
-/* Firefox. Only where ::-webkit-scrollbar is unknown: in Chromium a
-   scrollbar-color would switch the rules above off. */
+/* The page's own bar: wider, on a faint glass track. */
+:root:is(.pureglass, [data-theme="pureglass"])::-webkit-scrollbar {
+  width: 13px;
+  height: 13px;
+}
+:root:is(.pureglass, [data-theme="pureglass"])::-webkit-scrollbar-track {
+  background: var(--sb-track);
+  box-shadow: inset 1px 0 0 var(--sb-edge);
+}
+:root:is(.pureglass, [data-theme="pureglass"])::-webkit-scrollbar-thumb {
+  border-width: 3px;
+}
+/* Firefox (and anything else without ::-webkit-scrollbar). */
 @supports not selector(::-webkit-scrollbar) {
   :root:is(.pureglass, [data-theme="pureglass"]) {
-    scrollbar-color: #4a4a52 transparent;
+    scrollbar-color: rgba(255, 255, 255, 0.3) rgba(255, 255, 255, 0.03);
+  }
+  :root:is(.pureglass, [data-theme="pureglass"]) * {
+    scrollbar-width: thin;
   }
 }
