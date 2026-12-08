@@ -7,11 +7,10 @@
 // black oval eyes with specular dots, a small smile, an arm waving from the
 // right side, two stubby legs, three sparkles.
 //
-// Colour (v2.0.0, second pass): on the grey Pure Glass site the mascot rests
-// in MONOCHROME — the same artwork through a greyscale filter, so it reads as
-// a light-grey glass figure — and takes its mint (still the only colour of the
-// brand) while the pointer is on the logo, on keyboard focus and for a moment
-// after a tap (.is-lit, LogoMotion). In print it is always mint.
+// Colour (v2.0.0, third pass): the mascot is always mint, the one thing in
+// colour on the grey Pure Glass site. On hover / tap LogoMotion steps it
+// through other tones (orange, violet, blue, pink: a hue filter over the same
+// artwork, set with data-tone) and returns it to mint afterwards.
 //
 // Layers: every moving part is its own HTML-level layer (an <svg> or a <span>
 // stacked over the same 360×280 box), not a <g> inside one SVG. A transform or

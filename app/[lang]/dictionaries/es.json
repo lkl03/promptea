@@ -346,6 +346,9 @@
     }
   },
   "hub": {
+    "agentsHide": "Ocultar",
+    "howFirst": "¿Primera vez en Promptea?",
+    "howGo": "Descubrí cómo funciona",
     "agentsAsk": "¿Sos un agente?",
     "agentsGo": "Entrá acá",
     "marqueeLabel": "Últimas noticias de IA",
@@ -533,6 +536,7 @@
     }
   },
   "nav": {
+    "madeBy": "Hecho por {studio}",
     "main": "Navegación principal",
     "home": "Promptea — inicio",
     "menu": "Menú",
@@ -563,8 +567,8 @@
         "Una barra de navegación más simple (Herramientas, IA al Día, Benchmarks y Recursos) y un logo nuevo: el nombre más fino y una mascota con más movimiento.",
         "Flujo v2: una validación al final de cada rama, reordenar y editar pasos, regenerar o dividir un paso, 6 ejemplos listos (también desde las guías), guardar en la pestaña Flujos de tu Biblioteca y exportar a Claude Code, Codex u Orca (experimental).",
         "«Cómo funciona» se reescribió con una parte por función, y la metodología explica cómo se calcula el puntaje de Agent-Ready.",
-      "Retoques antes de publicar: el logo un poco más grueso, la mascota en gris que se pone verde menta al pasarle el mouse y saluda de a ratos, las últimas noticias de IA arriba junto a la barra, barras de scroll a tono con el diseño, y las burbujas del fondo ya no se meten entre las funciones de la portada.",
-      "Nueva página «Promptea para agentes de IA» (¿Sos un agente? Entrá acá): cómo leer el sitio en markdown y qué se puede usar desde un programa (llms.txt, la API pública, MCP y WebMCP)."
+      "Retoques antes de publicar: la navegación pasa a una barra lateral de iconos, con el idioma en una píldora junto a las últimas noticias de IA; el logo un poco más grueso, con una mascota verde que cambia de color al pasarle el mouse y letras que se colorean una por una; el verde menta marca el foco, lo seleccionado y lo que estás por tocar en todo el sitio; barras de scroll a tono con el diseño.",
+      "Nueva página «Promptea para agentes de IA» (¿Sos un agente? Entrá acá, en una píldora al pie de cada página): cómo leer el sitio en markdown y qué se puede usar desde un programa (llms.txt, la API pública, MCP y WebMCP)."
       ]
     },
     "v193": {

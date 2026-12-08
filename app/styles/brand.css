@@ -9,9 +9,9 @@
    restyle them by accident, and SVG transforms must not lose to a utility.
 
    Motion budget: the mascot's idle loop (float, blink, wave, twinkle) animates
-   transform / opacity of HTML-level layers, so it is composited; it runs only
-   on the home's hero logo, pauses while it is off-screen and does not exist
-   under reduced motion; the header logo never idles. Hidden
+   transform / opacity of HTML-level layers, so it is composited; it runs on
+   every logo, pauses while it is off-screen and does not exist under reduced
+   motion. Hidden
    entrance states apply only under html.motion-ok (set by the root layout's
    head script when motion is allowed), so without JavaScript, in print and for
    reduced-motion users the logo is always complete. */
@@ -28,6 +28,27 @@
    more than its full height (868), so a "risen-from" letter is fully hidden. */
 .wm-l {
   transform-box: view-box;
+  transition: fill 900ms ease;
+}
+/* Each letter takes a colour of its own while the pointer is on it (the cell
+   of the letter, .wm-hit, not just its thin strokes) and fades back to ink. */
+.wm-hit {
+  fill: transparent;
+  pointer-events: all;
+}
+.wm-g:nth-child(8n + 1) { --wm-c: #a6f3c0; }
+.wm-g:nth-child(8n + 2) { --wm-c: #ffb86b; }
+.wm-g:nth-child(8n + 3) { --wm-c: #c4a7ff; }
+.wm-g:nth-child(8n + 4) { --wm-c: #7cc8ff; }
+.wm-g:nth-child(8n + 5) { --wm-c: #ff9ec7; }
+.wm-g:nth-child(8n + 6) { --wm-c: #ffe27a; }
+.wm-g:nth-child(8n + 7) { --wm-c: #7ee8d2; }
+.wm-g:nth-child(8n + 8) { --wm-c: #ff8f7a; }
+@media (hover: hover) and (pointer: fine) {
+  .wm-g:hover .wm-l {
+    fill: var(--wm-c);
+    transition-duration: 120ms;
+  }
 }
 
 @keyframes wm-rise {
@@ -72,17 +93,34 @@
   display: block;
   /* The hop pivots on the feet. */
   transform-origin: 50% 96%;
-  /* Monochrome at rest: the mint artwork through a greyscale filter reads as a
-     light-grey glass figure on the grey site. The mint comes back on hover /
-     focus of the logo and for a moment after a tap (.is-lit). */
-  filter: grayscale(1) brightness(1.04);
-  transition: filter 420ms ease;
+  /* Mint, always (v2.0.0, third pass): on the grey site the mascot is the one
+     thing in colour. On hover / tap LogoMotion steps it through the other
+     tones (data-tone: orange, violet, blue, pink) and back to mint when the
+     pointer leaves; the filter turns the same artwork, eyes untouched. */
+  filter: hue-rotate(var(--m-hue, 0deg)) saturate(var(--m-sat, 1)) brightness(var(--m-lum, 1));
+  transition: filter 520ms ease;
 }
-.mascot:hover,
-.mascot.is-lit,
-.brand-logo:hover .mascot,
-a:focus-visible .mascot {
-  filter: none;
+.mascot[data-tone="1"] {
+  /* orange */
+  --m-hue: -112deg;
+  --m-sat: 1.9;
+  --m-lum: 1.02;
+}
+.mascot[data-tone="2"] {
+  /* violet */
+  --m-hue: 118deg;
+  --m-sat: 1.5;
+  --m-lum: 0.98;
+}
+.mascot[data-tone="3"] {
+  /* blue */
+  --m-hue: 62deg;
+  --m-sat: 1.5;
+}
+.mascot[data-tone="4"] {
+  /* pink */
+  --m-hue: 176deg;
+  --m-sat: 1.5;
 }
 .mascot-art {
   position: relative;
@@ -240,22 +278,22 @@ a:focus-visible .mascot {
   /* The calm idle loop — float, blink, a slow hello every 8 s, a twinkle with
      it — runs on the home's hero logo (the <h1> in .hub-logo) for as long as
      it is on screen. Every layer animates transform / opacity only, on the
-     compositor. The header logo does not idle (a waving logo over every page
-     would nag); it keeps the entrance, the hover hop, wave and sparkle burst. */
-  .hub-logo .m-bob {
+     compositor, so since the third pass every logo idles (the rail's, the
+     footer's), each paused while it is off-screen. */
+  .mascot .m-bob {
     animation: m-bob 4.2s ease-in-out infinite;
   }
-  .hub-logo .m-eye {
+  .mascot .m-eye {
     animation: m-blink 7s linear infinite;
   }
-  .hub-logo .m-eye-r {
+  .mascot .m-eye-r {
     /* The far eye closes a hair later: reads as one natural blink. */
     animation-delay: 30ms;
   }
-  .hub-logo .m-arm {
+  .mascot .m-arm {
     animation: m-wave-idle 8s ease-in-out infinite;
   }
-  .hub-logo .m-sparkles {
+  .mascot .m-sparkles {
     animation: m-twinkle 8s ease-in-out infinite;
   }
   /* Nobody is looking: stop the loops (LogoMotion's IntersectionObserver). */
@@ -293,6 +331,9 @@ a:focus-visible .mascot {
 @media print {
   .mascot {
     filter: none;
+  }
+  .wm-l {
+    fill: currentColor !important;
   }
   .m-face {
     transform: none;

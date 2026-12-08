@@ -346,6 +346,9 @@
     }
   },
   "hub": {
+    "agentsHide": "Hide",
+    "howFirst": "First time on Promptea?",
+    "howGo": "See how it works",
     "agentsAsk": "Are you an agent?",
     "agentsGo": "Come in here",
     "marqueeLabel": "Latest AI news",
@@ -533,6 +536,7 @@
     }
   },
   "nav": {
+    "madeBy": "Made by {studio}",
     "main": "Main navigation",
     "home": "Promptea — home",
     "menu": "Menu",
@@ -563,8 +567,8 @@
         "A simpler navigation bar (Tools, AI Daily, Benchmarks and Resources) and a new logo: a thinner wordmark and a mascot with more movement.",
         "Flow v2: a validation gate at the end of each branch, reorder and edit steps, regenerate or split one step, 6 ready-made examples (also linked from the guides), save to the Flows tab of your Library, and export to Claude Code, Codex or Orca (experimental).",
         "“How it works” was rewritten with one part per function, and the methodology explains how the Agent-Ready score is calculated.",
-      "Touches before release: a slightly bolder logo, a grey mascot that turns mint green on hover and waves now and then, the latest AI news at the top next to the navbar, scrollbars that match the design, and the background bubbles no longer drift between the functions on the home page.",
-      "New page “Promptea for AI agents” (Are you an agent? Come in here): how to read the site as markdown and what a program can use (llms.txt, the public API, MCP and WebMCP)."
+      "Touches before release: navigation moves to an icon sidebar, with the language in a pill next to the latest AI news; a slightly bolder logo, with a green mascot that changes colour on hover and letters that light up one by one; mint green marks focus, what is selected and what you are about to press across the site; scrollbars that match the design.",
+      "New page “Promptea for AI agents” (Are you an agent? Come in here, in a pill at the bottom of every page): how to read the site as markdown and what a program can use (llms.txt, the public API, MCP and WebMCP)."
       ]
     },
     "v193": {

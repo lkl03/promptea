@@ -1,65 +1,38 @@
 "use client";
 
-// components/nav-preview/SideNav.tsx
+// components/SideNav.tsx
 //
-// v2.0.0 (second pass) — PROTOTYPE, not shipped: an icon sidebar as an
-// alternative to the floating navbar pill (components/TopBar.tsx), for the
-// owner to compare. The pill stays the site's navigation until a decision is
-// made; this file renders only under `next dev` or in a build made with
-// NEXT_PUBLIC_NAV_PREVIEW=1 (production has neither), and even then the pill
-// is the default: open any page with ?nav=sidebar to switch (kept for the
-// tab's session), ?nav=pill to go back, or use the small switch this component
-// draws at the bottom-left.
+// The site's navigation (v2.0.0, third pass): an icon sidebar. It started as a
+// prototype next to the floating navbar pill (components/TopBar.tsx, kept in
+// the repo, no longer rendered) and replaced it after the owner's review.
 //
-// What it is:
-//   lg and up   a 68 px glass rail fixed at the left: the mascot (home), one
+//   lg and up   a 68 px glass rail fixed at the left: the logo (home), one
 //               icon per function (lib/functions.ts, the same icons as the
-//               home hub), Resources as a disclosure, the language at the
-//               bottom. It widens to 264 px — over the page, nothing reflows —
-//               while the pointer or keyboard focus is inside, and a pin button
-//               (aria-expanded) keeps it open and then pushes the page.
-//   below lg    a slim top bar (menu button, logo) and the same list as an
-//               off-canvas drawer with a scrim: Esc, the scrim, a link or the
-//               close button close it; it is inert while closed.
+//               home hub), Resources as a disclosure and, at the bottom, the
+//               link to X and the studio's credit. It widens to 264 px — over
+//               the page, nothing reflows — while the pointer or keyboard
+//               focus is inside, and a pin button keeps it open and then
+//               pushes the page.
+//   below lg    the same list as an off-canvas drawer with a scrim: Esc, the
+//               scrim, a link or the close button close it.
+//   the top row (.site-top) carries, at every width, the language pill at the
+//               right; below lg also the menu button and, off the home page,
+//               the logo. On the home page the news strip shares this row
+//               (home.css .home-top), to the left of the language pill.
 // Collapsed, every link keeps its accessible name (the label is clipped, not
-// removed) and a native tooltip.
+// removed) and a native tooltip. Every link is in the server HTML.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
+import LogoMotion from "@/components/brand/LogoMotion";
 import Mascot from "@/components/brand/Mascot";
 import Wordmark from "@/components/brand/Wordmark";
 import HubIcon from "@/components/home/hub/HubIcon";
-import { replaceLocale } from "@/components/LanguageSwitcher";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 import type { NavDict } from "@/components/TopBar";
 import { functionHref, linkFunctions, type FunctionId, type LinkFunction } from "@/lib/functions";
-import { LANGS, LANG_LABEL, LANG_NAME, LANG_TAG, type Lang } from "@/lib/domain";
-import "./sidenav.css";
-
-const STORE_KEY = "promptea-nav-preview";
-type Variant = "pill" | "sidebar";
-
-// ── The chosen variant: ?nav= wins and is remembered for the tab's session ──
-const listeners = new Set<() => void>();
-function readVariant(): Variant {
-  try {
-    const q = new URLSearchParams(window.location.search).get("nav");
-    if (q === "sidebar" || q === "pill") sessionStorage.setItem(STORE_KEY, q);
-    return sessionStorage.getItem(STORE_KEY) === "sidebar" ? "sidebar" : "pill";
-  } catch {
-    return "pill";
-  }
-}
-function writeVariant(v: Variant) {
-  try {
-    sessionStorage.setItem(STORE_KEY, v);
-  } catch {}
-  for (const l of listeners) l();
-}
-function subscribe(cb: () => void) {
-  listeners.add(cb);
-  return () => listeners.delete(cb);
-}
+import type { Lang } from "@/lib/domain";
 
 function Glyph({ d }: { d: string }) {
   return (
@@ -77,26 +50,29 @@ const CHILD_GLYPH: Partial<Record<FunctionId, string>> = {
   library: "M5 4.5v15M9.5 4.5v15M14 5l4.5 14",
 };
 
-export default function SideNav({ lang, dict }: { lang: Lang; dict: NavDict }) {
+export type SideNavExtras = {
+  /** Promptea's profile on X. */
+  xUrl: string;
+  /** "Follow us on X". */
+  follow: string;
+  /** "Made by {studio}": {studio} marks where the studio's name goes. */
+  madeBy: string;
+};
+
+export default function SideNav({ lang, dict, xUrl, follow, madeBy }: { lang: Lang; dict: NavDict } & SideNavExtras) {
   const pathname = usePathname() ?? `/${lang}`;
-  const variant = useSyncExternalStore<Variant>(subscribe, readVariant, () => "pill");
   const [pinned, setPinned] = useState(false);
   const [resources, setResources] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const asideRef = useRef<HTMLElement | null>(null);
   const menuBtnRef = useRef<HTMLButtonElement | null>(null);
 
-  // The page's layout follows the variant through attributes on <html> (sidenav.css).
+  // A pinned rail pushes the page (sidenav.css reads the attribute on <html>).
   useEffect(() => {
     const root = document.documentElement;
-    if (variant === "sidebar") root.dataset.nav = "sidebar";
-    else delete root.dataset.nav;
-    root.toggleAttribute("data-nav-pinned", variant === "sidebar" && pinned);
-    return () => {
-      delete root.dataset.nav;
-      root.removeAttribute("data-nav-pinned");
-    };
-  }, [variant, pinned]);
+    root.toggleAttribute("data-nav-pinned", pinned);
+    return () => root.removeAttribute("data-nav-pinned");
+  }, [pinned]);
 
   // Close the drawer on navigation.
   const [openedOn, setOpenedOn] = useState(pathname);
@@ -157,27 +133,14 @@ export default function SideNav({ lang, dict }: { lang: Lang; dict: NavDict }) {
   const resActive = res.some(isActive);
   const isHome = pathname === `/${lang}` || pathname === `/${lang}/`;
 
-  const switcher = (
-    <div className="sn-switch" role="group" aria-label="Navigation preview">
-      <span className="sn-switch-tag">Preview</span>
-      {(["pill", "sidebar"] as const).map((v) => (
-        <button key={v} type="button" aria-pressed={variant === v} onClick={() => writeVariant(v)}>
-          {v === "pill" ? "Navbar" : "Sidebar"}
-        </button>
-      ))}
-    </div>
-  );
-
-  if (variant !== "sidebar") return switcher;
-
   return (
     <>
-      {/* Below lg: the slim top bar that opens the drawer. */}
-      <div className="sn-topbar">
+      {/* The top row: menu button and logo below lg, the language pill at every width. */}
+      <div className="site-top">
         <button
           ref={menuBtnRef}
           type="button"
-          className="sn-iconbtn"
+          className="sn-iconbtn site-top-menu"
           aria-expanded={drawer}
           aria-controls="sn-aside"
           aria-label={drawer ? dict.closeMenu : dict.menu}
@@ -186,11 +149,16 @@ export default function SideNav({ lang, dict }: { lang: Lang; dict: NavDict }) {
           <Glyph d={drawer ? "M6 6l12 12M18 6 6 18" : "M4 8h16M4 16h16"} />
         </button>
         {isHome ? null : (
-          <Link href={`/${lang}`} className="sn-topbar-brand" aria-label={dict.home}>
-            <Wordmark className="sn-topbar-word" />
-            <Mascot className="sn-topbar-mascot" interactive={false} />
+          <Link href={`/${lang}`} className="site-top-brand" aria-label={dict.home}>
+            <LogoMotion className="site-top-art">
+              <Wordmark className="site-top-word" />
+              <Mascot className="site-top-mascot" interactive={false} />
+            </LogoMotion>
           </Link>
         )}
+        <div className="site-lang">
+          <LanguageSwitcher lang={lang} label={dict.language} variant="menu" />
+        </div>
       </div>
       <div className="sn-scrim" data-open={drawer || undefined} onClick={() => setDrawer(false)} aria-hidden="true" />
 
@@ -205,8 +173,10 @@ export default function SideNav({ lang, dict }: { lang: Lang; dict: NavDict }) {
       >
         <div className="sn-head">
           <Link href={`/${lang}`} className="sn-brand" aria-label={dict.home} aria-current={isHome ? "page" : undefined} onClick={() => setDrawer(false)}>
-            <Mascot className="sn-brand-mascot" interactive={false} />
-            <Wordmark className="sn-brand-word" />
+            <LogoMotion className="sn-brand-art">
+              <Mascot className="sn-brand-mascot" interactive={false} />
+              <Wordmark className="sn-brand-word" />
+            </LogoMotion>
           </Link>
           <button
             type="button"
@@ -253,29 +223,25 @@ export default function SideNav({ lang, dict }: { lang: Lang; dict: NavDict }) {
           </ul>
         </nav>
 
-        <nav aria-label={dict.language} className="sn-lang">
-          <span className="sn-lang-now" aria-hidden="true">
-            <Glyph d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17ZM3.5 12h17M12 3.5c2.4 2.3 3.5 5.2 3.5 8.5s-1.1 6.2-3.5 8.5M12 3.5C9.6 5.800 8.5 8.700 8.500 12s1.100 6.200 3.500 8.500" />
-            <span className="sn-lang-code">{LANG_LABEL[lang]}</span>
-          </span>
-          <span className="sn-lang-list">
-            {LANGS.map((l) => (
-              <Link
-                key={l}
-                href={replaceLocale(pathname, l)}
-                hrefLang={LANG_TAG[l]}
-                lang={LANG_TAG[l]}
-                aria-label={LANG_NAME[l]}
-                aria-current={l === lang ? "true" : undefined}
-                className="sn-lang-link"
-              >
-                {LANG_LABEL[l]}
-              </Link>
-            ))}
-          </span>
-        </nav>
+        <div className="sn-foot">
+          <a href={xUrl} target="_blank" rel="noreferrer" className="sn-link sn-x" title={follow}>
+            <svg viewBox="0 0 24 24" className="sn-icon sn-icon-x" fill="currentColor" aria-hidden="true" focusable="false">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+            </svg>
+            <span className="sn-label">{follow}</span>
+          </a>
+          <a href="https://eterlab.co" target="_blank" rel="noreferrer" className="sn-link sn-credit" title={madeBy.replace("{studio}", "eterlab")}>
+            <span className="sn-icon sn-credit-mark" aria-hidden="true">
+              e
+            </span>
+            <span className="sn-label">
+              {madeBy.split("{studio}")[0]}
+              <strong>eterlab</strong>
+              {madeBy.split("{studio}")[1]}
+            </span>
+          </a>
+        </div>
       </aside>
-      {switcher}
     </>
   );
 }

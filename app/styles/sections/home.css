@@ -957,60 +957,22 @@
     }
   }
 
+  /* "First time here? See how it works": a quiet glass pill in the row of the
+     prompt bar's title (v2.0.0, third pass: it used to be a small link under
+     the bar, easy to miss). */
   .home-how {
-    margin: 1.1rem 0 0;
-    text-align: center;
+    margin: 0 0 0.7rem;
   }
   .home-how-link {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.35rem 0.75rem;
+    gap: 0.15rem 0.45rem;
+    min-height: 2.25rem;
+    padding: 0.3rem 0.85rem;
     border-radius: 9999px;
-    font-size: 0.875rem;
-    color: var(--ink-muted);
-    text-decoration: underline;
-    text-decoration-color: rgba(255, 255, 255, 0.22);
-    text-underline-offset: 4px;
-    transition:
-      color 200ms ease,
-      text-decoration-color 200ms ease;
-  }
-  .home-how-link:hover {
-    color: var(--ink);
-    text-decoration-color: rgba(255, 255, 255, 0.6);
-  }
-  .home-how-link:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
-  .home-how-arrow {
-    display: inline-block;
-    transition: translate 350ms var(--ease-out-expo);
-  }
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .home-how-link:hover .home-how-arrow,
-    .home-agents-pill:hover .home-how-arrow {
-      translate: 3px 0;
-    }
-  }
-
-  /* The door for AI agents (v2.0.0, second pass): a quiet glass pill under the
-     prompt bar. People have the newsletter pill; this one is for whoever reads
-     the page as a program, so it is a plain server-rendered link. */
-  .home-agents {
-    margin: 0.55rem 0 0;
-    text-align: center;
-  }
-  .home-agents-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    padding: 0.4rem 0.95rem 0.4rem 0.7rem;
-    border-radius: 9999px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--glass-edge);
+    background: rgba(255, 255, 255, 0.04);
     font-size: 0.8125rem;
     color: var(--ink-muted);
     transition:
@@ -1018,29 +980,40 @@
       border-color 200ms ease,
       background-color 200ms ease;
   }
-  .home-agents-icon {
-    width: 1.05rem;
-    height: 1.05rem;
-    flex: none;
-    transition: color 200ms ease;
-  }
-  .home-agents-go {
+  .home-how-go {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
+    font-weight: 500;
     color: var(--ink);
   }
-  .home-agents-pill:hover {
-    color: var(--ink);
-    border-color: rgba(255, 255, 255, 0.22);
-    background: rgba(255, 255, 255, 0.06);
+  .home-how-arrow {
+    display: inline-block;
+    color: var(--mint);
+    transition: translate 350ms var(--ease-out-expo);
   }
-  .home-agents-pill:hover .home-agents-icon {
-    color: var(--accent);
+  .home-how-link:hover {
+    border-color: var(--mint-edge);
+    background: rgba(255, 255, 255, 0.065);
   }
-  .home-agents-pill:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .home-how-link:hover .home-how-arrow {
+      translate: 3px 0;
+    }
+  }
+  @media (min-width: 640px) {
+    /* One row: the bar's title at the left, the invitation at the right. */
+    .home-how {
+      position: absolute;
+      top: -0.55rem;
+      right: 0;
+      z-index: 1;
+      margin: 0;
+    }
+    .home-quick .prompt-bar-title {
+      text-align: left;
+      padding-left: 0.35rem;
+    }
   }
 
   /* ═════════════════════════════════════════════════════════════════════════
@@ -1058,14 +1031,17 @@
      pill stays. */
   .home-top {
     position: relative;
+    z-index: 41;
     display: flex;
     align-items: center;
-    height: 54px;
-    margin: -60px calc(var(--site-nav-w, 7.5rem) + 0.5rem - 8px) 6px -8px;
+    height: 44px;
+    /* Up into the top row (sidenav.css .site-top: 66 px, its pills 44 px tall
+       from 17 px down), between the menu button and the language pill. */
+    margin: -49px calc(var(--site-lang-w) + 8px) 5px 52px;
   }
   .home-top .news-marquee {
     width: 100%;
-    min-height: 54px;
+    min-height: 100%;
     padding-inline: 0.7rem 0.65rem;
   }
   @media (max-width: 639.98px) {
@@ -1085,14 +1061,11 @@
       white-space: nowrap;
     }
   }
-  @media (min-width: 640px) {
-    .home-top {
-      margin-inline: -20px calc(var(--site-nav-w, 7.5rem) + 0.5rem - 20px);
-    }
-  }
   @media (min-width: 1024px) {
+    /* The rail is at the left: the strip takes the row up to the language pill. */
     .home-top {
-      margin-inline: calc(var(--site-nav-w, 36rem) + 0.75rem) 0;
+      height: 54px;
+      margin: -54px calc(var(--site-lang-w) + 10px) 6px 0;
     }
   }
   .news-marquee {

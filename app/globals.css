@@ -8,7 +8,7 @@
    stylesheet and @theme, @custom-variant, @apply and @layer keep working
    across files. CSS requires @import before any other rule: add new partials
    here, never rules. Order matters for unlayered rules (later wins at equal
-   specificity): tokens → retired themes → base → primitives → motion → chrome
+   specificity): tokens → retired themes → base → primitives → motion → chrome (+ sidenav)
    → brand → i18n → sections. Each section file belongs to one package (see its header).
    Tests read the inlined result through lib/__tests__/helpers/css.ts.
    ─────────────────────────────────────────────────────────────────────────── */
@@ -20,6 +20,7 @@
 @import "./styles/primitives.css";
 @import "./styles/motion.css";
 @import "./styles/chrome.css";
+@import "./styles/sidenav.css";
 @import "./styles/brand.css";
 @import "./styles/i18n-zh.css";
 @import "./styles/sections/home.css";
@@ -31,3 +32,4 @@
 @import "./styles/sections/daily.css";
 @import "./styles/sections/docs.css";
 @import "./styles/sections/howitworks.css";
+@import "./styles/accent.css";

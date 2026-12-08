@@ -163,7 +163,7 @@ async function inspect(page, lang, sentinels) {
           height: Math.round(r.height),
           top: Math.round(r.top + window.scrollY),
         };
-        const bar = sw.closest(".site-header-bar");
+        const bar = sw.closest(".site-top");
         if (bar) {
           const tops = new Set([...bar.children].filter((c) => c.getBoundingClientRect().height > 0 && !c.matches("nav[id]")).map((c) => Math.round(c.getBoundingClientRect().top / 12)));
           out.headerRows = tops.size;

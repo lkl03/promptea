@@ -109,7 +109,14 @@
   --accent-ink: #e4e4e7;
   --accent-soft: rgba(255, 255, 255, 0.1);
   --on-accent: #0e0e10;
-  --ring: #f4f4f5;
+  /* v2.0.0, third pass: the mascot's mint is the colour of attention (focus,
+     hover, selected); see app/styles/accent.css. */
+  --mint: #a6f3c0;
+  --mint-ink: #d2fae0;
+  --mint-soft: rgba(166, 243, 192, 0.12);
+  --mint-edge: rgba(166, 243, 192, 0.5);
+  --mint-glow: rgba(166, 243, 192, 0.16);
+  --ring: var(--mint);
   --success: #86d9a6;
   --success-soft: rgba(134, 217, 166, 0.12);
   --warning: #e6c375;

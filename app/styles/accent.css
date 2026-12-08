@@ -1,0 +1,182 @@
+/* app/styles/accent.css — v2.0.0, third pass. The mint accent.
+
+   Pure Glass is a grey scale, and with nothing but grey the interface read as
+   disabled. The mascot's mint (tokens.css --mint) is now the colour of
+   attention: keyboard focus (the ring), the field being typed in, what the
+   pointer is on (an edge, an arrow, an icon, an underline) and what is
+   selected (tabs, chips, the current page). Grey stays the motif: surfaces,
+   text and primary buttons do not change; mint only marks state.
+
+   Imported last and unlayered, so these rules sit over every section's own
+   (all of those live in cascade layers). One file on purpose: the accent is
+   one decision, and it can be tuned or removed here without touching the
+   sections. */
+
+:is(.pureglass, [data-theme="pureglass"]) ::selection {
+  background: var(--mint);
+  color: #0e0e10;
+}
+:is(.pureglass, [data-theme="pureglass"]) :is(input, textarea, select, [contenteditable="true"]) {
+  caret-color: var(--mint);
+  accent-color: var(--mint);
+}
+
+/* ── Focus: the field being typed in ─────────────────────────────────────── */
+:is(.pureglass, [data-theme="pureglass"]) .field:is(:focus, :focus-within),
+:is(.pureglass, [data-theme="pureglass"]) .field.az-editor:focus-within,
+:is(.pureglass, [data-theme="pureglass"]) :is(.prompt-bar-field, .matcher-composer, .daily-search):focus-within {
+  border-color: var(--mint-edge);
+  box-shadow:
+    0 0 0 3px var(--mint-glow),
+    inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* ── Selected / current ──────────────────────────────────────────────────── */
+:is(.pureglass, [data-theme="pureglass"]) .pill:is([aria-pressed="true"], [aria-checked="true"], [aria-current="page"]),
+:is(.pureglass, [data-theme="pureglass"]) .pill:is([aria-pressed="true"], [aria-checked="true"], [aria-current="page"]):hover,
+:is(.pureglass, [data-theme="pureglass"]) .flow-format[data-checked="true"],
+:is(.pureglass, [data-theme="pureglass"]) .library-tab[aria-selected="true"],
+:is(.pureglass, [data-theme="pureglass"]) .hiw-index-link[aria-current] {
+  background: linear-gradient(180deg, rgba(166, 243, 192, 0.2), rgba(166, 243, 192, 0.09));
+  color: var(--mint-ink);
+  border-color: var(--mint-edge);
+  box-shadow:
+    inset 0 1px 0 rgba(166, 243, 192, 0.22),
+    0 6px 18px -12px rgba(166, 243, 192, 0.5);
+}
+:is(.pureglass, [data-theme="pureglass"]) .hiw-index-link[aria-current] .hiw-index-num {
+  color: var(--mint);
+}
+:is(.pureglass, [data-theme="pureglass"]) .mode-switch-item:is([aria-current="true"], [aria-current="page"]),
+:is(.pureglass, [data-theme="pureglass"]) .ar-tab:is([aria-selected="true"], [aria-pressed="true"]),
+:is(.pureglass, [data-theme="pureglass"]) .az-seg-item:is([aria-selected="true"], [aria-checked="true"]),
+:is(.pureglass, [data-theme="pureglass"]) .bm-seg-item[aria-pressed="true"],
+:is(.pureglass, [data-theme="pureglass"]) .bm-subnav-link[aria-current] {
+  color: var(--mint-ink);
+  box-shadow:
+    inset 0 0 0 1px var(--mint-edge),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 6px 16px -8px rgba(0, 0, 0, 0.7);
+}
+:is(.pureglass, [data-theme="pureglass"]) .bm-pick[aria-pressed="true"],
+:is(.pureglass, [data-theme="pureglass"]) .flow-dep[data-checked="true"],
+:is(.pureglass, [data-theme="pureglass"]) .nav-sheet-link[aria-current="page"] {
+  border-color: var(--mint-edge);
+}
+:is(.pureglass, [data-theme="pureglass"]) :is(.nl-check, .bm-compare-check):checked {
+  border-color: var(--mint);
+}
+:is(.pureglass, [data-theme="pureglass"]) .rs-toc a[aria-current],
+:is(.pureglass, [data-theme="pureglass"]) .rs-toc a.is-active {
+  border-left-color: var(--mint);
+}
+
+/* ── Hover: an edge, an underline, an arrow, an icon ─────────────────────── */
+@media (hover: hover) and (pointer: fine) {
+  /* Glass you can press: its edge. */
+  :is(.pureglass, [data-theme="pureglass"]) :is(a, button, summary):is(.surface, .surface-soft):hover,
+  :is(.pureglass, [data-theme="pureglass"]) :is(.surface, .surface-soft)[data-glass-hover]:hover,
+  :is(.pureglass, [data-theme="pureglass"]) :is(.btn-ghost, .btn-secondary, .btn-icon):hover:not(:disabled),
+  :is(.pureglass, [data-theme="pureglass"]) .pill:hover:not(:disabled):not([aria-pressed="true"]):not([aria-checked="true"]):not([aria-current="page"]),
+  :is(.pureglass, [data-theme="pureglass"])
+    :is(
+      .ar-chip,
+      .ar-more,
+      .ar-fold,
+      .ar-card:not([data-overlay="true"]),
+      .az-chip,
+      .bm-pick:not([aria-pressed="true"]),
+      .daily-back,
+      .page-meta-md,
+      .hiw-index-link:not([aria-current]),
+      .nav-sheet-link,
+      .foot-x,
+      .foot-feedback > button,
+      .newsletter-pill,
+      .agents-pill,
+      .news-marquee,
+      .flow-format:not([data-checked="true"]),
+      .library-tab:not([aria-selected="true"]),
+      .nl-check,
+      .bm-compare-check:not(:disabled)
+    ):hover,
+  :is(.pureglass, [data-theme="pureglass"]) .rs-template:hover .rs-prompt {
+    border-color: var(--mint-edge);
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .btn-primary:hover:not(:disabled) {
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      inset 0 -1px 0 rgba(0, 0, 0, 0.1),
+      0 0 0 3px var(--mint-glow),
+      0 14px 36px -12px rgba(166, 243, 192, 0.55);
+  }
+  /* The icon inside a small glass button. */
+  :is(.pureglass, [data-theme="pureglass"]) .btn-icon:hover:not(:disabled) {
+    color: var(--mint);
+  }
+  /* Text links: the underline (and the link itself) turn mint. */
+  :is(.pureglass, [data-theme="pureglass"])
+    :is(
+      .az-link,
+      .bm-model-link,
+      .bm-guide-link,
+      .bm-link,
+      .daily-clear,
+      .daily-colophon a,
+      .daily-inline-link,
+      .daily-prose a,
+      .daily-source-link,
+      .daily-langnote-links a,
+      .rs-prose a,
+      .rs-callout a,
+      .rs-crumbs a,
+      .flow-link,
+      .x-post-link,
+      .foot-link,
+      .foot-credit,
+      .news-marquee-link
+    ):hover {
+    color: var(--mint-ink);
+    text-decoration-color: var(--mint);
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .rs-toc a:hover {
+    border-left-color: var(--mint);
+  }
+  /* The arrow that nudges forward on hover. */
+  :is(.pureglass, [data-theme="pureglass"]) :is(.rs-card, .rs-explore-link, .rs-intro-links a):hover .rs-arrow,
+  :is(.pureglass, [data-theme="pureglass"]) .doc-link:hover .doc-link-arrow,
+  :is(.pureglass, [data-theme="pureglass"]) .az-chip:hover .az-chip-arrow,
+  :is(.pureglass, [data-theme="pureglass"]) .daily-row:hover .daily-row-go,
+  :is(.pureglass, [data-theme="pureglass"]) :is(.blog-row, .blog-lead):hover .blog-row-arrow,
+  :is(.pureglass, [data-theme="pureglass"]) .md-card:hover .md-card-arrow,
+  :is(.pureglass, [data-theme="pureglass"]) .foot-up:hover .foot-up-icon,
+  :is(.pureglass, [data-theme="pureglass"]) .ar-chip:hover .ar-chip-dot {
+    color: var(--mint);
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .ar-chip:hover .ar-chip-dot {
+    background: var(--mint);
+  }
+  /* Flow: handles, menus and the folds of a step. */
+  :is(.pureglass, [data-theme="pureglass"]) .flow-handle:not(:disabled):hover,
+  :is(.pureglass, [data-theme="pureglass"]) .flow-menu-item:not(:disabled):hover {
+    background: var(--mint-soft);
+    color: var(--mint-ink);
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .flow-prompt > summary:hover,
+  :is(.pureglass, [data-theme="pureglass"]) .flow-gate:not(.flow-gate-static) > .flow-gate-summary:hover {
+    color: var(--mint-ink);
+  }
+
+  /* The home hub: the icon inside a dot, and only the icon. */
+  :is(.pureglass, [data-theme="pureglass"]) .hub-dot:hover .hub-icon,
+  :is(.pureglass, [data-theme="pureglass"]) .hub-child-dot:hover .hub-icon {
+    color: var(--mint);
+  }
+}
+:is(.pureglass, [data-theme="pureglass"]) .hub-icon {
+  transition: color 220ms ease;
+}
+:is(.pureglass, [data-theme="pureglass"]) .hub-dot:focus-visible .hub-icon,
+:is(.pureglass, [data-theme="pureglass"]) .hub-node-group[data-expanded="true"] > .hub-float .hub-icon {
+  color: var(--mint);
+}

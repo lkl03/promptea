@@ -257,3 +257,41 @@ Ajustes pedidos por el dueño después de ver el preview. Sigue siendo v2.0.0, s
 - Quedan unos 75 recálculos de estilo por segundo en la portada en reposo. Vienen de las animaciones del hub, que ya estaban; no de la mascota. No se tocó.
 
 Capturas de esta pasada: `.claude/shots-iter2/` (carpeta local, fuera del repo).
+
+## 11. Tercera pasada (2026-12-08)
+
+Ajustes del dueño después de la segunda revisión. Sigue siendo v2.0.0, sin publicar. Reemplaza partes de la sección 10: la mascota gris en reposo, la recomendación de mantener la barra superior y la píldora de agentes en la portada.
+
+### Qué cambió
+- **La barra lateral es la navegación** (`components/SideNav.tsx`, `app/styles/sidenav.css`). Reemplaza a la píldora superior. Es una columna de iconos de 68 px que se abre con hover, foco o al fijarla, y un panel deslizable por debajo de 1024 px. Ya no hay flag, alias ni carpeta `components/nav-preview/`. `components/TopBar.tsx` queda en el repo sin renderizar (de ahí siguen saliendo `NAV_LINKS` y el tipo del diccionario).
+  - Al pie de la barra: el enlace a X y "Hecho por eterlab" (`nav.madeBy`, cuatro idiomas).
+  - El idioma salió de la barra: es una píldora de vidrio a la derecha de la fila superior, al lado de la tira de noticias en la portada.
+- **Tira de noticias:** sin cambios de contenido. Va desde la barra lateral (o el botón de menú en el teléfono) hasta la píldora de idioma.
+- **Mascota siempre verde menta.** Se quitó el gris en reposo. Cada hover o toque la pasa al tono siguiente (naranja, violeta, azul, rosa: un filtro de tono sobre el mismo dibujo), sigue rotando mientras el mouse está encima y vuelve al verde al salir. El movimiento tranquilo corre ahora en todos los logos y se pausa fuera de pantalla.
+- **Nombre del logo:** cada letra toma un color propio mientras el mouse está sobre ella y vuelve al blanco. Solo CSS.
+- **El verde menta es el color de la atención** (`app/styles/accent.css`, tokens `--mint*` y `--ring`). Marca el foco de teclado, el campo donde se escribe, lo seleccionado (pestañas, chips, la página actual) y lo que está bajo el mouse (un borde, un subrayado, una flecha, un icono), en todas las secciones. El gris sigue siendo el motivo: superficies, texto y botones principales no cambian. Es un solo archivo, importado al final, para ajustarlo en un lugar.
+- **Hub de la portada:** al pasar el mouse o el foco por una burbuja, su icono se pone verde (solo el icono).
+- **Entrada para agentes:** salió de la portada. Flota en la esquina inferior izquierda de todas las páginas (el newsletter ocupa la derecha). Es un enlace del HTML del servidor, se puede ocultar, se corre al llegar al pie y en el teléfono es solo el icono (`components/agents/AgentsPill.tsx`).
+- **"Cómo funciona":** pasó de un enlace chico debajo de la barra de prompt a "¿Primera vez en Promptea? Descubrí cómo funciona", una píldora en la fila del título de la barra de prompt.
+
+### Tests que cambiaron a propósito
+- `home.v181.test.ts`: la navegación es la barra lateral; nuevo orden de lectura de la portada.
+- `agentsPage.test.ts`: la píldora flotante, que no queda nada del prototipo, el acento verde y los tonos de la mascota.
+
+### Chequeos de la tercera pasada (2026-12-08)
+
+| Comando | Resultado |
+| --- | --- |
+| `npx tsc --noEmit` | 0 errores |
+| `npx eslint .` | 0 errores, 0 avisos |
+| `npx vitest run` | **122 archivos, 2.520 tests**, verde; 1 archivo y 8 tests omitidos |
+| `npx next build` | OK |
+| `seo-check.mjs` completo contra `next start` (`:3060`) | **1.114 de 1.114** |
+| Barrido con puppeteer, 20 rutas × 1440 y 390 (`:3050`) | sin errores de consola, sin desborde horizontal, un solo `<h1>` |
+
+### Pendiente y no verificado
+- Sin JavaScript, el panel de navegación no se puede abrir en el teléfono. Los mismos enlaces están en el pie y en el hub de la portada.
+- Firefox y Safari reales siguen sin probarse.
+- `components/TopBar.tsx` y sus reglas en `chrome.css` quedan sin uso; se pueden borrar cuando la barra lateral esté confirmada.
+
+Capturas de esta pasada: `.claude/shots-iter3/` (carpeta local, fuera del repo).

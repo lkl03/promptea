@@ -1,0 +1,530 @@
+/* app/styles/sidenav.css — the site's navigation (v2.0.0, third pass): the
+   icon sidebar (components/SideNav.tsx) and the top row that carries the
+   language pill (and, below lg, the menu button and the logo). Unlayered, like
+   brand.css: these are the chrome's own rules. */
+
+/* ── The top row ────────────────────────────────────────────────────────── */
+:root {
+  /* Width of the language pill: the home's news strip stops short of it. */
+  --site-lang-w: 5.25rem;
+}
+.site-top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 75rem;
+  height: 66px;
+  margin-inline: auto;
+  padding: 12px 1.25rem 0;
+  pointer-events: none;
+}
+.site-top > * {
+  pointer-events: auto;
+}
+.site-top-menu,
+.site-top-brand,
+.site-lang {
+  position: relative;
+  isolation: isolate;
+  height: 44px;
+  border-radius: 9999px;
+  color: var(--ink);
+}
+/* The glass is painted by ::after (a backdrop-filter on the box itself would
+   make it the backdrop root of the language menu inside it). */
+.site-top-menu::after,
+.site-top-brand::after,
+.site-lang::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  border: 1px solid var(--glass-edge);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015)),
+    rgba(22, 22, 25, 0.62);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 16px 36px -22px rgba(0, 0, 0, 0.85);
+  transition: border-color 200ms ease;
+}
+.site-top .site-top-menu {
+  width: 44px;
+  border-radius: 9999px;
+}
+.site-top-brand {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+}
+.site-top-art {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.site-top-word {
+  width: auto;
+  height: 17px;
+  aspect-ratio: 4578 / 863;
+}
+.site-top-mascot {
+  width: 27px;
+  height: 21px;
+}
+.site-lang {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--site-lang-w);
+  margin-left: auto;
+}
+.site-lang .lang-trigger {
+  height: 36px;
+  color: var(--ink);
+}
+.site-lang:is(:hover, :focus-within)::after {
+  border-color: var(--mint-edge);
+}
+@media (min-width: 640px) {
+  .site-top {
+    padding-inline: 2rem;
+  }
+}
+@media (min-width: 1024px) {
+  /* The rail is the navigation: the row is just the language pill (and the
+     home's news strip), and it scrolls away with the page. */
+  .site-top {
+    position: relative;
+    height: 70px;
+    padding-top: 16px;
+  }
+  .site-top .site-top-menu,
+  .site-top .site-top-brand {
+    display: none;
+  }
+  .site-lang {
+    height: 54px;
+  }
+}
+
+.sn {
+  --sn-w: 68px;
+  --sn-w-open: 264px;
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  width: var(--sn-w);
+  padding: 12px 10px;
+  overflow: hidden auto;
+  color: var(--ink-muted);
+  border-right: 1px solid var(--glass-edge);
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015)),
+    rgba(18, 18, 21, 0.72);
+  -webkit-backdrop-filter: blur(22px) saturate(1.1);
+  backdrop-filter: blur(22px) saturate(1.1);
+  box-shadow:
+    inset -1px 0 0 rgba(0, 0, 0, 0.35),
+    18px 0 40px -24px rgba(0, 0, 0, 0.8);
+  /* A short rest before it widens, so crossing the rail does nothing. */
+  transition:
+    width 420ms var(--ease-out-expo) 90ms,
+    transform 420ms var(--ease-out-expo),
+    visibility 0s;
+}
+.sn-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  margin-bottom: 10px;
+}
+.sn-brand {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+  height: 48px;
+  padding-left: 6px;
+  border-radius: 14px;
+  color: var(--ink);
+}
+.sn-brand-art {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sn-brand-mascot {
+  flex: none;
+  width: 36px;
+  height: 28px;
+}
+.sn-brand-word {
+  flex: none;
+  width: auto;
+  height: 19px;
+  aspect-ratio: 4578 / 863;
+}
+.sn-iconbtn {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: var(--ink-muted);
+  transition:
+    color 200ms ease,
+    background-color 200ms ease;
+}
+.sn-iconbtn:hover,
+.sn-iconbtn[aria-pressed="true"] {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.07);
+}
+.sn-icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.sn-nav {
+  flex: 1;
+}
+.sn-nav ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sn-heading {
+  margin: 0 0 4px;
+  padding-left: 13px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink-faint);
+}
+.sn-rule {
+  height: 1px;
+  margin: 8px 6px;
+  background: var(--line);
+}
+.sn-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  height: 46px;
+  padding: 0 13px;
+  border-radius: 14px;
+  font-size: 14.5px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--ink-muted);
+  transition:
+    color 200ms ease,
+    background-color 200ms ease;
+}
+.sn-link:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.06);
+}
+.sn-link:hover .sn-icon,
+.sn-link[aria-current="page"] .sn-icon {
+  color: var(--mint);
+}
+.sn-icon {
+  transition: color 200ms ease;
+}
+.sn-link[aria-current="page"],
+.sn-group[data-active] {
+  color: var(--ink);
+}
+.sn-link[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+/* The current page keeps a mark on the rail's edge, readable while collapsed. */
+.sn-link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--mint);
+  box-shadow: 0 0 12px rgba(166, 243, 192, 0.5);
+}
+.sn-chevron {
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  opacity: 0.7;
+  transition: transform 350ms var(--ease-out-expo);
+}
+.sn-group[aria-expanded="true"] .sn-chevron {
+  transform: rotate(180deg);
+}
+.sn-sub {
+  margin-top: 2px !important;
+}
+.sn-link-child {
+  height: 40px;
+  font-size: 14px;
+}
+.sn-link-child .sn-icon {
+  width: 18px;
+  height: 18px;
+  margin-inline: 2px;
+}
+/* The foot of the rail: Promptea on X and the studio's credit. */
+.sn-foot {
+  display: grid;
+  gap: 2px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.sn-icon-x {
+  padding: 2px;
+}
+.sn-credit {
+  font-size: 13px;
+  font-weight: 400;
+}
+.sn-credit strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+.sn-credit-mark {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  font-family: var(--app-font-title);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  padding-bottom: 1px;
+}
+.sn-scrim,
+.sn-close {
+  display: none;
+}
+
+/* ── lg and up: the rail ────────────────────────────────────────────────── */
+@media (min-width: 1024px) {
+  body {
+    padding-left: 68px;
+    transition: padding-left 420ms var(--ease-out-expo);
+  }
+  html[data-nav-pinned] body {
+    padding-left: 264px;
+  }
+  /* Collapsed: only what fits in 48 px shows; names stay in the accessibility tree. */
+  .sn:not(:hover, :focus-within, [data-pinned]) :is(.sn-label, .sn-chevron, .sn-brand-word, .sn-pin, .sn-heading, .sn-credit strong) {
+    opacity: 0;
+  }
+  .sn:not(:hover, :focus-within, [data-pinned]) :is(.sn-sub, .sn-pin) {
+    display: none;
+  }
+  .sn :is(.sn-label, .sn-chevron, .sn-brand-word, .sn-heading, .sn-credit strong) {
+    transition: opacity 220ms ease 140ms;
+  }
+  .sn:is(:hover, :focus-within, [data-pinned]) {
+    width: var(--sn-w-open);
+  }
+}
+
+/* ── Below lg: top bar + drawer ─────────────────────────────────────────── */
+@media (max-width: 1023.98px) {
+  .sn {
+    width: min(86vw, 304px);
+    padding: 14px 12px;
+    transform: translateX(-102%);
+    visibility: hidden;
+    transition:
+      transform 420ms var(--ease-out-expo),
+      visibility 0s linear 420ms;
+  }
+  .sn[data-drawer] {
+    transform: none;
+    visibility: visible;
+    transition:
+      transform 420ms var(--ease-out-expo),
+      visibility 0s;
+  }
+  .sn-pin {
+    display: none;
+  }
+  .sn-close {
+    display: inline-grid;
+    width: 44px;
+    height: 44px;
+  }
+  .sn-link {
+    height: 48px;
+  }
+  .sn-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 300ms ease,
+      visibility 0s linear 300ms;
+  }
+  .sn-scrim[data-open] {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 300ms ease,
+      visibility 0s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sn,
+  .sn *,
+  .sn-scrim,
+  body {
+    transition: none !important;
+  }
+}
+
+/* ── The agents pill (components/agents/AgentsPill.tsx) ───────────────────
+   The door for AI agents, floating in the bottom-left corner (the newsletter
+   pill has the bottom-right one), clear of the rail. */
+.agents-pill-wrap {
+  position: fixed;
+  left: max(0.75rem, env(safe-area-inset-left));
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  z-index: 39;
+  transition:
+    transform 500ms var(--ease-out-expo),
+    opacity 300ms ease,
+    left 420ms var(--ease-out-expo);
+}
+.agents-pill-wrap[data-away] {
+  opacity: 0;
+  transform: translateY(16px) scale(0.98);
+  pointer-events: none;
+}
+.agents-pill {
+  display: flex;
+  align-items: center;
+  border-radius: 9999px;
+  border: 1px solid var(--glass-edge-inner);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)),
+    rgba(24, 24, 27, 0.78);
+  -webkit-backdrop-filter: blur(20px) saturate(1.1);
+  backdrop-filter: blur(20px) saturate(1.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 18px 40px -16px rgba(0, 0, 0, 0.8);
+  transition: border-color 250ms ease;
+}
+.agents-pill-open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 4px 0 6px;
+  border-radius: 9999px;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.agents-pill-open:focus-visible {
+  outline-offset: 2px;
+  border-radius: 9999px;
+}
+.agents-pill-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-edge);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--mint);
+}
+.agents-pill-mark svg {
+  width: 18px;
+  height: 18px;
+}
+.agents-pill-go {
+  font-weight: 500;
+  color: var(--ink);
+}
+.agents-pill-hide {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-right: 6px;
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.agents-pill-hide svg {
+  width: 14px;
+  height: 14px;
+}
+@media (max-width: 639.98px) {
+  /* Phones: the icon alone; the link keeps its name (aria-label). */
+  .agents-pill-text,
+  .agents-pill-hide {
+    display: none;
+  }
+  .agents-pill-open {
+    padding: 0 6px;
+  }
+}
+@media (min-width: 1024px) {
+  .agents-pill-wrap {
+    left: calc(68px + 0.75rem);
+  }
+  html[data-nav-pinned] .agents-pill-wrap {
+    left: calc(264px + 0.75rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .agents-pill-wrap {
+    transform: none !important;
+    transition: opacity 120ms ease;
+  }
+}
+@media print {
+  .agents-pill-wrap,
+  .site-top,
+  .sn,
+  .sn-scrim {
+    display: none !important;
+  }
+  body {
+    padding-left: 0 !important;
+  }
+}

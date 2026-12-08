@@ -69,29 +69,59 @@ describe("the page for AI agents", () => {
     expect(read("proxy.ts")).toMatch(/\/agents>; rel="service-doc"/);
   });
 
-  test("people and agents reach it from the home and from the footer", () => {
-    const home = read("app", "[lang]", "page.tsx");
-    expect(home).toMatch(/href=\{`\/\$\{l\}\/agents`\} className="home-agents-pill"/);
+  test("people and agents reach it from a floating pill on every page and from the footer", () => {
+    // v2.0.0 (third pass): the pill left the home page; it floats in the bottom-left corner
+    // of every page (the newsletter pill has the other corner), as a server-rendered link.
+    const layout = read("app", "[lang]", "layout.tsx");
+    const pill = read("components", "agents", "AgentsPill.tsx");
+    expect(layout.match(/<AgentsPill /g)).toHaveLength(1);
+    expect(pill).toMatch(/const href = `\/\$\{lang\}\/agents`;/);
+    expect(pill).toMatch(/<Link href=\{href\} className="agents-pill-open" data-agent-entry=""/);
+    expect(read("app", "[lang]", "page.tsx")).not.toMatch(/home-agents/);
     expect(read("components", "Footer.tsx")).toMatch(/\/agents`, label: dict\.agents/);
     for (const lang of LOCALES) {
       const d = JSON.parse(read("app", "[lang]", "dictionaries", `${lang}.json`));
-      expect(d.hub.agentsAsk, lang).toBeTruthy();
-      expect(d.hub.agentsGo, lang).toBeTruthy();
+      for (const k of ["agentsAsk", "agentsGo", "agentsHide"]) expect(d.hub[k], `${lang}.hub.${k}`).toBeTruthy();
       expect(d.footer.agents, lang).toBeTruthy();
     }
   });
 });
 
-describe("the sidebar prototype stays out of production", () => {
-  test("the layout only loads it in development or behind NEXT_PUBLIC_NAV_PREVIEW", () => {
+describe("the sidebar is the navigation, not a preview", () => {
+  test("no flag, no alias and no prototype folder are left", () => {
     const layout = read("app", "[lang]", "layout.tsx");
-    expect(layout).toMatch(/process\.env\.NODE_ENV === "development" \|\| process\.env\.NEXT_PUBLIC_NAV_PREVIEW === "1"/);
-    expect(layout).toMatch(/await import\("@\/components\/nav-preview\/SideNav"\)/);
-    expect(layout).not.toMatch(/^import .*nav-preview/m);
-    // …and the bundler swaps the module for an empty component in any other build.
-    const config = read("next.config.ts");
-    expect(config).toContain('const NAV_PREVIEW = process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_NAV_PREVIEW === "1";');
-    expect(config).toContain('NAV_PREVIEW ? {} : { resolveAlias: { "@/components/nav-preview/SideNav": "./components/nav-preview/SideNavOff.tsx" } }');
-    expect(read("components", "nav-preview", "SideNavOff.tsx")).toMatch(/return null/);
+    expect(layout).not.toMatch(/NEXT_PUBLIC_NAV_PREVIEW|nav-preview/);
+    expect(read("next.config.ts")).not.toMatch(/NAV_PREVIEW|resolveAlias/);
+    expect(existsSync(join(root, "components", "nav-preview"))).toBe(false);
+    expect(read("app", "globals.css")).toMatch(/@import "\.\/styles\/sidenav\.css";/);
+  });
+});
+
+describe("the mint accent", () => {
+  const css = (name: string) => read("app", "styles", name);
+
+  test("mint is the focus ring and a token of its own", () => {
+    const tokens = css("tokens.css");
+    expect(tokens).toMatch(/--mint: #a6f3c0;/);
+    expect(tokens).toMatch(/--ring: var\(--mint\);/);
+  });
+
+  test("accent.css is imported last, so it sits over every section", () => {
+    const imports = [...read("app", "globals.css").matchAll(/^@import "([^"]+)";/gm)].map((m) => m[1]);
+    expect(imports[imports.length - 1]).toBe("./styles/accent.css");
+  });
+
+  test("hovering a dot of the home hub colours its icon, and only the icon", () => {
+    expect(css("accent.css")).toMatch(/\.hub-dot:hover \.hub-icon,[^{]*\{\s*color: var\(--mint\);/);
+  });
+
+  test("the mascot is always mint and turns through other tones on hover", () => {
+    const brand = css("brand.css");
+    expect(brand).not.toMatch(/grayscale/);
+    for (const n of [1, 2, 3, 4]) expect(brand).toContain(`.mascot[data-tone="${n}"]`);
+    expect(read("components", "brand", "LogoMotion.tsx")).toMatch(/const TONES = 4;/);
+    // ...and each letter of the wordmark has a colour of its own under the pointer.
+    expect(brand).toMatch(/\.wm-g:hover \.wm-l \{\s*fill: var\(--wm-c\);/);
+    expect(read("components", "brand", "Wordmark.tsx")).toMatch(/<rect className="wm-hit"/);
   });
 });

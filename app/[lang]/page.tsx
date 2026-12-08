@@ -131,35 +131,22 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
       {/* 2. The Analyzer's quick entry: paste a prompt, land in the analyzer with it loaded. */}
       <div className="home-quick" data-reveal data-bubbles-keepout="40">
-        <HomePromptBox lang={l} dict={t.promptBox} />
-        {/* The same action as a WebMCP tool for in-browser agents (renders nothing). */}
-        <WebMcpTools lang={l} />
+        {/* For a first visit: the way to "How it works", in the row of the prompt bar's
+            title (above it on phones). */}
         <p className="home-how">
           <Link href={`/${l}/how-it-works`} className="home-how-link">
-            {t.howItWorks}
-            <span aria-hidden="true" className="home-how-arrow">
-              →
-            </span>
-          </Link>
-        </p>
-        {/* v2.0.0: the door for AI agents (people get the newsletter pill). Server-rendered, a
-            plain link: an agent reading the HTML or the accessibility tree finds it. */}
-        <p className="home-agents">
-          <Link href={`/${l}/agents`} className="home-agents-pill" data-agent-entry="">
-            <svg viewBox="0 0 24 24" aria-hidden="true" className="home-agents-icon" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="4.5" y="8" width="15" height="10.5" rx="3.2" />
-              <path d="M12 8V4.6M9.4 13v1.2M14.6 13v1.2M2.6 12.4v2.4M21.4 12.4v2.4" />
-              <circle cx="12" cy="3.6" r="1" />
-            </svg>
-            <span className="home-agents-q">{t.agentsAsk}</span>
-            <span className="home-agents-go">
-              {t.agentsGo}
+            <span className="home-how-ask">{t.howFirst}</span>
+            <span className="home-how-go">
+              {t.howGo}
               <span aria-hidden="true" className="home-how-arrow">
                 →
               </span>
             </span>
           </Link>
         </p>
+        <HomePromptBox lang={l} dict={t.promptBox} />
+        {/* The same action as a WebMCP tool for in-browser agents (renders nothing). */}
+        <WebMcpTools lang={l} />
       </div>
 
       {/* 3. The weekly newsletter. */}

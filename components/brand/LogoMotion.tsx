@@ -8,8 +8,10 @@
 //
 //   hover (mouse) / tap (touch, pen)
 //       one wave across the wordmark's letters (.wm.is-waving) and one hop +
-//       arm wave of the mascot (.mascot.is-hopping.is-waving), which also takes
-//       its mint for a moment (.is-lit; at rest it is monochrome). The classes stay
+//       arm wave of the mascot (.mascot.is-hopping.is-waving). The mascot also
+//       changes colour: each hover / tap moves it to the next tone (data-tone
+//       1…4: orange, violet, blue, pink), it keeps turning while the pointer
+//       stays, and it goes back to mint a moment after it leaves. The classes stay
 //       until the animation has run to the end, so leaving mid-hop never cuts
 //       it short (a :hover rule would), and re-entering while it plays does
 //       not restart it (no jitter when the pointer grazes the edge).
@@ -30,8 +32,13 @@ import { FINE_POINTER_QUERY, REDUCED_MOTION_QUERY } from "@/components/motion/mo
 
 /** Longest one-shot animation (wordmark wave: 520 ms + 7 letters × 40 ms; hop 720 ms) plus slack. */
 const PLAY_MS = 900;
-/** How long the mascot keeps its mint after a hover / tap started (touch has no hover to hold it). */
-const LIT_MS = 2600;
+/** Tones the mascot turns through on hover / tap (brand.css .mascot[data-tone]). */
+const TONES = 4;
+/** While the pointer stays on the logo, the next tone comes after this long. */
+const TONE_EVERY_MS = 1300;
+/** Back to mint this long after the pointer left (mouse) or after a tap (touch has no hover to hold it). */
+const TONE_BACK_MS = 700;
+const TONE_TAP_MS = 2600;
 
 // ── Shared eye-follow tracker ───────────────────────────────────────────────
 const tracked = new Set<HTMLElement>();
@@ -105,7 +112,26 @@ export default function LogoMotion({ children, className, style }: { children: R
     const wordmarks = Array.from(root.querySelectorAll<SVGElement>(".wm"));
     const mascots = Array.from(root.querySelectorAll<HTMLElement>(".mascot"));
     let playing = 0;
-    let lit = 0;
+    // The tone survives between hovers, so every hover shows the next colour.
+    let tone = 0;
+    let turning = 0;
+    let back = 0;
+    const paintTone = (n: number) => {
+      for (const m of mascots) {
+        if (n) m.dataset.tone = String(n);
+        else delete m.dataset.tone;
+      }
+    };
+    const nextTone = () => {
+      tone = (tone % TONES) + 1;
+      paintTone(tone);
+    };
+    const stopTurning = (after: number) => {
+      window.clearInterval(turning);
+      turning = 0;
+      window.clearTimeout(back);
+      back = window.setTimeout(() => paintTone(0), after);
+    };
     // The entrance is over when its animation ends, hop or no hop.
     const onEntranceEnd = (e: AnimationEvent) => {
       const m = e.currentTarget as HTMLElement;
@@ -121,12 +147,8 @@ export default function LogoMotion({ children, className, style }: { children: R
         // The entrance has had its turn: once the hop's class comes off, the
         // intro rule must not match again (it replayed, hiding the mascot).
         if (m.dataset.entrance === "intro") m.dataset.entrance = "done";
-        m.classList.add("is-hopping", "is-waving", "is-lit");
+        m.classList.add("is-hopping", "is-waving");
       }
-      window.clearTimeout(lit);
-      lit = window.setTimeout(() => {
-        for (const m of mascots) m.classList.remove("is-lit");
-      }, LIT_MS);
       playing = window.setTimeout(() => {
         playing = 0;
         for (const w of wordmarks) w.classList.remove("is-waving");
@@ -134,10 +156,21 @@ export default function LogoMotion({ children, className, style }: { children: R
       }, PLAY_MS);
     };
     const onEnter = (e: PointerEvent) => {
-      if (e.pointerType === "mouse") play();
+      if (e.pointerType !== "mouse") return;
+      play();
+      window.clearTimeout(back);
+      window.clearInterval(turning);
+      nextTone();
+      turning = window.setInterval(nextTone, TONE_EVERY_MS);
+    };
+    const onOut = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") stopTurning(TONE_BACK_MS);
     };
     const onDown = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") play();
+      if (e.pointerType === "mouse") return;
+      play();
+      nextTone();
+      stopTurning(TONE_TAP_MS);
     };
 
     const io = new IntersectionObserver((entries) => {
@@ -151,19 +184,22 @@ export default function LogoMotion({ children, className, style }: { children: R
     };
 
     host.addEventListener("pointerenter", onEnter);
+    host.addEventListener("pointerleave", onOut);
     host.addEventListener("pointerdown", onDown);
     syncFollow();
     fine.addEventListener("change", syncFollow);
     reduce.addEventListener("change", syncFollow);
     return () => {
       host.removeEventListener("pointerenter", onEnter);
+      host.removeEventListener("pointerleave", onOut);
       host.removeEventListener("pointerdown", onDown);
       fine.removeEventListener("change", syncFollow);
       reduce.removeEventListener("change", syncFollow);
       io.disconnect();
       for (const u of untrack) u();
       window.clearTimeout(playing);
-      window.clearTimeout(lit);
+      window.clearInterval(turning);
+      window.clearTimeout(back);
       for (const m of mascots) m.removeEventListener("animationend", onEntranceEnd);
     };
   }, []);

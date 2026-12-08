@@ -54,6 +54,21 @@ After the owner's review of the preview. Still v2.0.0, unpublished.
 - **Sidebar prototype** (`components/nav-preview/`), to compare with the navbar: an icon rail that expands on hover, focus or a pin, and a drawer on phones. It exists only under `next dev` or in a build made with `NEXT_PUBLIC_NAV_PREVIEW=1` (`?nav=sidebar` or the Preview switch); any other build resolves the module to an empty component (`next.config.ts`). The navbar stays the navigation.
 - **Tests:** `agentsPage.test.ts` is new (the agents page, where it is announced, and the prototype staying out of production). `home.v181.test.ts` changed on purpose: the strip now comes before the hub, and the agents link sits after "How it works".
 
+### Third pass before release (2026-12-08)
+After the owner's second review. Still v2.0.0, unpublished. It supersedes parts of the second pass above.
+- **The sidebar is the navigation** (`components/SideNav.tsx`, `app/styles/sidenav.css`): the prototype replaced the navbar pill. A 68 px icon rail that widens on hover, focus or a pin; a drawer below 1024 px. No flag, no alias and no `components/nav-preview/` any more. `components/TopBar.tsx` stays in the repo, unrendered (`NAV_LINKS` and the dictionary type still come from it).
+  - The rail ends with the link to X and "Made by eterlab" (`nav.madeBy`, four languages).
+  - The language switcher left the rail: it is a glass pill at the right of the top row, next to the news strip on the home page.
+- **News strip:** unchanged in content; it now runs from the rail (or the menu button on phones) to the language pill.
+- **Mascot, always mint.** The greyscale-at-rest of the second pass is gone. Each hover or tap moves it to the next tone (orange, violet, blue, pink; a hue filter over the same artwork), it keeps turning while the pointer stays and returns to mint when it leaves. The calm idle loop now runs on every logo (it is composited), paused off-screen.
+- **Wordmark:** each letter takes a colour of its own while the pointer is on it and fades back to ink. CSS only.
+- **Mint is the colour of attention** (`app/styles/accent.css`, tokens `--mint*`, `--ring`): the focus ring, the field being typed in, selected tabs / chips / the current page, and what the pointer is on (an edge, an underline, an arrow, an icon), in every section. Grey stays the motif: surfaces, text and primary buttons do not change. One file, imported last, so it can be tuned in one place.
+- **Home hub:** hovering or focusing a dot colours its icon mint (the icon only).
+- **Agents entry:** the pill left the home page. It floats in the bottom-left corner of every page (the newsletter pill has the bottom-right one), is a server-rendered link, can be hidden, steps aside at the footer and is the icon alone on phones (`components/agents/AgentsPill.tsx`).
+- **"How it works":** from a small link under the prompt bar to "First time on Promptea? See how it works", a pill in the row of the prompt bar's title.
+- **Tests:** `home.v181.test.ts` (the navigation is the sidebar; the new reading order) and `agentsPage.test.ts` (the floating pill, no prototype left, the mint accent, the mascot's tones) changed on purpose.
+- **Known:** without JavaScript the drawer cannot open on phones; the footer's sitemap and the home hub carry the same links.
+
 ## Hotfix on v1.9.3 — 2026-12-02: the AI labs as suggested sites, and the report summary's wording
 
 - **Suggested sites:** `anthropic.com` and `openai.com` join the five of v1.9.2 (`components/agentReady/DropCanvas.tsx`), to test the score against the two AI labs' own home pages. On 2026-12-02 they score 39 (core 71, emerging 4) and 35 (core 63, emerging 4). Their findings were checked by hand: neither home page has JSON-LD, llms.txt, an API catalog, rules per AI bot or markdown on request. Their documentation sites carry those signals instead: `docs.claude.com` scores 69 and `developers.openai.com` 56.

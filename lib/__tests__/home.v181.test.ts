@@ -19,14 +19,18 @@ const root = process.cwd();
 const read = (...p: string[]) => readFileSync(join(root, ...p), "utf8");
 const dict = (lang: string) => JSON.parse(read("app", "[lang]", "dictionaries", `${lang}.json`));
 
-describe("one header for every page", () => {
-  const topBar = read("components", "TopBar.tsx");
+describe("one navigation for every page", () => {
+  // v2.0.0 (third pass): the navigation is the icon sidebar (components/SideNav.tsx) plus the
+  // top row with the language pill. The navbar pill (components/TopBar.tsx) is retired: the
+  // file stays (NAV_LINKS and the dictionary type still come from it) but nothing renders it.
+  const sideNav = read("components", "SideNav.tsx");
   const home = read("app", "[lang]", "page.tsx");
   const layout = read("app", "[lang]", "layout.tsx");
 
-  test("the header no longer steps aside on the home page, and the home renders no controls of its own", () => {
-    expect(topBar).not.toMatch(/return null/);
-    expect(layout.match(/<TopBar /g)).toHaveLength(1);
+  test("the layout renders the sidebar once, on every page, and the home renders no controls of its own", () => {
+    expect(sideNav).not.toMatch(/return null/);
+    expect(layout.match(/<SideNav /g)).toHaveLength(1);
+    expect(layout).not.toMatch(/<TopBar /);
     expect(home).not.toMatch(/LanguageSwitcher|ThemeToggle/);
   });
 
@@ -35,23 +39,35 @@ describe("one header for every page", () => {
     for (const k of ["prompts", "guides", "models", "glossary", "library"]) expect(keys).toContain(k);
     for (const k of ["analyzer", "bestAi", "daily", "benchmarks"]) expect(keys).toContain(k);
     expect(new Set(NAV_LINKS.map((l) => l.path)).size).toBe(NAV_LINKS.length);
+    // The sidebar draws them from the same registry as NAV_LINKS.
+    expect(sideNav).toMatch(/const items = linkFunctions\(\);/);
   });
 
-  test("labels come from the dictionaries (both locales), never from the component", () => {
+  test("labels come from the dictionaries (every locale), never from the component", () => {
     for (const lang of LOCALES) {
       const nav = dict(lang).nav;
       for (const l of NAV_LINKS) expect(nav[l.key], `${lang}.nav.${l.key}`).toBeTruthy();
-      for (const k of ["main", "home", "menu", "closeMenu"]) expect(nav[k]).toBeTruthy();
+      for (const k of ["main", "home", "menu", "closeMenu", "language", "madeBy"]) expect(nav[k], `${lang}.nav.${k}`).toBeTruthy();
+      expect(nav.madeBy).toContain("{studio}");
     }
-    expect(topBar).not.toMatch(/label: \{ es:/);
-    expect(topBar).not.toMatch(/lang === "es" \?/);
+    expect(sideNav).not.toMatch(/label: \{ es:/);
+    expect(sideNav).not.toMatch(/lang === "es" \?/);
   });
 
-  test("the collapsed menu is an accessible disclosure", () => {
-    expect(topBar).toMatch(/aria-expanded=\{open\}/);
-    expect(topBar).toMatch(/aria-controls=\{panelId\}/);
-    expect(topBar).toMatch(/e\.key === "Escape"/);
-    expect(topBar).toMatch(/hidden=\{!open\}/);
+  test("the drawer and the Resources group are accessible disclosures", () => {
+    expect(sideNav).toMatch(/aria-expanded=\{drawer\}/);
+    expect(sideNav).toMatch(/aria-controls="sn-aside"/);
+    expect(sideNav).toMatch(/e\.key !== "Escape"/);
+    expect(sideNav).toMatch(/aria-expanded=\{resources\}/);
+    expect(sideNav).toMatch(/hidden=\{!resources\}/);
+  });
+
+  test("the language is a pill in the top row, and the rail ends with X and the studio's credit", () => {
+    expect(sideNav).toMatch(/<div className="site-lang">\s*<LanguageSwitcher lang=\{lang\} label=\{dict\.language\} variant="menu" \/>/);
+    expect(sideNav).not.toMatch(/sn-lang/);
+    expect(sideNav).toMatch(/href=\{xUrl\}/);
+    expect(sideNav).toMatch(/href="https:\/\/eterlab\.co"/);
+    expect(layout).toMatch(/xUrl=\{getXLinks\(\)\.url\}/);
   });
 });
 
@@ -70,8 +86,8 @@ describe("home page structure", () => {
   // one bubble per function; under it the analyzer's quick entry, the link to How
   // it works, the news marquee and the newsletter. The v1.8 blocks left the page
   // (their components stay, used elsewhere or kept for later).
-  test("reading order: marquee, logo inside the hub, prompt bar + how it works + agents entry, newsletter", () => {
-    const order = ["<NewsMarquee", "<Hub ", "<h1", "</Hub>", "<HomePromptBox", "/how-it-works", "/agents", "<SubscribeForm"];
+  test("reading order: marquee, logo inside the hub, the way to how it works, the prompt bar, newsletter", () => {
+    const order = ["<NewsMarquee", "<Hub ", "<h1", "</Hub>", "/how-it-works", "<HomePromptBox", "<SubscribeForm"];
     const at = order.map((m) => home.indexOf(m));
     expect(at.every((i) => i > 0), JSON.stringify(at)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);

@@ -13,7 +13,9 @@ import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 
 import Providers from "@/components/Providers";
-import TopBar from "@/components/TopBar";
+import AgentsPill from "@/components/agents/AgentsPill";
+import SideNav from "@/components/SideNav";
+import { getXLinks } from "@/lib/social";
 import Footer from "@/components/Footer";
 import ToastProvider from "@/components/ToastProvider";
 import Backdrop from "@/components/motion/Backdrop";
@@ -237,15 +239,6 @@ export default async function RootLayout({
 
   const lang = toLang(rawLang);
   const dict = await getDictionary(lang);
-  // v2.0.0 (second pass): the sidebar prototype exists only under `next dev`
-  // and in builds made with NEXT_PUBLIC_NAV_PREVIEW=1. Both conditions are
-  // inlined at build time, and next.config.ts resolves the module to an empty
-  // component in any other build, so a production bundle carries neither its
-  // code nor its CSS (lib/__tests__/agentsPage.test.ts keeps it that way).
-  const SideNavPreview =
-    process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_NAV_PREVIEW === "1"
-      ? (await import("@/components/nav-preview/SideNav")).default
-      : null;
   // One connected graph (Organization, studio, logo, WebSite, SoftwareApplication) with stable @ids.
   const jsonLd = siteGraph(lang, seoForLang(lang).description);
 
@@ -302,14 +295,15 @@ export default async function RootLayout({
         <Bubbles />
         <Providers>
           <ToastProvider>
-            <TopBar lang={lang} dict={dict.nav} />
-            {/* Prototype for the owner's review, never in a production build: the icon
-                sidebar compared against the pill (components/nav-preview/SideNav.tsx). */}
-            {SideNavPreview ? <SideNavPreview lang={lang} dict={dict.nav} /> : null}
+            {/* The navigation: the icon sidebar and the top row with the language pill
+                (v2.0.0, third pass; the navbar pill of components/TopBar.tsx is retired). */}
+            <SideNav lang={lang} dict={dict.nav} xUrl={getXLinks().url} follow={dict.footer.follow} madeBy={dict.nav.madeBy} />
             {children}
             <Footer lang={lang} dict={dict.footer} nav={dict.nav} appFeedbackDict={dict.appFeedback} />
             {/* The one controller of newsletter prompts (v1.8.1: first-visit card + pill; AI Daily modal; coordinates the dock) */}
             <NewsletterNudges lang={lang} dict={dict.newsletterNudge} formDict={dict.newsletter.bar} />
+            {/* Its counterpart for AI agents, in the other corner: the door to /{lang}/agents. */}
+            <AgentsPill lang={lang} dict={{ ask: dict.hub.agentsAsk, go: dict.hub.agentsGo, hide: dict.hub.agentsHide }} />
           </ToastProvider>
         </Providers>
         <SmoothScroll />
