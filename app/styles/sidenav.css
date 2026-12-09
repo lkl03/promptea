@@ -91,14 +91,12 @@
   width: 27px;
   height: 21px;
 }
-.site-tool-wrap {
-  margin-left: auto;
-}
 .site-lang {
   display: flex;
   align-items: center;
   justify-content: center;
   width: var(--site-lang-w);
+  margin-left: auto;
 }
 .site-lang .lang-trigger {
   height: 36px;
@@ -316,23 +314,25 @@
   padding: 2px;
 }
 .sn-credit {
-  font-size: 13px;
-  font-weight: 400;
+  display: block;
+  margin-top: 6px;
+  padding-left: 13px;
+  font-size: 12.5px;
+  white-space: nowrap;
+  color: var(--ink-muted);
+  transition: color 200ms ease;
 }
 .sn-credit strong {
   font-weight: 600;
   color: var(--ink);
 }
-.sn-credit-mark {
-  display: inline-grid;
-  place-items: center;
-  border-radius: 50%;
-  border: 1.5px solid currentColor;
-  font-family: var(--app-font-title);
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 1;
-  padding-bottom: 1px;
+.sn-credit:hover {
+  color: color-mix(in oklab, var(--hc, var(--mint)) 52%, #ffffff);
+}
+.sn-credit:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 /* The copyright and the version, under the credit. */
 .sn-meta {
@@ -417,13 +417,13 @@
     padding-left: 264px;
   }
   /* Collapsed: only what fits in 48 px shows; names stay in the accessibility tree. */
-  .sn:not(:hover, :focus-within, [data-pinned]) :is(.sn-label, .sn-chevron, .sn-brand-word, .sn-pin, .sn-heading, .sn-credit strong) {
+  .sn:not(:hover, :focus-within, [data-pinned]) :is(.sn-label, .sn-chevron, .sn-brand-word, .sn-pin, .sn-heading) {
     opacity: 0;
   }
-  .sn:not(:hover, :focus-within, [data-pinned]) :is(.sn-sub, .sn-pin, .sn-x-feed, .sn-meta) {
+  .sn:not(:hover, :focus-within, [data-pinned]) :is(.sn-sub, .sn-pin, .sn-x-feed, .sn-meta, .sn-credit) {
     display: none;
   }
-  .sn :is(.sn-label, .sn-chevron, .sn-brand-word, .sn-heading, .sn-credit strong) {
+  .sn :is(.sn-label, .sn-chevron, .sn-brand-word, .sn-heading) {
     transition: opacity 220ms ease 140ms;
   }
   .sn:is(:hover, :focus-within, [data-pinned]) {

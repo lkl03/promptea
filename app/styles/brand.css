@@ -89,45 +89,51 @@
 /* Layers (components/brand/Mascot.tsx): every moving part is an HTML-level box
    stacked on the same 360 × 280 grid, so its transform / opacity animation is
    composited (no style + layout per frame, unlike an animated SVG child). */
-/* --m-c is the one colour the artwork is drawn from. Registered as a colour so
-   a change of tone fades (an unregistered custom property would jump). */
-@property --m-c {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #a6f3c0;
-}
 .mascot {
   display: block;
   /* The hop pivots on the feet. */
   transform-origin: 50% 96%;
-  /* The approved palette (tokens.css --pal-*, lib/brand/palette.ts): LogoMotion
-     sets data-tone to a random one every few seconds. No data-tone = mint. */
-  --m-c: var(--pal-1);
-  transition: --m-c 1100ms ease;
 }
-.mascot[data-tone="1"] { --m-c: var(--pal-2); }
-.mascot[data-tone="2"] { --m-c: var(--pal-3); }
-.mascot[data-tone="3"] { --m-c: var(--pal-4); }
-.mascot[data-tone="4"] { --m-c: var(--pal-5); }
-.mascot[data-tone="5"] { --m-c: var(--pal-6); }
-.mascot[data-tone="6"] { --m-c: var(--pal-7); }
-.mascot[data-tone="7"] { --m-c: var(--pal-8); }
-/* Every shade of the artwork from --m-c: the lightness and chroma of each stop
-   relative to the base, measured on the mint original (so mint renders as it
-   was drawn). Where relative colours are not supported the SVG keeps its own
-   mint attributes. */
-@supports (color: oklch(from red l c h)) {
-  .m-c-spark { stroke: oklch(from var(--m-c) min(0.97, calc(l * 1.026)) calc(c * 0.875) h); }
-  .m-c-face1 { stop-color: oklch(from var(--m-c) min(0.97, calc(l * 1.04)) calc(c * 0.73) h); }
-  .m-c-face2 { stop-color: var(--m-c); }
-  .m-c-face3 { stop-color: oklch(from var(--m-c) calc(l * 0.965) calc(c * 1.117) h); }
-  .m-c-face4 { stop-color: oklch(from var(--m-c) calc(l * 0.889) calc(c * 1.175) h); }
-  .m-c-rim1 { stop-color: oklch(from var(--m-c) calc(l * 0.84) calc(c * 1.21) h); }
-  .m-c-rim2 { stop-color: oklch(from var(--m-c) calc(l * 0.717) calc(c * 1.23) h); }
-  .m-c-limb { stop-color: oklch(from var(--m-c) calc(l * 0.657) calc(c * 1.15) h); }
-  .m-c-leg3 { stop-color: oklch(from var(--m-c) calc(l * 0.613) calc(c * 1.11) h); }
-  .m-c-leg2 { stop-color: oklch(from var(--m-c) calc(l * 0.58) calc(c * 1.03) h); }
-  .m-c-leg1 { stop-color: oklch(from var(--m-c) calc(l * 0.504) calc(c * 0.93) h); }
+/* The approved palette (tokens.css --pal-*, lib/brand/palette.ts). LogoMotion
+   sets data-tone on every mascot of the page at once; no data-tone = mint.
+   Each tone is the palette colour (--m-face2) and ten shades of it: the
+   lightness and chroma of every stop of the mint original, applied to the
+   other colours in OKLCH and written here as plain colours. Fifth pass: they
+   were derived in the browser (oklch(from …) on an animated registered
+   property) and the small mascots could paint black; plain colours cannot
+   fail, and where custom properties are missing the SVG keeps its own mint
+   attributes. The table is generated: do not edit a value by hand. */
+.mascot { --m-spark: #b6f8cb; --m-face1: #c3fad4; --m-face2: #a6f3c0; --m-face3: #94ebb2; --m-face4: #79d59b; --m-rim1: #68c78c; --m-rim2: #41a46a; --m-limb: #36925d; --m-leg3: #2d8553; --m-leg2: #2b7b4d; --m-leg1: #1e663e; }
+.mascot[data-tone="1"] { --m-spark: #ffc283; --m-face1: #fcc892; --m-face2: #ffb86b; --m-face3: #fbac52; --m-face4: #e89731; --m-rim1: #dc8912; --m-rim2: #b36d01; --m-limb: #9e6105; --m-leg3: #905703; --m-leg2: #865000; --m-leg1: #6e4100; }
+.mascot[data-tone="2"] { --m-spark: #c9b0fe; --m-face1: #cbb7f7; --m-face2: #c4a7ff; --m-face3: #bd9cfd; --m-face4: #ab87ed; --m-rim1: #9f7be2; --m-rim2: #835cc3; --m-limb: #7451ae; --m-leg3: #6a48a1; --m-leg2: #624394; --m-leg1: #50357c; }
+.mascot[data-tone="3"] { --m-spark: #8dcefe; --m-face1: #9bd1f9; --m-face2: #7cc8ff; --m-face3: #69bffd; --m-face4: #4eaceb; --m-rim1: #3ca0e0; --m-rim2: #0681c0; --m-limb: #0872aa; --m-leg3: #06679b; --m-leg2: #026091; --m-leg1: #004e77; }
+.mascot[data-tone="4"] { --m-spark: #feabcd; --m-face1: #fbb3d0; --m-face2: #ff9ec7; --m-face3: #fb90bf; --m-face4: #e97aac; --m-rim1: #dd6da0; --m-rim2: #bc4d82; --m-limb: #a84273; --m-leg3: #9a3a68; --m-leg2: #8e3660; --m-leg1: #77294f; }
+.mascot[data-tone="5"] { --m-spark: #ffeba5; --m-face1: #ffefb9; --m-face2: #ffe27a; --m-face3: #f8d75e; --m-face4: #e2c038; --m-rim1: #d4b112; --m-rim2: #ab8f10; --m-limb: #997e03; --m-leg3: #8b7301; --m-leg2: #806a08; --m-leg1: #6a5703; }
+.mascot[data-tone="6"] { --m-spark: #93edd9; --m-face1: #a5eedd; --m-face2: #7ee8d2; --m-face3: #65e0c8; --m-face4: #42ccb4; --m-rim1: #24bfa6; --m-rim2: #129b86; --m-limb: #048977; --m-leg3: #027d6c; --m-leg2: #097364; --m-leg1: #045f51; }
+.mascot[data-tone="7"] { --m-spark: #fe9b88; --m-face1: #f7a494; --m-face2: #ff8f7a; --m-face3: #fd816a; --m-face4: #ec6b55; --m-rim1: #e15d47; --m-rim2: #c13d28; --m-limb: #ad3421; --m-leg3: #9f2b19; --m-leg2: #932919; --m-leg1: #7a1d0f; }
+.m-c-spark { stroke: var(--m-spark); }
+.m-c-face1 { stop-color: var(--m-face1); }
+.m-c-face2 { stop-color: var(--m-face2); }
+.m-c-face3 { stop-color: var(--m-face3); }
+.m-c-face4 { stop-color: var(--m-face4); }
+.m-c-rim1 { stop-color: var(--m-rim1); }
+.m-c-rim2 { stop-color: var(--m-rim2); }
+.m-c-limb { stop-color: var(--m-limb); }
+.m-c-leg3 { stop-color: var(--m-leg3); }
+.m-c-leg2 { stop-color: var(--m-leg2); }
+.m-c-leg1 { stop-color: var(--m-leg1); }
+/* A change of tone: the artwork dips for a moment and comes back in the new
+   colour (LogoMotion swaps data-tone at the bottom of the dip). Opacity only,
+   so it is composited and cannot disturb the hop. */
+@keyframes m-turn {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  45%,
+  55% {
+    opacity: 0.25;
+  }
 }
 .mascot-art {
   position: relative;
@@ -327,11 +333,8 @@
   .mascot.is-waving .m-sparkles {
     animation: m-burst 700ms var(--ease-spring) both;
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mascot {
-    transition: none;
+  .mascot.is-turning .mascot-art {
+    animation: m-turn 420ms ease-in-out both;
   }
 }
 

@@ -274,7 +274,12 @@ export default function Bubbles() {
     };
     // The visitor may turn the bubbles off (Customize panel, lib/prefs.ts): the
     // canvas is hidden by CSS and nothing is computed or drawn meanwhile.
-    let off = !readPrefs().bubbles;
+    // The same when another background is chosen (Motif.tsx; fifth pass).
+    const isOff = () => {
+      const p = readPrefs();
+      return !p.bubbles || p.motif !== "bubbles";
+    };
+    let off = isOff();
     const play = () => {
       if (off || still || raf || document.hidden) return;
       last = performance.now();
@@ -314,7 +319,7 @@ export default function Bubbles() {
     };
     const onVisibility = () => (document.hidden ? pause() : play());
     const onPrefs = () => {
-      off = !readPrefs().bubbles;
+      off = isOff();
       if (off) pause();
       else if (still) drawStill();
       else play();

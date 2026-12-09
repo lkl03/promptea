@@ -5,10 +5,11 @@ import { FINE_POINTER_QUERY, FORCED_COLORS_QUERY, REDUCED_MOTION_QUERY } from ".
 
 /*
   components/motion/Cursor.tsx — v2.0.0, ported from Estudio Operar
-  (src/components/site/Cursor.tsx), in greys.
+  (src/components/site/Cursor.tsx), in greys; the spinning dots are coloured.
 
   A dot pinned to the pointer and a ring that follows it with a lag. Over
-  anything clickable the ring opens into four grey dots that spin beside the
+  anything clickable the ring opens into four dots that spin, in the colour of
+  what the pointer is on (HoverTint writes --hc on this layer), beside the
   pointer (offset so they never cover the label); pressing squeezes it; over a
   drag handle ([data-cursor="drag"], [draggable="true"]) the ring widens; over
   a text field the custom cursor steps aside and the native I-beam shows (the

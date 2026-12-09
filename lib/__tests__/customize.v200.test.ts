@@ -13,7 +13,7 @@ import { describe, expect, test } from "vitest";
 
 import { MASCOT_TONES, PALETTE } from "@/lib/brand/palette";
 import { pickTint, TINT_SELECTOR } from "@/components/motion/HoverTint";
-import { ACCENT_IDS, DEFAULT_PREFS, FONT_IDS, PREFS_BOOT_SCRIPT, PREFS_KEY, parsePrefs, prefsAttributes } from "@/lib/prefs";
+import { ACCENT_IDS, DEFAULT_PREFS, FONT_IDS, MOTIF_IDS, PREFS_BOOT_SCRIPT, PREFS_KEY, parsePrefs, prefsAttributes } from "@/lib/prefs";
 import { LOCALES } from "@/lib/seo/site";
 
 const root = process.cwd();
@@ -33,11 +33,15 @@ describe("the approved palette", () => {
     const brand = read("app", "styles", "brand.css");
     for (let i = 1; i <= 8; i++) expect(brand).toContain(`.wm-g:nth-child(8n + ${i}) { --wm-c: var(--pal-${i}); }`);
     expect(MASCOT_TONES).toBe(8);
-    // The artwork is drawn from one registered colour, so a change of tone fades.
-    expect(brand).toMatch(/@property --m-c \{\s*syntax: "<color>";/);
-    expect(brand).toMatch(/transition: --m-c /);
-    // Without relative colours the SVG keeps its own mint attributes.
-    expect(brand).toMatch(/@supports \(color: oklch\(from red l c h\)\)/);
+    // Every tone is a table of plain colours (fifth pass: nothing derived in the
+    // browser, the small mascots could paint black), the palette colour on the face.
+    expect(brand).not.toMatch(/@property|oklch\(from [a-z(]/);
+    PALETTE.forEach((c, i) => expect(brand).toContain(`${i ? `.mascot[data-tone="${i}"]` : ".mascot"} { --m-spark:`));
+    for (const c of PALETTE) expect(brand).toContain(`--m-face2: ${c.hex};`);
+    // One clock for every mascot on the page: the logos change together.
+    const logo = read("components", "brand", "LogoMotion.tsx");
+    expect(logo).toMatch(/const toned = new Set<HTMLElement>\(\)/);
+    expect(logo).toMatch(/joinTones\(mascots\)/);
     expect(read("components", "brand", "Mascot.tsx")).toMatch(/<stop className="m-c-face2" offset="0\.42" stopColor="#a8f4c2" \/>/);
   });
 });
@@ -77,14 +81,16 @@ describe("preferences", () => {
   test("anything stored becomes valid preferences", () => {
     expect(parsePrefs(null)).toEqual(DEFAULT_PREFS);
     expect(parsePrefs("not json")).toEqual(DEFAULT_PREFS);
-    expect(parsePrefs('{"bubbles":false,"font":"serif","accent":"orange"}')).toEqual({ bubbles: false, font: "serif", accent: "orange" });
+    expect(parsePrefs('{"bubbles":false,"font":"serif","accent":"orange"}')).toEqual({ bubbles: false, motif: "bubbles", font: "serif", accent: "orange" });
+    expect(parsePrefs('{"motif":"ripples"}').motif).toBe("ripples");
+    expect(parsePrefs('{"motif":"confetti"}').motif).toBe("bubbles");
     expect(parsePrefs({ bubbles: "no", font: "comic", accent: "#fff" })).toEqual(DEFAULT_PREFS);
     expect(parsePrefs('"<script>"')).toEqual(DEFAULT_PREFS);
   });
 
   test("the defaults write no attribute", () => {
-    expect(prefsAttributes(DEFAULT_PREFS)).toEqual({ "data-bubbles": null, "data-font": null, "data-accent": null });
-    expect(prefsAttributes({ bubbles: false, font: "mono", accent: "grey" })).toEqual({ "data-bubbles": "off", "data-font": "mono", "data-accent": "grey" });
+    expect(prefsAttributes(DEFAULT_PREFS)).toEqual({ "data-bubbles": null, "data-motif": null, "data-font": null, "data-accent": null });
+    expect(prefsAttributes({ bubbles: false, motif: "aurora", font: "mono", accent: "grey" })).toEqual({ "data-bubbles": "off", "data-motif": "aurora", "data-font": "mono", "data-accent": "grey" });
   });
 
   /** Runs the boot script against a fake <html> and storage; returns the attributes it set. */
@@ -107,7 +113,7 @@ describe("preferences", () => {
     for (const font of FONT_IDS) {
       for (const accent of ACCENT_IDS) {
         for (const bubbles of [true, false]) {
-          const p = { bubbles, font, accent };
+          const p = { bubbles, motif: MOTIF_IDS[(FONT_IDS.indexOf(font) + ACCENT_IDS.indexOf(accent)) % MOTIF_IDS.length], font, accent };
           const want = Object.fromEntries(Object.entries(prefsAttributes(p)).filter(([, v]) => v !== null));
           expect(boot(JSON.stringify(p)), JSON.stringify(p)).toEqual(want);
         }
@@ -143,7 +149,8 @@ describe("preferences", () => {
     for (const lang of LOCALES) {
       const nav = JSON.parse(read("app", "[lang]", "dictionaries", `${lang}.json`)).nav;
       expect(nav.customize, lang).toBeTruthy();
-      for (const k of ["title", "note", "reset", "background", "bubbles", "font", "accent"]) expect(nav.cz[k], `${lang}.${k}`).toBeTruthy();
+      for (const id of MOTIF_IDS) expect(nav.cz.motifs[id], `${lang}.motifs.${id}`).toBeTruthy();
+      for (const k of ["title", "note", "reset", "background", "bubbles", "motif", "font", "accent"]) expect(nav.cz[k], `${lang}.${k}`).toBeTruthy();
       for (const id of FONT_IDS) expect(nav.cz.fonts[id], `${lang}.fonts.${id}`).toBeTruthy();
       for (const id of ACCENT_IDS) expect(nav.cz.accents[id], `${lang}.accents.${id}`).toBeTruthy();
     }

@@ -25,6 +25,7 @@ import Footer from "@/components/Footer";
 import ToastProvider from "@/components/ToastProvider";
 import Backdrop from "@/components/motion/Backdrop";
 import Bubbles from "@/components/motion/Bubbles";
+import Motif from "@/components/motion/Motif";
 import Cursor from "@/components/motion/Cursor";
 import SmoothScroll from "@/components/motion/SmoothScroll";
 import Reveal from "@/components/motion/Reveal";
@@ -341,6 +342,8 @@ export default async function RootLayout({
             retired with the v1.7 themes (files kept). */}
         <Backdrop />
         <Bubbles />
+        {/* The other backgrounds of the Customize panel (ripples, glows): CSS only, hidden by default. */}
+        <Motif />
         <Providers>
           <ToastProvider>
             {/* The navigation: the icon sidebar and the top row with the language pill

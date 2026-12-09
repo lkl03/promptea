@@ -131,7 +131,7 @@ describe("the mint accent", () => {
   test("the mascot turns through the approved palette; each letter has its colour under the pointer", () => {
     const brand = css("brand.css");
     expect(brand).not.toMatch(/grayscale|hue-rotate/);
-    for (const n of [1, 2, 3, 4, 5, 6, 7]) expect(brand).toContain(`.mascot[data-tone="${n}"] { --m-c: var(--pal-${n + 1}); }`);
+    for (const n of [1, 2, 3, 4, 5, 6, 7]) expect(brand).toContain(`.mascot[data-tone="${n}"] { --m-spark:`);
     const motion = read("components", "brand", "LogoMotion.tsx");
     expect(motion).toMatch(/import \{ MASCOT_TONES \} from "@\/lib\/brand\/palette";/);
     // The hop belongs to the mascot alone; the wordmark only waves.

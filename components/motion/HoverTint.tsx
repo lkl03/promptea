@@ -11,7 +11,8 @@ import { PREFS_EVENT, readPrefs } from "@/lib/prefs";
   one colour of the approved palette (lib/brand/palette.ts), a different one
   each time: this island writes it as the custom property --hc on the element
   under the pointer (and on the pressable things around it, so a card and the
-  link inside it agree), and the hover rules in app/styles/accent.css read
+  link inside it agree) and on the custom cursor, whose spinning dots wear the
+  same colour, and the hover rules in app/styles/accent.css read
   var(--hc, var(--mint)).
 
   One delegated, passive `pointerover` listener for the whole page; it only
@@ -61,6 +62,7 @@ export default function HoverTint() {
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
     let last: Element | null = null;
     let colour: string | null = null;
+    let cursor: HTMLElement | null = null;
     let fixed = readPrefs().accent !== "palette";
 
     const onOver = (e: PointerEvent) => {
@@ -71,6 +73,8 @@ export default function HoverTint() {
       const related = last !== null && last.isConnected && (last.contains(el) || el.contains(last));
       if (!related || !colour) colour = pickTint(colour);
       last = el;
+      // The custom cursor's spinning dots wear the same colour (motion.css .cur-grid).
+      (cursor ??= document.querySelector<HTMLElement>(".cur"))?.style.setProperty("--hc", colour);
       for (let node: HTMLElement | null = el; node; node = node.parentElement?.closest<HTMLElement>(TINT_SELECTOR) ?? null) {
         node.style.setProperty("--hc", colour);
       }

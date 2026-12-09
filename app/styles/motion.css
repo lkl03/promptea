@@ -185,7 +185,7 @@ html.has-cursor .cur {
     border-color 0.3s ease,
     border-style 0s;
 }
-/* Over something clickable: four grey dots spin beside the pointer (offset
+/* Over something clickable: four coloured dots spin beside the pointer (offset
    down-right so they never cover the label it points at). */
 .cur-grid {
   position: absolute;
@@ -204,10 +204,14 @@ html.has-cursor .cur {
   transform: translate(0, 0) scale(0);
   transition: transform 0.5s var(--ease-spring);
 }
-.cur-grid i:nth-child(1) { background: #e4e4e7; }
-.cur-grid i:nth-child(2) { background: #a1a1a8; }
-.cur-grid i:nth-child(3) { background: #6b6b72; }
-.cur-grid i:nth-child(4) { background: #d4d4d8; }
+/* The dots take the colour of what the pointer is on (HoverTint writes --hc
+   on .cur too), the accent otherwise; four strengths of it, as the greys were. */
+.cur-grid i {
+  background: var(--hc, var(--mint, #e4e4e7));
+}
+.cur-grid i:nth-child(2) { opacity: 0.78; }
+.cur-grid i:nth-child(3) { opacity: 0.56; }
+.cur-grid i:nth-child(4) { opacity: 0.9; }
 .cur.is-hover .cur-grid {
   animation-play-state: running;
 }

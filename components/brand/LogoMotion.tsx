@@ -9,8 +9,11 @@
 //   colour (always)
 //       the mascot turns, on its own, through the approved palette
 //       (lib/brand/palette.ts; brand.css .mascot[data-tone]): every few
-//       seconds a tone picked at random, never the one it has. It waits while
-//       the logo is off-screen or the tab is hidden.
+//       seconds a tone picked at random, never the one it has. Every mascot
+//       on the page (the home's, the rail's, the footer's) shows the SAME
+//       tone and changes at the same moment: one shared clock for all the
+//       islands (fifth pass). It waits while no logo is on screen or the tab
+//       is hidden.
 //   hover (mouse) / tap (touch, pen)
 //       on the wordmark: one wave across its letters (.wm.is-waving); each
 //       letter also takes its own palette colour under the pointer (CSS).
@@ -37,9 +40,76 @@ import { FINE_POINTER_QUERY, REDUCED_MOTION_QUERY } from "@/components/motion/mo
 
 /** Longest one-shot animation (wordmark wave: 520 ms + 7 letters × 40 ms; hop 720 ms) plus slack. */
 const PLAY_MS = 900;
-/** The mascot changes colour this often (plus up to TONE_JITTER_MS, so two logos never tick together). */
+/** The mascots change colour this often (plus up to TONE_JITTER_MS, so it never feels like a metronome). */
 const TONE_EVERY_MS = 2600;
 const TONE_JITTER_MS = 1400;
+/** Length of the dip that carries a change of tone (brand.css m-turn); the colour is swapped half-way. */
+const TURN_MS = 420;
+
+// ── Shared colour clock ─────────────────────────────────────────────────────
+// One tone for every mascot on the page, so the logos always match.
+const toned = new Set<HTMLElement>();
+/** 0 = mint, the artwork's own colour. */
+let tone = 0;
+let turning = 0;
+let swapping = 0;
+let settling = 0;
+
+const paintTone = (m: HTMLElement) => {
+  if (tone) m.dataset.tone = String(tone);
+  else delete m.dataset.tone;
+};
+function setTone(n: number, animate: boolean) {
+  tone = n;
+  window.clearTimeout(swapping);
+  window.clearTimeout(settling);
+  if (!animate) {
+    for (const m of toned) {
+      m.classList.remove("is-turning");
+      paintTone(m);
+    }
+    return;
+  }
+  for (const m of toned) m.classList.add("is-turning");
+  swapping = window.setTimeout(() => toned.forEach(paintTone), TURN_MS / 2);
+  settling = window.setTimeout(() => {
+    for (const m of toned) m.classList.remove("is-turning");
+  }, TURN_MS + 60);
+}
+/** A random tone of the palette, never the current one. */
+function randomTone() {
+  let n = Math.floor(Math.random() * (MASCOT_TONES - 1));
+  if (n >= tone) n += 1;
+  setTone(n, true);
+}
+function scheduleTone() {
+  window.clearTimeout(turning);
+  turning = 0;
+  if (toned.size === 0) return;
+  if (window.matchMedia(REDUCED_MOTION_QUERY).matches) {
+    // Reduced motion: mint, still.
+    if (tone) setTone(0, false);
+    return;
+  }
+  turning = window.setTimeout(() => {
+    const seen = !document.hidden && [...toned].some((m) => !m.classList.contains("is-offscreen"));
+    if (seen) randomTone();
+    scheduleTone();
+  }, TONE_EVERY_MS + Math.random() * TONE_JITTER_MS);
+}
+/** Put these mascots on the shared clock; returns how to take them off it. */
+function joinTones(mascots: HTMLElement[]): () => void {
+  const first = toned.size === 0;
+  for (const m of mascots) {
+    toned.add(m);
+    paintTone(m);
+  }
+  if (first) scheduleTone();
+  return () => {
+    for (const m of mascots) toned.delete(m);
+    if (toned.size === 0) scheduleTone();
+  };
+}
 
 // ── Shared eye-follow tracker ───────────────────────────────────────────────
 const tracked = new Set<HTMLElement>();
@@ -112,31 +182,6 @@ export default function LogoMotion({ children, className, style }: { children: R
     const mascots = Array.from(root.querySelectorAll<HTMLElement>(".mascot"));
     let waving = 0;
     let hopping = 0;
-    // Colour: a random tone of the palette, never the current one (0 = mint, the artwork's own).
-    let tone = 0;
-    let turning = 0;
-    const paintTone = (n: number) => {
-      tone = n;
-      for (const m of mascots) {
-        if (n) m.dataset.tone = String(n);
-        else delete m.dataset.tone;
-      }
-    };
-    const randomTone = () => {
-      let n = Math.floor(Math.random() * (MASCOT_TONES - 1));
-      if (n >= tone) n += 1;
-      paintTone(n);
-    };
-    const visible = () => !document.hidden && mascots.some((m) => !m.classList.contains("is-offscreen"));
-    const turn = () => {
-      window.clearTimeout(turning);
-      turning = 0;
-      if (reduce.matches || mascots.length === 0) return;
-      turning = window.setTimeout(() => {
-        if (visible()) randomTone();
-        turn();
-      }, TONE_EVERY_MS + Math.random() * TONE_JITTER_MS);
-    };
     // The entrance is over when its animation ends, hop or no hop.
     const onEntranceEnd = (e: AnimationEvent) => {
       const m = e.currentTarget as HTMLElement;
@@ -156,7 +201,7 @@ export default function LogoMotion({ children, className, style }: { children: R
     const hop = () => {
       if (reduce.matches) return;
       randomTone();
-      turn();
+      scheduleTone();
       if (hopping) return;
       for (const m of mascots) {
         // The entrance has had its turn: once the hop's class comes off, the
@@ -201,11 +246,10 @@ export default function LogoMotion({ children, className, style }: { children: R
       m.addEventListener("pointerdown", onMascotDown);
     }
     syncFollow();
-    turn();
+    const leaveTones = joinTones(mascots);
     const onReduce = () => {
       syncFollow();
-      if (reduce.matches) paintTone(0);
-      turn();
+      scheduleTone();
     };
     fine.addEventListener("change", syncFollow);
     reduce.addEventListener("change", onReduce);
@@ -225,7 +269,7 @@ export default function LogoMotion({ children, className, style }: { children: R
       for (const u of untrack) u();
       window.clearTimeout(waving);
       window.clearTimeout(hopping);
-      window.clearTimeout(turning);
+      leaveTones();
     };
   }, []);
 

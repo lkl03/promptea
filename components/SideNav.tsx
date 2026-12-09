@@ -15,8 +15,8 @@
 //               pushes the page.
 //   below lg    the same list as an off-canvas drawer with a scrim: Esc, the
 //               scrim, a link or the close button close it.
-//   the top row (.site-top) carries, at every width, the Customize pill and
-//               the language pill at the right; below lg also the menu button
+//   the top row (.site-top) carries, at every width, the language pill and
+//               the Customize pill at the right; below lg also the menu button
 //               and, off the home page, the logo. On the home page the news
 //               strip shares this row (home.css .home-top), to their left.
 //   the foot    (fourth pass) Promptea's latest posts on X (the same cached
@@ -174,10 +174,11 @@ export default function SideNav({ lang, dict, xUrl, follow, madeBy, rights, xTit
             </LogoMotion>
           </Link>
         )}
-        <CustomizePanel label={customize} dict={cz} defaultFont={defaultFont} />
         <div className="site-lang">
           <LanguageSwitcher lang={lang} label={dict.language} variant="menu" />
         </div>
+        {/* Customize sits at the far right, where the language pill was (fifth pass). */}
+        <CustomizePanel label={customize} dict={cz} defaultFont={defaultFont} />
       </div>
       <div className="sn-scrim" data-open={drawer || undefined} onClick={() => setDrawer(false)} aria-hidden="true" />
 
@@ -269,15 +270,11 @@ export default function SideNav({ lang, dict, xUrl, follow, madeBy, rights, xTit
             </svg>
             <span className="sn-label">{follow}</span>
           </a>
-          <a href="https://eterlab.co" target="_blank" rel="noreferrer" className="sn-link sn-credit" title={madeBy.replace("{studio}", "eterlab")}>
-            <span className="sn-icon sn-credit-mark" aria-hidden="true">
-              e
-            </span>
-            <span className="sn-label">
-              {madeBy.split("{studio}")[0]}
-              <strong>eterlab</strong>
-              {madeBy.split("{studio}")[1]}
-            </span>
+          {/* The studio's credit: text only (fifth pass: the "e" mark was not eterlab's logo). */}
+          <a href="https://eterlab.co" target="_blank" rel="noreferrer" className="sn-credit">
+            {madeBy.split("{studio}")[0]}
+            <strong>eterlab</strong>
+            {madeBy.split("{studio}")[1]}
           </a>
           <p className="sn-meta">{rights}</p>
         </div>

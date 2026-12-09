@@ -3,7 +3,8 @@
 // components/customize/CustomizePanel.tsx
 //
 // v2.0.0 (fourth pass) — "Customize": the pill next to the language one, and
-// the panel it opens. A visitor can turn the background bubbles off, pick the
+// the panel it opens. A visitor can turn the animated background off or choose what it is
+// (bubbles, ripples, glows), pick the
 // typeface of the interface and choose the colour of hover (the full palette
 // at random, one fixed colour, or none). What each option does, where it is
 // stored and how it reaches the page: lib/prefs.ts and app/styles/customize.css.
@@ -20,14 +21,18 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { PALETTE } from "@/lib/brand/palette";
-import { ACCENT_IDS, DEFAULT_PREFS, FONT_IDS, PREFS_EVENT, PREFS_KEY, parsePrefs, savePrefs, type AccentId, type FontId, type Prefs } from "@/lib/prefs";
+import { ACCENT_IDS, DEFAULT_PREFS, FONT_IDS, MOTIF_IDS, PREFS_EVENT, PREFS_KEY, parsePrefs, savePrefs, type AccentId, type FontId, type MotifId, type Prefs } from "@/lib/prefs";
 
 export type CustomizeDict = {
   title: string;
   note: string;
   reset: string;
   background: string;
+  /** The on / off switch of the animated background. */
   bubbles: string;
+  /** Legend of the choice of background, and its options. */
+  motif: string;
+  motifs: Record<MotifId, string>;
   font: string;
   accent: string;
   close: string;
@@ -93,7 +98,7 @@ export default function CustomizePanel({ label, dict, defaultFont }: { label: st
   }, [open]);
 
   const set = (patch: Partial<Prefs>) => savePrefs({ ...prefs, ...patch });
-  const isDefault = prefs.bubbles === DEFAULT_PREFS.bubbles && prefs.font === DEFAULT_PREFS.font && prefs.accent === DEFAULT_PREFS.accent;
+  const isDefault = prefs.bubbles === DEFAULT_PREFS.bubbles && prefs.motif === DEFAULT_PREFS.motif && prefs.font === DEFAULT_PREFS.font && prefs.accent === DEFAULT_PREFS.accent;
 
   return (
     <div
@@ -132,6 +137,24 @@ export default function CustomizePanel({ label, dict, defaultFont }: { label: st
                 <span>{dict.bubbles}</span>
                 <span className="cz-switch-track" aria-hidden="true" />
               </button>
+              {/* What moves in the background: bubbles, ripples or glows. Choosing one turns the background on. */}
+              <div className="cz-motifs" role="radiogroup" aria-label={dict.motif} data-off={prefs.bubbles ? undefined : ""} onKeyDown={(e) => onRadioKeys(e, MOTIF_IDS, prefs.motif, (motif) => set({ motif, bubbles: true }))}>
+                {MOTIF_IDS.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="radio"
+                    aria-checked={prefs.motif === id}
+                    tabIndex={prefs.motif === id ? 0 : -1}
+                    data-motif-id={id}
+                    className="cz-motif"
+                    onClick={() => set({ motif: id, bubbles: true })}
+                  >
+                    <span className="cz-motif-art" aria-hidden="true" />
+                    <span className="cz-motif-name">{dict.motifs[id]}</span>
+                  </button>
+                ))}
+              </div>
             </fieldset>
 
             <fieldset className="cz-group">
