@@ -134,7 +134,7 @@ describe("/api/analyze with the judge", () => {
     const req = new NextRequest("http://localhost/api/analyze", {
       method: "POST",
       // v1.8.9: a browser User-Agent — crawlers and clients without one never get an LLM call.
-      headers: { "content-type": "application/json", "x-ui-lang": "es", "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0 Safari/537.36" },
+      headers: { origin: "http://localhost",  "content-type": "application/json", "x-ui-lang": "es", "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0 Safari/537.36" },
       body: JSON.stringify({ prompt, target: "gpt", lang: "es", purpose: "text", sessionId: "session_test_1234567890" }),
     });
     return (await POST(req)).json();

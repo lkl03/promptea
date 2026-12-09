@@ -168,9 +168,15 @@ describe("the home's news strip and the sidebar's foot", () => {
   test("the sidebar shows the version, the copyright and Promptea's posts from the cached feed", () => {
     const layout = read("app", "[lang]", "layout.tsx");
     expect(layout).toMatch(/rights=\{`© \$\{renderedAt\.getFullYear\(\)\} Promptea · v\$\{APP_VERSION\}`\}/);
-    // The same cached source as AI Daily's card: no script of X, no new upstream call per page.
-    expect(layout).toMatch(/import \{ getXFeed \} from "@\/lib\/social\/server";/);
+    // The posts come from one static, cached document, never from the layout:
+    // read there, the feed's two-hour cache became every page's (cost review).
+    expect(layout).not.toMatch(/getXFeed/);
+    const route = read("app", "api", "x-feed", "route.ts");
+    expect(route).toMatch(/export const dynamic = "force-static";/);
+    expect(route).toMatch(/export const revalidate = 7200;/);
+    expect(route).not.toMatch(/req\.|searchParams|NextRequest/);
     const nav = read("components", "SideNav.tsx");
+    expect(nav).toMatch(/fetch\("\/api\/x-feed"\)/);
     expect(nav).toMatch(/rel="noopener noreferrer nofollow" className="sn-x-post"/);
     expect(nav).not.toMatch(/platform\.twitter\.com|<script/);
   });

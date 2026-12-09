@@ -11,6 +11,7 @@ import { modelNoteForTarget } from "@/lib/models";
 import type { RefinementResult } from "@/lib/refine/schema";
 import { APP_VERSION } from "@/lib/version";
 import { clientKey, createRateLimiter } from "@/lib/rateLimit";
+import { isSameOrigin } from "@/lib/agentReady/http";
 import { isBotUserAgent } from "@/lib/telemetry/bots";
 
 export const runtime = "nodejs";
@@ -35,7 +36,9 @@ export async function POST(req: NextRequest) {
   const callerKey = clientKey(req.headers);
   // v1.8.9: crawlers and automation still get the full deterministic analysis,
   // but never a paid LLM call (refiner or judge).
-  const llmAllowed = !isBotUserAgent(req.headers.get("user-agent"));
+  // v2.0.0 (cost review): nor does a call that does not come from the site's own
+  // pages (no Origin, or another origin): scripts get the deterministic analysis.
+  const llmAllowed = isSameOrigin(req) && !isBotUserAgent(req.headers.get("user-agent"));
   const gate = rateLimiter.check(callerKey);
   if (!gate.allowed) {
     return NextResponse.json(

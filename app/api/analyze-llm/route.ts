@@ -1,3 +1,5 @@
+import { isSameOrigin } from "@/lib/agentReady/http";
+import { isBotUserAgent } from "@/lib/telemetry/bots";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { LANGS } from "@/lib/domain";
@@ -28,6 +30,12 @@ const rateLimiter = createRateLimiter(ANALYZE_LLM_RATE_LIMIT);
 
 export async function POST(req: NextRequest) {
   if (!isGroqEnabled()) {
+    return NextResponse.json({ enabled: false, hints: null }, { status: 200 });
+  }
+
+  // v2.0.0 (cost review): every call here is a paid request, so only the site's
+  // own pages may make one (no page does today): never a script or a crawler.
+  if (!isSameOrigin(req) || isBotUserAgent(req.headers.get("user-agent"))) {
     return NextResponse.json({ enabled: false, hints: null }, { status: 200 });
   }
 

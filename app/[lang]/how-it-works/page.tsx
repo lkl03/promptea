@@ -18,6 +18,7 @@
 // in-page index on desktop (a chip row on phones) and the parts as glass
 // panels that rise in on scroll. Styles: app/styles/sections/howitworks.css.
 
+import { SHOWCASE } from "@/lib/showcase";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -115,7 +116,8 @@ export default async function HowItWorksPage({ params }: { params: Promise<{ lan
                 <h2 id="tour-title" className="doc-h">
                   {t.tourTitle}
                 </h2>
-                <p className="doc-p">{t.tourBody}</p>
+                {/* The description of the recording shows only while there is one to play. */}
+                {SHOWCASE.available ? <p className="doc-p">{t.tourBody}</p> : null}
                 <ShowcaseVideo lang={l} caption={t.tourCaption} pending={t.tourPending} title={t.tourTitle} />
               </section>
             }

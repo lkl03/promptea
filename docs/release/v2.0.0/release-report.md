@@ -330,8 +330,50 @@ Ajustes del dueño después de la tercera revisión. Sigue siendo v2.0.0, sin pu
 
 ### Limitaciones conocidas
 - La tira de noticias ya no tiene un control de pausa para pantallas táctiles. Se detiene con `prefers-reduced-motion`.
-- Los tonos de la mascota necesitan `oklch(from …)` y `@property` (Chrome 119+, Safari 16.4+, Firefox 128+). En navegadores más viejos la mascota queda en menta.
+- (Resuelto en la quinta pasada, sección 13) Los tonos de la mascota dependían de `oklch(from …)` y `@property`; ahora son colores fijos.
 - Sin JavaScript no hay color aleatorio (el hover usa el menta) ni panel de personalización.
 - No se probó en Firefox ni en Safari.
 - El chequeo funcional completo de cada sección (bugs, contenido desactualizado, costos) queda para el paso siguiente, antes del release.
 
+## 13. Quinta pasada y chequeo previo al release (2026-12-09)
+
+### Ajustes visuales
+| Pedido | Qué se hizo |
+| --- | --- |
+| Mascotas sincronizadas | Un solo reloj en `LogoMotion`: portada, barra lateral y pie cambian al mismo color en el mismo momento. |
+| Mascota negra en barra y pie | No se pudo reproducir en Chrome. Se quitó la causa probable: los tonos ya no se calculan en el navegador (`oklch(from …)` sobre una propiedad animada); son once colores fijos por tono en `brand.css`. |
+| Icono "e" de eterlab | Eliminado; queda el texto "Hecho por eterlab". |
+| Puntitos del cursor | Toman el color del hover. |
+| Dot de Recursos | Icono, borde y brillo con el mismo color, también abierto. |
+| Otro motivo de fondo | Personalizar ofrece burbujas, ondas o degradados, además del interruptor. Solo CSS. |
+| Orden de las píldoras | Idioma primero, Personalizar a la derecha. |
+
+### Costos y abuso
+| Hallazgo | Estado |
+| --- | --- |
+| Feeds RSS leían 150 notas de Firestore por pedido | Corregido: XML en caché una hora. |
+| `/api/transcribe` sin límite real delante de Groq | Corregido: mismo origen, sin bots, 8 por minuto y 60 por día por cliente. |
+| Llamadas a Groq sin tope de salida | Corregido: `max_tokens`. |
+| `/api/analyze` y `/api/analyze-llm` llamaban al modelo pago desde cualquier script | Corregido: solo mismo origen y sin bots. |
+| Alta al newsletter desde cualquier script | Corregido: mismo origen y sin bots. Sin doble opt-in todavía. |
+| El feed de X en el layout volvía ISR de 2 h a todas las páginas | Corregido: ruta estática `/api/x-feed`. |
+| Límites de uso en memoria por instancia | Pendiente: necesita un almacén compartido. |
+| `/api/share/card` sin límite de renders | Pendiente. |
+| Sitemap y llms leen notas completas | Pendiente (acotado por ISR). |
+
+Para revisar en las consolas, fuera del código: límite de gasto en Groq, `BUFFER_ORGANIZATION_ID` y `BUFFER_API_KEY` solo en Producción en Vercel, políticas TTL de Firestore.
+
+### Contenido desactualizado
+- Corregido: privacidad (almacenamiento del navegador, publicaciones de X, flujos guardados), línea del historial sobre la "barra de navegación", foco de "Volver arriba", descripción del video en Cómo funciona.
+- Pendiente: las imágenes para compartir (Open Graph) muestran el logo y los colores anteriores; el README describe la barra superior y los temas viejos; los videos de v1.7.0 siguen en `public/showcase/` (no se muestran); componentes y CSS sin uso (`TopBar`, `ThemeToggle`, temas legacy); la privacidad no menciona Google Ads ni Vercel Analytics; la fecha "Publicado: 2026-12-03" del historial.
+
+### Prueba funcional (dev, 1440 px)
+| Sección | Resultado |
+| --- | --- |
+| Analizador | Analiza y devuelve puntaje, prompt optimizado, riesgos y recomendaciones. |
+| Elegir IA | Devuelve la recomendación. |
+| Flujo | Divide la tarea en pasos. |
+| Agent-Ready | Escanea `example.com` y muestra puntaje, lectores y hallazgos. |
+| 16 páginas de contenido, una nota, feeds, sitemap, llms.txt, 404 | Cargan, un solo `h1`, sin errores de consola. |
+
+No se probó: dictado por voz (sin clave de Groq en local), alta real al newsletter y feedback (escriben en producción), Firefox y Safari.

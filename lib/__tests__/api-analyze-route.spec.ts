@@ -19,6 +19,7 @@ describe("API /api/analyze", () => {
     const req = new NextRequest("http://localhost/api/analyze", {
       method: "POST",
       headers: {
+        origin: "http://localhost", "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0 Safari/537.36",
         "content-type": "application/json",
         "x-ui-lang": "es",
       },
@@ -51,6 +52,7 @@ describe("API /api/analyze", () => {
     const req = new NextRequest("http://localhost/api/analyze", {
       method: "POST",
       headers: {
+        origin: "http://localhost", "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0 Safari/537.36",
         "content-type": "application/json",
         "x-ui-lang": "es",
       },
@@ -87,6 +89,7 @@ describe("API /api/analyze", () => {
     const req = new NextRequest("http://localhost/api/analyze", {
       method: "POST",
       headers: {
+        origin: "http://localhost", "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0 Safari/537.36",
         "content-type": "application/json",
         "x-ui-lang": "en",
       },
@@ -118,6 +121,7 @@ describe("API /api/analyze", () => {
     const req = new NextRequest("http://localhost/api/analyze", {
       method: "POST",
       headers: {
+        origin: "http://localhost", "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0 Safari/537.36",
         "content-type": "application/json",
         "x-ui-lang": "en",
       },

@@ -17,7 +17,11 @@ export default function BackToTop({ label }: { label: string }) {
       className="foot-up"
       onClick={() => {
         scrollToTop();
-        document.querySelector<HTMLElement>(".site-header a[href], .site-header button")?.focus({ preventScroll: true });
+        // Keyboard focus goes back to the top too: the first control of the top row
+        // or of the rail that is actually on screen (v2.0.0: the old header is gone,
+        // and this used to find nothing).
+        const first = [...document.querySelectorAll<HTMLElement>(".site-top button, .site-top a[href], .sn a[href]")].find((el) => el.offsetParent !== null);
+        first?.focus({ preventScroll: true });
       }}
     >
       {label}

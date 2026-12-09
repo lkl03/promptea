@@ -54,6 +54,29 @@ After the owner's review of the preview. Still v2.0.0, unpublished.
 - **Sidebar prototype** (`components/nav-preview/`), to compare with the navbar: an icon rail that expands on hover, focus or a pin, and a drawer on phones. It exists only under `next dev` or in a build made with `NEXT_PUBLIC_NAV_PREVIEW=1` (`?nav=sidebar` or the Preview switch); any other build resolves the module to an empty component (`next.config.ts`). The navbar stays the navigation.
 - **Tests:** `agentsPage.test.ts` is new (the agents page, where it is announced, and the prototype staying out of production). `home.v181.test.ts` changed on purpose: the strip now comes before the hub, and the agents link sits after "How it works".
 
+### Fifth pass and pre-release check (2026-12-09)
+
+Visual
+- **All the mascots change colour together.** One shared clock in `LogoMotion` sets the same tone on the home, sidebar and footer mascots at the same moment.
+- **Mascot tones are plain colours.** Each tone is a precomputed table of eleven shades (`brand.css`), no longer derived in the browser with `oklch(from …)` on an animated registered property, which could paint the small mascots black. A change of tone is a short dip in opacity.
+- **Resources dot:** icon, rim and glow use the same hover colour, also while it is open.
+- **Cursor:** the four spinning dots take the hover colour (`HoverTint` writes `--hc` on `.cur`).
+- **Sidebar credit:** the "e" mark is gone; "Made by eterlab" is text.
+- **Customize:** the animated background can be bubbles, ripples or gradients (`lib/prefs.ts` `motif`, `components/motion/Motif.tsx`, CSS only). The Customize pill now sits at the far right, after the language pill.
+
+Cost and abuse (found by the pre-release review)
+- **RSS feeds** keep their XML in the data cache for an hour. Before, every request read 150 full stories from Firestore and a query string walked past the CDN.
+- **`/api/transcribe`** requires same origin and a non-bot client, and counts attempts (8 a minute, 60 a day per client) before the upload is read. The old cooldown was only written after a successful transcript.
+- **Groq calls** have `max_tokens`. `/api/analyze` only calls a paid model for same-origin, non-bot requests; `/api/analyze-llm` (called by no page) answers `enabled: false` to anything else.
+- **`/api/newsletter/subscribe`** requires same origin and a non-bot client.
+- **X posts in the sidebar** come from one static route (`/api/x-feed`, revalidated every two hours) fetched by the client. Read in the layout, the feed made every page inherit its two-hour revalidation and let a build call Buffer many times.
+
+Content
+- Privacy page: the browser-storage paragraph describes Customize, the agents notice, session storage and saved flows; X posts are "in the sidebar of every page".
+- Public changelog: the line about a "simpler navigation bar" is gone (navigation is the sidebar).
+- "Back to top" moves keyboard focus again (it looked for the removed header).
+- How it works: the description of the tour video shows only when there is a video.
+
 ### Fourth pass before release (2026-12-08)
 After the owner's third review. Still v2.0.0, unpublished. It supersedes parts of the third pass below (the mascot's tones, where the agents pill and the "How it works" invitation sit, the marquee's pause button).
 - **The approved palette** (`lib/brand/palette.ts`, tokens `--pal-1` … `--pal-8`): the eight colours the wordmark's letters take on hover (mint, orange, violet, blue, pink, yellow, teal, coral) are now the brand's palette, one list mirrored in CSS (test-enforced).

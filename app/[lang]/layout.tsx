@@ -16,8 +16,6 @@ import Providers from "@/components/Providers";
 import AgentsPill from "@/components/agents/AgentsPill";
 import SideNav from "@/components/SideNav";
 import { getXLinks } from "@/lib/social";
-import { getXFeed } from "@/lib/social/server";
-import { relativeDate } from "@/lib/social/feed";
 import { APP_VERSION } from "@/lib/version";
 import { PREFS_BOOT_SCRIPT } from "@/lib/prefs";
 import HoverTint from "@/components/motion/HoverTint";
@@ -34,7 +32,7 @@ import NewsletterNudges from "@/components/newsletter/NewsletterNudges";
 import JsonLd from "@/components/seo/JsonLd";
 import { siteGraph } from "@/lib/seo/jsonld";
 import { LOCALES, LOCALE_TAG, OG_LOCALE, getSiteUrl } from "@/lib/seo/site";
-import { INTL_LOCALE, LANGS, toLang, type Lang } from "@/lib/domain";
+import { LANGS, toLang, type Lang } from "@/lib/domain";
 import { ACTIVE_THEME } from "@/lib/themes";
 
 /**
@@ -120,8 +118,6 @@ const legibleFont = localFont({
   preload: false,
 });
 
-/** How many of Promptea's posts on X the sidebar lists. */
-const SIDEBAR_POSTS = 5;
 
 const SEO: Record<Lang, { title: string; description: string; keywords: string[] }> = {
   en: {
@@ -275,17 +271,7 @@ export default async function RootLayout({
   const dict = await getDictionary(lang);
   // One connected graph (Organization, studio, logo, WebSite, SoftwareApplication) with stable @ids.
   const jsonLd = siteGraph(lang, seoForLang(lang).description);
-  // The sidebar's "Promptea on X": the same cached feed as AI Daily's card
-  // (lib/social/server.ts: at most one upstream call per window whatever the
-  // traffic; never throws, an outage is an empty list and the block is not rendered).
-  const feed = await getXFeed();
   const renderedAt = new Date();
-  const xPosts = feed.posts.slice(0, SIDEBAR_POSTS).map((p) => ({
-    id: p.id,
-    url: p.url,
-    text: p.text,
-    when: relativeDate(p.createdAt, renderedAt.getTime(), INTL_LOCALE[lang], p.dateOnly),
-  }));
 
   return (
     // v2.0.0: the theme is rendered on <html> by the server (class for
@@ -356,7 +342,6 @@ export default async function RootLayout({
               madeBy={dict.nav.madeBy}
               rights={`© ${renderedAt.getFullYear()} Promptea · v${APP_VERSION}`}
               xTitle={dict.nav.xTitle}
-              xPosts={xPosts}
               customize={dict.nav.customize}
               cz={dict.nav.cz}
               defaultFont={titleFont.style.fontFamily}

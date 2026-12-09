@@ -45,11 +45,11 @@ export const CONTENT_UPDATED = {
   glossary: "2026-11-09",
   models: "2026-11-14",
   landings: "2026-11-14",
-  changelog: "2026-11-11",
+  changelog: "2026-12-09",
   /** v1.8.3: /blog/tech (the Tech index; its sitemap date follows its newest story) and /sources. */
   blogTech: "2026-11-11",
   sources: "2026-11-11",
-  privacy: "2026-11-27",
+  privacy: "2026-12-09",
   benchmarks: "2026-11-10",
   /** Bumped when the AI Daily index / weekly archive layout changes, not per article. */
   blogIndex: "2026-11-08",

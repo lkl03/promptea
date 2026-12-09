@@ -601,11 +601,11 @@
       "items": [
         "Nuevo diseño «Pure Glass»: un solo tema oscuro en escala de grises con vidrio translúcido, un fondo que se mueve con burbujas, cursor propio y efectos al hacer scroll. Todas las secciones se adaptaron al diseño nuevo, y los temas Aqua, Metro y Glass se retiran.",
         "La portada ahora es el logo con una burbuja por función: Analizador, Elegir la mejor IA, Flujo, Agent-Ready, IA al Día, Benchmarks y Recursos (Prompts, Guías, Modelos, Glosario y Biblioteca).",
-        "Una barra de navegación más simple (Herramientas, IA al Día, Benchmarks y Recursos) y un logo nuevo: el nombre más fino y una mascota con más movimiento.",
+        "Un logo nuevo: el nombre más fino y una mascota con más movimiento.",
         "Flujo v2: una validación al final de cada rama, reordenar y editar pasos, regenerar o dividir un paso, 6 ejemplos listos (también desde las guías), guardar en la pestaña Flujos de tu Biblioteca y exportar a Claude Code, Codex u Orca (experimental).",
         "«Cómo funciona» se reescribió con una parte por función, y la metodología explica cómo se calcula el puntaje de Agent-Ready.",
         "Retoques antes de publicar: la navegación pasa a una barra lateral de iconos, que al pie muestra las últimas publicaciones de Promptea en X y la versión; el logo es un poco más grueso, cada letra toma un color al pasarle el mouse y la mascota va cambiando sola entre los ocho colores de la paleta; y lo que está bajo el mouse toma uno de esos colores, distinto cada vez.",
-        "Nuevo botón «Personalizar», junto al idioma: podés apagar las burbujas del fondo, elegir entre cinco tipografías y fijar un color (o ninguno) para los efectos al pasar el mouse. Se guarda solo en tu navegador.",
+        "Nuevo botón «Personalizar», junto al idioma: podés apagar el fondo animado o cambiarlo (burbujas, ondas o degradados), elegir entre cinco tipografías y fijar un color (o ninguno) para los efectos al pasar el mouse. Se guarda solo en tu navegador.",
         "Nueva página «Promptea para agentes de IA» (¿Sos un agente? Entrá acá, en una píldora al pie de cada página): cómo leer el sitio en markdown y qué se puede usar desde un programa (llms.txt, la API pública, MCP y WebMCP)."
       ]
     },

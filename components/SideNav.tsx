@@ -38,7 +38,8 @@ import CustomizePanel, { type CustomizeDict } from "@/components/customize/Custo
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import type { NavDict } from "@/components/TopBar";
 import { functionHref, linkFunctions, type FunctionId, type LinkFunction } from "@/lib/functions";
-import type { Lang } from "@/lib/domain";
+import { INTL_LOCALE, type Lang } from "@/lib/domain";
+import { relativeDate } from "@/lib/social/feed";
 
 function Glyph({ d }: { d: string }) {
   return (
@@ -57,7 +58,8 @@ const CHILD_GLYPH: Partial<Record<FunctionId, string>> = {
 };
 
 /** One post of Promptea's X account, ready to print (the date is already relative and localized). */
-export type SideNavPost = { id: string; url: string; text: string; when: string };
+/** A post as /api/x-feed serves it. */
+export type SideNavPost = { id: string; url: string; text: string; createdAt: string; dateOnly: boolean };
 
 export type SideNavExtras = {
   /** Promptea's profile on X. */
@@ -70,18 +72,40 @@ export type SideNavExtras = {
   rights: string;
   /** Heading of the posts ("Promptea on X") and the posts themselves (newest first; may be empty). */
   xTitle: string;
-  xPosts: SideNavPost[];
   /** The Customize pill: its label, the panel's texts and the family of the default title face. */
   customize: string;
   cz: CustomizeDict;
   defaultFont: string;
 };
 
-export default function SideNav({ lang, dict, xUrl, follow, madeBy, rights, xTitle, xPosts, customize, cz, defaultFont }: { lang: Lang; dict: NavDict } & SideNavExtras) {
+export default function SideNav({ lang, dict, xUrl, follow, madeBy, rights, xTitle, customize, cz, defaultFont }: { lang: Lang; dict: NavDict } & SideNavExtras) {
   const pathname = usePathname() ?? `/${lang}`;
   const [pinned, setPinned] = useState(false);
   const [resources, setResources] = useState(false);
   const [drawer, setDrawer] = useState(false);
+  // "Promptea on X": one static, CDN-cached document for the whole site
+  // (app/api/x-feed), asked for once the page is idle. Not a prop of the layout
+  // on purpose: there it tied every page's cache to the feed's. No posts (an
+  // outage, no JavaScript) = the block is simply not there.
+  const [xPosts, setXPosts] = useState<{ id: string; url: string; text: string; when: string }[]>([]);
+  useEffect(() => {
+    let alive = true;
+    const load = () => {
+      fetch("/api/x-feed")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { posts?: SideNavPost[] } | null) => {
+          if (!alive || !d || !Array.isArray(d.posts)) return;
+          const now = Date.now();
+          setXPosts(d.posts.slice(0, 5).map((p) => ({ id: p.id, url: p.url, text: p.text, when: relativeDate(p.createdAt, now, INTL_LOCALE[lang], p.dateOnly) })));
+        })
+        .catch(() => {});
+    };
+    const t = window.setTimeout(load, 1200);
+    return () => {
+      alive = false;
+      window.clearTimeout(t);
+    };
+  }, [lang]);
   const asideRef = useRef<HTMLElement | null>(null);
   const menuBtnRef = useRef<HTMLButtonElement | null>(null);
 

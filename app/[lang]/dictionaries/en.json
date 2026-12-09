@@ -601,11 +601,11 @@
       "items": [
         "New “Pure Glass” design: one dark greyscale theme with translucent glass, a moving background with bubbles, a custom cursor and scroll effects. Every section was adapted to the new design, and the Aqua, Metro and Glass themes are retired.",
         "The home page is now the logo with one bubble per function: Analyzer, Find the best AI, Flow, Agent-Ready, AI Daily, Benchmarks and Resources (Prompts, Guides, Models, Glossary and Library).",
-        "A simpler navigation bar (Tools, AI Daily, Benchmarks and Resources) and a new logo: a thinner wordmark and a mascot with more movement.",
+        "A new logo: a thinner wordmark and a mascot with more movement.",
         "Flow v2: a validation gate at the end of each branch, reorder and edit steps, regenerate or split one step, 6 ready-made examples (also linked from the guides), save to the Flows tab of your Library, and export to Claude Code, Codex or Orca (experimental).",
         "“How it works” was rewritten with one part per function, and the methodology explains how the Agent-Ready score is calculated.",
         "Touch-ups before release: navigation moves to an icon sidebar, which shows Promptea's latest posts on X and the version at its foot; the logo is a little heavier, each letter takes a colour under the pointer and the mascot keeps changing on its own among the eight colours of the palette; and whatever the pointer is on takes one of those colours, a different one each time.",
-        "New \"Customize\" button, next to the language: turn the background bubbles off, choose among five typefaces and fix one colour (or none) for hover effects. It is saved in your browser only.",
+        "New \"Customize\" button, next to the language: turn the animated background off or change it (bubbles, ripples or gradients), choose among five typefaces and fix one colour (or none) for hover effects. It is saved in your browser only.",
         "New page “Promptea for AI agents” (Are you an agent? Come in here, in a pill at the bottom of every page): how to read the site as markdown and what a program can use (llms.txt, the public API, MCP and WebMCP)."
       ]
     },

@@ -4,6 +4,8 @@
 // and delegates to the newsletter server module. NEVER logs or returns the
 // subscriber's email address.
 
+import { isSameOrigin } from "@/lib/agentReady/http";
+import { isBotUserAgent } from "@/lib/telemetry/bots";
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "crypto";
 import { SubscribeRequestSchema } from "@/lib/newsletter/types";
@@ -72,6 +74,12 @@ export async function POST(req: NextRequest) {
   const contentType = req.headers.get("content-type") ?? "";
   if (!contentType.includes("application/json")) {
     return jsonResponse({ ok: false, error: "unsupported_content_type" }, 415);
+  }
+
+  // 1b. v2.0.0 (cost review): only the site's own forms subscribe. Every address
+  // added is a weekly send from then on, so a script or a crawler adds none.
+  if (!isSameOrigin(req) || isBotUserAgent(req.headers.get("user-agent"))) {
+    return jsonResponse({ ok: false, error: "forbidden" }, 403);
   }
 
   // 2. Rate limiting by IP hash

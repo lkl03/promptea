@@ -114,6 +114,8 @@ export const groqProvider: LlmProvider = {
         body: JSON.stringify({
           model,
           temperature: req.temperature ?? 0.15,
+          // v2.0.0 (cost review): the answer is bounded here too, as on the Anthropic leg.
+          max_tokens: req.maxTokens ?? 4096,
           response_format: { type: "json_object" },
           messages: [{ role: "system", content: req.system.combined }, ...req.messages],
         }),

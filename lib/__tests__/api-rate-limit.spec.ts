@@ -15,7 +15,7 @@ import nextConfig, { SECURITY_HEADERS } from "@/next.config";
 const request = (path: string, ip: string, body: unknown) =>
   new NextRequest(`http://localhost${path}`, {
     method: "POST",
-    headers: { "content-type": "application/json", "x-forwarded-for": ip },
+    headers: { "content-type": "application/json", "x-forwarded-for": ip, origin: "http://localhost", "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0 Safari/537.36" },
     body: JSON.stringify(body),
   });
 
