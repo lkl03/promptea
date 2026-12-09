@@ -363,21 +363,6 @@
       "tooLong": "Se enviarán los primeros {n} caracteres.",
       "explain": "Recibís un puntaje de 0 a 100 en seis criterios, qué corregir y un prompt optimizado para la IA que elijas. Gratis, sin cuenta, y el texto de tu prompt no se guarda en nuestros servidores."
     },
-    "latest": {
-      "title": "Lo último en IA al día",
-      "subtitle": "Una nota verificada por día, con sus fuentes.",
-      "all": "Ver todas las notas",
-      "weekly": "Resumen semanal",
-      "lead": "Nota principal",
-      "langNote": "Las notas se muestran en inglés.",
-      "tech": "Tech"
-    },
-    "teaser": {
-      "title": "Benchmarks de un vistazo",
-      "subtitle": "Los modelos que lideran el {benchmark}",
-      "cta": "Ver ranking, costo y gráficos",
-      "source": "Fuente: {source} · {date}"
-    },
     "xFeed": {
       "title": "Seguinos en X",
       "subtitle": "Lo último que publicamos sobre prompts e IA.",
@@ -392,23 +377,6 @@
       "title": "La semana en IA, en tu correo",
       "body": "Cada lunes, las historias de IA que importaron. Sin spam: te das de baja cuando quieras."
     },
-    "agentReady": {
-      "eyebrow": "Nuevo · Agent-Ready",
-      "title": "¿Los agentes de IA pueden leer tu sitio?",
-      "body": "Soltá una dirección y mirá tu página como la lee un agente: un puntaje sobre 100, lo que encuentra y lo que le falta, y un plan de arreglos que tu agente de programación implementa solo.",
-      "points": [
-        "21 chequeos determinísticos, sin IA de por medio",
-        "La misma página, como la ve una persona y como la lee un agente",
-        "Tu agente se conecta por MCP y lo arregla"
-      ],
-      "cta": "Auditar mi sitio",
-      "note": "Gratis. Sin cuenta.",
-      "artHuman": "Persona",
-      "artAgent": "Agente",
-      "artOutOf": "sobre 100",
-      "videoTitle": "Recorrido de Agent-Ready"
-    },
-    "howItWorks": "Cómo funciona",
     "dots": {
       "aria": "Funciones de Promptea",
       "resourcesToggle": "Mostrar recursos",
@@ -588,8 +556,6 @@
     "models": "Modelos",
     "glossary": "Glosario",
     "library": "Biblioteca",
-    "footerTech": "Tech",
-    "footerSources": "Fuentes",
     "flow": "Flujo",
     "agentReady": "Agent-Ready",
     "tools": "Herramientas",
@@ -597,7 +563,7 @@
   },
   "changelog": {
     "v200": {
-      "released": "Publicado: 2026-12-03",
+      "released": "Publicado: 2026-12-09",
       "items": [
         "Nuevo diseño «Pure Glass»: un solo tema oscuro en escala de grises con vidrio translúcido, un fondo que se mueve con burbujas, cursor propio y efectos al hacer scroll. Todas las secciones se adaptaron al diseño nuevo, y los temas Aqua, Metro y Glass se retiran.",
         "La portada ahora es el logo con una burbuja por función: Analizador, Elegir la mejor IA, Flujo, Agent-Ready, IA al Día, Benchmarks y Recursos (Prompts, Guías, Modelos, Glosario y Biblioteca).",

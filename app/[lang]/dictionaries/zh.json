@@ -363,21 +363,6 @@
       "tooLong": "只会发送前{n}个字符。",
       "explain": "你会得到基于六项标准的0–100分评分、需要修改的地方，以及针对你所选AI优化后的提示词。免费，无需账号，你的提示词文本不会保存在我们的服务器上。"
     },
-    "latest": {
-      "title": "AI Daily最新内容",
-      "subtitle": "每天一条经过核实的新闻，附带来源。",
-      "all": "查看全部报道",
-      "weekly": "每周摘要",
-      "lead": "头条",
-      "langNote": "暂无中文版的报道以英文显示。",
-      "tech": "科技"
-    },
-    "teaser": {
-      "title": "基准测试一览",
-      "subtitle": "{benchmark}排名领先的模型",
-      "cta": "查看排名、成本和图表",
-      "source": "来源：{source} · {date}"
-    },
     "xFeed": {
       "title": "在X上关注我们",
       "subtitle": "我们最近发布的提示词和AI相关内容。",
@@ -392,23 +377,6 @@
       "title": "一周AI动态，直达你的邮箱",
       "body": "每周一送上真正重要的AI新闻。不发垃圾邮件，随时可以退订。"
     },
-    "agentReady": {
-      "eyebrow": "新功能 · Agent-Ready",
-      "title": "AI智能体能读懂你的网站吗？",
-      "body": "输入一个网址，看看智能体眼中的页面：满分100的评分、它找到了什么和缺少什么，以及一份可由你的编程智能体自行实施的修复计划。",
-      "points": [
-        "21项确定性检查，不使用AI",
-        "同一个页面：人看到的样子和智能体读到的内容",
-        "你的智能体通过MCP连接并完成修复"
-      ],
-      "cta": "审计我的网站",
-      "note": "免费，无需注册。",
-      "artHuman": "人",
-      "artAgent": "智能体",
-      "artOutOf": "满分100",
-      "videoTitle": "Agent-Ready演示"
-    },
-    "howItWorks": "工作原理",
     "dots": {
       "aria": "Promptea的功能",
       "resourcesToggle": "显示资源",
@@ -588,8 +556,6 @@
     "models": "模型",
     "glossary": "术语表",
     "library": "提示词库",
-    "footerTech": "科技",
-    "footerSources": "来源",
     "flow": "流程",
     "agentReady": "Agent-Ready",
     "tools": "工具",
@@ -597,7 +563,7 @@
   },
   "changelog": {
     "v200": {
-      "released": "发布日期：2026-12-03",
+      "released": "发布日期：2026-12-09",
       "items": [
         "全新“Pure Glass”设计：统一的深灰色主题，配以半透明玻璃质感、带气泡的动态背景、自定义光标和滚动效果。所有栏目都已适配新设计，Aqua、Metro和Glass主题停用。",
         "首页现在是Logo加上每项功能一个气泡：分析器、选择AI、流程、Agent-Ready、AI Daily、基准测试和资源（提示词、指南、模型、术语表和提示词库）。",

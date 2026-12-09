@@ -4,7 +4,7 @@ All notable changes to Promptea are documented here.
 
 ---
 
-## v2.0.0 — 2026-12-03
+## v2.0.0 — 2026-12-09
 
 **Promptea grew past "analyze a prompt": a new home, a new navbar, one "Pure Glass" theme and Flow v2.** One PR; the report is [`docs/release/v2.0.0/release-report.md`](./docs/release/v2.0.0/release-report.md). The npm package is still pending.
 
@@ -76,6 +76,11 @@ Content
 - Public changelog: the line about a "simpler navigation bar" is gone (navigation is the sidebar).
 - "Back to top" moves keyboard focus again (it looked for the removed header).
 - How it works: the description of the tour video shows only when there is a video.
+
+Release day (2026-12-09)
+- **Share images** (the default Open Graph image and the score card) use the v2 wordmark and mascot on the dark Pure Glass canvas; the artwork is rendered from the live components (`scripts/brand/build-og-assets.mjs`).
+- **Removed, unused since the redesign:** `components/TopBar.tsx` (its `NavDict` and `NAV_LINKS` moved to `lib/nav.ts`), `ThemeToggle`, `GlassEnhancer`, `AnimatedBackground`, the home's `LatestDaily`, `BenchmarksTeaser` and `AgentReadyFeature`, `lib/blog/latest.ts`, `lib/benchmarks/teaser.ts`, their dictionary keys, the v1.7.0 tour videos in `public/showcase/` and the old WebP logos. Their CSS rules remain (inert).
+- README brought up to date; the release date is 2026-12-09.
 
 ### Fourth pass before release (2026-12-08)
 After the owner's third review. Still v2.0.0, unpublished. It supersedes parts of the third pass below (the mascot's tones, where the agents pill and the "How it works" invitation sit, the marquee's pause button).

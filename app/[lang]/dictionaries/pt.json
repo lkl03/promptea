@@ -363,21 +363,6 @@
       "tooLong": "Somente os primeiros {n} caracteres serão enviados.",
       "explain": "Você recebe uma pontuação de 0 a 100 em seis critérios, o que corrigir e um prompt otimizado para a IA que escolher. Grátis, sem conta, e o texto do seu prompt não fica guardado nos nossos servidores."
     },
-    "latest": {
-      "title": "Últimas do AI Daily",
-      "subtitle": "Uma notícia verificada por dia, com as fontes.",
-      "all": "Ver todas as notícias",
-      "weekly": "Resumo semanal",
-      "lead": "Principal notícia",
-      "langNote": "As notícias aparecem em inglês.",
-      "tech": "Tech"
-    },
-    "teaser": {
-      "title": "Benchmarks em um relance",
-      "subtitle": "Os modelos que lideram o {benchmark}",
-      "cta": "Ver rankings, custo e gráficos",
-      "source": "Fonte: {source} · {date}"
-    },
     "xFeed": {
       "title": "Siga a gente no X",
       "subtitle": "O que publicamos de mais recente sobre prompts e IA.",
@@ -392,23 +377,6 @@
       "title": "A semana em IA, no seu e-mail",
       "body": "Toda segunda-feira, as notícias de IA que importaram. Sem spam: cancele quando quiser."
     },
-    "agentReady": {
-      "eyebrow": "Novo · Agent-Ready",
-      "title": "Os agentes de IA conseguem ler seu site?",
-      "body": "Solte um endereço e veja sua página como um agente a lê: uma pontuação de 0 a 100, o que ele encontra e o que falta, e um plano de correções que seu agente de programação implementa sozinho.",
-      "points": [
-        "21 verificações determinísticas, sem IA no meio",
-        "A mesma página, como uma pessoa vê e como um agente lê",
-        "Seu agente se conecta por MCP e corrige"
-      ],
-      "cta": "Auditar meu site",
-      "note": "Grátis. Sem conta.",
-      "artHuman": "Pessoa",
-      "artAgent": "Agente",
-      "artOutOf": "de 100",
-      "videoTitle": "Tour do Agent-Ready"
-    },
-    "howItWorks": "Como funciona",
     "dots": {
       "aria": "Funções do Promptea",
       "resourcesToggle": "Mostrar recursos",
@@ -588,8 +556,6 @@
     "models": "Modelos",
     "glossary": "Glossário",
     "library": "Biblioteca",
-    "footerTech": "Tech",
-    "footerSources": "Fontes",
     "flow": "Fluxo",
     "agentReady": "Agent-Ready",
     "tools": "Ferramentas",
@@ -597,7 +563,7 @@
   },
   "changelog": {
     "v200": {
-      "released": "Publicado: 2026-12-03",
+      "released": "Publicado: 2026-12-09",
       "items": [
         "Novo design “Pure Glass”: um só tema escuro em tons de cinza com vidro translúcido, um fundo em movimento com bolhas, cursor próprio e efeitos de rolagem. Todas as seções foram adaptadas ao novo design, e os temas Aqua, Metro e Glass foram aposentados.",
         "A página inicial agora é o logo com uma bolha por função: Analisador, Encontrar a melhor IA, Fluxo, Agent-Ready, AI Daily, Benchmarks e Recursos (Prompts, Guias, Modelos, Glossário e Biblioteca).",

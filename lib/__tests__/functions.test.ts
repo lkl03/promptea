@@ -16,7 +16,7 @@ import {
   linkFunctions,
   type PrompteaFunction,
 } from "@/lib/functions";
-import { NAV_LINKS } from "@/components/TopBar";
+import { NAV_LINKS } from "@/lib/nav";
 import { CORE_PAGES } from "@/lib/seo/registry";
 import { LANGS } from "@/lib/domain";
 

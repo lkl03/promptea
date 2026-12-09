@@ -6,9 +6,8 @@
 import { describe, expect, test } from "vitest";
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { storyLabel } from "@/components/home/LatestDaily";
 import { HANDOFF_PROMPT_MAX, HOME_PROMPT_MAX, stashPromptForAnalyzer } from "@/components/home/HomePromptBox";
-import { NAV_LINKS } from "@/components/TopBar";
+import { NAV_LINKS } from "@/lib/nav";
 import { HANDOFF_KEY } from "@/lib/matcher/handoff";
 import { homeAboutDoc, howItWorksDoc } from "@/lib/seo/content/sitePages";
 import { CORE_PAGES, allStaticSeoUrls } from "@/lib/seo/registry";
@@ -21,8 +20,8 @@ const dict = (lang: string) => JSON.parse(read("app", "[lang]", "dictionaries", 
 
 describe("one navigation for every page", () => {
   // v2.0.0 (third pass): the navigation is the icon sidebar (components/SideNav.tsx) plus the
-  // top row with the language pill. The navbar pill (components/TopBar.tsx) is retired: the
-  // file stays (NAV_LINKS and the dictionary type still come from it) but nothing renders it.
+  // top row with the language pill. The navbar pill of the first draft was removed before
+  // release; NAV_LINKS and the dictionary type live in lib/nav.ts.
   const sideNav = read("components", "SideNav.tsx");
   const home = read("app", "[lang]", "page.tsx");
   const layout = read("app", "[lang]", "layout.tsx");
@@ -96,8 +95,9 @@ describe("home page structure", () => {
 
   test("the v1.x blocks left the home: no latest stories, benchmarks teaser, Agent-Ready feature or X feed", () => {
     for (const gone of ["<LatestDaily", "<BenchmarksTeaser", "<AgentReadyFeature", "<XFeed", "<aside", "getBenchmarks("]) expect(home).not.toContain(gone);
-    // The files stay: they are not deleted with the section that used them.
-    for (const f of ["LatestDaily.tsx", "BenchmarksTeaser.tsx", "AgentReadyFeature.tsx"]) expect(existsSync(join(root, "components", "home", f)), f).toBe(true);
+    // Removed before release, with the navbar pill: nothing rendered them.
+    for (const f of ["LatestDaily.tsx", "BenchmarksTeaser.tsx", "AgentReadyFeature.tsx"]) expect(existsSync(join(root, "components", "home", f)), f).toBe(false);
+    expect(existsSync(join(root, "components", "TopBar.tsx"))).toBe(false);
   });
 
   test("the hub lists every function from lib/functions.ts, as links in a labelled nav", () => {
@@ -165,37 +165,13 @@ describe("prompt box", () => {
   });
 });
 
-describe("Latest in AI Daily", () => {
-  const cats = { other: "Other", digest: "Digest", business: "Business" };
-  const eds = { daily: "Daily", "daily-morning": "Morning", "weekly-recap": "Week in review", "week-ahead": "Week ahead" };
-
-  test("weekly editions are labelled by edition, never 'Other' / 'Digest'", () => {
-    expect(storyLabel({ category: "other", edition: "week-ahead" }, cats, eds)).toBe("Week ahead");
-    expect(storyLabel({ category: "digest", edition: "weekly-recap" }, cats, eds)).toBe("Week in review");
-  });
-
-  test("daily stories keep their topic", () => {
-    expect(storyLabel({ category: "business", edition: "daily" }, cats, eds)).toBe("Business");
-    expect(storyLabel({ category: "business", edition: "daily-morning" }, cats, eds)).toBe("Business");
-  });
-
+describe("AI Daily editions", () => {
   test("both dictionaries name both weekly editions", () => {
     for (const lang of LOCALES) {
       const e = dict(lang).blog.edition;
       expect(e["week-ahead"]).toBeTruthy();
       expect(e["weekly-recap"]).toBeTruthy();
     }
-  });
-
-  test("button hierarchy: 'See all stories' is primary, 'Weekly digest' is ghost", () => {
-    const src = read("components", "home", "LatestDaily.tsx");
-    expect(src).toMatch(/href=\{`\/\$\{lang\}\/blog`\} className="btn btn-primary[^"]*">\s*\{dict\.all\}/);
-    expect(src).toMatch(/href=\{`\/\$\{lang\}\/blog\/weekly`\} className="btn btn-ghost[^"]*">\s*\{dict\.weekly\}/);
-  });
-
-  test("the top story is not laid out beside the list (no stretched, half-empty card)", () => {
-    const src = read("components", "home", "LatestDaily.tsx");
-    expect(src).not.toMatch(/lg:grid-cols-\[minmax\(0,1\.15fr\)/);
   });
 });
 

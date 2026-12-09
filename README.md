@@ -1,23 +1,23 @@
 # Promptea
 
-A set of prompt and AI tools with an AI news desk. Since v2.0 the homepage (`/[lang]`) is a hub: the logo (the page's only `<h1>`) with lines to one bubble per function (Analyzer, Find the best AI, Flow, Agent-Ready, AI Daily, Benchmarks, and Resources with Prompts, Guides, Models, Glossary and Library), then a prompt bar that hands off to the analyzer, a strip of AI Daily headlines and the newsletter sign-up. The list of functions lives in one place, `lib/functions.ts`, read by the hub, the navbar, the footer sitemap, How It Works, About, `llms.txt` and the JSON-LD. One header (`components/TopBar.tsx`, a floating glass bar: Tools ▾ · AI Daily · Benchmarks · Resources ▾) carries the navigation on every page.
+A set of prompt and AI tools with an AI news desk. Since v2.0 the homepage (`/[lang]`) is a hub: the logo (the page's only `<h1>`) with lines to one bubble per function (Analyzer, Find the best AI, Flow, Agent-Ready, AI Daily, Benchmarks, and Resources with Prompts, Guides, Models, Glossary and Library), with a strip of AI Daily headlines above it and, below, a prompt bar that hands off to the analyzer and the newsletter sign-up. The list of functions lives in one place, `lib/functions.ts`, read by the hub, the sidebar, the footer sitemap, How It Works, About, `llms.txt` and the JSON-LD. An icon sidebar (`components/SideNav.tsx`; a drawer on phones) carries the navigation on every page, with Promptea's latest posts on X, the version and the copyright at its foot. The top row holds the language pill and **Customize** (`components/customize/CustomizePanel.tsx`, `lib/prefs.ts`): animated background on or off and its motif (bubbles, ripples, gradients), five typefaces and the hover colour, stored in `localStorage` only. A page for AI agents (`/[lang]/agents`) is linked from a floating pill.
 
 - **Improve Prompt** (`/[lang]/analyzer`, the homepage until v1.7.0 — old `/[lang]?prompt=…` links are redirected with their parameters) — analyze your prompt, detect issues, score it, and generate a genuinely personalized improved version tailored to each AI (GPT, Claude, Gemini, Grok, Kimi, DeepSeek, Perplexity) and your goal (text, study, code, data/JSON, image, marketing, translation, summarization).
 - **Find the Best AI** (`/[lang]/best-ai`) — paste a prompt and get a deterministic, explainable recommendation of which AI, model, or working environment (e.g. Claude Code vs. plain chat) fits it best, with ranked alternatives and concrete adaptation advice.
 - **Prompt flow** (`/[lang]/flow`, v1.8.9; Flow v2 in v2.0) — write a big task and get it split into a tree of ready-to-paste prompts: the main task on top, steps below in the order to run them, parallel branches on the same row, and the best AI for each step (routed by the deterministic matcher). Claude plans it within a hard spend cap; without AI the engine builds a basic plan. Since v2.0 every branch ends in a validation gate, steps can be reordered, edited, regenerated or split, 6 examples open ready-made, flows save to the Library, and a flow exports to Claude Code, Codex or Orca (experimental).
 - **Agent-Ready** (`/[lang]/agent-ready`, v1.9.0; redone in v1.9.1) — drop a site in and see how ready it is for AI agents: what an agent reads without JavaScript, markdown, structured data, API and MCP discovery, bot access. A score out of 100 from 21 deterministic checks, a fix plan the owner's coding agent implements through Promptea's MCP server, and an executive report saved as a PDF.
-- **How Promptea works** (`/[lang]/how-it-works`, v1.8.1) — what it is, how a prompt is scored, supported AIs and prompt types, the FAQ and the product tour video. The long explanation that used to sit at the bottom of the home page, with its `HowTo` + `FAQPage` JSON-LD, a markdown twin and a place in `llms.txt`.
+- **How Promptea works** (`/[lang]/how-it-works`, v1.8.1) — what it is, how a prompt is scored, supported AIs and prompt types, the FAQ and the product tour (hidden until it is recorded again on the v2 interface). The long explanation that used to sit at the bottom of the home page, with its `HowTo` + `FAQPage` JSON-LD, a markdown twin and a place in `llms.txt`.
 - **Benchmarks** (`/[lang]/benchmarks`) — leaders per benchmark, frontier models, an explorable ranking table and what each benchmark measures, from OpenRouter's benchmarks API (server-side, cached, honest fallbacks).
 
 Available in English, Spanish, Brazilian Portuguese and Simplified Chinese (`/en`, `/es`, `/pt` since v1.8.2, `/zh` since v1.8.7). AI Daily and the newsletter are written in English and Spanish. Voice dictation in both modes.
 
-## Latest update — v2.0.0 (2026-12-03)
+## Latest update — v2.0.0 (2026-12-09)
 
-**Promptea grew past "analyze a prompt": a hub home, a simpler navbar, one "Pure Glass" theme and Flow v2.** One PR.
+**Promptea grew past "analyze a prompt": a hub home, an icon sidebar, one "Pure Glass" theme, a Customize panel and Flow v2.** One PR.
 
-- **Pure Glass**, the only theme: dark greyscale with translucent glass, a moving backdrop with bubbles, a custom cursor, smooth scroll, scroll reveals and magnetic hover, all off under `prefers-reduced-motion`. Aqua, Metro and Glass stay in the code (`app/styles/legacy/`) but cannot be reached.
-- **A new logo:** a thinner lowercase wordmark and an animated SVG mascot.
-- **The home is a hub** of functions with radiating dots, from `lib/functions.ts`; the navbar is Tools ▾ · AI Daily · Benchmarks · Resources ▾, and the footer is the sitemap. Every section was restyled.
+- **Pure Glass**, the only theme: dark greyscale with translucent glass, a moving backdrop with bubbles, a custom cursor, smooth scroll, scroll reveals and magnetic hover, all off under `prefers-reduced-motion`. The stylesheets of Aqua, Metro and Glass stay in `app/styles/legacy/` but cannot be reached; their components were removed.
+- **A new logo:** a thinner lowercase wordmark and an animated SVG mascot that turns through the eight colours of the approved palette (`lib/brand/palette.ts`); whatever the pointer is on takes one of them.
+- **The home is a hub** of functions with radiating dots, from `lib/functions.ts`; the navigation is the icon sidebar, and the footer is the sitemap. Every section was restyled.
 - **Flow v2:** gates per branch, reorder and edit, regenerate or split one step (its own daily limit), 6 examples linked from the guides, the Library's Flows tab, and exports to Claude Code, Codex and Orca (experimental).
 - **SEO/GEO:** How It Works has a part per function; llms.txt and the JSON-LD list every function; every function stays a path, not a subdomain.
 
@@ -262,7 +262,7 @@ A routine is **overdue** when more scheduled runs than allowed have passed (each
 
 ## X feed (v1.8.7)
 
-The X card (home side column, under the newsletter; AI Daily side column) is Promptea's own: the server fetches the account's posts, caches them for 2 hours (`FEED_REVALIDATE_SECONDS`, one upstream call per window for the whole site) and renders them as plain markup. The browser loads nothing from X or any third party — no script, image or frame — so the card is crawlable, works without JavaScript, has a fixed height (no layout shift) and follows the three themes. It replaced the Elfsight widget of v1.8.1–v1.8.6. Decision record (sources compared, costs, terms): [`docs/release/v1.8.7/x-feed-decision.md`](./docs/release/v1.8.7/x-feed-decision.md).
+The X posts (the foot of the sidebar, from the static route `/api/x-feed`; and AI Daily's side column) is Promptea's own: the server fetches the account's posts, caches them for 2 hours (`FEED_REVALIDATE_SECONDS`, one upstream call per window for the whole site) and renders them as plain markup. The browser loads nothing from X or any third party — no script, image or frame — so the card is crawlable, works without JavaScript, has a fixed height (no layout shift). It replaced the Elfsight widget of v1.8.1–v1.8.6. Decision record (sources compared, costs, terms): [`docs/release/v1.8.7/x-feed-decision.md`](./docs/release/v1.8.7/x-feed-decision.md).
 
 - **Sources** (`lib/social/server.ts`): Buffer (`BUFFER_API_KEY`: the posts Promptea sent through Buffer, with their link on X) → X's public oEmbed JSON for a hand-kept list (`X_FEED_POST_URLS`) → none. With no source, or when the source fails, the card shows one sentence and the "Follow us on X" button — never an error. Locally: `X_FEED_DEV_FIXTURE=1` (development only) shows clearly fictitious posts.
 - **Sanitizing** (`lib/social/feed.ts`, tested in `lib/__tests__/xfeed.test.ts`): only x.com / twitter.com status links, rebuilt canonically; plain text (control and bidi characters removed, 600 characters at most), rendered as text; links are made from the text only for `https` URLs, `#hashtags` and `@mentions`, open in a new tab with `rel="noopener noreferrer nofollow"`; at most 10 posts, newest first; dates relative and localized.
@@ -272,8 +272,8 @@ The X card (home side column, under the newsletter; AI Daily side column) is Pro
 - Next.js (App Router) + React, Tailwind CSS v4
 - Firebase Admin (Firestore) for telemetry + app feedback (optional in dev)
 - Vitest (`npm test`) — engine, refine pipeline, matcher, registry, i18n parity, version sync, API contracts
-- Themes: **Aqua** (light, macOS Liquid Glass) and **Metro** (dark, Windows 8 Metro) on a semantic token system, plus **Old version** (the pre-1.3 look). System preference maps to Aqua/Metro; legacy stored themes migrate automatically.
-- Self-hosted fonts (Space Grotesk / Inter used by the Old version theme; JetBrains Mono for prompt blocks everywhere) — Aqua/Metro use their native system font stacks
+- Theme: **Pure Glass**, the only one (dark greyscale, translucent glass, the eight-colour palette on hover). The pre-2.0 themes cannot be selected.
+- Self-hosted fonts: Space Grotesk and Inter for the interface, JetBrains Mono for prompt blocks; Lora and Atkinson Hyperlegible are downloaded only when chosen in Customize.
 
 ## Local setup
 
@@ -364,12 +364,12 @@ AI Daily reuses the existing `FIREBASE_SERVICE_ACCOUNT_BASE64` and `FIREBASE_PRO
 - `lib/blog/` — AI Daily module: `types.ts` (Zod schemas for posts, blocks, sources, publish payload), `dates.ts` (editorial timezone, freshness guard, idempotency key and document id), `render.ts` (inline markup parsing, plain-text, word count, reading time, XML escaping), `filters.ts` (pure search/filter/sort/paginate over article cards, plus facet collection), `server.ts` (server-only Firestore access: list, fetch by slug, publish, correct, run log).
 - `app/[lang]/blog/` — AI Daily index and article pages (server-rendered, ISR-cached, degrade to empty when Firestore is unavailable); `app/api/internal/blog/publish/` — the HMAC-signed publish endpoint.
 - `lib/benchmarks/` — v1.7.0 benchmarks: `schema.ts` (per-row Zod validation of the OpenRouter contract), `catalog.ts` (what each benchmark measures, metric, limitations), `normalize.ts` (one ranking per benchmark, prices per 1M tokens, frontier definition), `load.ts` (fetch → validate → live / last snapshot / unavailable), `server.ts` (key + Firestore snapshot); `app/api/benchmarks/` is a public status endpoint.
-- `lib/blog/sources.ts` — v1.8.3: the curated source registry (tiers, feed URLs, usage rules); `lib/blog/latest.ts` — which stories the home shows; `lib/blog/feed.ts` + `feedRoute.ts` — the RSS feed of each section; `components/blog/BlogIndexView.tsx` — the index shared by `/blog` and `/blog/tech`; `lib/seo/content/sourcesPage.ts` — the `/sources` document.
-- `lib/rateLimit.ts` — v1.8.3: per-instance fixed-window limiter used by `/api/analyze` (30/min per client) and `/api/analyze-llm` (6/min).
+- `lib/blog/sources.ts` — v1.8.3: the curated source registry (tiers, feed URLs, usage rules); `lib/blog/feed.ts` + `feedRoute.ts` — the RSS feed of each section; `components/blog/BlogIndexView.tsx` — the index shared by `/blog` and `/blog/tech`; `lib/seo/content/sourcesPage.ts` — the `/sources` document.
+- `lib/rateLimit.ts` — v1.8.3: per-instance fixed-window limiter used by `/api/analyze` (30/min per client), `/api/analyze-llm` (6/min) and `/api/transcribe` (8/min, 60/day). The endpoints that reach a paid provider also require a same-origin, non-bot request.
 - `lib/blog/marquee.ts` — homepage news marquee eligibility (published in the last 72 h by `publishedAt`, never rejuvenated by edits).
-- `scripts/showcase/` — records and encodes the product tour video shown on `/how-it-works` from the real app (see its README).
+- `scripts/showcase/` — records and encodes the product tour video for `/how-it-works` from the real app (see its README). The v1.7.0 recording was removed in v2.0.0; `lib/showcase.ts` keeps the tour hidden until a new one is rendered.
 - `components/analyzer/`, `components/results/` — decomposed feature modules; `PromptBox`/`ResultsPanel` orchestrate.
-- `app/globals.css` + `lib/themes.ts` — theme tokens (Aqua / Metro / Glass) and registry.
+- `app/globals.css` + `lib/themes.ts` — theme tokens (Pure Glass; partials in `app/styles/`) and registry.
 - `app/[lang]/dictionaries/` — EN/ES/PT/ZH copy (key parity is test-enforced). Terminology: `docs/i18n/pt-glossary.md`, `docs/i18n/zh-glossary.md`.
 - `next.config.ts` — redirects, the markdown-twin rewrites and (v1.8.3) the baseline security headers. No environment variable was added in v1.8.3.
 

@@ -26,7 +26,7 @@ import BrandLogo from "@/components/BrandLogo";
 import BackToTop from "@/components/footer/BackToTop";
 import { APP_VERSION } from "@/lib/version";
 import type { AppFeedbackDict, FooterDict } from "@/lib/uiDict";
-import type { NavDict } from "@/components/TopBar";
+import type { NavDict } from "@/lib/nav";
 import { weeklyArchivePath } from "@/lib/newsletter/paths";
 import { getXLinks } from "@/lib/social";
 import { functionHref, functionsInTier, linkFunctions } from "@/lib/functions";

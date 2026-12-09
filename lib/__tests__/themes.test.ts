@@ -83,10 +83,9 @@ describe("theme registry (v2.0.0: Pure Glass only)", () => {
     const layout = read("app", "[lang]", "layout.tsx");
     expect(layout).toMatch(/<html[^>]*className=\{ACTIVE_THEME\}[^>]*data-theme=\{ACTIVE_THEME\}/);
     expect(layout).not.toMatch(/<AnimatedBackground|<GlassEnhancer/);
-    expect(read("components", "TopBar.tsx")).not.toMatch(/ThemeToggle/);
-    // Kept in the repo, unreferenced (DESIGN: retired, not deleted).
+    // Removed before the v2.0.0 release (they were kept unreferenced until then).
     for (const f of ["ThemeToggle.tsx", "GlassEnhancer.tsx", "AnimatedBackground.tsx"]) {
-      expect(existsSync(join(process.cwd(), "components", f)), f).toBe(true);
+      expect(existsSync(join(process.cwd(), "components", f)), f).toBe(false);
     }
     // One browser-chrome colour: the Pure Glass canvas, in the viewport and the manifest.
     expect(layout).toContain('themeColor: "#0e0e10"');

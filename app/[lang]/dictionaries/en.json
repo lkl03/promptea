@@ -363,21 +363,6 @@
       "tooLong": "Only the first {n} characters will be sent.",
       "explain": "You get a 0–100 score across six criteria, what to fix, and a prompt optimized for the AI you pick. Free, no account, and your prompt text is not stored on our servers."
     },
-    "latest": {
-      "title": "Latest in AI Daily",
-      "subtitle": "One verified story a day, with its sources.",
-      "all": "See all stories",
-      "weekly": "Weekly digest",
-      "lead": "Top story",
-      "langNote": "Stories are shown in English.",
-      "tech": "Tech"
-    },
-    "teaser": {
-      "title": "Benchmarks at a glance",
-      "subtitle": "The models leading the {benchmark}",
-      "cta": "See rankings, cost and charts",
-      "source": "Source: {source} · {date}"
-    },
     "xFeed": {
       "title": "Follow us on X",
       "subtitle": "The latest we posted about prompts and AI.",
@@ -392,23 +377,6 @@
       "title": "The week in AI, in your inbox",
       "body": "Every Monday, the AI stories that mattered. No spam: unsubscribe any time."
     },
-    "agentReady": {
-      "eyebrow": "New · Agent-Ready",
-      "title": "Can AI agents read your site?",
-      "body": "Drop an address and see your page the way an agent reads it: a score out of 100, what it finds and what it misses, and a fix plan your coding agent implements on its own.",
-      "points": [
-        "21 deterministic checks, no AI involved",
-        "The same page, as a person sees it and as an agent reads it",
-        "Your agent connects through MCP and fixes it"
-      ],
-      "cta": "Audit my site",
-      "note": "Free. No account.",
-      "artHuman": "Person",
-      "artAgent": "Agent",
-      "artOutOf": "out of 100",
-      "videoTitle": "Agent-Ready walkthrough"
-    },
-    "howItWorks": "How this works",
     "dots": {
       "aria": "Promptea's tools",
       "resourcesToggle": "Show resources",
@@ -588,8 +556,6 @@
     "models": "Models",
     "glossary": "Glossary",
     "library": "Library",
-    "footerTech": "Tech",
-    "footerSources": "Sources",
     "flow": "Flow",
     "agentReady": "Agent-Ready",
     "tools": "Tools",
@@ -597,7 +563,7 @@
   },
   "changelog": {
     "v200": {
-      "released": "Released: 2026-12-03",
+      "released": "Released: 2026-12-09",
       "items": [
         "New “Pure Glass” design: one dark greyscale theme with translucent glass, a moving background with bubbles, a custom cursor and scroll effects. Every section was adapted to the new design, and the Aqua, Metro and Glass themes are retired.",
         "The home page is now the logo with one bubble per function: Analyzer, Find the best AI, Flow, Agent-Ready, AI Daily, Benchmarks and Resources (Prompts, Guides, Models, Glossary and Library).",

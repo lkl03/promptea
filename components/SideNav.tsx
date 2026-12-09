@@ -36,7 +36,7 @@ import Wordmark from "@/components/brand/Wordmark";
 import HubIcon from "@/components/home/hub/HubIcon";
 import CustomizePanel, { type CustomizeDict } from "@/components/customize/CustomizePanel";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
-import type { NavDict } from "@/components/TopBar";
+import type { NavDict } from "@/lib/nav";
 import { functionHref, linkFunctions, type FunctionId, type LinkFunction } from "@/lib/functions";
 import { INTL_LOCALE, type Lang } from "@/lib/domain";
 import { relativeDate } from "@/lib/social/feed";

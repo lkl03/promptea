@@ -42,7 +42,6 @@ import { blogDevFixture } from "@/lib/blog/dev-fixture";
 import { FEED_LIMIT, buildFeedXml, feedArticles } from "@/lib/blog/feed";
 import { applyFilters, cardsOfSection, collectEditions, parseFilters, EMPTY_FILTERS } from "@/lib/blog/filters";
 import { blogBreadcrumbNode, blogIndexJsonLd, blogSectionFeedPath, blogSectionIndexPath } from "@/lib/blog/jsonld";
-import { HOME_LATEST_COUNT, hasTechStory, selectHomeLatest } from "@/lib/blog/latest";
 import { selectMarqueeItems } from "@/lib/blog/marquee";
 import { PublishPayloadSchema } from "@/lib/blog/types";
 import { MAX_TECH_STORIES, buildEdition, techCandidates, weekCandidates } from "@/lib/newsletter/compose";
@@ -381,39 +380,6 @@ describe("RSS feeds per section", () => {
     expect(blogSectionIndexPath("es", "tech")).toBe("/es/blog/tech");
     expect(blogSectionFeedPath("en", "ai")).toBe("/en/blog/feed.xml");
     expect(blogSectionFeedPath("en", "tech")).toBe("/en/blog/tech/feed.xml");
-  });
-});
-
-// ---------------------------------------------------------------------------
-describe("home: which stories 'Latest in AI Daily' shows", () => {
-  const slugs = (xs: Array<{ slug: string }>) => xs.map((x) => x.slug);
-
-  test("the lead is the newest AI story even when a Tech story is newer", () => {
-    const list = [story("tech-a", 9, "tech-daily"), story("ai-a", 9), story("ai-b", 8), story("ai-c", 7), story("ai-d", 6)];
-    expect(slugs(selectHomeLatest(list))).toEqual(["ai-a", "tech-a", "ai-b", "ai-c"]);
-  });
-
-  test("at most one Tech story, however many there are", () => {
-    const list = [story("ai-a", 9), story("tech-a", 9, "tech-daily"), story("tech-b", 8, "tech-daily"), story("tech-c", 7, "tech-daily"), story("ai-b", 6), story("ai-c", 5)];
-    const out = selectHomeLatest(list);
-    expect(slugs(out)).toEqual(["ai-a", "tech-a", "ai-b", "ai-c"]);
-    expect(out.filter((a) => a.edition === "tech-daily")).toHaveLength(1);
-    expect(out).toHaveLength(HOME_LATEST_COUNT);
-  });
-
-  test("without Tech stories the block is exactly what it was before v1.8.3", () => {
-    const list = [story("a", 9), story("b", 8, "daily-morning"), story("c", 7, "week-ahead"), story("d", 6), story("e", 5)];
-    expect(slugs(selectHomeLatest(list))).toEqual(slugs(list.slice(0, 4)));
-  });
-
-  test("with only Tech stories the newest one leads instead of an empty block", () => {
-    expect(slugs(selectHomeLatest([story("tech-a", 9, "tech-daily"), story("tech-b", 8, "tech-daily")]))).toEqual(["tech-a"]);
-  });
-
-  test("empty in, empty out; the Tech link appears only when there is a Tech story", () => {
-    expect(selectHomeLatest([])).toEqual([]);
-    expect(hasTechStory([story("a", 9)])).toBe(false);
-    expect(hasTechStory([story("a", 9), story("t", 8, "tech-daily")])).toBe(true);
   });
 });
 

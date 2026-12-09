@@ -377,3 +377,7 @@ Para revisar en las consolas, fuera del código: límite de gasto en Groq, `BUFF
 | 16 páginas de contenido, una nota, feeds, sitemap, llms.txt, 404 | Cargan, un solo `h1`, sin errores de consola. |
 
 No se probó: dictado por voz (sin clave de Groq en local), alta real al newsletter y feedback (escriben en producción), Firefox y Safari.
+
+### Día del release (2026-12-09)
+- Hecho: imágenes para compartir con el logo nuevo sobre fondo oscuro; fecha del historial 2026-12-09; README al día; eliminados los componentes sin uso, los videos de v1.7.0 y los logos WebP viejos.
+- Queda: reglas CSS de los componentes eliminados (no afectan), doble opt-in del newsletter, límites de uso en un almacén compartido.

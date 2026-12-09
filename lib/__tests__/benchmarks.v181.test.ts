@@ -133,8 +133,6 @@ describe("ranking layout contract (v1.8.0 overlap bug)", () => {
 
   test("lists whose rows truncate use a shrinkable track (no min-content blow-out on phones)", () => {
     const bars = readFileSync(join(process.cwd(), "components", "benchmarks", "BenchmarkBars.tsx"), "utf8");
-    const teaser = readFileSync(join(process.cwd(), "components", "home", "BenchmarksTeaser.tsx"), "utf8");
     expect(bars).toMatch(/<ol className="[^"]*\bgrid-cols-1\b/);
-    expect(teaser).toMatch(/<ol className="[^"]*\bgrid-cols-1\b/);
   });
 });

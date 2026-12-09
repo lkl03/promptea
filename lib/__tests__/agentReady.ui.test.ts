@@ -7,7 +7,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/seo/dynamic", () => ({ loadArticles: async () => [], loadEditions: async () => [], loadBenchmarksSnapshot: async () => null }));
 vi.mock("@/lib/blog/server", () => ({ getArticleBySlug: async () => null }));
 
-import { NAV_LINKS } from "@/components/TopBar";
+import { NAV_LINKS } from "@/lib/nav";
 import { fmt, unplanned, urlFromFileText } from "@/components/agentReady/shared";
 import { FIX_DEFINITIONS } from "@/lib/agentReady/fixes";
 import { buildFixPrompt } from "@/lib/agentReady/prompt";
