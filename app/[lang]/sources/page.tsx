@@ -11,7 +11,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { getDictionary, hasLocale } from "../dictionaries";
-import DocSections from "@/components/seo/DocSections";
+import DocLayout from "@/components/prompts/DocLayout";
 import JsonLd from "@/components/seo/JsonLd";
 import { sourcesDoc } from "@/lib/seo/content/sourcesPage";
 import { markdownPathOf } from "@/lib/seo/registry";
@@ -36,28 +36,31 @@ export default async function SourcesPage({ params }: { params: Promise<{ lang: 
   const t = dict.sourcesPage;
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 pb-12 pt-12">
+    <>
       <JsonLd data={docPageGraph({ doc, lang: l, path: `/${l}/sources`, kind: "sources", label: doc.h1 })} />
-      <nav aria-label={t.breadcrumb} className="text-xs opacity-70">
-        <Link href={`/${l}`} className="hover:underline underline-offset-2">
-          {t.home}
-        </Link>
-        <span aria-hidden="true"> / </span>
-        <span>{doc.h1}</span>
-      </nav>
-      <h1 className="mt-3 font-title text-3xl font-semibold sm:text-4xl">{doc.h1}</h1>
-      <DocSections doc={doc} lang={l} />
-      <p className="mt-8 flex flex-wrap gap-2">
-        <Link href={`/${l}/blog`} className="btn btn-ghost h-9 px-4">
-          {t.toDaily}
-        </Link>
-        <Link href={`/${l}/blog/tech`} className="btn btn-ghost h-9 px-4">
-          {t.toTech}
-        </Link>
-        <Link href={`/${l}/methodology`} className="btn btn-ghost h-9 px-4">
-          {t.toMethodology}
-        </Link>
-      </p>
-    </main>
+      <DocLayout
+        lang={l}
+        doc={doc}
+        after={
+          <ul className="rs-chips rs-after">
+            <li>
+              <Link href={`/${l}/blog`} className="pill">
+                {t.toDaily}
+              </Link>
+            </li>
+            <li>
+              <Link href={`/${l}/blog/tech`} className="pill">
+                {t.toTech}
+              </Link>
+            </li>
+            <li>
+              <Link href={`/${l}/methodology`} className="pill">
+                {t.toMethodology}
+              </Link>
+            </li>
+          </ul>
+        }
+      />
+    </>
   );
 }

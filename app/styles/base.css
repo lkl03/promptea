@@ -1,0 +1,160 @@
+/* app/styles/base.css — element defaults (@layer base), the global
+   reduced-motion block and document-level rules. Token-only. */
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--canvas);
+    color: var(--ink);
+    letter-spacing: var(--body-tracking);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "kern" 1;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-title);
+    font-weight: var(--title-weight);
+    letter-spacing: var(--title-tracking);
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  /* One consistent, visible focus treatment everywhere. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* Numbers align in stats and counters. */
+  .tabular-nums,
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ── Reduced motion: keep opacity cues, drop movement ────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .animate-panel-in,
+  .animate-panel-out,
+  .animate-toast-in,
+  .stagger-item {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+  .skeleton,
+  .progress-sweep::after,
+  .rec-pulse {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* v2.0.0: the html element no longer sets smooth scroll-behavior — it fights Lenis
+   (components/motion/SmoothScroll), which smooths the page itself and leaves
+   reduced-motion visitors on instant native scrolling. */
+
+/* Legacy animation class names still referenced by untouched components. */
+.bg-wash { display: none; }
+.bg-orb-1, .bg-orb-2, .bg-orb-3 { display: none; }
+
+/* ── Pure Glass document defaults (v2.0.0) ─────────────────────────────────
+   The page colour behind the motion canvases (and what no-JS visitors see),
+   a bright selection, slim grey scrollbars and a near-white focus ring with
+   room around it, readable on glass and on the mesh alike. */
+:root.pureglass,
+:root[data-theme="pureglass"] {
+  background-color: #0e0e10;
+}
+
+@layer base {
+  :is(.pureglass, [data-theme="pureglass"]) :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+
+:is(.pureglass, [data-theme="pureglass"]) ::selection {
+  background: #e4e4e7;
+  color: #0e0e10;
+}
+
+/* ── Scrollbars (v2.0.0, second pass) ────────────────────────────────────
+   Pure Glass everywhere: a translucent light thumb (the same "light on dark
+   glass" as the pills and cards), brighter under the pointer and while
+   dragged, on a barely-there track with a hairline edge. The page's bar is
+   13 px; every inner scroller (tables, code, menus, lists, text areas) gets
+   the slim 9 px version of the same thing.
+
+   Two engines, two mechanisms:
+   - Chromium / Edge / Safari: ::-webkit-scrollbar. In Chromium a
+     scrollbar-color or scrollbar-width on an element switches these rules OFF
+     for it, so the standard properties below are only given to browsers that
+     do not know ::-webkit-scrollbar, and section CSS must not set them.
+   - Firefox: scrollbar-color (inherited from the root) + thin inner bars. */
+:is(.pureglass, [data-theme="pureglass"]) {
+  --sb-thumb: rgba(255, 255, 255, 0.22);
+  --sb-thumb-hover: rgba(255, 255, 255, 0.38);
+  --sb-thumb-active: rgba(255, 255, 255, 0.52);
+  --sb-track: rgba(255, 255, 255, 0.022);
+  --sb-edge: rgba(255, 255, 255, 0.055);
+}
+:is(.pureglass, [data-theme="pureglass"]) ::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+:is(.pureglass, [data-theme="pureglass"]) ::-webkit-scrollbar-track {
+  background: transparent;
+}
+:is(.pureglass, [data-theme="pureglass"]) ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), var(--sb-thumb)) padding-box;
+  border: 2px solid transparent;
+  border-radius: 999px;
+}
+:is(.pureglass, [data-theme="pureglass"]) ::-webkit-scrollbar-thumb:horizontal {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.3), var(--sb-thumb)) padding-box;
+}
+:is(.pureglass, [data-theme="pureglass"]) ::-webkit-scrollbar-thumb:hover {
+  background: var(--sb-thumb-hover) padding-box;
+}
+:is(.pureglass, [data-theme="pureglass"]) ::-webkit-scrollbar-thumb:active {
+  background: var(--sb-thumb-active) padding-box;
+}
+:is(.pureglass, [data-theme="pureglass"]) ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+/* The page's own bar: wider, on a faint glass track. */
+:root:is(.pureglass, [data-theme="pureglass"])::-webkit-scrollbar {
+  width: 13px;
+  height: 13px;
+}
+:root:is(.pureglass, [data-theme="pureglass"])::-webkit-scrollbar-track {
+  background: var(--sb-track);
+  box-shadow: inset 1px 0 0 var(--sb-edge);
+}
+:root:is(.pureglass, [data-theme="pureglass"])::-webkit-scrollbar-thumb {
+  border-width: 3px;
+}
+/* Firefox (and anything else without ::-webkit-scrollbar). */
+@supports not selector(::-webkit-scrollbar) {
+  :root:is(.pureglass, [data-theme="pureglass"]) {
+    scrollbar-color: rgba(255, 255, 255, 0.3) rgba(255, 255, 255, 0.03);
+  }
+  :root:is(.pureglass, [data-theme="pureglass"]) * {
+    scrollbar-width: thin;
+  }
+}

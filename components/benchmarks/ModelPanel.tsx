@@ -19,6 +19,8 @@ import { buildBenchHash, MAX_COMPARE } from "@/lib/benchmarks/model";
 import { CATEGORY_LABELS, SOURCE_INFO } from "@/lib/benchmarks/catalog";
 import { formatPrice, formatScore } from "@/lib/benchmarks/normalize";
 import { providerColor } from "@/lib/benchmarks/chart";
+import ProviderMark from "./ProviderMark";
+import { Chevron } from "./SectionHead";
 import { INTL_LOCALE, PUNCT, type Lang } from "@/lib/domain";
 
 export type ModelCopy = {
@@ -114,17 +116,17 @@ export default function ModelPanel({
 
   return (
     <>
-      <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-3 sm:px-6 sm:py-4">
+      <header className="bm-dialog-head flex items-start justify-between gap-3 px-5 pb-4 pt-5 sm:px-7 sm:pt-6">
         <div className="min-w-0">
-          <p className="text-[11px] font-medium uppercase tracking-wide text-ink-muted">{copy.kicker}</p>
-          <h2 id={titleId} className="mt-0.5 flex items-center gap-2 font-title text-xl font-semibold leading-tight text-ink">
-            <span aria-hidden="true" className="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: providerColor(model.provider) }} />
+          <p className="bm-kicker">{copy.kicker}</p>
+          <h2 id={titleId} className="bm-dialog-title mt-1.5 flex items-center gap-2.5">
+            <ProviderMark provider={model.provider} size={12} />
             <span className="min-w-0 break-words">{model.name}</span>
           </h2>
-          <p className="mt-0.5 text-sm text-ink-muted">
+          <p className="mt-1 text-sm text-ink-muted">
             {copy.provider}
             {PUNCT[lang].colon}
-            {model.providerLabel} · <span className="font-mono text-xs">{model.modelId}</span>
+            {model.providerLabel} · <span className="font-mono text-xs text-ink-faint">{model.modelId}</span>
           </p>
         </div>
         <button type="button" onClick={onClose} className="btn-icon h-9 w-9 shrink-0" aria-label={copy.close} title={copy.close} data-autofocus>
@@ -134,23 +136,23 @@ export default function ModelPanel({
         </button>
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-7 sm:py-6" data-lenis-prevent>
         {/* Summary */}
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
-          <div className="surface-soft p-3">
-            <dt className="text-xs text-ink-muted">{copy.price}</dt>
-            <dd className="mt-1 text-sm font-semibold tabular-nums text-ink">
+          <div className="bm-tile">
+            <dt className="text-xs text-ink-faint">{copy.price}</dt>
+            <dd className="mt-1.5 text-sm font-medium tabular-nums text-ink">
               {model.price ? `${formatPrice(model.price.inputPerM, lang)} / ${formatPrice(model.price.outputPerM, lang)}` : copy.noPrice}
-              {model.price ? <span className="block text-[11px] font-normal text-ink-muted">{copy.priceUnit}</span> : null}
+              {model.price ? <span className="mt-0.5 block text-[11px] font-normal text-ink-faint">{copy.priceUnit}</span> : null}
             </dd>
           </div>
-          <div className="surface-soft p-3">
-            <dt className="text-xs text-ink-muted">{copy.measuredIn.replace("{n}", String(n))}</dt>
-            <dd className="mt-1 text-sm text-ink">{[...new Set(model.scores.map((s) => CATEGORY_LABELS[s.def.category][lang]))].join(" · ")}</dd>
+          <div className="bm-tile">
+            <dt className="text-xs text-ink-faint">{copy.measuredIn.replace("{n}", String(n))}</dt>
+            <dd className="mt-1.5 text-sm text-ink">{[...new Set(model.scores.map((s) => CATEGORY_LABELS[s.def.category][lang]))].join(" · ")}</dd>
           </div>
-          <div className="surface-soft col-span-2 p-3 sm:col-span-1">
-            <dt className="text-xs text-ink-muted">{model.frontier.length ? <span className="badge badge-success">{copy.frontierLabel}</span> : copy.frontierLabel}</dt>
-            <dd className="mt-1 text-sm text-ink">
+          <div className="bm-tile col-span-2 sm:col-span-1">
+            <dt className="text-xs text-ink-faint">{model.frontier.length ? <span className="badge badge-success">{copy.frontierLabel}</span> : copy.frontierLabel}</dt>
+            <dd className="mt-1.5 text-sm text-ink">
               {model.frontier.length
                 ? model.frontier.map((f) => `${f.label[lang]} #${f.rank}`).join(" · ")
                 : <span className="text-ink-muted">{copy.notFrontier}</span>}
@@ -159,42 +161,47 @@ export default function ModelPanel({
         </dl>
 
         {/* Positions chart + equivalent table */}
-        <section aria-labelledby={`${titleId}-pos`} className="mt-6">
-          <h3 id={`${titleId}-pos`} className="font-title text-base font-semibold text-ink">
+        <section aria-labelledby={`${titleId}-pos`} className="mt-8">
+          <h3 id={`${titleId}-pos`} className="bm-dialog-h3">
             {copy.positionsTitle}
           </h3>
-          <p className="mt-1 text-xs leading-relaxed text-ink-muted">{copy.positionsNote}</p>
-          <figure className="m-0 mt-3" role="img" aria-label={copy.positionsTitle} aria-describedby={`${titleId}-pos-desc`}>
+          <p className="mt-1 text-xs leading-relaxed text-ink-faint">{copy.positionsNote}</p>
+          <figure className="m-0 mt-4" role="img" aria-label={copy.positionsTitle} aria-describedby={`${titleId}-pos-desc`}>
             <p id={`${titleId}-pos-desc`} className="sr-only">
               {positionsDesc}
             </p>
-            <ol aria-hidden="true" className="m-0 grid list-none grid-cols-1 gap-2.5 p-0">
+            <ol aria-hidden="true" className="m-0 grid list-none grid-cols-1 gap-3.5 p-0">
               {model.scores.map((s) => (
                 <li key={s.key}>
                   <div className="flex items-baseline justify-between gap-3 text-sm">
                     <span className="min-w-0 truncate text-ink">
-                      {s.def.label[lang]} <span className="text-xs text-ink-muted">· {CATEGORY_LABELS[s.def.category][lang]}</span>
+                      {s.def.label[lang]} <span className="text-xs text-ink-faint">· {CATEGORY_LABELS[s.def.category][lang]}</span>
                     </span>
                     <span className="shrink-0 tabular-nums text-ink">
-                      <span className="font-semibold">{copy.rankOf.replace("{rank}", String(s.rank)).replace("{total}", String(s.total))}</span>
+                      <span className="font-medium">{copy.rankOf.replace("{rank}", String(s.rank)).replace("{total}", String(s.total))}</span>
                       <span className="ml-2 text-xs text-ink-muted">{scoreText(s, lang)}</span>
                     </span>
                   </div>
-                  <svg className="mt-1 block h-2.5 w-full" viewBox="0 0 100 10" preserveAspectRatio="none">
-                    <rect x="0" y="0" width="100" height="10" rx="2" fill="var(--surface-soft)" />
-                    <rect x="0" y="0" width={Math.max(1.5, s.beats * 100)} height="10" rx="2" fill={s.strong ? "var(--accent)" : providerColor(model.provider)} fillOpacity={s.strong ? 1 : 0.75} />
-                  </svg>
+                  <div className="bm-bar-track bm-bar-track-sm relative mt-1.5">
+                    <div
+                      className="bm-bar-fill absolute inset-y-0 left-0"
+                      style={{ width: `${Math.max(1.5, s.beats * 100)}%`, background: s.strong ? "var(--accent)" : providerColor(model.provider), opacity: s.strong ? 1 : 0.7 }}
+                    />
+                  </div>
                 </li>
               ))}
             </ol>
           </figure>
-          <details className="mt-3 text-sm">
-            <summary className="cursor-pointer text-ink-muted hover:text-ink">{copy.viewTable}</summary>
+          <details className="bm-why mt-4 text-sm">
+            <summary className="bm-why-summary">
+              <span>{copy.viewTable}</span>
+              <Chevron />
+            </summary>
             <div className="mt-2 overflow-x-auto">
-              <table className="w-full min-w-[480px] border-collapse text-left text-sm">
+              <table className="bm-table bm-table-plain w-full min-w-[480px] border-collapse text-left text-sm">
                 <caption className="sr-only">{copy.positionsTitle}</caption>
                 <thead>
-                  <tr className="border-b border-line text-xs text-ink-muted">
+                  <tr className="text-xs text-ink-faint">
                     <th scope="col" className="py-2 pr-3 font-medium">{copy.colBenchmark}</th>
                     <th scope="col" className="py-2 pr-3 font-medium">{copy.colCategory}</th>
                     <th scope="col" className="py-2 pr-3 text-right font-medium">{copy.colScore}</th>
@@ -223,16 +230,16 @@ export default function ModelPanel({
         </section>
 
         {/* Strengths */}
-        <section aria-labelledby={`${titleId}-str`} className="mt-6">
-          <h3 id={`${titleId}-str`} className="font-title text-base font-semibold text-ink">
+        <section aria-labelledby={`${titleId}-str`} className="mt-8">
+          <h3 id={`${titleId}-str`} className="bm-dialog-h3">
             {copy.strengthsTitle}
           </h3>
           {model.strengths.length ? (
-            <ul className="m-0 mt-2 flex list-none flex-wrap gap-2 p-0">
+            <ul className="m-0 mt-3 flex list-none flex-wrap gap-2 p-0">
               {model.strengths.map((s) => (
-                <li key={s.key} className="rounded-lg border border-line px-2.5 py-1.5 text-sm">
+                <li key={s.key} className="bm-chip">
                   <span className="font-medium text-ink">{s.def.label[lang]}</span>{" "}
-                  <span className="text-xs text-ink-muted">
+                  <span className="text-xs text-ink-faint">
                     · {s.rank <= 5 ? copy.topN.replace("{n}", "5") : copy.topShare} · #{s.rank}
                   </span>
                 </li>
@@ -244,8 +251,11 @@ export default function ModelPanel({
         </section>
 
         {/* What the benchmarks measure, and their limits */}
-        <details className="surface-soft mt-6 p-3">
-          <summary className="cursor-pointer text-sm font-medium text-ink">{copy.limitsTitle}</summary>
+        <details className="bm-disclosure mt-8">
+          <summary className="bm-disclosure-summary">
+            <span>{copy.limitsTitle}</span>
+            <Chevron />
+          </summary>
           <dl className="m-0 mt-3 space-y-3 text-sm">
             {model.scores
               .filter((s, i, all) => texts[s.key] && all.findIndex((x) => x.key === s.key) === i)
@@ -273,11 +283,11 @@ export default function ModelPanel({
           </dl>
         </details>
 
-        <p className="mt-4 text-[11px] text-ink-muted">{copy.sources.replace("{sources}", sources).replace("{date}", dateLabel ?? "")}</p>
+        <p className="mt-5 text-[11px] text-ink-faint">{copy.sources.replace("{sources}", sources).replace("{date}", dateLabel ?? "")}</p>
       </div>
 
       {/* Next steps */}
-      <footer className="flex flex-wrap items-center gap-1.5 border-t border-line px-4 py-2.5 sm:gap-2 sm:px-6 sm:py-3">
+      <footer className="bm-dialog-foot flex flex-wrap items-center gap-1.5 px-5 py-3 sm:gap-2 sm:px-7 sm:py-4">
         <button
           type="button"
           onClick={onToggleCompare}

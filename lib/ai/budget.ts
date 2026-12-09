@@ -21,6 +21,8 @@
 //   AI_DAILY_BUDGET_USD      cap/15 per UTC day ($6): no single day can burn the month
 //   AI_USER_DAILY_LIMIT      12    prompt flows with AI per client (hashed IP) per UTC day
 //   AI_REFINE_USER_DAILY_LIMIT 40  analyzer rewrites with Claude per client per UTC day
+//   AI_REPORT_USER_DAILY_LIMIT 6   Agent-Ready executive summaries per client per UTC day
+//   AI_FLOW_STEP_USER_DAILY_LIMIT 30  v2.0.0: regenerate/split one flow step, per client per UTC day
 //   AI_FEATURES_ENABLED      on    "0"/"off"/"false" turns every Claude call off
 // Periods are UTC calendar months/days, like Anthropic's billing.
 //
@@ -30,7 +32,9 @@
 import { usdToMicros } from "./pricing";
 
 // v1.9.1: "report" — the executive summary of an Agent-Ready audit (lib/agentReady/reportAi.ts).
-export const AI_FEATURES = ["flow", "refine", "report"] as const;
+// v2.0.0: "flow_step" — regenerate or split one step of a prompt flow (lib/flow/stepPlan.ts);
+// its own quota, so step rewrites never eat the visitor's 12 flows a day.
+export const AI_FEATURES = ["flow", "refine", "report", "flow_step"] as const;
 export type AiFeature = (typeof AI_FEATURES)[number];
 
 export type BudgetLimits = {
@@ -73,6 +77,7 @@ export function budgetLimits(env: Env = process.env): BudgetLimits {
       flow: Math.floor(num(env, "AI_USER_DAILY_LIMIT", 12, 0, 10_000)),
       refine: Math.floor(num(env, "AI_REFINE_USER_DAILY_LIMIT", 40, 0, 10_000)),
       report: Math.floor(num(env, "AI_REPORT_USER_DAILY_LIMIT", 6, 0, 10_000)),
+      flow_step: Math.floor(num(env, "AI_FLOW_STEP_USER_DAILY_LIMIT", 30, 0, 10_000)),
     },
     safetyRatio,
   };

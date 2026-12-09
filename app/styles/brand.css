@@ -1,0 +1,348 @@
+/* app/styles/brand.css — v2.0.0. The brand in motion: the thin wordmark
+   (components/brand/Wordmark.tsx), the SVG mascot (components/brand/Mascot.tsx)
+   and the lock-up's hooks (components/BrandLogo.tsx: .brand-logo box,
+   .brand-wordmark / .brand-mascot slots). LogoMotion (the client island)
+   only toggles the classes used here: .is-waving, .is-hopping, .is-offscreen,
+   sets data-tone (the mascot's colour) and writes --look-x / --look-y.
+
+   Unlayered on purpose: these are the logo's own rules, nothing should
+   restyle them by accident, and SVG transforms must not lose to a utility.
+
+   Motion budget: the mascot's idle loop (float, blink, wave, twinkle) animates
+   transform / opacity of HTML-level layers, so it is composited; it runs on
+   every logo, pauses while it is off-screen and does not exist under reduced
+   motion. Hidden
+   entrance states apply only under html.motion-ok (set by the root layout's
+   head script when motion is allowed), so without JavaScript, in print and for
+   reduced-motion users the logo is always complete. */
+
+/* ── Wordmark ────────────────────────────────────────────────────────────── */
+.wm {
+  display: block;
+  overflow: visible;
+  /* Letters rise from below the word's box (masked at its bottom edge) and
+     wave above it (room up top): clip only the bottom. */
+  clip-path: polygon(-4% -70%, 104% -70%, 104% 100%, -4% 100%);
+}
+/* A transform on an SVG child is in user units: 1000 = one em of the word,
+   more than its full height (868), so a "risen-from" letter is fully hidden. */
+.wm-l {
+  transform-box: view-box;
+  transition: fill 900ms ease;
+}
+/* Each letter takes a colour of its own while the pointer is on it (the cell
+   of the letter, .wm-hit, not just its thin strokes) and fades back to ink. */
+.wm-hit {
+  fill: transparent;
+  pointer-events: all;
+}
+.wm-g:nth-child(8n + 1) { --wm-c: var(--pal-1); }
+.wm-g:nth-child(8n + 2) { --wm-c: var(--pal-2); }
+.wm-g:nth-child(8n + 3) { --wm-c: var(--pal-3); }
+.wm-g:nth-child(8n + 4) { --wm-c: var(--pal-4); }
+.wm-g:nth-child(8n + 5) { --wm-c: var(--pal-5); }
+.wm-g:nth-child(8n + 6) { --wm-c: var(--pal-6); }
+.wm-g:nth-child(8n + 7) { --wm-c: var(--pal-7); }
+.wm-g:nth-child(8n + 8) { --wm-c: var(--pal-8); }
+@media (hover: hover) and (pointer: fine) {
+  .wm-g:hover .wm-l {
+    fill: var(--wm-c);
+    transition-duration: 120ms;
+  }
+}
+
+@keyframes wm-rise {
+  from {
+    transform: translateY(1000px);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes wm-wave {
+  0% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(-150px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Intro (Estudio Operar's logo rise): once, on first paint. */
+  html.motion-ok .wm[data-entrance="intro"] .wm-l {
+    animation: wm-rise 760ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--wm-delay, 0ms) + 120ms + var(--i) * 38ms);
+  }
+
+  /* Hover / tap: one spring wave across the letters (LogoMotion). */
+  .wm.is-waving .wm-l {
+    animation: wm-wave 520ms var(--ease-spring) both;
+    animation-delay: calc(var(--i) * 40ms);
+  }
+}
+
+/* ── Mascot ──────────────────────────────────────────────────────────────── */
+/* Layers (components/brand/Mascot.tsx): every moving part is an HTML-level box
+   stacked on the same 360 × 280 grid, so its transform / opacity animation is
+   composited (no style + layout per frame, unlike an animated SVG child). */
+.mascot {
+  display: block;
+  /* The hop pivots on the feet. */
+  transform-origin: 50% 96%;
+}
+/* The approved palette (tokens.css --pal-*, lib/brand/palette.ts). LogoMotion
+   sets data-tone on every mascot of the page at once; no data-tone = mint.
+   Each tone is the palette colour (--m-face2) and ten shades of it: the
+   lightness and chroma of every stop of the mint original, applied to the
+   other colours in OKLCH and written here as plain colours. Fifth pass: they
+   were derived in the browser (oklch(from …) on an animated registered
+   property) and the small mascots could paint black; plain colours cannot
+   fail, and where custom properties are missing the SVG keeps its own mint
+   attributes. The table is generated: do not edit a value by hand. */
+.mascot { --m-spark: #b6f8cb; --m-face1: #c3fad4; --m-face2: #a6f3c0; --m-face3: #94ebb2; --m-face4: #79d59b; --m-rim1: #68c78c; --m-rim2: #41a46a; --m-limb: #36925d; --m-leg3: #2d8553; --m-leg2: #2b7b4d; --m-leg1: #1e663e; }
+.mascot[data-tone="1"] { --m-spark: #ffc283; --m-face1: #fcc892; --m-face2: #ffb86b; --m-face3: #fbac52; --m-face4: #e89731; --m-rim1: #dc8912; --m-rim2: #b36d01; --m-limb: #9e6105; --m-leg3: #905703; --m-leg2: #865000; --m-leg1: #6e4100; }
+.mascot[data-tone="2"] { --m-spark: #c9b0fe; --m-face1: #cbb7f7; --m-face2: #c4a7ff; --m-face3: #bd9cfd; --m-face4: #ab87ed; --m-rim1: #9f7be2; --m-rim2: #835cc3; --m-limb: #7451ae; --m-leg3: #6a48a1; --m-leg2: #624394; --m-leg1: #50357c; }
+.mascot[data-tone="3"] { --m-spark: #8dcefe; --m-face1: #9bd1f9; --m-face2: #7cc8ff; --m-face3: #69bffd; --m-face4: #4eaceb; --m-rim1: #3ca0e0; --m-rim2: #0681c0; --m-limb: #0872aa; --m-leg3: #06679b; --m-leg2: #026091; --m-leg1: #004e77; }
+.mascot[data-tone="4"] { --m-spark: #feabcd; --m-face1: #fbb3d0; --m-face2: #ff9ec7; --m-face3: #fb90bf; --m-face4: #e97aac; --m-rim1: #dd6da0; --m-rim2: #bc4d82; --m-limb: #a84273; --m-leg3: #9a3a68; --m-leg2: #8e3660; --m-leg1: #77294f; }
+.mascot[data-tone="5"] { --m-spark: #ffeba5; --m-face1: #ffefb9; --m-face2: #ffe27a; --m-face3: #f8d75e; --m-face4: #e2c038; --m-rim1: #d4b112; --m-rim2: #ab8f10; --m-limb: #997e03; --m-leg3: #8b7301; --m-leg2: #806a08; --m-leg1: #6a5703; }
+.mascot[data-tone="6"] { --m-spark: #93edd9; --m-face1: #a5eedd; --m-face2: #7ee8d2; --m-face3: #65e0c8; --m-face4: #42ccb4; --m-rim1: #24bfa6; --m-rim2: #129b86; --m-limb: #048977; --m-leg3: #027d6c; --m-leg2: #097364; --m-leg1: #045f51; }
+.mascot[data-tone="7"] { --m-spark: #fe9b88; --m-face1: #f7a494; --m-face2: #ff8f7a; --m-face3: #fd816a; --m-face4: #ec6b55; --m-rim1: #e15d47; --m-rim2: #c13d28; --m-limb: #ad3421; --m-leg3: #9f2b19; --m-leg2: #932919; --m-leg1: #7a1d0f; }
+.m-c-spark { stroke: var(--m-spark); }
+.m-c-face1 { stop-color: var(--m-face1); }
+.m-c-face2 { stop-color: var(--m-face2); }
+.m-c-face3 { stop-color: var(--m-face3); }
+.m-c-face4 { stop-color: var(--m-face4); }
+.m-c-rim1 { stop-color: var(--m-rim1); }
+.m-c-rim2 { stop-color: var(--m-rim2); }
+.m-c-limb { stop-color: var(--m-limb); }
+.m-c-leg3 { stop-color: var(--m-leg3); }
+.m-c-leg2 { stop-color: var(--m-leg2); }
+.m-c-leg1 { stop-color: var(--m-leg1); }
+/* A change of tone: the artwork dips for a moment and comes back in the new
+   colour (LogoMotion swaps data-tone at the bottom of the dip). Opacity only,
+   so it is composited and cannot disturb the hop. */
+@keyframes m-turn {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  45%,
+  55% {
+    opacity: 0.25;
+  }
+}
+.mascot-art {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.m-layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+/* Pivots, as fractions of the 360 × 280 grid. */
+.m-eye-l {
+  transform-origin: 26.11% 47.86%; /* 94, 134 */
+}
+.m-eye-r {
+  transform-origin: 57.78% 41.07%; /* 208, 115 */
+}
+.m-arm {
+  transform-origin: 71.67% 61.43%; /* 258, 172 */
+}
+.m-sparkles {
+  transform-origin: 91% 21%;
+}
+/* Eye-follow: the face leans a little toward the pointer (% of the mascot's box). */
+.m-face {
+  transform: translate(calc(var(--look-x, 0) * 1.95%), calc(var(--look-y, 0) * 1.8%));
+  transition: transform 700ms var(--ease-out-expo);
+}
+
+@keyframes m-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.2%);
+  }
+}
+/* One blink mid-cycle, a double blink at the end: never metronomic. */
+@keyframes m-blink {
+  0%,
+  44%,
+  48%,
+  92%,
+  95.5%,
+  98.5%,
+  100% {
+    transform: scaleY(1);
+  }
+  46%,
+  94%,
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+/* A calm hello: the arm waves twice, slowly, then rests for most of the cycle. */
+@keyframes m-wave-idle {
+  0%,
+  52%,
+  100% {
+    transform: rotate(0deg);
+  }
+  60% {
+    transform: rotate(-15deg);
+  }
+  68% {
+    transform: rotate(7deg);
+  }
+  76% {
+    transform: rotate(-12deg);
+  }
+  84% {
+    transform: rotate(4deg);
+  }
+  92% {
+    transform: rotate(0deg);
+  }
+}
+@keyframes m-twinkle {
+  0%,
+  52%,
+  100% {
+    opacity: 0.5;
+    transform: scale(0.88);
+  }
+  64% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+  84% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+}
+@keyframes m-wave-once {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  22% {
+    transform: rotate(-20deg);
+  }
+  46% {
+    transform: rotate(11deg);
+  }
+  70% {
+    transform: rotate(-12deg);
+  }
+}
+@keyframes m-burst {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.6);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+  100% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+}
+@keyframes m-pop {
+  0% {
+    transform: translateY(18%) scale(0.2);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+/* v1.8.0's hop (squash & stretch on the feet), unchanged. */
+@keyframes mascotHop {
+  0%   { transform: translate3d(0, 0, 0) scale(1, 1); }
+  14%  { transform: translate3d(0, 0, 0) scale(1.1, 0.86); }
+  36%  { transform: translate3d(0, -34%, 0) scale(0.92, 1.12); }
+  52%  { transform: translate3d(0, -40%, 0) scale(0.96, 1.05); }
+  74%  { transform: translate3d(0, 0, 0) scale(1.12, 0.88); }
+  88%  { transform: translate3d(0, -6%, 0) scale(0.97, 1.04); }
+  100% { transform: translate3d(0, 0, 0) scale(1, 1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The calm idle loop — float, blink, a slow hello every 8 s, a twinkle with
+     it — runs on the home's hero logo (the <h1> in .hub-logo) for as long as
+     it is on screen. Every layer animates transform / opacity only, on the
+     compositor, so since the third pass every logo idles (the rail's, the
+     footer's), each paused while it is off-screen. */
+  .mascot .m-bob {
+    animation: m-bob 4.2s ease-in-out infinite;
+  }
+  .mascot .m-eye {
+    animation: m-blink 7s linear infinite;
+  }
+  .mascot .m-eye-r {
+    /* The far eye closes a hair later: reads as one natural blink. */
+    animation-delay: 30ms;
+  }
+  .mascot .m-arm {
+    animation: m-wave-idle 8s ease-in-out infinite;
+  }
+  .mascot .m-sparkles {
+    animation: m-twinkle 8s ease-in-out infinite;
+  }
+  /* Nobody is looking: stop the loops (LogoMotion's IntersectionObserver). */
+  .mascot.is-offscreen :is(.m-bob, .m-eye, .m-arm, .m-sparkles) {
+    animation-play-state: paused;
+  }
+
+  /* Entrance: pops up after the wordmark's letters have risen. LogoMotion
+     marks it data-entrance="done" when it has played, so taking the hop's
+     class off later cannot start it again (it used to: the mascot vanished
+     for half a second after every hover). */
+  html.motion-ok .mascot[data-entrance="intro"]:not(.is-hopping) {
+    animation: m-pop 700ms var(--ease-spring) both;
+    animation-delay: calc(var(--wm-delay, 0ms) + 460ms);
+  }
+
+  /* Hover / tap (LogoMotion): hop, a real wave, a sparkle burst. */
+  .mascot.is-hopping {
+    animation: mascotHop 720ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+  }
+  .mascot.is-waving .m-arm {
+    animation: m-wave-once 860ms ease-in-out both;
+  }
+  .mascot.is-waving .m-sparkles {
+    animation: m-burst 700ms var(--ease-spring) both;
+  }
+  .mascot.is-turning .mascot-art {
+    animation: m-turn 420ms ease-in-out both;
+  }
+}
+
+@media print {
+  .wm-l {
+    fill: currentColor !important;
+  }
+  .m-face {
+    transform: none;
+  }
+}

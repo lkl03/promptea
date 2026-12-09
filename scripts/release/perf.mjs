@@ -50,7 +50,7 @@ for (const profile of PROFILES) {
     });
     await page.setRequestInterception(true);
     page.on("request", (r) => (LOCAL || r.method() === "GET" ? r.continue() : r.abort()));
-    // v1.8.3: --theme=aqua|metro|glass (default glass, the heaviest: it is the only theme that loads the web fonts).
+    // v1.8.3: --theme=<id>. v2.0.0: Pure Glass is the only theme (forced, dark); default pureglass.
     await page.evaluateOnNewDocument((theme) => {
       try {
         localStorage.setItem("theme", theme);
@@ -67,7 +67,7 @@ for (const profile of PROFILES) {
           for (const e of l.getEntries()) window.__m.long += Math.max(0, e.duration - 50);
         }).observe({ type: "longtask", buffered: true });
       } catch {}
-    }, args.theme ?? "glass");
+    }, args.theme ?? "pureglass");
     try {
       const res = await page.goto(BASE + path, { waitUntil: "networkidle2", timeout: 90_000 });
       const html = (await res.text()).length;

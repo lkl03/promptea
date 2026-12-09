@@ -1,10 +1,13 @@
 "use client";
 
 // Score header: animated quality ring + human headline + meta badges.
+// v2.0.0: the ring is a greyscale dial; the semantic colour stays on the arc
+// and the number only (the headline is plain ink).
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { AnalyzeResponse } from "@/lib/analyzeClient";
 import { tpl } from "@/components/analyzer/format";
+import { ANALYZER_UI } from "@/components/analyzer/copy";
 import { pick, type Lang } from "@/lib/domain";
 
 type ResultsDict = Record<string, string>;
@@ -22,10 +25,25 @@ function qualitativeLabel(score: number, dict: ResultsDict): string {
   return dict.qualityExcellent;
 }
 
-function QualityRing({ score, label, qualLabel }: { score: number; label: string; qualLabel: string }) {
-  const size = 132;
-  const stroke = 10;
-  const radius = (size - stroke) / 2;
+/** 50 ticks around the dial, a major one every 10 points. */
+const TICKS = Array.from({ length: 50 }, (_, i) => i);
+
+function QualityRing({
+  score,
+  label,
+  qualLabel,
+  outOf,
+}: {
+  score: number;
+  label: string;
+  qualLabel: string;
+  outOf: string;
+}) {
+  // v2.0.0 (Pure Glass): a greyscale instrument dial. Only the arc and the
+  // number carry the score colour (currentColor from ringColorClass).
+  const size = 160;
+  const stroke = 7;
+  const radius = 62;
   const circumference = 2 * Math.PI * radius;
 
   const clamped = Math.max(0, Math.min(100, score));
@@ -39,7 +57,7 @@ function QualityRing({ score, label, qualLabel }: { score: number; label: string
     // Async (timeout) state updates only — avoids sync-setState-in-effect
     // cascades. The ring animates from empty on each new score.
     const down = window.setTimeout(() => setReady(false), 0);
-    const up = window.setTimeout(() => setReady(true), 60);
+    const up = window.setTimeout(() => setReady(true), 80);
     return () => {
       window.clearTimeout(down);
       window.clearTimeout(up);
@@ -48,11 +66,12 @@ function QualityRing({ score, label, qualLabel }: { score: number; label: string
 
   useEffect(() => {
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    const duration = 700;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const duration = reduce ? 0 : 1100;
     const start = performance.now();
     const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - p, 3);
+      const p = duration === 0 ? 1 : Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 4);
       setDisplay(Math.round(clamped * eased));
       if (p < 1) rafRef.current = requestAnimationFrame(tick);
     };
@@ -66,34 +85,50 @@ function QualityRing({ score, label, qualLabel }: { score: number; label: string
   }, [clamped]);
 
   const dashOffset = ready ? targetOffset : circumference;
+  const c = size / 2;
 
   return (
-    <div
-      className="relative h-33 w-33 shrink-0"
-      role="img"
-      aria-label={`${clamped}% — ${qualLabel}`}
-    >
-      <svg width={size} height={size} className="block" aria-hidden>
-        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="var(--line)" strokeWidth={stroke} />
+    <div className={["az-ring", ringColorClass(clamped)].join(" ")} role="img" aria-label={`${clamped}% — ${qualLabel}`}>
+      <svg viewBox={`0 0 ${size} ${size}`} aria-hidden>
+        {TICKS.map((i) => {
+          const major = i % 5 === 0;
+          const a = (i / TICKS.length) * Math.PI * 2 - Math.PI / 2;
+          const r1 = major ? 70 : 72;
+          const r2 = 76;
+          return (
+            <line
+              key={i}
+              className="az-ring-tick"
+              data-major={major}
+              x1={c + r1 * Math.cos(a)}
+              y1={c + r1 * Math.sin(a)}
+              x2={c + r2 * Math.cos(a)}
+              y2={c + r2 * Math.sin(a)}
+              strokeWidth={major ? 1.4 : 1}
+              strokeLinecap="round"
+            />
+          );
+        })}
+        <circle className="az-ring-track" cx={c} cy={c} r={radius} fill="none" strokeWidth={stroke} />
         <circle
-          cx={size / 2}
-          cy={size / 2}
+          className="az-ring-arc"
+          cx={c}
+          cy={c}
           r={radius}
           fill="none"
-          stroke="currentColor"
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={dashOffset}
-          transform={`rotate(-90 ${size / 2} ${size / 2})`}
-          className={[ringColorClass(clamped), "transition-[stroke-dashoffset] duration-700 ease-out"].join(" ")}
+          transform={`rotate(-90 ${c} ${c})`}
         />
       </svg>
 
       <div className="absolute inset-0 flex flex-col items-center justify-center" aria-hidden>
-        <div className="font-title text-3xl font-semibold leading-none tabular-nums">{display}%</div>
-        <div className="mt-1 text-xs text-ink-muted">{label}</div>
-        <div className={["mt-0.5 text-[11px] font-medium", ringColorClass(clamped)].join(" ")}>{qualLabel}</div>
+        <div className="az-ring-num tabular-nums">{display}</div>
+        <div className="mt-1 text-[10.5px] text-ink-faint">{outOf}</div>
+        <div className="mt-1.5 text-[10.5px] font-medium uppercase tracking-[0.12em] text-ink-muted">{qualLabel}</div>
+        <span className="sr-only">{label}</span>
       </div>
     </div>
   );
@@ -119,9 +154,9 @@ export default function ScoreCard({
   const confBadge = !Number.isFinite(conf)
     ? null
     : conf >= 75
-    ? { label: dict.confidenceHigh, cls: "badge-success" }
+    ? { label: dict.confidenceHigh, cls: "badge-neutral" }
     : conf >= 50
-    ? { label: dict.confidenceMedium, cls: "badge-warning" }
+    ? { label: dict.confidenceMedium, cls: "badge-neutral" }
     : { label: dict.confidenceLow, cls: "badge-neutral" };
 
   // v1.8.0: before → after, shown only when the optimized prompt scores
@@ -138,33 +173,34 @@ export default function ScoreCard({
   const words = Number(result.stats?.words ?? 0);
   const tokens = Number(result.stats?.approxTokens ?? 0);
   const wordsLabel = pick(lang, { es: "palabras", en: "words", pt: "palavras", zh: "词" });
+  const outOf = ANALYZER_UI.outOf[lang];
 
   return (
-    <div className="flex flex-col gap-3 sm:flex-row items-center sm:gap-5">
+    <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center sm:gap-7">
       <QualityRing
         score={result.score ?? 0}
         label={dict.quality}
         qualLabel={qualitativeLabel(result.score ?? 0, dict)}
+        outOf={outOf}
       />
 
-      <div className="space-y-2 text-center sm:text-start w-full">
-        <p className={["text-[15px] font-medium leading-snug", ringColorClass(result.score ?? 0)].join(" ")}>
-          {headline}
-        </p>
+      <div className="w-full min-w-0 space-y-3 text-center sm:text-start">
+        <div className="az-kicker">{dict.quality}</div>
+        <p className="font-title text-xl font-normal leading-snug tracking-[-0.02em] text-ink sm:text-[1.4rem]">{headline}</p>
 
         {explainBullets.length > 0 && (
-          <ul className="space-y-1 text-sm text-ink-muted">
+          <ul className="space-y-1.5 text-sm text-ink-muted">
             {explainBullets.map((line) => (
-              <li key={line} className="flex items-start gap-2 justify-center sm:justify-start">
-                <span className="text-ink-faint" aria-hidden>•</span>
-                <span className="leading-snug">{line}</span>
+              <li key={line} className="flex items-start justify-center gap-2.5 sm:justify-start">
+                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-ink-faint" aria-hidden />
+                <span className="leading-relaxed">{line}</span>
               </li>
             ))}
           </ul>
         )}
 
-        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs text-ink-faint">
-          <span className="tabular-nums">{`${words} ${wordsLabel} · ~${tokens} tokens`}</span>
+        <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5 text-xs text-ink-faint sm:justify-start">
+          <span className="badge badge-neutral tabular-nums">{`${words} ${wordsLabel} · ~${tokens} tokens`}</span>
           {confBadge && <span className={["badge", confBadge.cls].join(" ")}>{confBadge.label}</span>}
           {afterBadge && (
             <span
@@ -175,7 +211,7 @@ export default function ScoreCard({
             </span>
           )}
           {attachmentsCount > 0 && (
-            <span className="badge badge-info">
+            <span className="badge badge-neutral">
               {tpl(attachmentsCount === 1 ? dict.filesUsed_one : dict.filesUsed_other, { n: attachmentsCount })}
             </span>
           )}

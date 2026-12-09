@@ -27,8 +27,9 @@ const QUICK = "quick" in args;
 const OUT = args.out ? join(process.cwd(), args.out) : join(process.cwd(), "docs", "release", "v1.8.1", "audit");
 
 const PAGES = (args.pages ? args.pages.split(",") : ["/es", "/en", "/es/how-it-works", "/en/how-it-works", "/es/analyzer", "/es/best-ai", "/es/flow", "/es/agent-ready", "/es/blog", "/es/blog/weekly", "/es/benchmarks", "/es/guides", "/es/guides/json-output", "/es/models", "/es/glossary", "/es/prompts", "/es/prompts/code", "/es/landing/prompt-analyzer", "/es/library", "/es/share", "/es/about", "/es/methodology", "/es/changelog", "/es/privacy", "/es/esta-pagina-no-existe"]).map((p) => p.trim());
-const THEMES = QUICK ? ["aqua", "metro", "glass"] : ["aqua", "metro", "glass"];
-const SCHEMES = QUICK ? ["light"] : ["light", "dark"];
+// v2.0.0: Pure Glass is the only theme and it is dark only (aqua/metro/glass are retired and unreachable).
+const THEMES = ["pureglass"];
+const SCHEMES = ["dark"];
 // v1.8.1: the widths of the release brief — 1920, 1440, 1024, 768 and 375.
 const VIEWPORTS = QUICK
   ? [{ name: "desktop", width: 1440, height: 900 }]
@@ -51,9 +52,6 @@ async function main() {
   for (const vp of VIEWPORTS) {
     for (const scheme of SCHEMES) {
       for (const theme of THEMES) {
-        // Metro is dark by design; Aqua is light by design: only vary the scheme where it matters.
-        if (scheme === "dark" && theme === "aqua") continue;
-        if (scheme === "light" && theme === "metro" && !SHOTS) continue;
         const page = await browser.newPage();
         await page.setViewport({ width: vp.width, height: vp.height, deviceScaleFactor: 1, isMobile: Boolean(vp.mobile), hasTouch: Boolean(vp.mobile) });
         await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: scheme }]);
@@ -106,6 +104,7 @@ async function main() {
             if (m.overflow > 1) findings.push(`${label}: horizontal overflow ${m.overflow}px`);
             if (m.h1 !== 1) findings.push(`${label}: ${m.h1} <h1> (want exactly 1)`);
             if (m.canonicals > 1) findings.push(`${label}: ${m.canonicals} canonical links`);
+            if (m.themeAttr !== theme) findings.push(`${label}: <html data-theme="${m.themeAttr}"> (want ${theme})`);
             if (m.cls > 0.1) findings.push(`${label}: CLS ${m.cls}`);
             // Dev-only noise that is not an app problem.
             // v1.8.3: with `X-Content-Type-Options: nosniff` the missing analytics script (it only exists on

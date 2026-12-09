@@ -37,18 +37,23 @@ export default async function AgentReadyPage({ params }: { params: Promise<{ lan
   const t = agentReadyCopy(l);
 
   return (
-    <main className="px-4 pb-12 pt-8 sm:pt-10">
+    <main className="px-4 pb-16 pt-8 sm:pt-12">
       <JsonLd data={registryPageGraph(l, `/${l}/agent-ready`, { aboutSoftware: true, faq: t.faq })} />
       <div className="mx-auto w-full max-w-6xl">
-        <header className="text-center">
-          <h1 className="font-title text-3xl font-semibold tracking-tight sm:text-4xl">{t.title}</h1>
-          <p className="mx-auto mt-3 max-w-2xl text-sm opacity-80 sm:text-base">{t.subtitle}</p>
+        <header className="text-center" data-reveal data-bubbles-keepout>
+          {/* v2.0.0 — the tool's name as a quiet eyebrow (a product name: the same in every language). */}
+          <p className="ar-eyebrow">
+            <span className="ar-eyebrow-dot" aria-hidden="true" />
+            Agent-Ready
+          </p>
+          <h1 className="page-title ar-title mx-auto mt-5 max-w-4xl">{t.title}</h1>
+          <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">{t.subtitle}</p>
         </header>
 
-        <div className="mt-8">
+        <div className="mt-10 sm:mt-12">
           {/* v1.9.1 — runs before first paint: when the address carries a saved audit (?s=<22 chars>),
-              mark <html> so the stage reserves its space and the result replaces the canvas without
-              moving anything on screen (see "data-ar-restoring" in globals.css). The stage removes
+              mark <html> so the stage reserves its space and the result replaces the drop zone without
+              moving anything on screen (see "data-ar-restoring" in app/styles/sections/agent-ready.css). The stage removes
               the mark once the audit is on screen, or when it is gone. */}
           <script dangerouslySetInnerHTML={{ __html: RESTORING_SCRIPT }} />
           <AgentReadyStage dict={t} lang={l} />
@@ -56,9 +61,9 @@ export default async function AgentReadyPage({ params }: { params: Promise<{ lan
 
         {/* v1.9.1 — the reference text is one click away instead of under the stage: the page opens on
             the tool. Everything stays in the HTML (and in the markdown twin and the FAQ JSON-LD). */}
-        <details className="ar-fold mx-auto mt-14 max-w-3xl">
+        <details className="ar-fold mx-auto mt-16 max-w-3xl" data-reveal data-bubbles-keepout>
           <summary>
-            <h2 id="ar-how" className="font-title text-lg font-semibold">
+            <h2 id="ar-how" className="ar-fold-title font-title text-lg sm:text-xl">
               {t.howTitle}
             </h2>
           </summary>
@@ -71,9 +76,9 @@ export default async function AgentReadyPage({ params }: { params: Promise<{ lan
           </div>
         </details>
 
-        <details className="ar-fold mx-auto mt-3 max-w-3xl">
+        <details className="ar-fold mx-auto mt-3 max-w-3xl" data-reveal data-bubbles-keepout>
           <summary>
-            <h2 id="ar-weights" className="font-title text-lg font-semibold">
+            <h2 id="ar-weights" className="ar-fold-title font-title text-lg sm:text-xl">
               {t.weightsTitle}
             </h2>
           </summary>
@@ -81,10 +86,10 @@ export default async function AgentReadyPage({ params }: { params: Promise<{ lan
             <p className="text-sm leading-relaxed text-ink-muted">{weightsText(l)}</p>
             <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {CATEGORIES.map((category) => (
-                <div key={category} className="rounded-xl border border-line bg-surface-raised p-4">
+                <div key={category} className="ar-weight">
                   <dt className="flex items-baseline justify-between gap-2 text-sm font-semibold">
                     <span>{t.categories[category]}</span>
-                    <span className="badge badge-accent">{t.weightsUnit.replace("{n}", String(categoryPoints(category)))}</span>
+                    <span className="badge badge-neutral tabular-nums">{t.weightsUnit.replace("{n}", String(categoryPoints(category)))}</span>
                   </dt>
                   <dd className="mt-2">
                     <ul className="m-0 list-none space-y-1 p-0 text-sm text-ink-muted">
@@ -106,16 +111,16 @@ export default async function AgentReadyPage({ params }: { params: Promise<{ lan
           </div>
         </details>
 
-        <details className="ar-fold mx-auto mt-3 max-w-3xl">
+        <details className="ar-fold mx-auto mt-3 max-w-3xl" data-reveal data-bubbles-keepout>
           <summary>
-            <h2 id="ar-faq" className="font-title text-lg font-semibold">
+            <h2 id="ar-faq" className="ar-fold-title font-title text-lg sm:text-xl">
               {t.faqTitle}
             </h2>
           </summary>
           <div className="ar-fold-body space-y-4">
             {t.faq.map((item) => (
               <div key={item.q}>
-                <h3 className="text-sm font-semibold">{item.q}</h3>
+                <h3 className="text-sm font-semibold text-ink">{item.q}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{item.a}</p>
               </div>
             ))}

@@ -11,6 +11,7 @@
 // browser, so capturing production never writes to it.
 //
 // Each shot: { name, path, w, h?, theme?, scheme?, full?, scroll?, click?, wait?, storage?, fill?, hover? }.
+// v2.0.0: theme defaults to "pureglass" and scheme to "dark" (the only theme left).
 // v1.8.5: --set=primary captures the primary button (Aqua contrast fix) in the
 // three languages and the key widths, plus Metro and Glass to show they did not change;
 // `fill` types into a field (the analyzer's button is disabled while empty) and
@@ -30,61 +31,64 @@ const LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(BASE);
 
 /** The v1.8.0 state in production: the defects the release fixes. */
 const BEFORE = [
-  { name: "home__en__1440__glass-dark", path: "/en", w: 1440, theme: "glass", scheme: "dark", full: true },
-  { name: "home__es__375__aqua", path: "/es", w: 375, theme: "aqua", full: true },
-  { name: "home-latest__en__1440__glass-dark", path: "/en", w: 1440, theme: "glass", scheme: "dark", scroll: "#latest-title" },
-  { name: "benchmarks-ranking__en__1440__glass-dark", path: "/en/benchmarks", w: 1440, theme: "glass", scheme: "dark", scroll: "#ranking" },
-  { name: "benchmarks-ranking__en__1920__glass-dark", path: "/en/benchmarks", w: 1920, h: 1000, theme: "glass", scheme: "dark", scroll: "#ranking" },
-  { name: "benchmarks-ranking__es__375__aqua", path: "/es/benchmarks", w: 375, theme: "aqua", scroll: "#ranking" },
-  { name: "analyzer-header__es__375__aqua", path: "/es/analyzer", w: 375, theme: "aqua" },
-  { name: "footer-version__en__1440__metro", path: "/en/about", w: 1440, theme: "metro", scroll: "footer" },
-  { name: "newsletter-pill__en__1440__aqua", path: "/en/analyzer", w: 1440, theme: "aqua", wait: 6500 },
+  { name: "home__en__1440__pureglass", path: "/en", w: 1440, theme: "pureglass", full: true },
+  { name: "home__es__375__pureglass", path: "/es", w: 375, theme: "pureglass", full: true },
+  { name: "home-latest__en__1440__pureglass", path: "/en", w: 1440, theme: "pureglass", scroll: "#latest-title" },
+  { name: "benchmarks-ranking__en__1440__pureglass", path: "/en/benchmarks", w: 1440, theme: "pureglass", scroll: "#ranking" },
+  { name: "benchmarks-ranking__en__1920__pureglass", path: "/en/benchmarks", w: 1920, h: 1000, theme: "pureglass", scroll: "#ranking" },
+  { name: "benchmarks-ranking__es__375__pureglass", path: "/es/benchmarks", w: 375, theme: "pureglass", scroll: "#ranking" },
+  { name: "analyzer-header__es__375__pureglass", path: "/es/analyzer", w: 375, theme: "pureglass" },
+  { name: "footer-version__en__1440__pureglass", path: "/en/about", w: 1440, theme: "pureglass", scroll: "footer" },
+  { name: "newsletter-pill__en__1440__pureglass", path: "/en/analyzer", w: 1440, theme: "pureglass", wait: 6500 },
 ];
 
 /** The same views after the release, plus the new surfaces. */
 const AFTER = [
-  { name: "home__en__1440__glass-dark", path: "/en", w: 1440, theme: "glass", scheme: "dark", full: true },
-  { name: "home__en__1920__glass-light", path: "/en", w: 1920, h: 1000, theme: "glass", scheme: "light", full: true },
-  { name: "home__es__1440__aqua", path: "/es", w: 1440, theme: "aqua", full: true },
-  { name: "home__es__1440__metro", path: "/es", w: 1440, theme: "metro", full: true },
-  { name: "home__es__768__glass-dark", path: "/es", w: 768, h: 1024, theme: "glass", scheme: "dark", full: true },
-  { name: "home__es__375__aqua", path: "/es", w: 375, theme: "aqua", full: true },
-  { name: "home__en__375__metro", path: "/en", w: 375, theme: "metro", full: true },
-  { name: "home-menu__es__375__aqua", path: "/es", w: 375, theme: "aqua", click: "[data-nav-toggle]" },
-  { name: "home-latest__en__1440__glass-dark", path: "/en", w: 1440, theme: "glass", scheme: "dark", scroll: "#latest-title" },
-  { name: "newsletter-card__en__1440__aqua", path: "/en", w: 1440, theme: "aqua", wait: 6500 },
-  { name: "newsletter-card__es__375__glass-dark", path: "/es/prompts", w: 375, theme: "glass", scheme: "dark", wait: 6500 },
-  { name: "how-it-works__en__1440__glass-dark", path: "/en/how-it-works", w: 1440, theme: "glass", scheme: "dark", full: true },
-  { name: "how-it-works__es__375__aqua", path: "/es/how-it-works", w: 375, theme: "aqua", full: true },
-  { name: "benchmarks-ranking__en__1440__glass-dark", path: "/en/benchmarks", w: 1440, theme: "glass", scheme: "dark", scroll: "#ranking" },
-  { name: "benchmarks-ranking__en__1920__glass-dark", path: "/en/benchmarks", w: 1920, h: 1000, theme: "glass", scheme: "dark", scroll: "#ranking" },
-  { name: "benchmarks-ranking__es__768__metro", path: "/es/benchmarks", w: 768, h: 1024, theme: "metro", scroll: "#ranking" },
-  { name: "benchmarks-ranking__es__375__aqua", path: "/es/benchmarks", w: 375, theme: "aqua", scroll: "#ranking" },
-  { name: "analyzer__es__1440__aqua", path: "/es/analyzer", w: 1440, theme: "aqua" },
-  { name: "analyzer-header__es__375__aqua", path: "/es/analyzer", w: 375, theme: "aqua" },
-  { name: "blog__en__1440__glass-light", path: "/en/blog", w: 1440, theme: "glass", scheme: "light" },
-  { name: "guides__es__1440__metro", path: "/es/guides", w: 1440, theme: "metro" },
-  { name: "footer-version__en__1440__metro", path: "/en/about", w: 1440, theme: "metro", scroll: "footer" },
+  { name: "home__en__1440__pureglass", path: "/en", w: 1440, theme: "pureglass", full: true },
+  { name: "home__en__1920__pureglass", path: "/en", w: 1920, h: 1000, theme: "pureglass", full: true },
+  { name: "home__es__1440__pureglass", path: "/es", w: 1440, theme: "pureglass", full: true },
+  { name: "home__es__1440__pureglass", path: "/es", w: 1440, theme: "pureglass", full: true },
+  { name: "home__es__768__pureglass", path: "/es", w: 768, h: 1024, theme: "pureglass", full: true },
+  { name: "home__es__375__pureglass", path: "/es", w: 375, theme: "pureglass", full: true },
+  { name: "home__en__375__pureglass", path: "/en", w: 375, theme: "pureglass", full: true },
+  { name: "home-menu__es__375__pureglass", path: "/es", w: 375, theme: "pureglass", click: "[data-nav-toggle]" },
+  { name: "home-latest__en__1440__pureglass", path: "/en", w: 1440, theme: "pureglass", scroll: "#latest-title" },
+  { name: "newsletter-card__en__1440__pureglass", path: "/en", w: 1440, theme: "pureglass", wait: 6500 },
+  { name: "newsletter-card__es__375__pureglass", path: "/es/prompts", w: 375, theme: "pureglass", wait: 6500 },
+  { name: "how-it-works__en__1440__pureglass", path: "/en/how-it-works", w: 1440, theme: "pureglass", full: true },
+  { name: "how-it-works__es__375__pureglass", path: "/es/how-it-works", w: 375, theme: "pureglass", full: true },
+  { name: "benchmarks-ranking__en__1440__pureglass", path: "/en/benchmarks", w: 1440, theme: "pureglass", scroll: "#ranking" },
+  { name: "benchmarks-ranking__en__1920__pureglass", path: "/en/benchmarks", w: 1920, h: 1000, theme: "pureglass", scroll: "#ranking" },
+  { name: "benchmarks-ranking__es__768__pureglass", path: "/es/benchmarks", w: 768, h: 1024, theme: "pureglass", scroll: "#ranking" },
+  { name: "benchmarks-ranking__es__375__pureglass", path: "/es/benchmarks", w: 375, theme: "pureglass", scroll: "#ranking" },
+  { name: "analyzer__es__1440__pureglass", path: "/es/analyzer", w: 1440, theme: "pureglass" },
+  { name: "analyzer-header__es__375__pureglass", path: "/es/analyzer", w: 375, theme: "pureglass" },
+  { name: "blog__en__1440__pureglass", path: "/en/blog", w: 1440, theme: "pureglass" },
+  { name: "guides__es__1440__pureglass", path: "/es/guides", w: 1440, theme: "pureglass" },
+  { name: "footer-version__en__1440__pureglass", path: "/en/about", w: 1440, theme: "pureglass", scroll: "footer" },
 ];
 
 /** v1.8.5 — the primary button, before and after the Aqua contrast fix. */
 const SAMPLE = "Write a launch email for our new feature";
 const PRIMARY = [
-  { name: "primary-home__es__1440__aqua", path: "/es", w: 1440, theme: "aqua" },
-  { name: "primary-home__en__1440__aqua", path: "/en", w: 1440, theme: "aqua" },
-  { name: "primary-home__pt__1440__aqua", path: "/pt", w: 1440, theme: "aqua" },
-  { name: "primary-home__es__768__aqua", path: "/es", w: 768, h: 1024, theme: "aqua" },
-  { name: "primary-home__pt__375__aqua", path: "/pt", w: 375, theme: "aqua" },
-  { name: "primary-analyzer__en__1440__aqua", path: "/en/analyzer", w: 1440, theme: "aqua", fill: "textarea", scroll: "textarea" },
-  { name: "primary-home-hover__en__1440__aqua", path: "/en", w: 1440, theme: "aqua", hover: "form button.btn-primary" },
-  { name: "primary-analyzer__es__375__aqua", path: "/es/analyzer", w: 375, theme: "aqua", fill: "textarea", scroll: "textarea" },
-  { name: "primary-analyzer-empty__pt__1440__aqua", path: "/pt/analyzer", w: 1440, theme: "aqua", scroll: "textarea" },
-  { name: "primary-home__en__1440__metro", path: "/en", w: 1440, theme: "metro" },
-  { name: "primary-home__en__1440__glass-light", path: "/en", w: 1440, theme: "glass", scheme: "light" },
-  { name: "primary-home__en__1440__glass-dark", path: "/en", w: 1440, theme: "glass", scheme: "dark" },
+  { name: "primary-home__es__1440__pureglass", path: "/es", w: 1440, theme: "pureglass" },
+  { name: "primary-home__en__1440__pureglass", path: "/en", w: 1440, theme: "pureglass" },
+  { name: "primary-home__pt__1440__pureglass", path: "/pt", w: 1440, theme: "pureglass" },
+  { name: "primary-home__es__768__pureglass", path: "/es", w: 768, h: 1024, theme: "pureglass" },
+  { name: "primary-home__pt__375__pureglass", path: "/pt", w: 375, theme: "pureglass" },
+  { name: "primary-analyzer__en__1440__pureglass", path: "/en/analyzer", w: 1440, theme: "pureglass", fill: "textarea", scroll: "textarea" },
+  { name: "primary-home-hover__en__1440__pureglass", path: "/en", w: 1440, theme: "pureglass", hover: "form button.btn-primary" },
+  { name: "primary-analyzer__es__375__pureglass", path: "/es/analyzer", w: 375, theme: "pureglass", fill: "textarea", scroll: "textarea" },
+  { name: "primary-analyzer-empty__pt__1440__pureglass", path: "/pt/analyzer", w: 1440, theme: "pureglass", scroll: "textarea" },
+  { name: "primary-home__en__1440__pureglass", path: "/en", w: 1440, theme: "pureglass" },
+  { name: "primary-home__en__1440__pureglass", path: "/en", w: 1440, theme: "pureglass" },
+  { name: "primary-home__en__1440__pureglass", path: "/en", w: 1440, theme: "pureglass" },
 ];
 
-const shots = (SET === "before" ? BEFORE : SET === "primary" ? PRIMARY : AFTER).filter((s) => !ONLY || ONLY.some((o) => s.name.includes(o)));
+// v2.0.0: every set targets Pure Glass, the only theme (forced, dark); the retired aqua/metro/glass
+// variants of a shot collapse into one name, so duplicates are captured once.
+const seen = new Set();
+const shots = (SET === "before" ? BEFORE : SET === "primary" ? PRIMARY : AFTER).filter((s) => (!ONLY || ONLY.some((o) => s.name.includes(o))) && !seen.has(s.name) && seen.add(s.name));
 await mkdir(OUT, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--no-sandbox"] });
 let blocked = 0;
@@ -95,12 +99,12 @@ for (const s of shots) {
   const page = await context.newPage();
   const h = s.h ?? (s.w < 600 ? 812 : 900);
   await page.setViewport({ width: s.w, height: h, deviceScaleFactor: 1, isMobile: s.w < 600, hasTouch: s.w < 600 });
-  await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: s.scheme ?? "light" }]);
+  await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: s.scheme ?? "dark" }]);
   await page.evaluateOnNewDocument((t) => {
     try {
       localStorage.setItem("theme", t);
     } catch {}
-  }, s.theme ?? "aqua");
+  }, s.theme ?? "pureglass");
   if (!LOCAL) {
     await page.setRequestInterception(true);
     page.on("request", (r) => {

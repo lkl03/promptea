@@ -22,7 +22,7 @@ function audioRequest(opts: {
   return new NextRequest("http://localhost/api/transcribe", {
     method: "POST",
     body: form,
-    headers: opts.ip ? { "x-forwarded-for": opts.ip } : undefined,
+    headers: { origin: "http://localhost", "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0 Safari/537.36", ...(opts.ip ? { "x-forwarded-for": opts.ip } : {}) },
   });
 }
 

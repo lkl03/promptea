@@ -22,6 +22,8 @@ export type Guide = {
     q: Record<Locale, string>;
     a: Record<Locale, string>;
   }>;
+  /** v2.0.0 (Flujo v2): the prearmed flow example of this guide (lib/flow/examples.ts), opened at /{lang}/flow?example=<id>. */
+  flowExample?: string;
 };
 
 export const guides: Guide[] = [
@@ -594,6 +596,7 @@ Valide o JSON antes de retornar.`,
   },
   {
     slug: "code-prompts-that-work",
+    flowExample: "code-feature",
     updated: "2026-11-09",
     title: { en: "Code prompts that actually work (debug, refactor, tests)", es: "Prompts de código que funcionan (debug, refactor, tests)", pt: "Prompts de código que funcionam (depuração, refatoração, testes)", zh: "Code prompts that actually work (debug, refactor, tests)" },
     description: {
@@ -4573,6 +4576,7 @@ Exclude: gradients, drop shadows, 3D effects, decorative borders, watermarks, ph
   },
   {
     slug: "prompt-chaining",
+    flowExample: "prompt-chaining",
     title: {
       en: "Prompt chaining: how to break complex tasks into sequential AI steps",
       es: "Encadenamiento de prompts: cómo dividir tareas complejas en pasos secuenciales",
@@ -4937,6 +4941,7 @@ Outline:
   },
   {
     slug: "ai-writing-prompts",
+    flowExample: "blog-post",
     title: {
       en: "AI writing prompts for blogs, emails, and creative content",
       es: "Prompts de redacción con IA para blogs, emails y contenido creativo",
@@ -6577,6 +6582,7 @@ Instruções:
   },
   {
     slug: "data-analysis-prompts",
+    flowExample: "data-analysis",
     title: {
       en: "AI prompts for data analysis: SQL, trends, and interpretation",
       es: "Prompts de IA para análisis de datos: SQL, tendencias e interpretación",
@@ -12140,6 +12146,7 @@ Return:
   },
   {
     slug: "ai-prompts-for-research",
+    flowExample: "research-decision",
     title: {
       en: "AI prompts for research: literature review, synthesis, and gap analysis",
       es: "Prompts de IA para investigación: revisión de literatura, síntesis y análisis de brechas",
@@ -16474,6 +16481,7 @@ Rules:
   },
   {
     slug: "ai-prompts-for-proposals",
+    flowExample: "sales-proposal",
     updated: "2026-11-13",
     title: {
       en: "AI prompts for proposals and RFP responses: answer the brief, not a generic pitch",

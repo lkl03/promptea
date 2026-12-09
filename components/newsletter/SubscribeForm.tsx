@@ -47,6 +47,7 @@ export default function SubscribeForm({
   autoFocus = false,
   onDone,
   surface = "inline",
+  layout = "stack",
 }: {
   lang: Lang;
   dict: SubscribeFormDict;
@@ -54,6 +55,11 @@ export default function SubscribeForm({
   onDone?: () => void;
   /** Where this form lives, for telemetry only. */
   surface?: NewsletterSurface;
+  /**
+   * v2.0.0 — "stack" (default: cards, dock, modal) or "row": from sm up the email
+   * and the button share one line, language and consent below (the home strip).
+   */
+  layout?: "stack" | "row";
 }) {
   const id = useId();
   const [email, setEmail] = useState("");
@@ -111,8 +117,8 @@ export default function SubscribeForm({
 
   if (status === "success") {
     return (
-      <p role="status" className="flex items-start gap-2 text-sm text-success">
-        <svg width="16" height="16" viewBox="0 0 14 14" fill="none" aria-hidden="true" className="mt-0.5 shrink-0">
+      <p role="status" className="nl-success">
+        <svg width="18" height="18" viewBox="0 0 14 14" fill="none" aria-hidden="true" className="mt-0.5 shrink-0">
           <circle cx="7" cy="7" r="7" fill="currentColor" opacity="0.15" />
           <path d="M4 7l2 2 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -124,8 +130,14 @@ export default function SubscribeForm({
   return (
     // In-page forms (the home side card, v1.8.7 also the AI Daily dock) announce themselves: while one is
     // on screen the floating card stays away (components/newsletter/NewsletterNudges.tsx).
-    <form onSubmit={handleSubmit} className="space-y-3" noValidate data-newsletter-inline={surface === "inline" || surface === "dock" ? "" : undefined}>
-      <div>
+    // v2.0.0 — Pure Glass: pill field, drawn checkbox, light pill button (styles: sections/daily.css → .nl-*).
+    <form
+      onSubmit={handleSubmit}
+      className={layout === "row" ? "nl-form nl-form--row" : "nl-form"}
+      noValidate
+      data-newsletter-inline={surface === "inline" || surface === "dock" ? "" : undefined}
+    >
+      <div className="nl-email-wrap">
         <label htmlFor={`${id}-email`} className="sr-only">
           Email
         </label>
@@ -139,7 +151,7 @@ export default function SubscribeForm({
             if (status === "error") setStatus("idle");
           }}
           placeholder={dict.emailPlaceholder}
-          className="field h-10 w-full px-3 text-sm"
+          className="nl-email field"
           autoComplete="email"
           autoFocus={autoFocus}
           aria-invalid={status === "error" && message === dict.invalidEmail ? true : undefined}
@@ -147,16 +159,14 @@ export default function SubscribeForm({
         />
       </div>
 
-      <div className="flex items-center gap-2">
-        <label htmlFor={`${id}-lang`} className="text-xs text-ink-muted">
-          {dict.languageLabel}
-        </label>
+      <div className="nl-lang">
+        <label htmlFor={`${id}-lang`}>{dict.languageLabel}</label>
         <select
           id={`${id}-lang`}
           value={preferredLang}
           onChange={(e) => setPreferredLang(e.target.value as ContentLang)}
           aria-describedby={contentIsFallback(lang) ? `${id}-lang-hint` : undefined}
-          className="field h-8 px-2 text-xs"
+          className="field"
         >
           {CONTENT_LANGS.map((cl) => (
             <option key={cl} value={cl}>
@@ -166,28 +176,22 @@ export default function SubscribeForm({
         </select>
       </div>
       {contentIsFallback(lang) ? (
-        <p id={`${id}-lang-hint`} data-newsletter-lang-hint className="text-xs leading-relaxed text-ink-muted">
+        <p id={`${id}-lang-hint`} data-newsletter-lang-hint className="nl-hint">
           {dict.languageHint}
         </p>
       ) : null}
 
-      <label className="flex items-start gap-2 text-xs leading-relaxed text-ink-muted">
-        <input
-          type="checkbox"
-          required
-          checked={consent}
-          onChange={(e) => setConsent(e.target.checked)}
-          className="mt-0.5 shrink-0 accent-accent"
-        />
+      <label className="nl-consent">
+        <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} className="nl-check" />
         <span>{dict.consentLabel}</span>
       </label>
 
-      <button type="submit" disabled={status === "submitting" || !consent} className="btn btn-primary h-10 w-full">
+      <button type="submit" disabled={status === "submitting" || !consent} className="nl-submit btn btn-primary">
         {status === "submitting" ? dict.submitting : dict.submit}
       </button>
 
       {message ? (
-        <p id={`${id}-msg`} role={status === "error" ? "alert" : "status"} className={`text-xs ${status === "already_subscribed" ? "text-ink-muted" : "text-danger"}`}>
+        <p id={`${id}-msg`} role={status === "error" ? "alert" : "status"} className={`nl-msg ${status === "already_subscribed" ? "text-ink-muted" : "text-danger"}`}>
           {message}
         </p>
       ) : null}

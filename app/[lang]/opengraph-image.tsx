@@ -1,5 +1,6 @@
-// app/[lang]/opengraph-image.tsx — v1.8.0. Default Open Graph image: the mascot
-// and wordmark over the soft mint/blue wash. Pages that need their own image
+// app/[lang]/opengraph-image.tsx — v1.8.0; v2.0.0: Pure Glass. Default Open Graph
+// image: the v2 wordmark and the mint mascot over the dark grey canvas (artwork
+// rendered from the live components by scripts/brand/build-og-assets.mjs). Pages that need their own image
 // (articles, share cards) define theirs; everything else inherits this one.
 // Rendered at build time for every locale (generateStaticParams), so it never
 // runs on a request and the assets are read from the repo, not the network.
@@ -50,17 +51,17 @@ export default async function Image({ params }: { params: Promise<{ lang: string
           justifyContent: "space-between",
           padding: "0 84px",
           background:
-            "radial-gradient(circle at 12% 8%, rgba(120,170,255,0.55), rgba(255,255,255,0) 46%), radial-gradient(circle at 92% 90%, rgba(95,224,168,0.5), rgba(255,255,255,0) 50%), linear-gradient(160deg, #eaf1fe 0%, #ece9f8 50%, #e4f5ee 100%)",
+            "radial-gradient(circle at 12% 6%, rgba(196,167,255,0.16), rgba(14,14,16,0) 46%), radial-gradient(circle at 92% 94%, rgba(166,243,192,0.16), rgba(14,14,16,0) 50%), linear-gradient(160deg, #17171a 0%, #0e0e10 60%, #121214 100%)",
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", maxWidth: 640 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={wordmark} width={520} height={Math.round((520 * 345) / 1591)} alt="" />
-          <div style={{ marginTop: 40, fontSize: 52, fontWeight: 700, color: "#0e1f18", lineHeight: 1.15 }}>{copy.tagline}</div>
-          <div style={{ marginTop: 18, fontSize: 28, color: "#3f5249" }}>{copy.sub}</div>
+          <img src={wordmark} width={520} height={Math.round((520 * 264) / 1400)} alt="" />
+          <div style={{ marginTop: 40, fontSize: 52, fontWeight: 700, color: "#f4f4f5", lineHeight: 1.15 }}>{copy.tagline}</div>
+          <div style={{ marginTop: 18, fontSize: 28, color: "#a1a1aa" }}>{copy.sub}</div>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={mascot} width={400} height={400} alt="" />
+        <img src={mascot} width={400} height={Math.round((400 * 378) / 493)} alt="" />
       </div>
     ),
     { ...size }

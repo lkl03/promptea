@@ -14,7 +14,7 @@
 //   app/apple-icon.png                         180×180, opaque (iOS masks it itself)
 //   public/brand/icon-192.png, icon-512.png    manifest "any" icons (transparent)
 //   public/brand/icon-512-maskable.png         manifest "maskable" (full-bleed, safe zone)
-//   public/brand/mascot-og.png, wordmark-og.png  PNG artwork for next/og (default + share-card OG images)
+//   (v2.0.0: mascot-og.png and wordmark-og.png are no longer built here; see scripts/brand/build-og-assets.mjs)
 //
 // The crop boxes below were measured from the source's alpha channel (column
 // runs): wordmark = x 101–1691, mascot (incl. sparkles) = x 1711–2103, both
@@ -105,8 +105,6 @@ async function main() {
   await (await squareIcon(MASCOT, 512, 0.9)).toFile("public/brand/icon-512.png");
   await (await squareIcon(MASCOT, 512, 0.6, MINT)).toFile("public/brand/icon-512-maskable.png");
   // Open Graph artwork (next/og can't read WebP): mascot + ink wordmark as PNG.
-  await (await squareIcon(MASCOT, 420, 1)).toFile("public/brand/mascot-og.png");
-  await sharp(wordmark).resize({ width: 760 }).png({ compressionLevel: 9 }).toFile("public/brand/wordmark-og.png");
 
   console.log("brand assets written");
 }

@@ -10,6 +10,11 @@
 //   3. either way every step is routed to its best AI by the deterministic
 //      matcher and laid out in levels.
 // Never throws. Server-side only (through lib/ai/claude.ts).
+//
+// v2.0.0 (Flujo v2): steps carry acceptance criteria (`checks`), a stable key,
+// their gate flag and origin; the plan is stamped `v: 2` and put in canonical
+// order (lib/flow/edit.ts). The planner's output cap goes from 3,500 to 4,000
+// tokens for the criteria (about 250–400 more output tokens per flow).
 
 import { z } from "zod";
 import type { Lang } from "@/lib/domain";
@@ -20,6 +25,7 @@ import type { BudgetStore } from "@/lib/ai/budget";
 import { basicDrafts, basicSummary, familyForCategory } from "./basic";
 import { clampLine, cleanDrafts } from "./layout";
 import { FLOW_JSON_SCHEMA, FLOW_SYSTEM, flowDynamicRules, flowUserMessage } from "./prompt";
+import { normalizePlan } from "./edit";
 import { assembleSteps } from "./route";
 import { FLOW_LIMITS, type FlowNotice, type FlowPlan, type FlowStepDraft } from "./types";
 
@@ -35,7 +41,7 @@ export function flowCallConfig(env: Record<string, string | undefined> = process
   const effort: "low" | "medium" | "high" = effortRaw === "medium" || effortRaw === "high" ? effortRaw : "low";
   return {
     model: (env.AI_FLOW_MODEL ?? "").trim() || FLOW_DEFAULT_MODEL,
-    maxTokens: n("AI_FLOW_MAX_TOKENS", 3500, 1000, 8000),
+    maxTokens: n("AI_FLOW_MAX_TOKENS", 4000, 1000, 8000),
     effort,
     timeoutMs: n("AI_FLOW_TIMEOUT_MS", 25_000, 5_000, 55_000),
   };
@@ -51,6 +57,8 @@ const AiFlowSchema = z.object({
         prompt: z.string(),
         output: z.string(),
         dependsOn: z.array(z.number()),
+        // v2: optional in the parser (the schema asks for it; an answer without it still works).
+        checks: z.array(z.string()).max(8).optional(),
       })
     )
     .min(FLOW_LIMITS.minSteps),
@@ -115,8 +123,8 @@ export async function buildFlowPlan(args: BuildFlowArgs): Promise<FlowPlan> {
   const basic = (notice: FlowNotice): FlowPlan => {
     const family = familyForCategory(matchPrompt({ prompt: task, uiLang: lang }).detected.categories[0]?.category);
     const drafts = cleanDrafts(basicDrafts(task, lang, family))!;
-    const { steps, levels } = assembleSteps(drafts, lang, task);
-    return { lang, task, summary: basicSummary(lang, family, steps.length), steps, levels, source: "basic", notice };
+    const { steps, levels } = assembleSteps(drafts, lang, task, "basic");
+    return normalizePlan({ v: 2, lang, task, summary: basicSummary(lang, family, steps.length), steps, levels, source: "basic", notice });
   };
 
   if (!args.llmAllowed) return basic("no_ai");
@@ -130,6 +138,7 @@ export async function buildFlowPlan(args: BuildFlowArgs): Promise<FlowPlan> {
       source: "ai",
       model: `${FLOW_DEFAULT_MODEL} (fixture)`,
       notice: undefined,
+      steps: plan.steps.map((step) => ({ ...step, origin: "ai" as const })),
     };
   }
 
@@ -154,6 +163,6 @@ export async function buildFlowPlan(args: BuildFlowArgs): Promise<FlowPlan> {
 
   const ai = parseAiFlow(outcome.text);
   if (!ai) return basic("error");
-  const { steps, levels } = assembleSteps(ai.drafts, lang, task);
-  return { lang, task, summary: ai.summary, steps, levels, source: "ai", model: outcome.model };
+  const { steps, levels } = assembleSteps(ai.drafts, lang, task, "ai");
+  return normalizePlan({ v: 2, lang, task, summary: ai.summary, steps, levels, source: "ai", model: outcome.model });
 }

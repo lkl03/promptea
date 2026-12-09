@@ -107,13 +107,14 @@ describe("pricing (skill table, checked 2026-11-22)", () => {
 });
 
 describe("caps from env", () => {
-  test("defaults: $100 budget, stop at 90 % ($90), $6 a day, 12 flows and 40 rewrites per visitor", () => {
+  test("defaults: $100 budget, stop at 90 % ($90), $6 a day, 12 flows, 40 rewrites and 30 flow-step rewrites per visitor", () => {
     const l = budgetLimits({});
     expect(l.enabled).toBe(true);
     expect(l.monthlyBudgetMicros).toBe(100_000_000);
     expect(l.monthlyCapMicros).toBe(90_000_000);
     expect(l.dailyCapMicros).toBe(6_000_000);
-    expect(l.userDailyRequests).toEqual({ flow: 12, refine: 40, report: 6 });
+    // v2.0.0: flow_step (regenerate / split one flow step) has its own quota.
+    expect(l.userDailyRequests).toEqual({ flow: 12, refine: 40, report: 6, flow_step: 30 });
   });
 
   test("overrides, garbage values fall back, the daily cap never exceeds the monthly one", () => {

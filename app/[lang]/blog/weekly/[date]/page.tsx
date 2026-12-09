@@ -6,7 +6,6 @@
 // state instead of a 404 so a temporary failure is never cached as "gone".
 
 import { cache } from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
@@ -21,6 +20,7 @@ import { formatEditorialDate } from "@/lib/blog/dates";
 import type { NewsletterEdition } from "@/lib/newsletter/types";
 import { clampTitle, pageMetadata } from "@/lib/seo/metadata";
 import ContentLangNotice from "@/components/blog/ContentLangNotice";
+import BackLink from "@/components/blog/BackLink";
 import JsonLd from "@/components/seo/JsonLd";
 import { weeklyEditionGraph } from "@/lib/seo/pageGraphs";
 import { toLang, type Lang, contentLangFor } from "@/lib/domain";
@@ -82,41 +82,43 @@ export default async function WeeklyEditionPage({ params }: { params: Params }) 
   const edition = await load(date);
   if (edition === null) notFound();
 
+  // v2.0.0 — Pure Glass: the reading column (back pill, the edition's header,
+  // the edition itself) and the newsletter card in the side column.
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:pt-8">
+    <main className="daily-page">
       <DailyTabs lang={l} active="weekly" dict={dict.dailyTabs} />
 
-      <div className="mt-8 grid grid-cols-1 gap-10 sm:mt-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-12">
-        <div className="mx-auto w-full min-w-0 max-w-3xl">
-          <p className="text-xs">
-            <Link href={weeklyArchivePath(l)} className="text-ink-muted underline-offset-4 transition-colors hover:text-ink hover:underline">
-              {t.backToArchive}
-            </Link>
-          </p>
+      <div className="daily-grid">
+        <div className="daily-main daily-main--narrow">
+          <BackLink href={weeklyArchivePath(l)} label={t.backToArchive} />
 
           {edition === "unavailable" ? (
-            <section className="surface mt-6 p-8 text-center">
-              <p className="text-sm text-ink-muted">{t.unavailable}</p>
+            <section className="daily-empty surface mt-8" data-reveal="fade">
+              <p className="mt-0">{t.unavailable}</p>
             </section>
           ) : (
-            <article className="mt-5">
+            <article className="mt-8">
               <ContentLangNotice
                 lang={l}
                 text={dict.blog.langNotice}
                 hrefs={{ es: weeklyEditionPath("es", edition.editionId), en: weeklyEditionPath("en", edition.editionId) }}
-                className="mb-6"
+                className="mb-8"
               />
               <JsonLd data={weeklyEditionGraph(edition, cl)} />
-              <header>
-                <p className="text-xs font-medium uppercase tracking-[0.14em] text-accent">{dict.newsletter.title}</p>
-                <p className="mt-2 text-sm tabular-nums text-ink-muted">
-                  {t.weekOf.replace("{from}", formatEditorialDate(edition.weekStart, l)).replace("{to}", formatEditorialDate(edition.weekEnd, l))}
+              <header data-reveal="fade">
+                <p className="daily-eyebrow">
+                  <span className="daily-live" aria-hidden="true" />
+                  {dict.newsletter.title}
+                  <span aria-hidden="true">·</span>
+                  <span className="tabular-nums normal-case tracking-normal">
+                    {t.weekOf.replace("{from}", formatEditorialDate(edition.weekStart, l)).replace("{to}", formatEditorialDate(edition.weekEnd, l))}
+                  </span>
                 </p>
               </header>
-              <div className="mt-6">
+              <div className="mt-4">
                 <WeeklyEditionView edition={edition} lang={l} dict={{ ...dict.newsletter, techLabel: dict.weekly.techTitle, techIntro: dict.weekly.techIntro }} headingLevel={1} />
               </div>
-              <div className="mt-10 flex justify-center">
+              <div className="wk-share">
                 <ShareLink label={t.share} copied={t.copied} title={edition.locales[cl].subject} />
               </div>
             </article>

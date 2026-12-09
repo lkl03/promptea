@@ -4,6 +4,7 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { readSiteCss } from "./helpers/css";
 
 import { describe, expect, test } from "vitest";
 
@@ -74,7 +75,7 @@ describe("punctuation that code puts between two strings", () => {
 });
 
 describe("CJK typography", () => {
-  const css = read("app/globals.css");
+  const css = readSiteCss();
 
   test("Chinese uses the system font stack under :lang(zh), with no web font download", () => {
     expect(css).toMatch(/:root:lang\(zh\)\s*\{[^}]*--zh-font-stack:[^;]*"PingFang SC"[^;]*"Microsoft YaHei"/);

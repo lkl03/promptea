@@ -39,9 +39,12 @@ export function generateStaticParams(): Array<{ slug: string }> {
   return [];
 }
 
-const BG = "#08080c";
-const INK = "#f5f5f7";
-const ACCENT = "#7c8cff";
+// v2.0.0 — Pure Glass: a grey scale (not black), near-white ink, and the
+// mascot's mint as the one colour (the dot and the rule).
+const BG = "#0e0e10";
+const BG_LIFT = "#232327";
+const INK = "#f4f4f5";
+const ACCENT = "#92ebb4";
 
 const FALLBACK: Record<Lang, { title: string; footer: string }> = {
   es: {
@@ -123,7 +126,7 @@ export default async function OpenGraphImage({
           justifyContent: "space-between",
           padding: "72px 80px",
           backgroundColor: BG,
-          backgroundImage: `linear-gradient(135deg, ${BG} 0%, #171733 62%, ${BG} 100%)`,
+          backgroundImage: `radial-gradient(circle at 88% 0%, ${BG_LIFT} 0%, ${BG} 58%)`,
           color: INK,
           fontFamily: "sans-serif",
         }}
@@ -156,8 +159,8 @@ export default async function OpenGraphImage({
           <div
             style={{
               width: 96,
-              height: 6,
-              borderRadius: 6,
+              height: 2,
+              borderRadius: 2,
               backgroundColor: ACCENT,
               marginBottom: 32,
             }}
@@ -165,9 +168,9 @@ export default async function OpenGraphImage({
           <div
             style={{
               fontSize,
-              fontWeight: 700,
-              lineHeight: 1.1,
-              letterSpacing: -1,
+              fontWeight: 500,
+              lineHeight: 1.08,
+              letterSpacing: -1.5,
               maxWidth: 1000,
             }}
           >

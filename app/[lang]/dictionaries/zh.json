@@ -346,20 +346,14 @@
     }
   },
   "hub": {
-    "tagline": "更好的提示词，合适的AI，还有真正重要的新闻。",
-    "marqueeLabel": "最近72小时",
-    "marqueePause": "暂停滚动标题",
-    "marqueePlay": "继续滚动标题",
-    "cards": {
-      "daily": {
-        "title": "AI Daily",
-        "body": "每天一条经过核实的AI新闻，还有每周摘要和往期存档。"
-      },
-      "benchmarks": {
-        "title": "基准测试",
-        "body": "按类别排列的前沿模型排名，注明来源、日期和指标。"
-      }
-    },
+    "agentsHide": "隐藏",
+    "howFirst": "第一次使用Promptea？",
+    "howGo": "了解它的工作原理",
+    "agentsAsk": "你是AI智能体吗？",
+    "agentsGo": "从这里进入",
+    "marqueeLabel": "最新 AI 资讯",
+    "marqueeAll": "查看全部",
+    "marqueeAllAria": "在 AI Daily 查看全部资讯",
     "promptBox": {
       "title": "粘贴提示词，立即分析",
       "label": "你的提示词",
@@ -368,21 +362,6 @@
       "hint": "将打开分析器，并载入你的提示词。",
       "tooLong": "只会发送前{n}个字符。",
       "explain": "你会得到基于六项标准的0–100分评分、需要修改的地方，以及针对你所选AI优化后的提示词。免费，无需账号，你的提示词文本不会保存在我们的服务器上。"
-    },
-    "latest": {
-      "title": "AI Daily最新内容",
-      "subtitle": "每天一条经过核实的新闻，附带来源。",
-      "all": "查看全部报道",
-      "weekly": "每周摘要",
-      "lead": "头条",
-      "langNote": "暂无中文版的报道以英文显示。",
-      "tech": "科技"
-    },
-    "teaser": {
-      "title": "基准测试一览",
-      "subtitle": "{benchmark}排名领先的模型",
-      "cta": "查看排名、成本和图表",
-      "source": "来源：{source} · {date}"
     },
     "xFeed": {
       "title": "在X上关注我们",
@@ -398,39 +377,12 @@
       "title": "一周AI动态，直达你的邮箱",
       "body": "每周一送上真正重要的AI新闻。不发垃圾邮件，随时可以退订。"
     },
-    "actionsAria": "你可以在这里做什么",
-    "actions": {
-      "analyze": {
-        "title": "分析提示词",
-        "body": "获得评分，看看哪里需要修改，并拿到优化后的版本。"
-      },
-      "bestAi": {
-        "title": "找到最合适的AI",
-        "body": "描述你的任务，我们告诉你哪个模型最合适，以及为什么。"
-      },
-      "flow": {
-        "title": "把任务拆成步骤",
-        "body": "描述任务，即可得到一串提示词，并为每一步推荐最合适的AI。"
-      }
-    },
-    "agentReady": {
-      "eyebrow": "新功能 · Agent-Ready",
-      "title": "AI智能体能读懂你的网站吗？",
-      "body": "输入一个网址，看看智能体眼中的页面：满分100的评分、它找到了什么和缺少什么，以及一份可由你的编程智能体自行实施的修复计划。",
-      "points": [
-        "21项确定性检查，不使用AI",
-        "同一个页面：人看到的样子和智能体读到的内容",
-        "你的智能体通过MCP连接并完成修复"
-      ],
-      "cta": "审计我的网站",
-      "note": "免费，无需注册。",
-      "artHuman": "人",
-      "artAgent": "智能体",
-      "artOutOf": "满分100",
-      "videoTitle": "Agent-Ready演示"
-    },
-    "howItWorks": "工作原理",
-    "sideAria": "关注Promptea"
+    "dots": {
+      "aria": "Promptea的功能",
+      "resourcesToggle": "显示资源",
+      "resourcesHide": "隐藏资源",
+      "badgeNew": "新"
+    }
   },
   "analyzerPage": {
     "title": "提示词分析器",
@@ -484,7 +436,7 @@
     "metaDescription": "你最近的提示词分析，只保存在你的浏览器中。",
     "title": "提示词库",
     "subtitle": "你最近的分析，包括原始提示词、优化后的提示词和评分。",
-    "privacy": "私密：这些提示词不会离开你的浏览器。它们只保存在这台设备上，无需账号，也不会同步，我们无法访问。如果你清除网站数据，它们就会消失。",
+    "privacy": "私密：这些提示词和流程不会离开你的浏览器。它们只保存在这台设备上，无需账号，也不会同步，我们无法访问。如果你清除网站数据，它们就会消失。",
     "autoSave": "自动保存我的分析",
     "search": "搜索",
     "searchPlaceholder": "搜索你的提示词…",
@@ -552,6 +504,44 @@
     }
   },
   "nav": {
+    "madeBy": "由{studio}打造",
+    "customize": "个性化",
+    "xTitle": "Promptea 的 X 动态",
+    "cz": {
+      "title": "个性化 Promptea",
+      "note": "仅保存在此浏览器中。",
+      "reset": "恢复默认",
+      "background": "背景",
+      "bubbles": "动态背景",
+      "motif": "背景样式",
+      "motifs": {
+        "bubbles": "气泡",
+        "ripples": "涟漪",
+        "aurora": "渐变"
+      },
+      "font": "字体",
+      "accent": "悬停颜色",
+      "close": "关闭",
+      "fonts": {
+        "default": "Promptea",
+        "system": "系统字体",
+        "serif": "衬线体",
+        "legible": "高易读性",
+        "mono": "等宽字体"
+      },
+      "accents": {
+        "palette": "完整调色板，随机",
+        "mint": "薄荷绿",
+        "orange": "橙色",
+        "violet": "紫色",
+        "blue": "蓝色",
+        "pink": "粉色",
+        "yellow": "黄色",
+        "teal": "青绿色",
+        "coral": "珊瑚色",
+        "grey": "无颜色"
+      }
+    },
     "main": "主导航",
     "home": "Promptea首页",
     "menu": "菜单",
@@ -566,26 +556,25 @@
     "models": "模型",
     "glossary": "术语表",
     "library": "提示词库",
-    "footerTech": "科技",
-    "footerSources": "来源",
     "flow": "流程",
-    "agentReady": "Agent-Ready"
-  },
-  "howItWorksPage": {
-    "breadcrumb": "面包屑导航",
-    "home": "首页",
-    "inShort": "简而言之：",
-    "ctaAnalyze": "分析提示词",
-    "ctaBestAi": "找到最合适的AI",
-    "tourTitle": "Promptea快速导览",
-    "tourBody": "真实的应用导览：分析提示词、复制优化后的版本、选择AI、阅读新闻，以及浏览基准测试。",
-    "tourCaption": "使用演示提示词自动录制的界面视频。录制于较早的版本：首页现在看起来有所不同，但操作步骤相同。",
-    "tourPending": "演示视频正在生成中。",
-    "moreAria": "阅读更多",
-    "methodology": "阅读完整的方法论",
-    "about": "关于Promptea"
+    "agentReady": "Agent-Ready",
+    "tools": "工具",
+    "resources": "资源"
   },
   "changelog": {
+    "v200": {
+      "released": "发布日期：2026-12-09",
+      "items": [
+        "全新“Pure Glass”设计：统一的深灰色主题，配以半透明玻璃质感、带气泡的动态背景、自定义光标和滚动效果。所有栏目都已适配新设计，Aqua、Metro和Glass主题停用。",
+        "首页现在是Logo加上每项功能一个气泡：分析器、选择AI、流程、Agent-Ready、AI Daily、基准测试和资源（提示词、指南、模型、术语表和提示词库）。",
+        "全新Logo：更纤细的字标，以及动作更丰富的吉祥物。",
+        "流程v2：每个分支末尾的验证点、调整和编辑步骤、重新生成或拆分某一步、6个现成示例（也可从指南直接打开）、保存到提示词库的“流程”标签页，并可导出到Claude Code、Codex或Orca（实验性）。",
+        "“工作原理”按功能逐一重写，方法论页面也说明了Agent-Ready评分的计算方式。",
+        "发布前的调整：导航改为图标侧边栏，底部显示 Promptea 在 X 上的最新动态和版本号；标志略微加粗，鼠标悬停时每个字母会显示一种颜色，吉祥物会在调色板的八种颜色之间自动变换；鼠标所指之处也会染上其中一种颜色，每次都不同。",
+        "语言按钮旁新增“个性化”按钮：可以关闭或更换动态背景（气泡、涟漪或渐变）、在五种字体中选择，并为悬停效果固定一种颜色（或不使用颜色）。设置仅保存在你的浏览器中。",
+        "新页面“面向AI智能体的Promptea”（你是AI智能体吗？从这里进入，入口是每个页面底部的胶囊按钮）：如何以markdown读取本站，以及程序可以使用什么（llms.txt、公开API、MCP和WebMCP）。"
+      ]
+    },
     "v193": {
       "released": "发布日期：2026-12-02",
       "items": [
@@ -1212,5 +1201,30 @@
         "a": "你扫描的公开页面的审计、你的修复计划以及哪些修复已完成，保存14天。不需要账号、邮箱，也不记录IP地址。任何拿到审计链接的人都能查看，所以请只分享给你信任的人或智能体。"
       }
     ]
+  },
+  "footer": {
+    "aria": "页脚导航",
+    "tagline": "更好的提示词，合适的AI，还有真正重要的新闻。",
+    "tools": "工具",
+    "news": "新闻与数据",
+    "resources": "资源",
+    "promptea": "Promptea",
+    "home": "首页",
+    "howItWorks": "工作原理",
+    "about": "关于",
+    "methodology": "方法论",
+    "sources": "来源",
+    "changelog": "更新日志",
+    "privacy": "隐私",
+    "agents": "面向AI智能体",
+    "tech": "科技",
+    "weekly": "每周摘要",
+    "rss": "AI Daily RSS订阅",
+    "rssTech": "科技RSS订阅",
+    "llms": "llms.txt",
+    "follow": "在X上关注我们",
+    "credit": "由{studio}设计与开发。",
+    "version": "版本{version}",
+    "backToTop": "回到顶部"
   }
 }

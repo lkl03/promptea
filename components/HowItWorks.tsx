@@ -7,6 +7,15 @@ import { type Lang } from "@/lib/domain";
 
 type HowItWorksMode = "improve" | "best-ai";
 
+function InfoIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5M12 7.5v.01" />
+    </svg>
+  );
+}
+
 type ModeCopy = {
   button: string;
   title: string;
@@ -325,6 +334,8 @@ export default function HowItWorks({ lang, mode = "improve" }: { lang: Lang; mod
     requestAnimationFrame(() => triggerRef.current?.focus());
   }
 
+  // v2.0.0 (Pure Glass): the trigger is a small glass chip; the dialog is a
+  // dense glass sheet (the shared overlay rule paints it) with numbered steps.
   return (
     <>
       <button
@@ -333,15 +344,13 @@ export default function HowItWorks({ lang, mode = "improve" }: { lang: Lang; mod
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="inline-flex items-center gap-1.5 rounded-full border border-line
-                   bg-surface-soft px-3 py-1.5
-                   text-xs font-medium
-                   text-ink-muted hover:text-ink hover:border-line-strong
-                   shadow-sm
-                   transition-all"
+        className="az-chip"
       >
-        <span aria-hidden>ⓘ</span>
-        <span>{copy.button}</span>
+        <InfoIcon className="h-3.5 w-3.5 text-ink-faint" />
+        <span>{copy.button.replace(/\s*→\s*$/, "")}</span>
+        <span className="az-chip-arrow" aria-hidden>
+          →
+        </span>
       </button>
 
       {open && (
@@ -352,26 +361,23 @@ export default function HowItWorks({ lang, mode = "improve" }: { lang: Lang; mod
             aria-modal="true"
             aria-labelledby={titleId}
             aria-describedby={descId}
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center px-3 py-4"
+            className="fixed inset-0 z-50 flex items-end justify-center px-3 py-4 sm:items-center"
           >
-            <div
-              className="absolute inset-0 bg-black/55 backdrop-blur-sm"
-              onClick={handleClose}
-              aria-hidden
-            />
+            <div className="az-scrim az-scrim-in absolute inset-0" onClick={handleClose} aria-hidden />
             <div
               className={[
-                "relative z-10 w-full max-w-xl",
-                "surface p-5 sm:p-6 shadow-xl",
-                "max-h-[88dvh] overflow-y-auto",
+                "az-modal-in relative z-10 w-full max-w-xl",
+                "surface p-6 sm:p-8",
+                "max-h-[88dvh] overflow-y-auto overscroll-contain",
               ].join(" ")}
+              data-lenis-prevent
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h2 id={titleId} className="font-title text-xl sm:text-2xl font-semibold">
+                  <h2 id={titleId} className="font-title text-2xl font-light tracking-[-0.03em] text-ink sm:text-[1.75rem]">
                     {copy.title}
                   </h2>
-                  <p id={descId} className="mt-1 text-sm opacity-80">
+                  <p id={descId} className="mt-2 text-sm leading-relaxed text-ink-muted">
                     {copy.intro}
                   </p>
                 </div>
@@ -382,25 +388,26 @@ export default function HowItWorks({ lang, mode = "improve" }: { lang: Lang; mod
                   aria-label={copy.close}
                   className="btn-icon h-9 w-9 shrink-0"
                 >
-                  ×
+                  <span aria-hidden>×</span>
                 </button>
               </div>
 
-              <ol className="mt-5 space-y-3">
-                {copy.steps.map((step) => (
-                  <li key={step.title} className="surface-soft p-3">
-                    <div className="text-sm font-medium">{step.title}</div>
-                    <div className="mt-1 text-sm opacity-85 leading-relaxed">{step.body}</div>
+              <ol className="mt-6 space-y-2.5">
+                {copy.steps.map((step, i) => (
+                  <li key={step.title} className="surface-soft az-modal-step p-4">
+                    <span className="az-modal-n" aria-hidden>
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <div>
+                      <div className="text-sm font-medium text-ink">{step.title.replace(/^\d+\.\s*/, "")}</div>
+                      <div className="mt-1 text-sm leading-relaxed text-ink-muted">{step.body}</div>
+                    </div>
                   </li>
                 ))}
               </ol>
 
-              <div className="mt-5 flex justify-end">
-                <button
-                  type="button"
-                  className="btn btn-primary h-10 px-5"
-                  onClick={handleClose}
-                >
+              <div className="mt-6 flex justify-end">
+                <button type="button" className="btn btn-primary h-10 px-6" onClick={handleClose}>
                   {copy.close}
                 </button>
               </div>

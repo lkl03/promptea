@@ -1,0 +1,1948 @@
+/* app/styles/sections/daily.css — owned by the AI Daily package (P5): the AI
+   Daily index, the article page, the weekly digest, the X feed card, the
+   newsletter dock / card / pill and the subscription form.
+
+   v2.0.0 — "Pure Glass" editorial. A calm reading surface: masthead in a light
+   Space Grotesk, the list on one glass pane with hairline rows (hover: a quiet
+   lift of the row, a sheen crossing it, the arrow travelling), the article on a
+   near-opaque "paper" pane with a comfortable measure, sources as a numbered
+   list. Everything token-based; hard-coded values are effects only.
+
+   Layering: every rule sits in @layer components, so a Tailwind utility on the
+   element still wins and the primitives (.surface, .pill, .btn…) can be refined
+   here with a more specific selector. Motion is transform/opacity only and is
+   switched off under prefers-reduced-motion (state changes stay, as colour). */
+
+@layer components {
+  /* ════════════════════════════════════════════════════════════════════════
+     Page frame (index, article, weekly): one column, a side column from lg
+     ════════════════════════════════════════════════════════════════════════ */
+  .daily-page {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding: 20px 16px 72px;
+  }
+  @media (min-width: 640px) {
+    .daily-page {
+      padding: 28px 24px 96px;
+    }
+  }
+  .daily-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    margin-top: 36px;
+  }
+  @media (min-width: 1024px) {
+    .daily-grid {
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 56px;
+      align-items: start;
+      margin-top: 48px;
+    }
+  }
+  .daily-main {
+    min-width: 0;
+  }
+  .daily-main--narrow {
+    width: 100%;
+    max-width: 46rem;
+    margin-inline: auto;
+  }
+
+  /* The side column: sticks under the floating navbar while it fits the screen. */
+  .daily-side {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .daily-side {
+      display: grid;
+      align-content: start;
+      gap: 20px;
+    }
+  }
+  /* A sticky box taller than the screen would hide its own end: the full
+     column (newsletter + X feed, ~1,000 px) sticks only on tall screens, the
+     newsletter card alone (article, weekly) almost always. */
+  @media (min-width: 1024px) and (min-height: 1120px) {
+    .daily-side {
+      position: sticky;
+      top: 88px;
+    }
+  }
+  @media (min-width: 1024px) and (min-height: 600px) {
+    .daily-side--short {
+      position: sticky;
+      top: 88px;
+    }
+  }
+
+  /* ════════════════════════════════════════════════════════════════════════
+     Masthead
+     ════════════════════════════════════════════════════════════════════════ */
+  .daily-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .daily-eyebrow time {
+    font-variant-numeric: tabular-nums;
+  }
+  /* The one touch of the brand colour: a small live dot, the mascot's mint. */
+  .daily-live {
+    position: relative;
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: 9999px;
+    background: #92ebb4;
+    box-shadow: 0 0 0 3px rgba(146, 235, 180, 0.14);
+  }
+  .daily-live::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: #92ebb4;
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .daily-live::after {
+      animation: daily-live 2.8s var(--ease-out-expo) infinite;
+    }
+  }
+  .daily-title {
+    margin-top: 14px;
+    font-family: var(--app-font-title);
+    font-size: clamp(2.75rem, 6vw, 4rem);
+    font-weight: 300;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+  }
+  .daily-tagline {
+    margin-top: 14px;
+    max-width: 34rem;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--ink-muted);
+  }
+  @media (min-width: 640px) {
+    .daily-tagline {
+      font-size: 1.1875rem;
+    }
+  }
+
+  /* Section headings above a list ("Latest", "Past editions"). */
+  .daily-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+    margin-bottom: 14px;
+    padding-inline: 4px;
+  }
+  .daily-section-title {
+    font-family: var(--app-font-title);
+    font-size: 1.25rem;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .daily-count {
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-faint);
+  }
+  /* Small uppercase label (inside panes, above lists). */
+  .daily-label {
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  /* ════════════════════════════════════════════════════════════════════════
+     Search + facets (components/blog/BlogFilters.tsx)
+     ════════════════════════════════════════════════════════════════════════ */
+  .daily-tools {
+    margin-top: 28px;
+  }
+  @media (min-width: 640px) {
+    .daily-tools {
+      margin-top: 36px;
+    }
+  }
+  /* One pill: icon, input, the submit button inset on the right. */
+  .daily-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 36rem;
+    height: 52px;
+    padding: 5px 5px 5px 46px;
+    border-radius: 9999px;
+  }
+  .daily-search.field {
+    border-radius: 9999px;
+  }
+  .daily-search-icon {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    width: 17px;
+    height: 17px;
+    translate: 0 -50%;
+    pointer-events: none;
+    color: var(--ink-faint);
+    transition: color 200ms ease;
+  }
+  .daily-search:focus-within .daily-search-icon {
+    color: var(--ink);
+  }
+  .daily-search input {
+    min-width: 0;
+    flex: 1;
+    height: 100%;
+    background: transparent;
+    border: 0;
+    outline: none;
+    color: var(--ink);
+    /* 16px below sm on purpose: iOS zooms into a focused input under 16px. */
+    font-size: 16px;
+  }
+  @media (min-width: 640px) {
+    .daily-search input {
+      font-size: 15px;
+    }
+  }
+  .daily-search input::placeholder {
+    color: var(--ink-faint);
+  }
+  /* The field shows the ring for the whole pill; the input itself draws none. */
+  .daily-search input:focus-visible {
+    outline: none;
+  }
+  /* Keyboard focus: the same ring as every other control, drawn on the pill. */
+  .daily-search:has(input:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .daily-search input::-webkit-search-cancel-button {
+    filter: invert(1) grayscale(1);
+    opacity: 0.5;
+  }
+  .daily-search .btn {
+    height: 42px;
+    flex: none;
+    padding-inline: 20px;
+  }
+
+  /* Facets: the edition chips scroll sideways on phones (one row, faded edges),
+     wrap on wide screens; the "Filters" disclosure closes the row. Opened, the
+     disclosure takes a line of its own with its panel under the summary. */
+  .daily-facets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    margin-top: 16px;
+  }
+  .daily-chips {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* Room for the chips' focus ring inside the scroller. */
+    padding: 4px;
+    margin: -4px;
+  }
+  .daily-chips::-webkit-scrollbar {
+    display: none;
+  }
+  @media (max-width: 639px) {
+    .daily-facets {
+      flex-wrap: nowrap;
+    }
+    .daily-facets:has(> details[open]) {
+      flex-wrap: wrap;
+    }
+    .daily-chips {
+      flex: 1 1 auto;
+      -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+      mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+      padding-right: 28px;
+    }
+  }
+  @media (min-width: 640px) {
+    .daily-chips {
+      flex-wrap: wrap;
+      overflow: visible;
+    }
+  }
+  .daily-chips .pill,
+  .daily-more > summary.pill {
+    height: 36px;
+    padding-inline: 14px;
+    font-size: 13px;
+    white-space: nowrap;
+    flex: none;
+  }
+  .daily-clear {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.25);
+    text-underline-offset: 4px;
+    white-space: nowrap;
+    transition:
+      color 200ms ease,
+      text-decoration-color 200ms ease;
+  }
+  .daily-clear:hover {
+    color: var(--ink);
+    text-decoration-color: currentColor;
+  }
+  .daily-more {
+    flex: none;
+  }
+  .daily-more[open] {
+    flex-basis: 100%;
+  }
+  .daily-more > summary {
+    gap: 7px;
+  }
+  .daily-more-panel {
+    display: grid;
+    gap: 14px;
+    margin-top: 12px;
+    padding: 18px;
+  }
+  @media (min-width: 640px) {
+    .daily-more-panel {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: 22px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .daily-more-panel {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .daily-more-panel label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+  .daily-more-panel .field {
+    display: block;
+    width: 100%;
+    height: 40px;
+    margin-top: 6px;
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+  .daily-more-panel .btn {
+    width: 100%;
+    height: 40px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .daily-more[open] > .daily-more-panel {
+      animation: daily-drop 420ms var(--ease-out-expo);
+    }
+  }
+
+  /* ════════════════════════════════════════════════════════════════════════
+     Lead story (the front page's first story; the newest weekly edition)
+     ════════════════════════════════════════════════════════════════════════ */
+  .daily-lead {
+    position: relative;
+    display: block;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 26px 22px 24px;
+  }
+  @media (min-width: 640px) {
+    .daily-lead {
+      padding: 40px 40px 34px;
+    }
+  }
+  /* A soft light in the corner, so the lead reads as the lead without colour. */
+  .daily-lead::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(80% 90% at 100% 0%, rgba(255, 255, 255, 0.07), transparent 60%);
+  }
+  .daily-lead-title {
+    text-wrap: pretty;
+    margin-top: 18px;
+    max-width: 30ch;
+    font-family: var(--app-font-title);
+    font-size: clamp(1.625rem, 3.4vw, 2.5rem);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  .daily-lead-deck {
+    margin-top: 14px;
+    max-width: 62ch;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--ink-muted);
+  }
+  @media (min-width: 640px) {
+    .daily-lead-deck {
+      font-size: 1.0625rem;
+    }
+  }
+  .daily-lead-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 20px;
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .daily-read {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .daily-read-arrow {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, #ffffff, #e4e4e7);
+    color: var(--on-accent);
+    box-shadow: inset 0 1px 0 #fff, 0 8px 20px -10px rgba(255, 255, 255, 0.45);
+    transition:
+      transform 450ms var(--ease-out-expo),
+      box-shadow 300ms ease;
+  }
+
+  /* ════════════════════════════════════════════════════════════════════════
+     The list pane and its rows
+     ════════════════════════════════════════════════════════════════════════ */
+  .daily-list.surface {
+    padding: 6px;
+    border-radius: 26px;
+  }
+  @media (min-width: 640px) {
+    .daily-list.surface {
+      padding: 8px;
+    }
+  }
+  .daily-list ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* Hairlines between rows, inset so they stop short of the rounded corners. */
+  .daily-list li + li {
+    position: relative;
+  }
+  .daily-list li + li::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 18px;
+    right: 18px;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .daily-row {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 20px;
+    padding: 20px 16px;
+    border-radius: 20px;
+    transition:
+      background-color 300ms ease,
+      transform 450ms var(--ease-out-expo);
+  }
+  @media (min-width: 640px) {
+    .daily-row {
+      padding: 24px 22px;
+    }
+  }
+  @media (min-width: 768px) {
+    .daily-row--dated {
+      grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+    }
+  }
+  .daily-row:focus-visible {
+    outline-offset: -2px;
+    border-radius: 20px;
+  }
+  /* The sheen: a band of light that crosses the row once on hover. */
+  .daily-row::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.055) 50%, transparent 65%);
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  .daily-row-date {
+    grid-column: 1 / -1;
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-faint);
+  }
+  @media (min-width: 768px) {
+    .daily-row--dated .daily-row-date {
+      grid-column: auto;
+      padding-top: 3px;
+    }
+  }
+  .daily-row-body {
+    min-width: 0;
+  }
+  .daily-row-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .daily-row-chips + .daily-row-title {
+    margin-top: 10px;
+  }
+  .daily-row-title {
+    text-wrap: pretty;
+    font-family: var(--app-font-title);
+    font-size: 1.1875rem;
+    font-weight: 500;
+    line-height: 1.28;
+    letter-spacing: -0.018em;
+    color: var(--ink);
+    transition: color 250ms ease;
+  }
+  @media (min-width: 640px) {
+    .daily-row-title {
+      font-size: 1.3125rem;
+    }
+  }
+  .daily-row-deck {
+    margin-top: 8px;
+    max-width: 66ch;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+  .daily-row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin-top: 12px;
+    font-size: 12.5px;
+    color: var(--ink-faint);
+  }
+  /* The arrow: a small glass circle, filled on hover. Hidden on phones (the
+     whole row is the target; the reading time already closes it). */
+  .daily-row-go {
+    display: none;
+    align-self: center;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 9999px;
+    border: 1px solid var(--glass-edge);
+    color: var(--ink-muted);
+    background: rgba(255, 255, 255, 0.03);
+    transition:
+      transform 450ms var(--ease-out-expo),
+      background-color 250ms ease,
+      color 250ms ease,
+      border-color 250ms ease;
+  }
+  @media (min-width: 640px) {
+    .daily-row-go {
+      display: inline-grid;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .daily-row:hover {
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+    .daily-row:hover .daily-row-go {
+      background: #f4f4f5;
+      border-color: #f4f4f5;
+      color: var(--on-accent);
+    }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .daily-row:hover::after {
+      opacity: 1;
+      transform: translateX(100%);
+      transition:
+        transform 900ms var(--ease-out-expo),
+        opacity 200ms ease;
+    }
+    .daily-row:hover .daily-row-go {
+      transform: translateX(3px);
+    }
+    .daily-lead:hover .daily-read-arrow {
+      transform: translateX(4px);
+    }
+  }
+  .daily-row:active {
+    transform: scale(0.995);
+  }
+
+  /* Legacy row names, kept for components/home/LatestDaily.tsx (off the home
+     since v2.0, kept in the repo): the same quiet hover as .daily-row. */
+  .blog-row,
+  .blog-lead {
+    transition:
+      background-color 250ms ease,
+      border-color 250ms ease;
+  }
+  .blog-row-title {
+    transition: color 200ms ease;
+  }
+  .blog-row-arrow {
+    transition: transform 450ms var(--ease-out-expo);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .blog-row:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .blog-lead:hover {
+      border-color: var(--line-strong);
+    }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .blog-row:hover .blog-row-arrow,
+    .blog-lead:hover .blog-row-arrow {
+      transform: translateX(3px);
+    }
+  }
+
+  /* ════════════════════════════════════════════════════════════════════════
+     States, pagination, colophon
+     ════════════════════════════════════════════════════════════════════════ */
+  .daily-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 44px 24px 40px;
+    text-align: center;
+  }
+  @media (min-width: 640px) {
+    .daily-empty {
+      padding: 64px 48px 56px;
+    }
+  }
+  .daily-empty-mascot {
+    width: 76px;
+    height: auto;
+    margin-bottom: 18px;
+  }
+  .daily-empty-title {
+    font-family: var(--app-font-title);
+    font-size: clamp(1.375rem, 3vw, 1.75rem);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .daily-empty p {
+    margin-top: 10px;
+    max-width: 34rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+  .daily-empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 22px;
+  }
+  .daily-empty-actions .btn,
+  .daily-pager .btn {
+    height: 40px;
+    padding-inline: 18px;
+  }
+
+  .daily-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 36px;
+  }
+  .daily-pager-page {
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-faint);
+  }
+
+  .daily-colophon {
+    margin-top: 48px;
+    padding: 20px 4px 0;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--ink-faint);
+  }
+  .daily-colophon a,
+  .daily-inline-link {
+    color: var(--ink-muted);
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.25);
+    text-underline-offset: 3px;
+    transition:
+      color 200ms ease,
+      text-decoration-color 200ms ease;
+  }
+  .daily-colophon a:hover,
+  .daily-inline-link:hover {
+    color: var(--ink);
+    text-decoration-color: currentColor;
+  }
+
+  /* The /pt (and older /zh) notice: the content is in another language. */
+  .daily-langnote {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink-muted);
+  }
+  .daily-langnote-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-top: 6px;
+    font-size: 12.5px;
+  }
+  .daily-langnote-links a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.3);
+    text-underline-offset: 3px;
+  }
+  .daily-langnote-links a:hover {
+    text-decoration-color: currentColor;
+  }
+  .daily-langnote-icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    color: var(--ink-faint);
+  }
+
+  /* ════════════════════════════════════════════════════════════════════════
+     Article (app/[lang]/blog/[slug]/page.tsx)
+     ════════════════════════════════════════════════════════════════════════ */
+  .daily-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 14px 0 10px;
+    border-radius: 9999px;
+    border: 1px solid var(--glass-edge);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    transition:
+      color 200ms ease,
+      border-color 200ms ease,
+      background-color 200ms ease;
+  }
+  .daily-back svg {
+    width: 15px;
+    height: 15px;
+    transition: transform 450ms var(--ease-out-expo);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .daily-back:hover {
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .daily-back:hover svg {
+      transform: translateX(-3px);
+    }
+  }
+
+  .daily-article-head {
+    margin-top: 28px;
+  }
+  .daily-article-title {
+    text-wrap: pretty;
+    margin-top: 18px;
+    font-family: var(--app-font-title);
+    font-size: clamp(2rem, 4.6vw, 3.25rem);
+    font-weight: 400;
+    line-height: 1.07;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+  }
+  .daily-article-deck {
+    margin-top: 18px;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+  @media (min-width: 640px) {
+    .daily-article-deck {
+      font-size: 1.25rem;
+      line-height: 1.55;
+    }
+  }
+  .daily-byline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--ink-faint);
+  }
+  .daily-byline-author {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .daily-byline-mark {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    border: 1px solid var(--glass-edge);
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .daily-byline-mark span {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: #92ebb4;
+  }
+  .daily-byline-sep {
+    color: var(--ink-faint);
+    opacity: 0.6;
+  }
+  .daily-covered {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--ink-faint);
+  }
+
+  /* Disclosures (backdated, corrected, single-source): a soft pane with a
+     semantic left edge — they carry meaning, so they carry its colour. */
+  .daily-note {
+    position: relative;
+    margin-top: 20px;
+    padding: 16px 18px 16px 22px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.035);
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+  .daily-note::before {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 14px;
+    bottom: 14px;
+    width: 3px;
+    border-radius: 9999px;
+    background: var(--info);
+  }
+  .daily-note--warning::before {
+    background: var(--warning);
+  }
+  .daily-note-title {
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .daily-note p {
+    margin-top: 4px;
+  }
+
+  /* The paper: the article body on a near-opaque pane. */
+  .daily-paper.surface {
+    margin-top: 32px;
+    padding: 24px 20px;
+    border-radius: 26px;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 120px),
+      rgba(22, 22, 25, 0.82);
+  }
+  @media (min-width: 640px) {
+    .daily-paper.surface {
+      padding: 44px 48px;
+      border-radius: 30px;
+    }
+  }
+  .daily-paper-section {
+    margin-top: 36px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+  }
+
+  /* Body typography: a comfortable measure, generous leading. */
+  .daily-prose {
+    max-width: 68ch;
+    font-size: 1.0625rem;
+    line-height: 1.78;
+    color: #dcdce0;
+  }
+  @media (min-width: 640px) {
+    .daily-prose {
+      font-size: 1.125rem;
+    }
+  }
+  .daily-prose > * + * {
+    margin-top: 1.15em;
+  }
+  .daily-prose h2 {
+    margin-top: 2em;
+    font-family: var(--app-font-title);
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.022em;
+    color: var(--ink);
+  }
+  .daily-prose h3 {
+    margin-top: 1.7em;
+    font-family: var(--app-font-title);
+    font-size: 1.1875rem;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .daily-prose h2 + *,
+  .daily-prose h3 + * {
+    margin-top: 0.7em;
+  }
+  .daily-prose > :first-child {
+    margin-top: 0;
+  }
+  .daily-prose strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .daily-prose a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: rgba(255, 255, 255, 0.35);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 200ms ease;
+  }
+  .daily-prose a:hover {
+    text-decoration-color: currentColor;
+  }
+  .daily-prose ul,
+  .daily-prose ol {
+    padding-left: 1.35em;
+  }
+  .daily-prose ul {
+    list-style: disc;
+  }
+  .daily-prose ol {
+    list-style: decimal;
+  }
+  .daily-prose li + li {
+    margin-top: 0.45em;
+  }
+  .daily-prose li::marker {
+    color: var(--ink-faint);
+  }
+  .daily-prose blockquote {
+    margin-block: 1.8em;
+    padding: 4px 0 4px 22px;
+    border-left: 2px solid rgba(255, 255, 255, 0.28);
+  }
+  .daily-prose blockquote p {
+    font-family: var(--app-font-title);
+    font-size: 1.25rem;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: -0.012em;
+    color: var(--ink);
+  }
+  .daily-prose blockquote footer {
+    margin-top: 10px;
+    font-size: 13.5px;
+    color: var(--ink-faint);
+  }
+
+  /* "Why it matters" / "Key takeaways" / digest: label + a list with fine marks. */
+  .daily-points {
+    margin-top: 14px;
+    display: grid;
+    gap: 10px;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: #dcdce0;
+  }
+  .daily-points li {
+    position: relative;
+    padding-left: 22px;
+  }
+  .daily-points li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.72em;
+    width: 9px;
+    height: 1px;
+    background: var(--ink-faint);
+  }
+  .daily-digest li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+  }
+  .daily-digest time {
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-faint);
+  }
+
+  /* Sources: numbered, one hairline between, the link is the title. */
+  .daily-sources.surface {
+    margin-top: 20px;
+    padding: 22px 20px 12px;
+    border-radius: 24px;
+  }
+  @media (min-width: 640px) {
+    .daily-sources.surface {
+      padding: 28px 32px 16px;
+    }
+  }
+  .daily-sources-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .daily-sources-title {
+    font-family: var(--app-font-title);
+    font-size: 1.125rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .daily-sources ol {
+    margin-top: 8px;
+    counter-reset: daily-src;
+  }
+  .daily-source {
+    counter-increment: daily-src;
+    position: relative;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 0 12px;
+    padding: 16px 0;
+  }
+  .daily-source + .daily-source {
+    border-top: 1px solid var(--line);
+  }
+  .daily-source::before {
+    content: counter(daily-src, decimal-leading-zero);
+    padding-top: 2px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+  .daily-source-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    font-size: 13px;
+    color: var(--ink-faint);
+  }
+  .daily-source-publisher {
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+  .daily-source-link {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 15px;
+    line-height: 1.45;
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition: text-decoration-color 200ms ease;
+  }
+  .daily-source-link:hover {
+    text-decoration-color: rgba(255, 255, 255, 0.5);
+  }
+  .daily-source-link span[aria-hidden] {
+    display: inline-block;
+    margin-left: 6px;
+    color: var(--ink-faint);
+    transition: transform 400ms var(--ease-out-expo), color 200ms ease;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .daily-source-link:hover span[aria-hidden] {
+      transform: translate(2px, -2px);
+      color: var(--ink);
+    }
+  }
+  .daily-source-host {
+    margin-top: 4px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+  .daily-sources-foot {
+    padding: 14px 0 8px;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+  }
+
+  .daily-tags {
+    display: grid;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .daily-tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .daily-tag-row > span {
+    min-width: 5.5rem;
+    font-size: 12.5px;
+    color: var(--ink-faint);
+  }
+  .daily-tag-row ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* "Keep exploring": one glass strip with the next steps. */
+  .daily-related.surface {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    margin-top: 40px;
+    padding: 22px 20px;
+    border-radius: 24px;
+  }
+  @media (min-width: 640px) {
+    .daily-related.surface {
+      padding: 24px 28px;
+    }
+  }
+  .daily-related-title {
+    font-family: var(--app-font-title);
+    font-size: 1.125rem;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .daily-related-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .daily-related-links .btn {
+    height: 38px;
+    padding-inline: 16px;
+  }
+
+  /* ════════════════════════════════════════════════════════════════════════
+     Weekly digest (archive + one edition)
+     ════════════════════════════════════════════════════════════════════════ */
+  .wk-hero-title {
+    text-wrap: pretty;
+    margin-top: 14px;
+    font-family: var(--app-font-title);
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    font-weight: 400;
+    line-height: 1.07;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+  }
+  .wk-hero-deck {
+    margin-top: 16px;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+  .wk-block + .wk-block {
+    margin-top: 48px;
+  }
+  .wk-block-title {
+    font-family: var(--app-font-title);
+    font-size: 1.375rem;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .wk-block-intro {
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+  .wk-stories {
+    display: grid;
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .wk-story.surface {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 18px;
+    padding: 20px;
+    border-radius: 22px;
+  }
+  @media (min-width: 640px) {
+    .wk-story.surface {
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+      padding: 24px 26px;
+    }
+  }
+  .wk-story-num {
+    display: none;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink-faint);
+    padding-top: 3px;
+  }
+  @media (min-width: 640px) {
+    .wk-story-num {
+      display: block;
+    }
+  }
+  .wk-story-title {
+    margin-top: 10px;
+    font-family: var(--app-font-title);
+    font-size: 1.1875rem;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .wk-story-summary {
+    margin-top: 8px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+  .wk-story-why {
+    margin-top: 10px;
+    padding-left: 12px;
+    border-left: 1px solid var(--line-strong);
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink-faint);
+  }
+  .wk-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .wk-more span[aria-hidden] {
+    transition: transform 450ms var(--ease-out-expo);
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    a:hover .wk-more span[aria-hidden],
+    a:hover > .wk-more span[aria-hidden] {
+      transform: translateX(4px);
+    }
+  }
+  .wk-lines {
+    margin-top: 14px;
+  }
+  .wk-lines li + li {
+    border-top: 1px solid var(--line);
+  }
+  .wk-line {
+    display: block;
+    padding: 16px 4px;
+    border-radius: 14px;
+  }
+  .wk-line-title {
+    font-family: var(--app-font-title);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--ink);
+    transition: color 200ms ease;
+  }
+  .wk-line-text {
+    margin-top: 6px;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+  .wk-line-ext {
+    display: inline-block;
+    margin-left: 6px;
+    color: var(--ink-faint);
+    transition: transform 400ms var(--ease-out-expo);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .wk-line:hover .wk-line-title {
+      text-decoration: underline;
+      text-decoration-color: rgba(255, 255, 255, 0.4);
+      text-underline-offset: 4px;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .wk-line:hover .wk-line-ext {
+      transform: translate(2px, -2px);
+    }
+  }
+  .wk-editorial {
+    padding: 24px 22px;
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.035);
+  }
+  @media (min-width: 640px) {
+    .wk-editorial {
+      padding: 28px 30px;
+    }
+  }
+  .wk-editorial p.wk-editorial-body {
+    margin-top: 12px;
+    font-size: 15.5px;
+    line-height: 1.75;
+    color: #dcdce0;
+    white-space: pre-line;
+  }
+  .wk-sponsor {
+    padding-block: 20px;
+    border-block: 1px solid var(--line);
+  }
+  .wk-share {
+    display: flex;
+    justify-content: center;
+    margin-top: 48px;
+  }
+
+  /* ════════════════════════════════════════════════════════════════════════
+     X feed card (components/home/XFeed.tsx)
+     ════════════════════════════════════════════════════════════════════════ */
+  .x-feed.surface {
+    padding: 20px;
+    border-radius: 24px;
+  }
+  .x-feed-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .x-feed-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    font-family: var(--app-font-title);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .x-feed-mark,
+  .nl-mark {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 9999px;
+    border: 1px solid var(--glass-edge);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    color: var(--ink);
+  }
+  .x-feed-handle.btn {
+    height: 30px;
+    padding-inline: 12px;
+    font-size: 12px;
+  }
+  .x-feed-sub {
+    margin-top: 10px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+  .x-feed-follow.btn {
+    width: 100%;
+    height: 42px;
+    margin-top: 14px;
+    font-size: 14px;
+  }
+  .x-feed-note {
+    margin-top: 10px;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--ink-faint);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   X feed: the posts well (fixed height, scrolls inside). Unlayered as before:
+   the legacy Metro block targets these names too and must keep losing to the
+   theme-less base here only where Metro is not active.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.x-feed-box {
+  position: relative;
+  margin-top: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.22);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.x-post {
+  position: relative;
+}
+.x-post + .x-post::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 14px;
+  height: 1px;
+  background: var(--line);
+}
+.x-post > article {
+  padding: 14px 14px 13px;
+  transition: background-color 250ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .x-post > article:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
+}
+.x-post-meta {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-faint);
+  overflow-wrap: anywhere;
+}
+.x-post-meta .x-post-name {
+  font-weight: 500;
+  color: var(--ink);
+}
+.x-post-text {
+  margin: 0.4rem 0 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #dcdce0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.x-post-link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.25);
+  text-underline-offset: 2px;
+  border-radius: 3px;
+}
+.x-post-link:hover {
+  text-decoration-color: currentColor;
+}
+.x-post-open {
+  display: inline-flex;
+  gap: 4px;
+  margin-top: 0.5rem;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  text-decoration: none;
+  border-radius: 4px;
+  transition: color 200ms ease;
+}
+.x-post-open:hover {
+  color: var(--ink);
+}
+.x-post-link:focus-visible,
+.x-post-open:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* The scroll area inside the fixed-height box */
+.x-feed-scroll {
+  /* v1.9.1 — the containing block of everything inside. Each post carries a
+     visually hidden date (.sr-only, position: absolute); with no positioned
+     ancestor those boxes were placed against the page, at the offset they have
+     in the full list rather than in this 420px box, so the scroller did not
+     clip them and the document grew ~2,300px past the footer. Positioned, the
+     box contains and clips them. Guarded by scripts/release/scroll-end.mjs. */
+  position: relative;
+  /* The last lines fade out under the edge: there is more below. */
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 36px), rgba(0, 0, 0, 0.25));
+  mask-image: linear-gradient(180deg, #000 calc(100% - 36px), rgba(0, 0, 0, 0.25));
+}
+.x-feed-scroll:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.x-feed-empty {
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.18);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Newsletter: the form, the dock card, the join strip, the floating card/pill
+   ═══════════════════════════════════════════════════════════════════════════ */
+@layer components {
+  /* ── The form (components/newsletter/SubscribeForm.tsx) ─────────────────
+     Stacked by default; layout="row" puts the email and the button on one
+     line from sm up (the home strip), language and consent under them. */
+  .nl-form {
+    display: grid;
+    gap: 12px;
+  }
+  .nl-form .nl-email.field {
+    display: block;
+    width: 100%;
+    height: 46px;
+    padding-inline: 18px;
+    border-radius: 9999px;
+    font-size: 16px;
+  }
+  @media (min-width: 640px) {
+    .nl-form .nl-email.field {
+      font-size: 14.5px;
+    }
+  }
+  .nl-form .nl-email.field::placeholder {
+    color: var(--ink-faint);
+  }
+  /* Keyboard focus: the site's ring, not only the field's soft glow. */
+  .nl-form .field:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .nl-lang {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+  .nl-lang select.field {
+    height: 32px;
+    padding: 0 28px 0 12px;
+    border-radius: 9999px;
+    font-size: 12.5px;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 13px;
+  }
+  .nl-hint {
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--ink-faint);
+  }
+  .nl-consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+  /* A drawn checkbox: hairline box, a light fill and a dark tick when checked. */
+  .nl-check {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(22, 22, 25, 0.9);
+    cursor: pointer;
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      transform 300ms var(--ease-spring);
+  }
+  .nl-check:hover {
+    border-color: rgba(255, 255, 255, 0.5);
+  }
+  .nl-check:checked {
+    border-color: #f4f4f5;
+    background: #f4f4f5
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230e0e10' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.6 2.5L12 5.5'/%3E%3C/svg%3E")
+      center / 13px no-repeat;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .nl-check:checked {
+      animation: nl-tick 320ms var(--ease-spring);
+    }
+  }
+  .nl-check:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  .nl-form .nl-submit.btn {
+    width: 100%;
+    height: 46px;
+    font-size: 14.5px;
+  }
+  /* Until consent is given the button is a quiet glass pill, not a faded white one. */
+  :is(.pureglass, [data-theme="pureglass"]) .nl-form .nl-submit.btn-primary:disabled {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.06);
+    border-color: var(--glass-edge);
+    color: var(--ink-faint);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  .nl-msg {
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .nl-success {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--success);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .nl-success {
+      animation: daily-drop 520ms var(--ease-out-expo);
+    }
+  }
+
+  @media (min-width: 640px) {
+    .nl-form--row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "email submit"
+        "lang lang"
+        "hint hint"
+        "consent consent"
+        "msg msg";
+      gap: 12px 10px;
+    }
+    .nl-form--row .nl-email-wrap {
+      grid-area: email;
+    }
+    .nl-form--row .nl-submit {
+      grid-area: submit;
+    }
+    .nl-form--row .nl-submit.btn {
+      width: auto;
+      padding-inline: 24px;
+    }
+    .nl-form--row .nl-lang {
+      grid-area: lang;
+    }
+    .nl-form--row .nl-hint {
+      grid-area: hint;
+    }
+    .nl-form--row .nl-consent {
+      grid-area: consent;
+    }
+    .nl-form--row .nl-msg {
+      grid-area: msg;
+    }
+  }
+
+  /* ── The dock card (components/newsletter/NewsletterDock.tsx) ──────────── */
+  .nl-dock.surface {
+    padding: 22px 20px 20px;
+    border-radius: 24px;
+  }
+  .nl-dock-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .nl-dock-title {
+    font-family: var(--app-font-title);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .nl-dock-body {
+    margin-top: 10px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink-muted);
+  }
+  .nl-dock .nl-form {
+    margin-top: 16px;
+  }
+
+  /* ── The join strip (components/newsletter/NewsletterJoin.tsx) ─────────── */
+  .nl-join.surface {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    gap: 22px;
+    padding: 26px 22px;
+    border-radius: 28px;
+  }
+  .nl-join::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(70% 120% at 0% 0%, rgba(255, 255, 255, 0.07), transparent 60%);
+  }
+  @media (min-width: 640px) {
+    .nl-join.surface {
+      padding: 36px 36px;
+    }
+  }
+  @media (min-width: 900px) {
+    .nl-join.surface {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      align-items: center;
+      gap: 40px;
+      padding: 40px 44px;
+    }
+  }
+  .nl-join-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .nl-join-title {
+    margin-top: 14px;
+    font-family: var(--app-font-title);
+    font-size: clamp(1.625rem, 3.2vw, 2.25rem);
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+  }
+  .nl-join-title:first-child {
+    margin-top: 0;
+  }
+  .nl-join-body {
+    margin-top: 10px;
+    max-width: 30rem;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+
+  /* ── Floating card + pill (components/newsletter/NewsletterNudges.tsx) ─── */
+  .newsletter-card.surface {
+    border-radius: 24px;
+  }
+  .newsletter-card-title {
+    font-family: var(--app-font-title);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .newsletter-card-body {
+    margin-top: 6px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+  .newsletter-pill {
+    display: flex;
+    align-items: center;
+    border-radius: 9999px;
+    border: 1px solid var(--glass-edge-inner);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)),
+      rgba(24, 24, 27, 0.78);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+      0 18px 40px -16px rgba(0, 0, 0, 0.8);
+    transition: border-color 250ms ease;
+  }
+  .newsletter-pill-open {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 46px;
+    padding-left: 6px;
+    border-radius: 9999px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .newsletter-pill-open .nl-mark {
+    width: 34px;
+    height: 34px;
+  }
+  .newsletter-pill-open:focus-visible {
+    outline-offset: 2px;
+    border-radius: 9999px;
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .newsletter-pill .newsletter-pill-hide {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :is(.pureglass, [data-theme="pureglass"]) .newsletter-pill .newsletter-pill-hide:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .newsletter-pill:hover {
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+  }
+}
+
+/* The pill's frosted backdrop and its entrance are unlayered (as in v1.8). */
+.newsletter-pill-wrap {
+  transition:
+    transform 500ms var(--ease-out-expo),
+    opacity 300ms ease;
+}
+.newsletter-pill-wrap.is-hidden {
+  opacity: 0;
+  transform: translateY(16px) scale(0.98);
+  pointer-events: none;
+}
+.newsletter-pill-wrap.is-visible {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .newsletter-pill-wrap,
+  .newsletter-pill-wrap.is-hidden {
+    transform: none;
+    transition: opacity 120ms ease;
+  }
+}
+.newsletter-pill-wrap .newsletter-pill {
+  -webkit-backdrop-filter: blur(20px) saturate(1.1);
+  backdrop-filter: blur(20px) saturate(1.1);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .newsletter-pill-wrap .newsletter-pill {
+    background: #1f1f23;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@keyframes daily-live {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+@keyframes daily-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes nl-tick {
+  0% {
+    transform: scale(0.82);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Reduced motion: state changes stay (colour, fill), travel stops. */
+@media (prefers-reduced-motion: reduce) {
+  .daily-row,
+  .daily-row-go,
+  .daily-read-arrow,
+  .daily-back svg,
+  .summary-chevron {
+    transition: none;
+  }
+  .daily-row:active {
+    transform: none;
+  }
+}

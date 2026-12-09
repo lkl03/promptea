@@ -6,6 +6,9 @@
 // through the same sessionStorage form-state (no duplicated prompt state),
 // and hands off to the optimizer via the promptea:handoff contract:
 // sessionStorage payload + /analyzer?handoff=1 navigation — no fragile global event.
+//
+// v2.0.0 — Pure Glass: editor, mic and CTA share one glass composer pane
+// (bubbles keep out of it); the CTA shows a progress sweep while matching.
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -146,61 +149,73 @@ export default function MatcherBox({ dict, lang }: { dict: UiDict; lang: Lang })
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-5">
-      <PromptEditor
-        ref={textareaRef}
-        dict={{ ...dict.analyzer, editorLabel: dict.matcher.editorLabel }}
-        placeholder={dict.app.placeholder}
-        value={prompt}
-        disabled={isPending || !!result}
-        onChange={setPrompt}
-        onSubmit={submit}
-      />
-
-      {!result && (
-        <VoiceRecorderButton
-          lang={lang}
-          dict={dict.voice}
-          disabled={isPending}
-          hasExistingText={prompt.trim().length > 0}
-          onInsert={(text) => {
-            setPrompt(text);
-            requestAnimationFrame(() => textareaRef.current?.focus());
-          }}
-          onAppend={(text) => {
-            setPrompt((prev) => (prev.trim().length > 0 ? `${prev.trimEnd()}\n\n${text}` : text));
-            requestAnimationFrame(() => textareaRef.current?.focus());
-          }}
+    <div className="mx-auto w-full max-w-3xl space-y-6">
+      {/* The composer: one glass pane holding the editor, the mic and the CTA. */}
+      <div
+        className={["surface matcher-composer p-3", isPending ? "is-pending" : "", result ? "is-done" : ""].join(" ")}
+        data-reveal
+        data-bubbles-keepout
+        aria-busy={isPending || undefined}
+      >
+        <PromptEditor
+          ref={textareaRef}
+          dict={{ ...dict.analyzer, editorLabel: dict.matcher.editorLabel }}
+          placeholder={dict.app.placeholder}
+          value={prompt}
+          disabled={isPending || !!result}
+          onChange={setPrompt}
+          onSubmit={submit}
         />
-      )}
 
-      <div className="flex justify-center gap-3">
-        {!result ? (
-          <button
-            onClick={submit}
-            disabled={!canSubmit || isPending}
-            className={[
-              "btn h-11 w-full sm:w-64 text-[15px]",
-              canSubmit && !isPending ? "btn-primary" : "btn-primary opacity-35 cursor-not-allowed",
-            ].join(" ")}
-            aria-disabled={!canSubmit || isPending}
-          >
-            {isPending ? dict.matcher.analyzing : dict.matcher.submitCta}
-          </button>
-        ) : (
-          <button onClick={editPrompt} className="btn btn-ghost h-10">
-            {dict.results.newPrompt}
-          </button>
-        )}
+        <div className="matcher-composer-foot mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          {!result ? (
+            <div className="min-w-0 flex-1">
+              <VoiceRecorderButton
+                lang={lang}
+                dict={dict.voice}
+                disabled={isPending}
+                hasExistingText={prompt.trim().length > 0}
+                onInsert={(text) => {
+                  setPrompt(text);
+                  requestAnimationFrame(() => textareaRef.current?.focus());
+                }}
+                onAppend={(text) => {
+                  setPrompt((prev) => (prev.trim().length > 0 ? `${prev.trimEnd()}\n\n${text}` : text));
+                  requestAnimationFrame(() => textareaRef.current?.focus());
+                }}
+              />
+            </div>
+          ) : (
+            <span className="hidden sm:block" />
+          )}
+
+          {!result ? (
+            <button
+              type="button"
+              data-matcher-submit
+              onClick={submit}
+              disabled={!canSubmit || isPending}
+              aria-disabled={!canSubmit || isPending}
+              className={["btn btn-primary h-11 w-full shrink-0 px-6 text-[15px] sm:w-auto", isPending ? "progress-sweep" : ""].join(" ")}
+            >
+              {isPending ? dict.matcher.analyzing : dict.matcher.submitCta}
+              {!isPending && <span aria-hidden="true">→</span>}
+            </button>
+          ) : (
+            <button type="button" onClick={editPrompt} className="btn btn-ghost h-10 w-full px-5 sm:w-auto">
+              {dict.results.newPrompt}
+            </button>
+          )}
+        </div>
       </div>
 
       {error && (
-        <div role="alert" className="surface-soft border-danger/40 p-3 text-sm text-danger">
+        <div role="alert" className="matcher-error surface-soft p-3.5 text-sm text-danger">
           {error}
         </div>
       )}
 
-      <div id="matcher-results">
+      <div id="matcher-results" className="scroll-mt-24">
         {result && <MatcherResults result={result} dict={dict.matcher} onImprove={handleImprove} />}
       </div>
     </div>

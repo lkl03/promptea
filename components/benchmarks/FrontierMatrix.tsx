@@ -16,7 +16,7 @@ import Link from "next/link";
 import type { FrontierMatrix as Matrix } from "@/lib/benchmarks/chart";
 import { PROVIDER_TO_PROMPTEA } from "@/lib/benchmarks/catalog";
 import { formatScore, FRONTIER_TOP_N } from "@/lib/benchmarks/normalize";
-import { providerColor } from "@/lib/benchmarks/chart";
+import ProviderMark from "./ProviderMark";
 import { MAX_COMPARE } from "@/lib/benchmarks/model";
 import { type Lang } from "@/lib/domain";
 
@@ -53,16 +53,16 @@ export default function FrontierMatrix({
 }) {
   const interactive = Boolean(onOpen && onToggleCompare);
   return (
-    <div className="surface-soft overflow-x-auto">
-      <table className="w-full min-w-[560px] border-collapse text-left text-sm">
+    <div className="bm-table-wrap bm-matrix overflow-x-auto" data-lenis-prevent>
+      <table className="bm-table w-full min-w-[560px] border-collapse text-left text-sm">
         <caption className="sr-only">{copy.caption}</caption>
-        <thead>
-          <tr className="border-b border-line text-xs text-ink-muted">
-            <th scope="col" className="sticky left-0 z-10 bg-[var(--overlay-fill)] px-3 py-3 font-medium">
+        <thead className="bm-thead">
+          <tr>
+            <th scope="col" className="bm-sticky-col sticky left-0 z-10 px-3 py-3 font-medium">
               {copy.model}
             </th>
             {matrix.columns.map((c) => (
-              <th key={c.key} scope="col" className="px-3 py-3 text-center font-medium">
+              <th key={c.key} scope="col" className="px-3 py-3 text-center font-medium normal-case tracking-normal">
                 {c.label[lang]}
               </th>
             ))}
@@ -79,30 +79,30 @@ export default function FrontierMatrix({
             const checked = compareIds.includes(r.modelId);
             const full = !checked && compareIds.length >= MAX_COMPARE;
             return (
-              <tr key={r.modelId} className="border-b border-line last:border-b-0">
-                <th scope="row" className="sticky left-0 z-10 bg-[var(--overlay-fill)] px-3 py-2.5 font-normal">
-                  <span className="flex items-center gap-2">
-                    <span aria-hidden="true" className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: providerColor(r.provider) }} />
+              <tr key={r.modelId}>
+                <th scope="row" className="bm-sticky-col sticky left-0 z-10 px-3 py-3 font-normal">
+                  <span className="flex items-center gap-2.5">
+                    <ProviderMark provider={r.provider} size={9} />
                     <span className="min-w-0">
                       {interactive ? (
                         <button
                           type="button"
                           onClick={() => onOpen!(r.modelId)}
-                          className="bm-model-link block max-w-[14rem] truncate text-left font-medium text-ink"
+                          className="bm-model-link block max-w-[8.5rem] truncate text-left font-medium text-ink sm:max-w-[14rem]"
                           aria-label={openLabel ? openLabel.replace("{name}", r.name) : undefined}
                           aria-haspopup="dialog"
                         >
                           {r.name}
                         </button>
                       ) : (
-                        <span className="block truncate font-medium text-ink">{r.name}</span>
+                        <span className="block max-w-[8.5rem] truncate font-medium text-ink sm:max-w-[14rem]">{r.name}</span>
                       )}
-                      <span className="block text-[11px] text-ink-muted">
+                      <span className="block text-[11px] text-ink-faint">
                         {r.providerLabel}
                         {promptea ? (
                           <>
                             {" · "}
-                            <Link href={`/${lang}/models/${promptea.modelPage}`} className="text-accent hover:underline">
+                            <Link href={`/${lang}/models/${promptea.modelPage}`} className="bm-guide-link">
                               {copy.guide}
                             </Link>
                           </>
@@ -118,13 +118,15 @@ export default function FrontierMatrix({
                     <td
                       key={col.key}
                       title={cell ? copy.rankIn.replace("{benchmark}", col.label[lang]) : copy.notMeasured}
-                      className={["px-3 py-2.5 text-center tabular-nums", top ? "bg-accent-soft" : ""].join(" ")}
+                      className="bm-cell px-2 py-2 text-center tabular-nums"
+                      data-top={top || undefined}
                     >
                       {cell ? (
-                        <>
-                          <span className={top ? "font-semibold text-ink" : "text-ink"}>#{cell.rank}</span>
-                          <span className="block text-[11px] text-ink-muted">{formatScore(cell.value, col.metric, lang)}</span>
-                        </>
+                        <span className="bm-cell-in">
+                          <span className="bm-cell-rank">#{cell.rank}</span>
+                          {/* Highlighted (top) cells are lighter: faint ink would fall under 4.5:1 there. */}
+                          <span className={`block text-[11px] ${top ? "text-ink-muted" : "text-ink-faint"}`}>{formatScore(cell.value, col.metric, lang)}</span>
+                        </span>
                       ) : (
                         <span className="text-ink-faint" aria-label={copy.notMeasured}>
                           —
@@ -134,7 +136,7 @@ export default function FrontierMatrix({
                   );
                 })}
                 {interactive ? (
-                  <td className="px-3 py-2.5 text-center">
+                  <td className="px-3 py-3 text-center">
                     <input
                       type="checkbox"
                       className="bm-compare-check h-4 w-4"

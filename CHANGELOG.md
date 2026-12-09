@@ -4,6 +4,118 @@ All notable changes to Promptea are documented here.
 
 ---
 
+## v2.0.0 — 2026-12-09
+
+**Promptea grew past "analyze a prompt": a new home, a new navbar, one "Pure Glass" theme and Flow v2.** One PR; the report is [`docs/release/v2.0.0/release-report.md`](./docs/release/v2.0.0/release-report.md). The npm package is still pending.
+
+### Design
+- **One theme, "Pure Glass"** (`pureglass`): dark greyscale (base `#0e0e10`, not black) with translucent glass and a near-white accent, forced through next-themes `forcedTheme` and rendered server-side on `<html class="pureglass" data-theme="pureglass">`. Aqua, Metro and Glass are disabled and unreachable, not deleted: their CSS moved verbatim to `app/styles/legacy/` (still imported, never matched), `ThemeToggle`, `GlassEnhancer` and `AnimatedBackground` stay in the repo unreferenced, and stored values migrate to `pureglass`.
+- **The stylesheet is split:** `app/globals.css` imports `app/styles/{tokens,base,primitives,chrome,brand,motion,i18n-zh}.css` and one file per section in `app/styles/sections/`. Tests read the whole set through `lib/__tests__/helpers/css.ts`.
+- **Motion layer** (`components/motion/`, all of it respects `prefers-reduced-motion`): a low-res animated backdrop, a bubbles canvas that keeps out of text and cards, a custom cursor on fine pointers only, Lenis smooth scroll, scroll reveals through one `data-reveal` attribute driven by GSAP ScrollTrigger (content is visible without JavaScript) and magnetic hover on primary buttons and the home dots. New dependencies: `gsap`, `lenis` and `glisse`.
+- **Logo** (`components/brand/`): a thinner lowercase "promptea" wordmark (Space Grotesk 400, drawn as SVG glyphs; see the second pass below) and an animated SVG mascot with moving parts, the only colour in the brand. Its idle loops run only on the home logo; the header and footer logos keep the entrance, hover hop and wave. `BrandMascotHop.tsx` is gone.
+- **Every section restyled** on shared primitives: Analyzer, Best AI, Flow, Agent-Ready, AI Daily, Benchmarks, Models, Prompts, Guides, Glossary, Library, How It Works, About, Methodology, Changelog and Share. Tool pages share one `.page-title`; the mode switcher uses short labels on phones.
+
+### Home and navigation
+- **The home is the hub:** the logo as the only `<h1>`, with lines that draw in to one bubble per function, read from `lib/functions.ts` (Analyzer as the main dot, Find the best AI, Flow, Agent-Ready, AI Daily, Benchmarks, and Resources fanning out Prompts, Guides, Models, Glossary and Library; all of them real links in the server HTML). Under it: the prompt bar (the Analyzer's quick entry), the news strip and the newsletter. Latest stories, the Benchmarks teaser, the Agent-Ready block and the X feed left the home; their components stay. Hover and focus cards can be hovered and dismissed with Escape; the hub's animations pause when it is off screen. On phones the dots hang from a trunk line.
+- **Navbar:** a floating glass pill with Tools ▾ · AI Daily · Benchmarks · Resources ▾ (disclosure buttons, links in the server HTML), the language switcher and a mobile sheet that closes when focus leaves it. No theme toggle. `NAV_LINKS` is derived from `lib/functions.ts`.
+- **Footer:** the full sitemap, with a back-to-top button.
+
+### Flow v2
+- **Gates:** every step that ends a branch carries a validation gate (2 to 4 criteria and a check prompt), attached to the card instead of being an extra step.
+- **Editing:** reorder within a row in the tree, and an edit list that only offers valid positions; add, remove and edit steps (up to 8).
+- **Regenerate or split one step** (`POST /api/flow/step`): its own `flow_step` budget, 30 per visitor per day (`AI_FLOW_STEP_USER_DAILY_LIMIT`). While a step is being regenerated or split, every edit that could renumber the steps waits, and an answer drafted for an older numbering is dropped instead of being wired to the wrong steps.
+- **6 ready-made examples** (`/flow?example=<id>`: prompt chaining, a code feature, a research decision, a sales proposal, a data analysis and a blog post), linked from the matching guides. No AI and no quota.
+- **Library:** a flow is saved only on an explicit click, in the Library's new Flows tab.
+- **Exports:** Markdown (one .md or the clipboard), Claude Code, Codex and Orca (experimental) as a .zip or a "copy setup prompt". The Codex export ships its AGENTS.md section as `.promptea/flows/<slug>/AGENTS.section.md`, and the setup prompt appends it to the repo's AGENTS.md, never replacing it. Promptea writes the prompts and the files; it runs no agent.
+- **Telemetry:** `Flow Exported`, `Flow Edited`, `Flow Saved` and `Flow Example Opened`.
+
+### Content, SEO and GEO
+- **How It Works** rewritten for SEO/GEO with one part per function, its FAQ updated ("Is Promptea free?" lists every AI use and what happens at each limit), and a link to the methodology. The product tour video is hidden until it is re-recorded in the new UI.
+- **One list of functions** (`lib/functions.ts`) feeds the hub, the navbar, the footer, How It Works, the About page, `llms.txt` / `llms-full.txt` and the JSON-LD `featureList`, so Flow and Agent-Ready are no longer missing from any of them.
+- **Methodology** gains "How the Agent-Ready score is calculated" (checks, categories, core/emerging points and the 14-day session, read from the code) and lists the Agent-Ready report summary among the LLM uses.
+- **Paths stay paths:** every function remains `/{lang}/{function}` on the one origin; no subdomains.
+
+### Second pass before release (2026-12-06)
+After the owner's review of the preview. Still v2.0.0, unpublished.
+- **Wordmark, one step bolder:** Space Grotesk Regular 400 instead of Light 300 (`scripts/brand/build-wordmark-glyphs.mjs --weight=300|400|500`, glyphs regenerated). The box barely moves (4578×863), so `GAP` and `MASCOT_H` stay.
+- **Mascot:**
+  - Fixed: it disappeared for about half a second after a hover. When the hop ended, the entrance animation matched again and replayed from opacity 0. `LogoMotion` now marks the entrance as done.
+  - Redesigned for a grey site: greyscale at rest, mint on hover, keyboard focus and for 2.6 s after a tap. On the home logo it keeps a calm loop (bob, blink, a wave every 8 s, the sparkles); with `prefers-reduced-motion` nothing moves.
+  - Cheaper to draw: the mascot is now a stack of HTML-level layers (one SVG per moving part) animated only with transform and opacity, instead of animated nodes inside one SVG. Idle layouts on the home went from about 75 per second to 0.2.
+- **Background bubbles keep out of the hub:** the hub is a "calm" keep-out zone (`data-bubbles-calm`): bubbles fade out completely before entering it and do not react to the pointer while it is over the hub.
+- **Resources fan:** opens on hover and stays open while the pointer travels to a pill (an invisible bridge plus a 380 ms grace period), a click pins it, Tab and Escape work, and every pill's card shows in one shared slot under the fan instead of covering the next pills. The pills lost their magnetic pull (it dragged them from under the pointer). On phones the tree's links are 44 px tall.
+- **News strip:** moved from under the prompt bar to the header's row on the home page: navbar on the left, "Latest AI news" on the right (label renamed in the four languages). On phones it sits to the left of the menu button with a dot instead of the label. Other pages keep the centred navbar and have no strip; with no headlines in the last 72 hours the navbar stays centred.
+- **Scrollbars:** thin translucent thumbs that match Pure Glass on the page and on every inner scroller, through `::-webkit-scrollbar` where it exists and `scrollbar-color` / `scrollbar-width` elsewhere (Firefox). The standard properties are only set where the WebKit pseudo-elements are not supported, because in Chromium they switch those off.
+- **Footer:** the giant "promptea" is gone (`components/footer/FooterWordmark.tsx` deleted, with its CSS).
+- **Page for AI agents** (`/{lang}/agents`, `lib/seo/content/agentsPage.ts`): what Promptea is, how to read it as markdown, what a program can call (`GET /api/benchmarks` and its OpenAPI, the MCP server of an Agent-Ready audit, the WebMCP tool `analyze_prompt`, the `.well-known` documents), what is for people only, and how to cite. Four languages.
+  - People reach it from a pill under the prompt bar ("Are you an agent? Come in here") and from the footer.
+  - Programs reach it from `llms.txt` (a line at the top plus its markdown twin in the list), the `softwareHelp` of the SoftwareApplication JSON-LD, a `Link: </{lang}/agents>; rel="service-doc"` header on every page, the sitemap, its twin `/{lang}/agents.md` and `Accept: text/markdown`.
+  - It is not copied into `llms-full.txt`: that file has a size budget and the page describes the site, it is not content.
+- **Sidebar prototype** (`components/nav-preview/`), to compare with the navbar: an icon rail that expands on hover, focus or a pin, and a drawer on phones. It exists only under `next dev` or in a build made with `NEXT_PUBLIC_NAV_PREVIEW=1` (`?nav=sidebar` or the Preview switch); any other build resolves the module to an empty component (`next.config.ts`). The navbar stays the navigation.
+- **Tests:** `agentsPage.test.ts` is new (the agents page, where it is announced, and the prototype staying out of production). `home.v181.test.ts` changed on purpose: the strip now comes before the hub, and the agents link sits after "How it works".
+
+### Fifth pass and pre-release check (2026-12-09)
+
+Visual
+- **All the mascots change colour together.** One shared clock in `LogoMotion` sets the same tone on the home, sidebar and footer mascots at the same moment.
+- **Mascot tones are plain colours.** Each tone is a precomputed table of eleven shades (`brand.css`), no longer derived in the browser with `oklch(from …)` on an animated registered property, which could paint the small mascots black. A change of tone is a short dip in opacity.
+- **Resources dot:** icon, rim and glow use the same hover colour, also while it is open.
+- **Cursor:** the four spinning dots take the hover colour (`HoverTint` writes `--hc` on `.cur`).
+- **Sidebar credit:** the "e" mark is gone; "Made by eterlab" is text.
+- **Customize:** the animated background can be bubbles, ripples or gradients (`lib/prefs.ts` `motif`, `components/motion/Motif.tsx`, CSS only). The Customize pill now sits at the far right, after the language pill.
+
+Cost and abuse (found by the pre-release review)
+- **RSS feeds** keep their XML in the data cache for an hour. Before, every request read 150 full stories from Firestore and a query string walked past the CDN.
+- **`/api/transcribe`** requires same origin and a non-bot client, and counts attempts (8 a minute, 60 a day per client) before the upload is read. The old cooldown was only written after a successful transcript.
+- **Groq calls** have `max_tokens`. `/api/analyze` only calls a paid model for same-origin, non-bot requests; `/api/analyze-llm` (called by no page) answers `enabled: false` to anything else.
+- **`/api/newsletter/subscribe`** requires same origin and a non-bot client.
+- **X posts in the sidebar** come from one static route (`/api/x-feed`, revalidated every two hours) fetched by the client. Read in the layout, the feed made every page inherit its two-hour revalidation and let a build call Buffer many times.
+
+Content
+- Privacy page: the browser-storage paragraph describes Customize, the agents notice, session storage and saved flows; X posts are "in the sidebar of every page".
+- Public changelog: the line about a "simpler navigation bar" is gone (navigation is the sidebar).
+- "Back to top" moves keyboard focus again (it looked for the removed header).
+- How it works: the description of the tour video shows only when there is a video.
+
+Release day (2026-12-09)
+- **Share images** (the default Open Graph image and the score card) use the v2 wordmark and mascot on the dark Pure Glass canvas; the artwork is rendered from the live components (`scripts/brand/build-og-assets.mjs`).
+- **Removed, unused since the redesign:** `components/TopBar.tsx` (its `NavDict` and `NAV_LINKS` moved to `lib/nav.ts`), `ThemeToggle`, `GlassEnhancer`, `AnimatedBackground`, the home's `LatestDaily`, `BenchmarksTeaser` and `AgentReadyFeature`, `lib/blog/latest.ts`, `lib/benchmarks/teaser.ts`, their dictionary keys, the v1.7.0 tour videos in `public/showcase/` and the old WebP logos. Their CSS rules remain (inert).
+- README brought up to date; the release date is 2026-12-09.
+
+### Fourth pass before release (2026-12-08)
+After the owner's third review. Still v2.0.0, unpublished. It supersedes parts of the third pass below (the mascot's tones, where the agents pill and the "How it works" invitation sit, the marquee's pause button).
+- **The approved palette** (`lib/brand/palette.ts`, tokens `--pal-1` … `--pal-8`): the eight colours the wordmark's letters take on hover (mint, orange, violet, blue, pink, yellow, teal, coral) are now the brand's palette, one list mirrored in CSS (test-enforced).
+- **Mascot:** it turns through the palette on its own, a random tone every few seconds, never the one it has. The artwork is drawn from one registered colour (`--m-c`, `@property`), so each tone is the exact palette colour (the third pass used a hue filter) and a change fades. The hop and the arm wave play only when the pointer (or a tap) is on the mascot itself; the wordmark keeps its letter wave and its per-letter colours. Reduced motion: mint, still. Browsers without relative colours keep the mint artwork.
+- **The colour of hover** (`components/motion/HoverTint.tsx`, `app/styles/accent.css`): whatever the pointer is on takes one palette colour, a different one each time (`--hc`, one delegated passive listener). Every hover rule reads `var(--hc, var(--mint))`, so without JavaScript hover is the accent. Focus, selection and "current" stay the accent.
+  - **Home hub:** a dot's icon, rim and glass glow take the colour; so do the children of Resources (edge, glow, pin, name).
+  - The rail's links, the top row's pills, the floating pills and the marquee's link follow.
+- **Customize** (`components/customize/CustomizePanel.tsx`, `lib/prefs.ts`, `app/styles/customize.css`): a pill next to the language one. Background bubbles on / off; typeface (Promptea's, system, Lora, Atkinson Hyperlegible, JetBrains Mono); hover colour (full palette at random, one fixed colour, or none).
+  - Stored in `localStorage` only (`promptea-prefs`), applied as attributes on `<html>` by a head script before paint. Nothing is sent anywhere.
+  - Lora and Atkinson Hyperlegible are self-hosted (`app/fonts`, Fontsource, OFL) and not preloaded: a file is fetched only once its face is chosen (or the panel is opened).
+  - With the bubbles off the canvas is hidden and its loop does not run.
+- **Home:** "First time on Promptea? See how it works" is one centred line of text between the news strip and the hub (it was a pill by the prompt bar). On phones the news strip has a row of its own under the top row.
+- **News strip:** the pause / play button is gone; in its place "Read all" links to AI Daily. Headlines still pause on hover and on keyboard focus.
+- **Agents pill:** bottom-right, right above the newsletter pill (it measures what the newsletter shows there and lifts itself over it). Icon alone below 1280 px.
+- **Sidebar foot:** Promptea's five latest posts on X (the same cached feed as AI Daily's card, `lib/social`: no script of X, no extra upstream calls), the follow link, the credit, and "© year Promptea · version". The posts show while the rail is open and the viewport is at least 820 px tall.
+- **Dictionaries:** `nav.customize`, `nav.cz.*`, `nav.xTitle`, `hub.marqueeAll`, `hub.marqueeAllAria` added; `hub.marqueePause` / `hub.marqueePlay` removed (four languages).
+- **Tests:** new `customize.v200.test.ts` (palette mirror, random tint, preferences and the boot script, fonts never preloaded, the strip's link, the sidebar's foot); `agentsPage.test.ts` and `home.v181.test.ts` changed on purpose.
+- **Known:** the news strip has no pause control for touch screens any more (it stops under `prefers-reduced-motion`). The mascot's tones need `oklch(from …)` and `@property` (Chrome 119+, Safari 16.4+, Firefox 128+); older browsers show it mint.
+
+### Third pass before release (2026-12-08)
+After the owner's second review. Still v2.0.0, unpublished. It supersedes parts of the second pass above.
+- **The sidebar is the navigation** (`components/SideNav.tsx`, `app/styles/sidenav.css`): the prototype replaced the navbar pill. A 68 px icon rail that widens on hover, focus or a pin; a drawer below 1024 px. No flag, no alias and no `components/nav-preview/` any more. `components/TopBar.tsx` stays in the repo, unrendered (`NAV_LINKS` and the dictionary type still come from it).
+  - The rail ends with the link to X and "Made by eterlab" (`nav.madeBy`, four languages).
+  - The language switcher left the rail: it is a glass pill at the right of the top row, next to the news strip on the home page.
+- **News strip:** unchanged in content; it now runs from the rail (or the menu button on phones) to the language pill.
+- **Mascot, always mint.** The greyscale-at-rest of the second pass is gone. Each hover or tap moves it to the next tone (orange, violet, blue, pink; a hue filter over the same artwork), it keeps turning while the pointer stays and returns to mint when it leaves. The calm idle loop now runs on every logo (it is composited), paused off-screen.
+- **Wordmark:** each letter takes a colour of its own while the pointer is on it and fades back to ink. CSS only.
+- **Mint is the colour of attention** (`app/styles/accent.css`, tokens `--mint*`, `--ring`): the focus ring, the field being typed in, selected tabs / chips / the current page, and what the pointer is on (an edge, an underline, an arrow, an icon), in every section. Grey stays the motif: surfaces, text and primary buttons do not change. One file, imported last, so it can be tuned in one place.
+- **Home hub:** hovering or focusing a dot colours its icon mint (the icon only).
+- **Agents entry:** the pill left the home page. It floats in the bottom-left corner of every page (the newsletter pill has the bottom-right one), is a server-rendered link, can be hidden, steps aside at the footer and is the icon alone on phones (`components/agents/AgentsPill.tsx`).
+- **"How it works":** from a small link under the prompt bar to "First time on Promptea? See how it works", a pill in the row of the prompt bar's title.
+- **Tests:** `home.v181.test.ts` (the navigation is the sidebar; the new reading order) and `agentsPage.test.ts` (the floating pill, no prototype left, the mint accent, the mascot's tones) changed on purpose.
+- **Known:** without JavaScript the drawer cannot open on phones; the footer's sitemap and the home hub carry the same links.
+
 ## Hotfix on v1.9.3 — 2026-12-02: the AI labs as suggested sites, and the report summary's wording
 
 - **Suggested sites:** `anthropic.com` and `openai.com` join the five of v1.9.2 (`components/agentReady/DropCanvas.tsx`), to test the score against the two AI labs' own home pages. On 2026-12-02 they score 39 (core 71, emerging 4) and 35 (core 63, emerging 4). Their findings were checked by hand: neither home page has JSON-LD, llms.txt, an API catalog, rules per AI bot or markdown on request. Their documentation sites carry those signals instead: `docs.claude.com` scores 69 and `developers.openai.com` 56.

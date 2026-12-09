@@ -2,7 +2,7 @@
 // scripts/release/scroll-end.mjs — v1.9.1. Does the page end where the footer ends?
 //
 //   node scripts/release/scroll-end.mjs --base=http://localhost:3000
-//        [--routes=/en,/es/agent-ready] [--themes=aqua,metro,glass] [--widths=375,768,1280,1920]
+//        [--routes=/en,/es/agent-ready] [--themes=pureglass] [--widths=375,768,1280,1920]
 //        [--wait=2500] [--verbose]
 //   (Git Bash on Windows rewrites arguments that start with "/": prefix the
 //    command with MSYS_NO_PATHCONV=1 when passing --routes.)
@@ -24,7 +24,8 @@ const ROUTES = list(a.routes, [
   "/en/blog", "/en/how-it-works", "/en/prompts", "/en/guides", "/en/models",
   "/en/glossary", "/en/library", "/en/about", "/en/methodology", "/en/changelog", "/en/privacy",
 ]);
-const THEMES = list(a.themes, ["aqua", "metro", "glass"]);
+// v2.0.0: Pure Glass is the only theme (forced, dark); aqua/metro/glass are retired.
+const THEMES = list(a.themes, ["pureglass"]);
 const WIDTHS = list(a.widths, ["375", "768", "1280", "1920"]).map(Number);
 const WAIT = Number(a.wait ?? 2500);
 const TOLERANCE = 1; // px: sub-pixel rounding only

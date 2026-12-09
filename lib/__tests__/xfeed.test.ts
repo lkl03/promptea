@@ -335,13 +335,15 @@ describe("the card", () => {
 });
 
 describe("side column order: newsletter first, X below", () => {
-  test("home: the newsletter card comes before the X feed in the side column", () => {
-    const home = read("app", "[lang]", "page.tsx");
-    const aside = home.slice(home.indexOf("<aside"));
-    expect(aside.indexOf('newsletter("home-newsletter-title")')).toBeGreaterThan(0);
-    expect(aside.indexOf("<XFeed")).toBeGreaterThan(aside.indexOf('newsletter("home-newsletter-title")'));
-    // On phones the newsletter sits right after the stories, i.e. before the side column (and its X card).
-    expect(home.indexOf('newsletter("home-newsletter-title-inline")')).toBeLessThan(home.indexOf("<aside"));
+  // v2.0.0: the home is the hub and has no side column; the X feed lives on AI Daily
+  // (the component stays). The home keeps its newsletter join, under the marquee.
+  test("home: the X feed left the home, the newsletter join stays", () => {
+    const file = read("app", "[lang]", "page.tsx");
+    const home = file.slice(file.indexOf("export default async function"));
+    expect(home).not.toContain("<XFeed");
+    expect(home).not.toContain("<aside");
+    expect(home).toMatch(/<SubscribeForm /);
+    expect(home.indexOf("<SubscribeForm")).toBeGreaterThan(home.indexOf("<NewsMarquee"));
   });
 
   test("AI Daily: the X feed goes inside the dock, which renders the newsletter card first", () => {

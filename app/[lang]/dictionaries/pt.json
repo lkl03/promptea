@@ -346,20 +346,14 @@
     }
   },
   "hub": {
-    "tagline": "Prompts melhores, a IA certa e as notícias que importam.",
-    "marqueeLabel": "Últimas 72 h",
-    "marqueePause": "Pausar manchetes",
-    "marqueePlay": "Retomar manchetes",
-    "cards": {
-      "daily": {
-        "title": "AI Daily",
-        "body": "Uma notícia de IA verificada por dia, o resumo semanal e o arquivo."
-      },
-      "benchmarks": {
-        "title": "Benchmarks",
-        "body": "Rankings dos modelos de ponta por categoria, com fonte, data e métrica."
-      }
-    },
+    "agentsHide": "Ocultar",
+    "howFirst": "Primeira vez no Promptea?",
+    "howGo": "Veja como funciona",
+    "agentsAsk": "Você é um agente?",
+    "agentsGo": "Entre aqui",
+    "marqueeLabel": "Últimas notícias de IA",
+    "marqueeAll": "Ver todas",
+    "marqueeAllAria": "Ver todas as notícias no AI Daily",
     "promptBox": {
       "title": "Cole seu prompt e analise",
       "label": "Seu prompt",
@@ -368,21 +362,6 @@
       "hint": "Abre o analisador com o seu prompt carregado.",
       "tooLong": "Somente os primeiros {n} caracteres serão enviados.",
       "explain": "Você recebe uma pontuação de 0 a 100 em seis critérios, o que corrigir e um prompt otimizado para a IA que escolher. Grátis, sem conta, e o texto do seu prompt não fica guardado nos nossos servidores."
-    },
-    "latest": {
-      "title": "Últimas do AI Daily",
-      "subtitle": "Uma notícia verificada por dia, com as fontes.",
-      "all": "Ver todas as notícias",
-      "weekly": "Resumo semanal",
-      "lead": "Principal notícia",
-      "langNote": "As notícias aparecem em inglês.",
-      "tech": "Tech"
-    },
-    "teaser": {
-      "title": "Benchmarks em um relance",
-      "subtitle": "Os modelos que lideram o {benchmark}",
-      "cta": "Ver rankings, custo e gráficos",
-      "source": "Fonte: {source} · {date}"
     },
     "xFeed": {
       "title": "Siga a gente no X",
@@ -398,39 +377,12 @@
       "title": "A semana em IA, no seu e-mail",
       "body": "Toda segunda-feira, as notícias de IA que importaram. Sem spam: cancele quando quiser."
     },
-    "actionsAria": "O que você pode fazer aqui",
-    "actions": {
-      "analyze": {
-        "title": "Analisar um prompt",
-        "body": "Veja a pontuação, o que corrigir e receba uma versão otimizada."
-      },
-      "bestAi": {
-        "title": "Encontrar a melhor IA",
-        "body": "Descreva sua tarefa e dizemos qual modelo combina, e por quê."
-      },
-      "flow": {
-        "title": "Dividir uma tarefa em etapas",
-        "body": "Descreva a tarefa e receba uma cadeia de prompts, com a melhor IA para cada etapa."
-      }
-    },
-    "agentReady": {
-      "eyebrow": "Novo · Agent-Ready",
-      "title": "Os agentes de IA conseguem ler seu site?",
-      "body": "Solte um endereço e veja sua página como um agente a lê: uma pontuação de 0 a 100, o que ele encontra e o que falta, e um plano de correções que seu agente de programação implementa sozinho.",
-      "points": [
-        "21 verificações determinísticas, sem IA no meio",
-        "A mesma página, como uma pessoa vê e como um agente lê",
-        "Seu agente se conecta por MCP e corrige"
-      ],
-      "cta": "Auditar meu site",
-      "note": "Grátis. Sem conta.",
-      "artHuman": "Pessoa",
-      "artAgent": "Agente",
-      "artOutOf": "de 100",
-      "videoTitle": "Tour do Agent-Ready"
-    },
-    "howItWorks": "Como funciona",
-    "sideAria": "Siga o Promptea"
+    "dots": {
+      "aria": "Funções do Promptea",
+      "resourcesToggle": "Mostrar recursos",
+      "resourcesHide": "Ocultar recursos",
+      "badgeNew": "Novo"
+    }
   },
   "analyzerPage": {
     "title": "Analisador de prompts",
@@ -484,7 +436,7 @@
     "metaDescription": "Suas análises de prompts recentes, salvas somente no seu navegador.",
     "title": "Biblioteca de prompts",
     "subtitle": "Suas análises recentes, com o prompt original, o otimizado e a pontuação.",
-    "privacy": "Privado: estes prompts nunca saem do seu navegador. Ficam salvos neste dispositivo, sem conta e sem sincronização, e nós não temos acesso a eles. Se você limpar os dados do site, eles se perdem.",
+    "privacy": "Privado: estes prompts e fluxos nunca saem do seu navegador. Ficam salvos neste dispositivo, sem conta e sem sincronização, e nós não temos acesso a eles. Se você limpar os dados do site, eles se perdem.",
     "autoSave": "Salvar minhas análises automaticamente",
     "search": "Buscar",
     "searchPlaceholder": "Busque nos seus prompts…",
@@ -552,6 +504,44 @@
     }
   },
   "nav": {
+    "madeBy": "Feito por {studio}",
+    "customize": "Personalizar",
+    "xTitle": "Promptea no X",
+    "cz": {
+      "title": "Personalize o Promptea",
+      "note": "Fica salvo apenas neste navegador.",
+      "reset": "Restaurar",
+      "background": "Fundo",
+      "bubbles": "Fundo animado",
+      "motif": "Motivo do fundo",
+      "motifs": {
+        "bubbles": "Bolhas",
+        "ripples": "Ondulações",
+        "aurora": "Gradientes"
+      },
+      "font": "Tipografia",
+      "accent": "Cor ao passar o mouse",
+      "close": "Fechar",
+      "fonts": {
+        "default": "Promptea",
+        "system": "Do sistema",
+        "serif": "Com serifa",
+        "legible": "Alta legibilidade",
+        "mono": "Monoespaçada"
+      },
+      "accents": {
+        "palette": "Paleta completa, aleatória",
+        "mint": "Menta",
+        "orange": "Laranja",
+        "violet": "Violeta",
+        "blue": "Azul",
+        "pink": "Rosa",
+        "yellow": "Amarelo",
+        "teal": "Turquesa",
+        "coral": "Vermelho coral",
+        "grey": "Sem cor"
+      }
+    },
     "main": "Navegação principal",
     "home": "Promptea — início",
     "menu": "Menu",
@@ -566,26 +556,25 @@
     "models": "Modelos",
     "glossary": "Glossário",
     "library": "Biblioteca",
-    "footerTech": "Tech",
-    "footerSources": "Fontes",
     "flow": "Fluxo",
-    "agentReady": "Agent-Ready"
-  },
-  "howItWorksPage": {
-    "breadcrumb": "Trilha de navegação",
-    "home": "Início",
-    "inShort": "Em resumo:",
-    "ctaAnalyze": "Analisar um prompt",
-    "ctaBestAi": "Encontrar a melhor IA",
-    "tourTitle": "Um tour rápido pelo Promptea",
-    "tourBody": "Um tour real pelo app: analise um prompt, copie a versão otimizada, escolha uma IA, leia as notícias e explore os benchmarks.",
-    "tourCaption": "Gravação automatizada da interface com um prompt de demonstração, com a interface em inglês. Gravada em uma versão anterior: a página inicial mudou, os passos são os mesmos.",
-    "tourPending": "O vídeo de demonstração está sendo gerado.",
-    "moreAria": "Saiba mais",
-    "methodology": "Ler a metodologia completa",
-    "about": "Sobre o Promptea"
+    "agentReady": "Agent-Ready",
+    "tools": "Ferramentas",
+    "resources": "Recursos"
   },
   "changelog": {
+    "v200": {
+      "released": "Publicado: 2026-12-09",
+      "items": [
+        "Novo design “Pure Glass”: um só tema escuro em tons de cinza com vidro translúcido, um fundo em movimento com bolhas, cursor próprio e efeitos de rolagem. Todas as seções foram adaptadas ao novo design, e os temas Aqua, Metro e Glass foram aposentados.",
+        "A página inicial agora é o logo com uma bolha por função: Analisador, Encontrar a melhor IA, Fluxo, Agent-Ready, AI Daily, Benchmarks e Recursos (Prompts, Guias, Modelos, Glossário e Biblioteca).",
+        "Um logo novo: o nome mais fino e um mascote com mais movimento.",
+        "Fluxo v2: uma validação no fim de cada ramo, reordenar e editar etapas, regenerar ou dividir uma etapa, 6 exemplos prontos (também a partir dos guias), salvar na aba Fluxos da sua Biblioteca e exportar para Claude Code, Codex ou Orca (experimental).",
+        "“Como funciona” foi reescrito com uma parte por função, e a metodologia explica como a pontuação do Agent-Ready é calculada.",
+        "Ajustes antes de publicar: a navegação passa para uma barra lateral de ícones, que no rodapé mostra as últimas publicações do Promptea no X e a versão; o logo ficou um pouco mais encorpado, cada letra ganha uma cor ao passar o mouse e a mascote vai mudando sozinha entre as oito cores da paleta; e o que está sob o mouse ganha uma dessas cores, diferente a cada vez.",
+        "Novo botão «Personalizar», ao lado do idioma: você pode desligar o fundo animado ou trocá-lo (bolhas, ondulações ou gradientes), escolher entre cinco tipografias e fixar uma cor (ou nenhuma) para os efeitos ao passar o mouse. Fica salvo apenas no seu navegador.",
+        "Nova página “Promptea para agentes de IA” (Você é um agente? Entre aqui, em uma pílula no rodapé de cada página): como ler o site em markdown e o que um programa pode usar (llms.txt, a API pública, MCP e WebMCP)."
+      ]
+    },
     "v193": {
       "released": "Publicado: 2026-12-02",
       "items": [
@@ -1212,5 +1201,30 @@
         "a": "A auditoria da página pública que você escaneou, o seu plano de correções e quais correções estão feitas, por 14 dias. Sem conta, sem e-mail, sem endereço IP. Qualquer pessoa com o link da auditoria pode vê-la, então compartilhe só com pessoas ou agentes de confiança."
       }
     ]
+  },
+  "footer": {
+    "aria": "Navegação do rodapé",
+    "tagline": "Prompts melhores, a IA certa e as notícias que importam.",
+    "tools": "Ferramentas",
+    "news": "Notícias e dados",
+    "resources": "Recursos",
+    "promptea": "Promptea",
+    "home": "Início",
+    "howItWorks": "Como funciona",
+    "about": "Sobre",
+    "methodology": "Metodologia",
+    "sources": "Fontes",
+    "changelog": "Histórico de versões",
+    "privacy": "Privacidade",
+    "agents": "Para agentes de IA",
+    "tech": "Tech",
+    "weekly": "Resumo semanal",
+    "rss": "RSS do AI Daily",
+    "rssTech": "RSS Tech",
+    "llms": "llms.txt",
+    "follow": "Siga a gente no X",
+    "credit": "design e desenvolvimento por {studio}.",
+    "version": "Versão {version}",
+    "backToTop": "Voltar ao topo"
   }
 }

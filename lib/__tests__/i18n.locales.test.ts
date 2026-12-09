@@ -6,7 +6,7 @@
 
 import { describe, expect, test } from "vitest";
 import { execSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { NextRequest } from "next/server";
 
 import { proxy } from "@/proxy";
@@ -64,9 +64,11 @@ describe("one list of locales", () => {
   // The union must never be spelled out again: a fourth language is added in
   // lib/domain.ts and nowhere else.
   test("no source file hardcodes the es/en union or a locale alternation", () => {
-    const files = execSync("git ls-files app components lib proxy.ts next.config.ts", { encoding: "utf8" })
+    // Tracked AND new (untracked, not ignored) files, minus any deleted in the
+    // working tree: the check covers the code as it is on disk, mid-change too.
+    const files = execSync("git ls-files --cached --others --exclude-standard app components lib proxy.ts next.config.ts", { encoding: "utf8" })
       .split("\n")
-      .filter((f) => /\.(ts|tsx)$/.test(f) && !f.startsWith("lib/__tests__/"));
+      .filter((f) => /\.(ts|tsx)$/.test(f) && !f.startsWith("lib/__tests__/") && existsSync(f));
     const offenders: string[] = [];
     for (const f of files) {
       const src = readFileSync(f, "utf8");

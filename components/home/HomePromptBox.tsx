@@ -19,6 +19,11 @@
 //   - Fallbacks: if sessionStorage is blocked the old ?prompt=… navigation is
 //     used; without JavaScript the form is a plain GET to the analyzer with the
 //     textarea named "prompt" (capped at HOME_PROMPT_MAX).
+//
+// v2.0.0 — a slim glass bar under the home hub, presented as the Analyzer's
+// quick entry: one line that grows as you type (up to ~6 lines), the light
+// primary pill at its end, the explanation in small print underneath. Same
+// form, same hand-off, same WebMCP declarative attributes.
 
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
@@ -57,6 +62,9 @@ export const WEBMCP_TOOL = {
 const WEBMCP_FORM = { toolname: WEBMCP_TOOL.name, tooldescription: WEBMCP_TOOL.description } as Record<string, string>;
 const WEBMCP_PROMPT_PARAM = { toolparamdescription: WEBMCP_TOOL.param } as Record<string, string>;
 
+/** The bar grows with its text up to this height (px), then scrolls. */
+const MAX_INPUT_PX = 168;
+
 export default function HomePromptBox({ lang, dict }: { lang: Lang; dict: Dict }) {
   const router = useRouter();
   const id = useId();
@@ -77,44 +85,62 @@ export default function HomePromptBox({ lang, dict }: { lang: Lang; dict: Dict }
     router.push(`/${lang}/analyzer?prompt=${encodeURIComponent(prompt.slice(0, HOME_PROMPT_MAX))}`);
   }
 
+  /** One line at rest; grows with the text (field-sizing where supported, this elsewhere). */
+  function fit(el: HTMLTextAreaElement) {
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, MAX_INPUT_PX)}px`;
+  }
+
   return (
     <form
       action={`/${lang}/analyzer`}
       method="get"
       onSubmit={onSubmit}
-      className="surface mx-auto w-full max-w-3xl p-4 sm:p-5"
+      className="prompt-bar"
       aria-labelledby={`${id}-title`}
       // v1.9.1 — WebMCP, declarative: a browser agent can call this form as a tool.
       // The attributes are not in React's types yet; they reach the HTML as written.
       {...WEBMCP_FORM}
     >
-      <h2 id={`${id}-title`} className="font-title text-lg font-semibold sm:text-xl">
+      <h2 id={`${id}-title`} className="prompt-bar-title">
         {dict.title}
       </h2>
-      <p id={`${id}-explain`} className="mt-1.5 text-sm leading-relaxed text-ink-muted">
-        {dict.explain}
-      </p>
-      <label htmlFor={`${id}-prompt`} className="sr-only">
-        {dict.label}
-      </label>
-      <textarea
-        id={`${id}-prompt`}
-        name="prompt"
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        rows={3}
-        placeholder={dict.placeholder}
-        className="field mt-3 block w-full resize-y p-3 text-base sm:text-sm"
-        aria-describedby={`${id}-explain ${id}-hint`}
-        {...WEBMCP_PROMPT_PARAM}
-      />
-      <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p id={`${id}-hint`} className="text-xs text-ink-muted" aria-live="polite">
-          {tooLong ? dict.tooLong.replace("{n}", new Intl.NumberFormat(INTL_LOCALE[lang]).format(HANDOFF_PROMPT_MAX)) : dict.hint}
-        </p>
-        <button type="submit" className="btn btn-primary h-10 shrink-0 px-5">
+      <div className="prompt-bar-field">
+        <label htmlFor={`${id}-prompt`} className="sr-only">
+          {dict.label}
+        </label>
+        <textarea
+          id={`${id}-prompt`}
+          name="prompt"
+          value={value}
+          onChange={(e) => {
+            setValue(e.target.value);
+            fit(e.target);
+          }}
+          onKeyDown={(e) => {
+            // Enter sends (like a search bar); Shift+Enter is a new line.
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              e.currentTarget.form?.requestSubmit();
+            }
+          }}
+          rows={1}
+          placeholder={dict.placeholder}
+          className="prompt-bar-input"
+          aria-describedby={`${id}-explain ${id}-hint`}
+          {...WEBMCP_PROMPT_PARAM}
+        />
+        <button type="submit" className="btn btn-primary prompt-bar-submit">
           {dict.submit} <span aria-hidden="true">→</span>
         </button>
+      </div>
+      <div className="prompt-bar-notes">
+        <p id={`${id}-explain`} className="prompt-bar-explain">
+          {dict.explain}
+        </p>
+        <p id={`${id}-hint`} className="prompt-bar-hint" aria-live="polite">
+          {tooLong ? dict.tooLong.replace("{n}", new Intl.NumberFormat(INTL_LOCALE[lang]).format(HANDOFF_PROMPT_MAX)) : dict.hint}
+        </p>
       </div>
     </form>
   );

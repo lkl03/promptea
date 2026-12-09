@@ -14,6 +14,11 @@
 //   Site Audited     { lang, level }   — v1.9.0: an Agent-Ready audit came back (level: invisible, readable, friendly, ready)
 //   Agent Connected  { lang, client }  — v1.9.0: the "connect your agent" command or the fallback prompt was copied
 //   Report Generated { lang, source }  — v1.9.1: an executive report was written, by AI ("ai") or by the rules ("rules")
+//   Flow Exported    { lang, format }  — v2.0.0: a flow was downloaded or its setup prompt copied (markdown, claude-code, codex, orca)
+//   Flow Edited      { lang, action }  — v2.0.0: one committed edit (reorder, deps, regenerate, split, add, remove, edit)
+//   Flow Saved       { lang, source }  — v2.0.0: a flow was saved to the Library on purpose (ai, basic, example)
+//   Flow Example Opened { lang, from } — v2.0.0: a prearmed example opened, from a guide link or an example chip
+// "Flow Created" stays ai/basic only: examples fire "Flow Example Opened", so the AI/basic ratio stays clean.
 //
 // Dashboard: Project → Analytics → Events panel → pick the event name to split
 // it by property.
@@ -24,6 +29,12 @@ import { isAutomatedBrowser } from "@/lib/telemetry/humanGate";
 
 export type TemplateSource = "guide" | "library" | "flow";
 
+/** v2.0.0 — Flujo v2 closed enums. */
+export const FLOW_EXPORT_FORMATS = ["markdown", "claude-code", "codex", "orca"] as const;
+export type FlowExportFormat = (typeof FLOW_EXPORT_FORMATS)[number];
+export const FLOW_EDIT_ACTIONS = ["reorder", "deps", "regenerate", "split", "add", "remove", "edit"] as const;
+export type FlowEditAction = (typeof FLOW_EDIT_ACTIONS)[number];
+
 export type ProductEvent =
   | { name: "Prompt Analyzed"; lang: Lang; target: TargetAI }
   | { name: "Prompt Copied"; lang: Lang; target: TargetAI }
@@ -32,7 +43,11 @@ export type ProductEvent =
   | { name: "Flow Created"; lang: Lang; source: "ai" | "basic" }
   | { name: "Site Audited"; lang: Lang; level: "invisible" | "readable" | "friendly" | "ready" }
   | { name: "Agent Connected"; lang: Lang; client: "claude" | "codex" | "cursor" | "prompt" }
-  | { name: "Report Generated"; lang: Lang; source: "ai" | "rules" };
+  | { name: "Report Generated"; lang: Lang; source: "ai" | "rules" }
+  | { name: "Flow Exported"; lang: Lang; format: FlowExportFormat }
+  | { name: "Flow Edited"; lang: Lang; action: FlowEditAction }
+  | { name: "Flow Saved"; lang: Lang; source: "ai" | "basic" | "example" }
+  | { name: "Flow Example Opened"; lang: Lang; from: "guide" | "chip" };
 
 export type ProductEventName = ProductEvent["name"];
 

@@ -3,7 +3,9 @@
 // components/agentReady/ReportView.tsx
 //
 // v1.9.1 — the executive report of an audit, laid out as a sheet that prints
-// well. "Save as PDF" is the browser's own print dialog: no PDF library, the
+// well. v2.0.0: a dense glass sheet on screen; on paper still ink on white (the
+// print block of app/styles/sections/agent-ready.css; the wordmark is drawn in
+// currentColor, so it prints in the sheet's ink). "Save as PDF" is the browser's own print dialog: no PDF library, the
 // text stays selectable, and Chinese prints with the system's fonts.
 //
 // What is on the sheet: Promptea's mark, the site and the date; the score on
@@ -120,16 +122,22 @@ export default function ReportView({ dict, lang }: { dict: AgentReadyDict; lang:
     };
   }, [dict, lang]);
 
+  // The sheet's <h1> is the site's name; until it is known (and when the audit is gone)
+  // the page still gets one heading, for screen readers.
   if (state.status === "loading") {
     return (
-      <p className="py-16 text-center text-sm text-ink-muted" role="status">
-        {t.loading}
-      </p>
+      <>
+        <h1 className="sr-only">{t.metaTitle}</h1>
+        <p className="py-16 text-center text-sm text-ink-muted" role="status">
+          {t.loading}
+        </p>
+      </>
     );
   }
   if (state.status === "gone") {
     return (
-      <div className="surface mx-auto max-w-xl p-6 text-center">
+      <div className="surface mx-auto max-w-xl p-8 text-center" data-bubbles-keepout>
+        <h1 className="sr-only">{t.metaTitle}</h1>
         <p role="alert" className="text-sm">
           {dict.errors.session_gone}
         </p>
@@ -167,12 +175,12 @@ export default function ReportView({ dict, lang }: { dict: AgentReadyDict; lang:
         </div>
       </div>
 
-      <article className="ar-report" aria-busy={!report}>
+      <article className="ar-report" aria-busy={!report} data-bubbles-keepout>
         <header className="ar-report-head">
           <BrandLogo height={34} />
           <div className="min-w-0 text-right">
-            <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">{t.title}</p>
-            <p className="text-xs text-ink-muted">{date}</p>
+            <p className="ar-kicker">{t.title}</p>
+            <p className="mt-1 text-xs text-ink-muted">{date}</p>
           </div>
         </header>
 
@@ -186,8 +194,8 @@ export default function ReportView({ dict, lang }: { dict: AgentReadyDict; lang:
             </ScoreRing>
           </div>
           <div className="min-w-0">
-            <h1 className="font-title text-3xl font-semibold break-words">{site}</h1>
-            <p className="ar-level mt-1 font-title text-xl font-semibold" data-level={audit.level}>
+            <h1 className="ar-site font-title text-3xl break-words sm:text-4xl">{site}</h1>
+            <p className="ar-level mt-1.5 font-title text-xl" data-level={audit.level}>
               {dict.score.levels[audit.level]}
             </p>
             {/* v1.9.3 — the score in two parts: core signals and emerging ones. */}

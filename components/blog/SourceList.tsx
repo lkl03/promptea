@@ -17,6 +17,11 @@ export type SourceListDict = {
   primarySource: string;
 };
 
+// v2.0.0 — Pure Glass: a glass pane, numbered entries (01, 02…) with hairlines
+// between them; the publisher, a "primary source" badge and the date on one
+// line, the title as the link (↗ travels on hover), the host in mono under it.
+// `children` is an optional foot (the article page puts "how we choose sources" there).
+
 function hostOf(url: string): string | null {
   try {
     return new URL(url).hostname.replace(/^www\./, "");
@@ -29,50 +34,50 @@ export default function SourceList({
   sources,
   lang,
   dict,
+  children,
 }: {
   sources: Source[];
   lang: Lang;
   dict: SourceListDict;
+  children?: React.ReactNode;
 }) {
   if (sources.length === 0) return null;
 
   return (
-    <section aria-labelledby="article-sources" className="surface p-5">
-      <h2 id="article-sources" className="text-sm font-medium">
-        {dict.sources}
-      </h2>
+    <section aria-labelledby="article-sources" className="daily-sources surface" data-reveal data-bubbles-keepout>
+      <div className="daily-sources-head">
+        <h2 id="article-sources" className="daily-sources-title">
+          {dict.sources}
+        </h2>
+        <span className="daily-count">{sources.length}</span>
+      </div>
 
-      <ol className="mt-3 space-y-3">
+      <ol>
         {sources.map((source, i) => {
           const host = hostOf(source.url);
           return (
-            <li key={`${source.url}-${i}`} className="text-sm">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-medium">{source.publisher}</span>
-                {source.primary ? (
-                  <span className="badge badge-accent">{dict.primarySource}</span>
-                ) : null}
-                {source.publishedAt ? (
-                  <time dateTime={source.publishedAt} className="text-xs opacity-70">
-                    {formatEditorialDate(source.publishedAt, lang)}
-                  </time>
-                ) : null}
+            <li key={`${source.url}-${i}`} className="daily-source">
+              <div className="min-w-0">
+                <div className="daily-source-head">
+                  <span className="daily-source-publisher">{source.publisher}</span>
+                  {source.primary ? <span className="badge badge-success">{dict.primarySource}</span> : null}
+                  {source.publishedAt ? (
+                    <time dateTime={source.publishedAt} className="tabular-nums">
+                      {formatEditorialDate(source.publishedAt, lang)}
+                    </time>
+                  ) : null}
+                </div>
+                <a href={source.url} target="_blank" rel="noopener noreferrer" className="daily-source-link">
+                  {source.title}
+                  <span aria-hidden="true">↗</span>
+                </a>
+                {host ? <div className="daily-source-host">{host}</div> : null}
               </div>
-
-              <a
-                href={source.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-0.5 inline-block underline underline-offset-2 opacity-90 hover:opacity-100 transition-opacity"
-              >
-                {source.title}
-              </a>
-
-              {host ? <div className="text-xs opacity-60">{host}</div> : null}
             </li>
           );
         })}
       </ol>
+      {children ? <div className="daily-sources-foot">{children}</div> : null}
     </section>
   );
 }

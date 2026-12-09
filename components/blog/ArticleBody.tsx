@@ -20,20 +20,12 @@ function Inline({ text }: { text: string }) {
       {parseInline(text).map((token, i) => {
         if (token.kind === "bold") {
           return (
-            <strong key={i} className="font-semibold">
-              {token.value}
-            </strong>
+            <strong key={i}>{token.value}</strong>
           );
         }
         if (token.kind === "link") {
           return (
-            <a
-              key={i}
-              href={token.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 decoration-from-font hover:opacity-80 transition-opacity"
-            >
+            <a key={i} href={token.href} target="_blank" rel="noopener noreferrer">
               {token.value}
             </a>
           );
@@ -44,25 +36,30 @@ function Inline({ text }: { text: string }) {
   );
 }
 
+/**
+ * v2.0.0 — plain elements inside `.daily-prose` (app/styles/sections/daily.css):
+ * the typography (measure, leading, headings, links, lists, pull quotes) lives
+ * in one place instead of opacity utilities on every block.
+ */
 export default function ArticleBody({ blocks }: { blocks: Block[] }) {
   return (
-    <div className="space-y-5">
+    <div className="daily-prose">
       {blocks.map((block, i) => {
         switch (block.type) {
           case "heading":
             return block.level === 2 ? (
-              <h2 key={i} className="font-title text-xl sm:text-2xl font-semibold pt-3">
+              <h2 key={i}>
                 <Inline text={block.text} />
               </h2>
             ) : (
-              <h3 key={i} className="font-title text-base sm:text-lg font-semibold pt-2">
+              <h3 key={i}>
                 <Inline text={block.text} />
               </h3>
             );
 
           case "list":
             return block.ordered ? (
-              <ol key={i} className="list-decimal pl-5 space-y-1.5 text-sm sm:text-base opacity-90">
+              <ol key={i}>
                 {block.items.map((item, j) => (
                   <li key={j}>
                     <Inline text={item} />
@@ -70,7 +67,7 @@ export default function ArticleBody({ blocks }: { blocks: Block[] }) {
                 ))}
               </ol>
             ) : (
-              <ul key={i} className="list-disc pl-5 space-y-1.5 text-sm sm:text-base opacity-90">
+              <ul key={i}>
                 {block.items.map((item, j) => (
                   <li key={j}>
                     <Inline text={item} />
@@ -81,20 +78,18 @@ export default function ArticleBody({ blocks }: { blocks: Block[] }) {
 
           case "quote":
             return (
-              <blockquote key={i} className="surface-soft p-4 border-l-4">
-                <p className="text-sm sm:text-base italic opacity-90">
+              <blockquote key={i}>
+                <p>
                   <Inline text={block.text} />
                 </p>
-                {block.attribution ? (
-                  <footer className="mt-2 text-xs opacity-70 not-italic">— {block.attribution}</footer>
-                ) : null}
+                {block.attribution ? <footer>— {block.attribution}</footer> : null}
               </blockquote>
             );
 
           case "paragraph":
           default:
             return (
-              <p key={i} className="text-sm sm:text-base leading-relaxed opacity-90">
+              <p key={i}>
                 <Inline text={block.text} />
               </p>
             );

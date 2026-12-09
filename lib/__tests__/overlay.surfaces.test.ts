@@ -8,9 +8,10 @@
 import { describe, expect, test } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { readSiteCss } from "./helpers/css";
 
 const ROOT = process.cwd();
-const css = readFileSync(join(ROOT, "app", "globals.css"), "utf-8");
+const css = readSiteCss(ROOT);
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {

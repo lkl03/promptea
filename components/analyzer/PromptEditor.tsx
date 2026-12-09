@@ -2,6 +2,11 @@
 
 // Step 3 — the prompt itself. The main actor of the page: generous size,
 // mono-adjacent counter, one example helper, no visual competition.
+//
+// v2.0.0 (Pure Glass): one large frosted field. The textarea is its borderless
+// body and the counter/example helper sit in a footer inside the same frame,
+// so the focus ring wraps the whole instrument (.field:focus-within). Shared
+// with the matcher (/best-ai) and Flow, which import it unchanged.
 
 import { forwardRef, useMemo } from "react";
 import { approxTokens, countWords, tpl } from "./format";
@@ -25,8 +30,10 @@ const PromptEditor = forwardRef<
     onSubmit: () => void;
     /** Omit to hide the example helper (e.g. matcher mode). */
     onTryExample?: () => void;
+    /** id for the textarea (lets a visible step heading label it). */
+    id?: string;
   }
->(function PromptEditor({ dict, placeholder, value, disabled, onChange, onSubmit, onTryExample }, ref) {
+>(function PromptEditor({ dict, placeholder, value, disabled, onChange, onSubmit, onTryExample, id }, ref) {
   const words = useMemo(() => countWords(value), [value]);
   const tokens = useMemo(() => (value.trim().length > 0 ? approxTokens(value) : 0), [value]);
 
@@ -36,17 +43,17 @@ const PromptEditor = forwardRef<
       : "";
 
   return (
-    <div>
+    <div className="field az-editor" data-bubbles-keepout data-disabled={disabled || undefined}>
       <textarea
         ref={ref}
+        id={id}
         aria-label={dict.editorLabel}
-        className="field min-h-48 w-full p-4 text-sm leading-relaxed resize-y
-                   placeholder:text-ink-faint
-                   disabled:opacity-60 disabled:cursor-not-allowed"
+        className="az-editor-input"
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
+        data-lenis-prevent
         onKeyDown={(e) => {
           if (disabled) return;
           if (e.key === "Enter" && !e.shiftKey) {
@@ -56,16 +63,14 @@ const PromptEditor = forwardRef<
         }}
       />
 
-      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
-        <div className="text-xs text-ink-faint tabular-nums" aria-live="polite" aria-atomic="true">
+      {/* Collapses to nothing while empty (no counter, no example helper); the
+          live region stays mounted so the first count is announced. */}
+      <div className="az-editor-foot" data-empty={(!counterText && !(onTryExample && !disabled)) || undefined}>
+        <div className="text-ink-faint tabular-nums" aria-live="polite" aria-atomic="true">
           {counterText}
         </div>
         {!disabled && onTryExample && (
-          <button
-            type="button"
-            onClick={onTryExample}
-            className="text-xs text-ink-muted hover:text-ink underline underline-offset-2 rounded transition-colors"
-          >
+          <button type="button" onClick={onTryExample} className="az-link text-xs">
             {dict.tryExample}
           </button>
         )}

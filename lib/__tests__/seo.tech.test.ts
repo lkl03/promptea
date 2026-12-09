@@ -9,6 +9,8 @@ import { join } from "node:path";
 import { makeArticle } from "./seo.fixtures";
 
 vi.mock("server-only", () => ({}));
+// The feed routes keep their XML in the data cache; here the cache is a pass-through.
+vi.mock("next/cache", () => ({ unstable_cache: <T extends (...a: never[]) => unknown>(fn: T) => fn, revalidateTag: () => {} }));
 
 const db = { articles: vi.fn(), editions: vi.fn(), asOf: vi.fn(), snapshot: vi.fn(), bySlug: vi.fn(), list: vi.fn() };
 vi.mock("@/lib/seo/dynamic", () => ({

@@ -1,0 +1,605 @@
+/* app/styles/primitives.css — the shared component classes (.btn*, .surface,
+   .surface-soft, .field, .pill, .badge*, .prompt-block, .mode-switch*), the facet
+   chip / <details> chip, and the overlay-surface rule. Token-only; each theme
+   re-skins them with unlayered rules (Pure Glass: tokens.css). */
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium border border-transparent select-none;
+    transition:
+      transform 160ms var(--ease-out-strong),
+      background-color 200ms ease,
+      color 200ms ease,
+      border-color 200ms ease,
+      box-shadow 200ms ease,
+      filter 160ms ease;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn:disabled {
+    @apply opacity-50;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: 0 1px 2px rgb(var(--shadow-color) / 0.18);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-strong);
+    }
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink-muted);
+    border-color: var(--line);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+  }
+
+  /* Legacy alias kept for untouched pages. */
+  .btn-secondary {
+    background: var(--surface-soft);
+    color: var(--ink);
+    border-color: var(--line);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--line-strong);
+    }
+  }
+
+  .btn-icon {
+    @apply inline-flex items-center justify-center rounded-full h-9 w-9 border;
+    background: var(--surface-raised);
+    color: var(--ink-muted);
+    border-color: var(--line);
+    transition:
+      transform 160ms var(--ease-out-strong),
+      background-color 200ms ease,
+      color 200ms ease,
+      border-color 200ms ease;
+  }
+  .btn-icon:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-icon:hover:not(:disabled) {
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+  }
+  .btn-icon:disabled {
+    @apply opacity-50;
+  }
+
+  .surface {
+    @apply rounded-2xl border;
+    background: var(--surface);
+    border-color: var(--line);
+    backdrop-filter: blur(14px);
+    box-shadow:
+      0 1px 2px rgb(var(--shadow-color) / 0.05),
+      0 8px 28px rgb(var(--shadow-color) / 0.06);
+  }
+
+  /* No backdrop-filter here: soft surfaces are numerous and nested, and
+     stacked blurs are the single most expensive compositing cost. */
+  .surface-soft {
+    @apply rounded-xl border;
+    background: var(--surface-soft);
+    border-color: var(--line);
+  }
+
+  .field {
+    @apply rounded-xl border text-sm;
+    background: var(--surface-raised);
+    border-color: var(--line);
+    color: var(--ink);
+    transition: border-color 200ms ease, box-shadow 200ms ease;
+  }
+  .field:focus-within,
+  .field:focus {
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    outline: none;
+  }
+
+  .pill {
+    @apply inline-flex h-8 items-center rounded-full border px-3 text-xs font-medium select-none;
+    background: var(--surface-soft);
+    color: var(--ink-muted);
+    border-color: var(--line);
+    transition:
+      transform 160ms var(--ease-out-strong),
+      background-color 180ms ease,
+      color 180ms ease,
+      border-color 180ms ease;
+  }
+  .pill:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .pill:hover:not(:disabled):not([aria-pressed="true"]) {
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+  }
+  .pill[aria-pressed="true"],
+  .pill[aria-checked="true"] {
+    background: var(--ink);
+    color: var(--canvas);
+    border-color: var(--ink);
+    font-weight: 600;
+  }
+
+  .badge {
+    @apply inline-flex items-center justify-center shrink-0 whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] leading-relaxed font-medium;
+  }
+  .badge-success { background: var(--success-soft); color: var(--success); border-color: transparent; }
+  .badge-warning { background: var(--warning-soft); color: var(--warning); border-color: transparent; }
+  .badge-danger  { background: var(--danger-soft);  color: var(--danger);  border-color: transparent; }
+  .badge-info    { background: var(--info-soft);    color: var(--info-ink);    border-color: transparent; }
+  .badge-neutral { background: var(--surface-soft); color: var(--ink-muted); border-color: var(--line); }
+  .badge-accent  { background: var(--accent-soft);  color: var(--accent-ink);  border-color: transparent; }
+
+  .prompt-block {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.65;
+  }
+
+  /* v2.0.0 — one title for the tool pages (Analyzer's .az-title recipe), so the
+     four "Tools" siblings do not jump in size and weight between each other. */
+  .page-title {
+    font-family: var(--app-font-title);
+    font-weight: 300;
+    font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  /* v1.3.0 mode switcher (segmented control). */
+  .mode-switch {
+    @apply inline-flex items-stretch gap-1 rounded-2xl border p-1;
+    background: var(--surface-soft);
+    border-color: var(--line);
+  }
+  .mode-switch-item {
+    @apply flex-1 rounded-xl px-4 py-2.5 text-sm font-medium text-center select-none;
+    color: var(--ink-muted);
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      box-shadow 180ms ease;
+  }
+  .mode-switch-item[aria-current="true"],
+  .mode-switch-item[aria-current="page"] {
+    background: var(--surface-raised);
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgb(var(--shadow-color) / 0.12);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .mode-switch-item:not([aria-current="true"]):not([aria-current="page"]):hover {
+      color: var(--ink);
+    }
+  }
+}
+
+@layer components {
+  /* ── Facet chip: a .pill rendered as a navigation <Link> ─────────────────
+     `aria-pressed` belongs to buttons; a link that represents the current view
+     states itself with `aria-current`, so it needs the same selected skin.
+     The hover rule has to out-specify `.pill:hover:not([aria-pressed="true"])`
+     (0,4,1), which would otherwise paint --ink text on an --ink background. */
+  .pill[aria-current="page"] {
+    background: var(--ink);
+    color: var(--canvas);
+    border-color: var(--ink);
+    font-weight: 600;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .pill[aria-current="page"]:hover:not(:disabled):not([aria-pressed="true"]) {
+      color: var(--canvas);
+      border-color: var(--ink);
+    }
+  }
+
+  /* ── <details> disclosure styled as a chip ───────────────────────────────
+     The native marker is replaced by our own chevron so the summary can be a
+     .pill. `list-style: none` covers Firefox; the pseudo-elements cover
+     WebKit/Blink. No JavaScript is involved — this is the platform widget. */
+  .summary-pill {
+    cursor: pointer;
+    list-style: none;
+  }
+  .summary-pill::-webkit-details-marker {
+    display: none;
+  }
+  .summary-pill::marker {
+    content: "";
+  }
+  .summary-chevron {
+    transition: transform 180ms var(--ease-out-strong);
+  }
+  details[open] > .summary-pill .summary-chevron {
+    transform: rotate(180deg);
+  }
+
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v1.8.0 — Overlay surfaces (dialogs, sheets, menus)
+
+   Bug fixed: the feedback modal put role="dialog" ON the .surface element, and
+   the old Glass rule only matched a .surface *inside* a dialog, so the panel
+   kept the translucent fill (Aqua: 8% white; Glass: ~50%) and the page showed
+   through. Both shapes are covered now — the surface IS the dialog, or the
+   surface is a descendant of the dialog wrapper — in every theme, through one
+   token (--overlay-fill, defined by each theme block above). Test-enforced by
+   lib/__tests__/overlay.surfaces.test.ts. New overlay? Put role="dialog" /
+   "menu" on, or around, a .surface and it is covered; no per-theme code.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root :is([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]).surface,
+:root :is([role="dialog"], [role="alertdialog"]) .surface {
+  background: var(--overlay-fill);
+}
+
+/* v1.8.9: three modes in the switcher — tighter segments on phones so the labels fit. */
+@media (max-width: 639px) {
+  .mode-switch-item {
+    padding-inline: 0.5rem;
+    font-size: 13px;
+    line-height: 1.25;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Pure Glass primitives (v2.0.0)
+
+   The plain-CSS glass recipe (ported from Estudio Operar's bottom nav, made
+   dark): a translucent fill over a frosted backdrop, a 1px hairline, a top
+   specular edge, a soft deep shadow; interactive glass lifts on hover and a
+   sheen crosses it. Glisse (real refraction) is reserved for the chrome and a
+   few hero pieces; repeated cards use this recipe, which costs one blur each.
+
+   Layered in `components` on purpose: unlike the retired themes' unlayered
+   overrides, a Tailwind utility on the element (rounded-none, bg-…, shadow-…)
+   still wins, and section CSS can refine a primitive with a more specific
+   rule in its own file. Selectors are (0,2,0)+ so they beat the base rules
+   above. Legibility never depends on the blur: where backdrop-filter is
+   missing or reduced transparency is asked for, every pane turns opaque, and
+   inputs/long text sit on near-opaque panes (.field, .surface-dense).
+
+   Interactive glass = a/button/summary carrying .surface or .surface-soft, or
+   any element marked [data-glass-hover] (opt-in for cards that are not links).
+   ═══════════════════════════════════════════════════════════════════════════ */
+@layer components {
+  /* ── Panes ─────────────────────────────────────────────────────────────── */
+  :is(.pureglass, [data-theme="pureglass"]) .surface {
+    border-radius: 22px;
+    border: 1px solid var(--glass-edge);
+    background:
+      linear-gradient(180deg, var(--glass-fill-top), var(--glass-fill-bottom)),
+      var(--glass-base);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
+    box-shadow:
+      inset 0 1px 0 var(--glass-edge-inner),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+      0 1px 2px rgba(0, 0, 0, 0.3),
+      0 22px 48px -22px rgba(0, 0, 0, 0.65);
+  }
+
+  /* Long text and dense data: the same pane, nearly opaque. */
+  :is(.pureglass, [data-theme="pureglass"]) .surface-dense,
+  :is(.pureglass, [data-theme="pureglass"]) .surface.surface-dense {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 40%),
+      var(--glass-dense);
+  }
+
+  /* Soft panes are numerous and nested: translucent fill and hairline only,
+     no blur (stacked blurs are the most expensive compositing cost). */
+  :is(.pureglass, [data-theme="pureglass"]) .surface-soft {
+    border-radius: 16px;
+    background: var(--surface-soft);
+    border-color: var(--line);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  /* ── Interactive glass: hover lift + sheen ─────────────────────────────── */
+  :is(.pureglass, [data-theme="pureglass"]) :is(a, button, summary).surface,
+  :is(.pureglass, [data-theme="pureglass"]) .surface[data-glass-hover] {
+    background:
+      var(--glass-sheen) -10% 0 / 250% 100% no-repeat,
+      linear-gradient(180deg, var(--glass-fill-top), var(--glass-fill-bottom)),
+      var(--glass-base);
+    transition:
+      transform 450ms var(--ease-out-expo),
+      translate 500ms var(--ease-out-expo),
+      box-shadow 450ms var(--ease-out-expo),
+      border-color 300ms ease;
+  }
+  :is(.pureglass, [data-theme="pureglass"]) :is(a, button, summary).surface-soft,
+  :is(.pureglass, [data-theme="pureglass"]) .surface-soft[data-glass-hover] {
+    transition:
+      transform 450ms var(--ease-out-expo),
+      translate 500ms var(--ease-out-expo),
+      background-color 250ms ease,
+      border-color 250ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    :is(.pureglass, [data-theme="pureglass"]) :is(a, button, summary).surface:hover,
+    :is(.pureglass, [data-theme="pureglass"]) .surface[data-glass-hover]:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255, 255, 255, 0.16);
+      background-position: 110% 0, 0 0, 0 0;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+        0 2px 4px rgba(0, 0, 0, 0.3),
+        0 30px 60px -24px rgba(0, 0, 0, 0.75);
+      /* The sheen sweeps in once; it jumps back invisibly when the hover ends. */
+      transition:
+        transform 450ms var(--ease-out-expo),
+        translate 500ms var(--ease-out-expo),
+        box-shadow 450ms var(--ease-out-expo),
+        border-color 300ms ease,
+        background-position 900ms var(--ease-out-expo);
+    }
+    :is(.pureglass, [data-theme="pureglass"]) :is(a, button, summary).surface-soft:hover,
+    :is(.pureglass, [data-theme="pureglass"]) .surface-soft[data-glass-hover]:hover {
+      transform: translateY(-2px);
+      background-color: rgba(255, 255, 255, 0.07);
+      border-color: var(--line-strong);
+    }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+    :is(.pureglass, [data-theme="pureglass"]) :is(a, button, summary):is(.surface, .surface-soft):hover,
+    :is(.pureglass, [data-theme="pureglass"]) :is(.surface, .surface-soft)[data-glass-hover]:hover {
+      border-color: var(--line-strong);
+    }
+  }
+
+  /* ── Inputs: a near-opaque pane, the ring on focus ─────────────────────── */
+  :is(.pureglass, [data-theme="pureglass"]) .field {
+    border-radius: 14px;
+    background: rgba(22, 22, 25, 0.94);
+    border-color: var(--line-strong);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+    transition:
+      border-color 200ms ease,
+      box-shadow 200ms ease,
+      background-color 200ms ease;
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .field:is(:focus, :focus-within) {
+    background: rgba(26, 26, 30, 0.97);
+    border-color: rgba(255, 255, 255, 0.42);
+    box-shadow:
+      0 0 0 3px rgba(255, 255, 255, 0.08),
+      inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  }
+
+  /* ── Buttons: pills ────────────────────────────────────────────────────── */
+  :is(.pureglass, [data-theme="pureglass"]) .btn {
+    border-radius: 9999px;
+    transition:
+      transform 300ms var(--ease-out-expo),
+      translate 500ms var(--ease-out-expo),
+      background-color 200ms ease,
+      background-position 600ms var(--ease-out-expo),
+      color 200ms ease,
+      border-color 200ms ease,
+      box-shadow 300ms ease,
+      filter 160ms ease;
+  }
+
+  /* Primary: a light pill on dark glass. */
+  :is(.pureglass, [data-theme="pureglass"]) .btn-primary {
+    background: linear-gradient(180deg, #ffffff, #e4e4e7);
+    color: var(--on-accent);
+    border-color: rgba(255, 255, 255, 0.6);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+      0 1px 2px rgba(0, 0, 0, 0.4),
+      0 10px 28px -12px rgba(255, 255, 255, 0.32);
+  }
+
+  /* Ghost / secondary / icon: small clear glass. */
+  :is(.pureglass, [data-theme="pureglass"]) :is(.btn-ghost, .btn-secondary, .btn-icon) {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.025));
+    border-color: var(--glass-edge);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 6px 16px -10px rgba(0, 0, 0, 0.7);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .btn-ghost {
+    color: #d4d4d8;
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .btn-secondary {
+    color: var(--ink);
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .btn-icon {
+    color: #d4d4d8;
+    transition:
+      transform 300ms var(--ease-out-expo),
+      translate 500ms var(--ease-out-expo),
+      background-color 200ms ease,
+      color 200ms ease,
+      border-color 200ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :is(.pureglass, [data-theme="pureglass"]) .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #ffffff, #f4f4f5);
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        inset 0 -1px 0 rgba(0, 0, 0, 0.1),
+        0 2px 4px rgba(0, 0, 0, 0.4),
+        0 14px 36px -12px rgba(255, 255, 255, 0.45);
+    }
+    :is(.pureglass, [data-theme="pureglass"]) :is(.btn-ghost, .btn-secondary, .btn-icon):hover:not(:disabled) {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.05));
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    :is(.pureglass, [data-theme="pureglass"]) :is(.btn, .btn-icon):hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+  }
+  /* Pressing wins over the hover lift. */
+  :is(.pureglass, [data-theme="pureglass"]) .btn:active:not(:disabled),
+  :is(.pureglass, [data-theme="pureglass"]) .btn:hover:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .btn-icon:active:not(:disabled),
+  :is(.pureglass, [data-theme="pureglass"]) .btn-icon:hover:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+
+  /* ── Pills, badges, the mode switcher ──────────────────────────────────── */
+  :is(.pureglass, [data-theme="pureglass"]) .pill {
+    background: rgba(255, 255, 255, 0.045);
+    border-color: var(--glass-edge);
+    color: #d4d4d8;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :is(.pureglass, [data-theme="pureglass"]) .pill:hover:not(:disabled):not([aria-pressed="true"]):not([aria-checked="true"]):not([aria-current="page"]) {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .pill:is([aria-pressed="true"], [aria-checked="true"], [aria-current="page"]),
+  :is(.pureglass, [data-theme="pureglass"]) .pill:is([aria-pressed="true"], [aria-checked="true"], [aria-current="page"]):hover {
+    background: linear-gradient(180deg, #ffffff, #e4e4e7);
+    color: var(--on-accent);
+    border-color: rgba(255, 255, 255, 0.6);
+    box-shadow: inset 0 1px 0 #ffffff, 0 6px 18px -10px rgba(255, 255, 255, 0.4);
+  }
+
+  :is(.pureglass, [data-theme="pureglass"]) .badge {
+    border-radius: 9999px;
+    padding-inline: 0.55rem;
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .badge-neutral {
+    background: rgba(255, 255, 255, 0.06);
+    color: #c4c4cc;
+    border-color: var(--line);
+  }
+
+  :is(.pureglass, [data-theme="pureglass"]) .mode-switch {
+    border-radius: 9999px;
+    background: rgba(0, 0, 0, 0.28);
+    border-color: var(--line);
+    box-shadow:
+      inset 0 1px 2px rgba(0, 0, 0, 0.45),
+      0 1px 0 rgba(255, 255, 255, 0.05);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .mode-switch-item {
+    border-radius: 9999px;
+    color: var(--ink-muted);
+    transition:
+      background-color 250ms ease,
+      color 200ms ease,
+      box-shadow 250ms ease;
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .mode-switch-item:is([aria-current="true"], [aria-current="page"]) {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07));
+    color: var(--ink);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 6px 16px -8px rgba(0, 0, 0, 0.7);
+  }
+
+  :is(.pureglass, [data-theme="pureglass"]) .prompt-block {
+    color: var(--ink);
+  }
+
+  /* ── Toasts (components/ToastProvider.tsx) ─────────────────────────────── */
+  .toast-surface {
+    box-shadow:
+      0 10px 15px -3px rgba(0, 0, 0, 0.1),
+      0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .toast-surface {
+    border-radius: 14px;
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 18px 40px -16px rgba(0, 0, 0, 0.75);
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .toast-surface > [role] {
+    border-radius: 14px;
+  }
+
+  /* ── Fallbacks: no backdrop-filter, or reduced transparency asked ──────── */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :is(.pureglass, [data-theme="pureglass"]) :is(.surface, :is(a, button, summary).surface, .surface[data-glass-hover]) {
+      background: var(--glass-dense);
+    }
+    :is(.pureglass, [data-theme="pureglass"]) :is(.btn-ghost, .btn-secondary, .btn-icon, .mode-switch) {
+      background: #1f1f23;
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    :is(.pureglass, [data-theme="pureglass"]) :is(.surface, :is(a, button, summary).surface, .surface[data-glass-hover]) {
+      background: var(--glass-dense);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    :is(.pureglass, [data-theme="pureglass"]) :is(.btn-ghost, .btn-secondary, .btn-icon, .mode-switch, .toast-surface) {
+      background: #1f1f23;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    :is(.pureglass, [data-theme="pureglass"]) .surface-soft {
+      background: #18181b;
+    }
+  }
+}
+
+/* Overlays in Pure Glass: the shared rule above paints --overlay-fill; this
+   adds the material (a faint specular corner, a deep shadow, the hairline).
+   Unlayered and (0,4,0), like the shared rule it refines. */
+:root:is(.pureglass, [data-theme="pureglass"]) :is([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]).surface,
+:root:is(.pureglass, [data-theme="pureglass"]) :is([role="dialog"], [role="alertdialog"]) .surface {
+  background:
+    radial-gradient(120% 60% at 0% 0%, rgba(255, 255, 255, 0.05), transparent 42%),
+    var(--overlay-fill);
+  border-color: var(--glass-edge-inner);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 0 0 1px rgba(0, 0, 0, 0.4),
+    0 30px 80px -20px rgba(0, 0, 0, 0.8);
+}
+
+/* The skeleton shimmer is an unlayered helper (motion.css): its Pure Glass
+   tint has to be unlayered too. */
+:is(.pureglass, [data-theme="pureglass"]) .skeleton {
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(255, 255, 255, 0.09) 50%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+}

@@ -1,0 +1,318 @@
+/* app/styles/legacy/glass.css — moved verbatim from globals.css in v2.0.0.
+   Glass is retired (unreachable: the provider forces Pure Glass) but kept intact,
+   including its per-component overrides that used to sit next to each section. */
+/* ── Glass (v1.7.0) — Promptea's own glass material ─────────────────────── */
+/* Translucent surfaces over a mint wash, luminous edges, a soft specular
+   highlight, real depth. The accent is the mascot's green. Follows the system
+   preference between a light and a dark material, like the retired "classic"
+   theme did, and keeps Promptea's self-hosted typefaces. The material recipe
+   (blur, edges, highlight) lives in the "Glass material" section below; this
+   block is tokens only. Text tokens are tuned for AA on the most transparent
+   surface over the brightest part of the wash. */
+.glass,
+[data-theme="glass"] {
+  color-scheme: light;
+
+  --canvas: #eef6f2;
+  --canvas-deep: #e1efe8;
+  --surface: rgba(255, 255, 255, 0.5);
+  --surface-soft: rgba(255, 255, 255, 0.42);
+  --surface-raised: rgba(255, 255, 255, 0.86);
+  --line: rgba(16, 64, 46, 0.12);
+  --line-strong: rgba(16, 64, 46, 0.24);
+  --ink: #0e1f18;
+  --ink-muted: #3f5249;
+  --ink-faint: #64776e;
+  --accent: #0b7a53;
+  --accent-strong: #08623f;
+  --accent-ink: var(--accent);
+  --accent-soft: rgba(22, 168, 112, 0.14);
+  --on-accent: #ffffff;
+  --ring: rgba(11, 122, 83, 0.55);
+  --success: #157a43;
+  --success-soft: rgba(21, 122, 67, 0.12);
+  --warning: #9a5b00;
+  --warning-soft: rgba(154, 91, 0, 0.12);
+  --danger: #b4232c;
+  --danger-soft: rgba(180, 35, 44, 0.1);
+  --info: #1f5fbf;
+  --info-ink: var(--info);
+  --info-soft: rgba(31, 95, 191, 0.1);
+  --shadow-color: 18 60 44;
+
+  /* Glass material inputs (consumed by the recipe below). */
+  --glass-fill-top: rgba(255, 255, 255, 0.66);
+  --glass-fill-bottom: rgba(255, 255, 255, 0.4);
+  --glass-edge: rgba(255, 255, 255, 0.78);
+  --glass-edge-inner: rgba(255, 255, 255, 0.95);
+  --glass-shine: rgba(255, 255, 255, 0.55);
+  --glass-dense: rgba(250, 253, 251, 0.9);
+  --overlay-fill: rgba(250, 253, 251, 0.96);
+
+  --body-tracking: -0.003em;
+  --title-tracking: -0.02em;
+  --title-weight: 600;
+}
+
+@media (prefers-color-scheme: dark) {
+  .glass,
+  [data-theme="glass"] {
+    color-scheme: dark;
+
+    --canvas: #08130f;
+    --canvas-deep: #050c09;
+    --surface: rgba(255, 255, 255, 0.06);
+    --surface-soft: rgba(255, 255, 255, 0.05);
+    --surface-raised: rgba(20, 34, 29, 0.88);
+    --line: rgba(220, 255, 240, 0.1);
+    --line-strong: rgba(220, 255, 240, 0.2);
+    --ink: #eef7f2;
+    --ink-muted: #a8bdb3;
+    --ink-faint: #82978d;
+    --accent: #5fe0a8;
+    --accent-strong: #8aecc2;
+    --accent-soft: rgba(95, 224, 168, 0.14);
+    --on-accent: #052419;
+    --ring: rgba(95, 224, 168, 0.6);
+    --success: #6ee7a0;
+    --success-soft: rgba(110, 231, 160, 0.12);
+    --warning: #f5c451;
+    --warning-soft: rgba(245, 196, 81, 0.12);
+    --danger: #ff8a8a;
+    --danger-soft: rgba(255, 138, 138, 0.12);
+    --info: #8cc2ff;
+    --info-soft: rgba(140, 194, 255, 0.12);
+    --shadow-color: 0 0 0;
+
+    --glass-fill-top: rgba(255, 255, 255, 0.1);
+    --glass-fill-bottom: rgba(255, 255, 255, 0.035);
+    --glass-edge: rgba(220, 255, 240, 0.16);
+    --glass-edge-inner: rgba(255, 255, 255, 0.18);
+    --glass-shine: rgba(255, 255, 255, 0.08);
+    --glass-dense: rgba(14, 26, 22, 0.92);
+    --overlay-fill: rgba(14, 26, 22, 0.97);
+  }
+}
+
+/* Glass keeps Promptea's self-hosted fonts. The next/font variables
+   (--font-body/--font-title) are declared on <body>, and custom properties
+   compute where they are DECLARED (children inherit computed values) — so
+   glass sets font-family directly at body scope instead of routing through
+   the :root token chain. */
+.glass body,
+[data-theme="glass"] body {
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+}
+.glass :is(h1, h2, h3, h4, h5, h6),
+[data-theme="glass"] :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-title), var(--font-body), ui-sans-serif, sans-serif;
+}
+
+/* ── Glass material (v1.7.0) ───────────────────────────────────────────────
+   One recipe for every glass surface: a vertical translucent fill, a
+   specular highlight in the top-left corner, a luminous 1px edge with a
+   brighter inner top edge, and a soft two-layer shadow for depth. Blur sits
+   behind it. Where backdrop-filter is unavailable, or the user asks for
+   reduced transparency, surfaces become opaque (see the fallbacks at the
+   end of this section) — legibility never depends on the blur. */
+
+[data-theme="glass"] .ambient,
+.glass .ambient {
+  background: linear-gradient(165deg, #eef6f2 0%, #eaf2f6 50%, #f1f0f8 100%);
+  --blob-1: rgba(95, 224, 168, 0.42);
+  --blob-2: rgba(140, 200, 255, 0.36);
+  --blob-3: rgba(186, 160, 255, 0.28);
+  --blob-4: rgba(120, 230, 210, 0.3);
+  --blob-5: rgba(150, 190, 255, 0.2);
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme="glass"] .ambient,
+  .glass .ambient {
+    background: linear-gradient(165deg, #07120e 0%, #08111a 55%, #0d0b16 100%);
+    --blob-1: rgba(46, 190, 130, 0.28);
+    --blob-2: rgba(60, 120, 220, 0.22);
+    --blob-3: rgba(120, 80, 220, 0.2);
+    /* v1.8.1: two more faint washes, so the dark canvas has light moving across all of it. */
+    --blob-4: rgba(40, 170, 160, 0.17);
+    --blob-5: rgba(70, 110, 225, 0.12);
+  }
+}
+
+[data-theme="glass"] .surface,
+.glass .surface,
+[data-theme="glass"] .glass-panel,
+.glass .glass-panel {
+  border-radius: 20px;
+  border: 1px solid var(--glass-edge);
+  background:
+    radial-gradient(120% 70% at 0% 0%, var(--glass-shine), transparent 46%),
+    linear-gradient(180deg, var(--glass-fill-top), var(--glass-fill-bottom));
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge-inner),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 1px 2px rgb(var(--shadow-color) / 0.06),
+    0 22px 48px -18px rgb(var(--shadow-color) / 0.28);
+}
+
+/* Soft surfaces are numerous and nested: translucent fill and edge, no blur
+   (stacked blurs are the most expensive compositing cost). */
+[data-theme="glass"] .surface-soft,
+.glass .surface-soft {
+  border-radius: 14px;
+  background: var(--surface-soft);
+  border-color: var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-shine);
+}
+
+/* Inputs and anything the user reads closely sit on a near-opaque pane. */
+[data-theme="glass"] .field,
+.glass .field {
+  background: var(--surface-raised);
+  border-color: var(--line-strong);
+  box-shadow: inset 0 1px 2px rgb(var(--shadow-color) / 0.06);
+}
+
+/* Overlay surfaces (dialogs, sheets, menus): see "Overlay surfaces" at the end. */
+
+/* Controls: pill-shaped glass with the same luminous edge. */
+[data-theme="glass"] .btn-icon,
+.glass .btn-icon,
+[data-theme="glass"] .pill,
+.glass .pill,
+[data-theme="glass"] .mode-switch,
+.glass .mode-switch,
+[data-theme="glass"] .btn-ghost,
+.glass .btn-ghost,
+[data-theme="glass"] .btn-secondary,
+.glass .btn-secondary {
+  background: linear-gradient(180deg, var(--glass-fill-top), var(--glass-fill-bottom));
+  border-color: var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-edge-inner), 0 4px 14px -8px rgb(var(--shadow-color) / 0.3);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+}
+[data-theme="glass"] .pill[aria-pressed="true"],
+[data-theme="glass"] .pill[aria-checked="true"],
+[data-theme="glass"] .pill[aria-current="page"],
+.glass .pill[aria-pressed="true"],
+.glass .pill[aria-checked="true"],
+.glass .pill[aria-current="page"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+[data-theme="glass"] .mode-switch-item[aria-current="true"],
+[data-theme="glass"] .mode-switch-item[aria-current="page"],
+.glass .mode-switch-item[aria-current="true"],
+.glass .mode-switch-item[aria-current="page"] {
+  background: var(--surface-raised);
+  box-shadow: inset 0 1px 0 var(--glass-edge-inner), 0 2px 8px rgb(var(--shadow-color) / 0.12);
+}
+[data-theme="glass"] .btn-primary,
+.glass .btn-primary {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, white), var(--accent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 20px -10px var(--accent);
+}
+
+/* The internal-page header becomes a floating glass bar. */
+[data-theme="glass"] .site-header-bar,
+.glass .site-header-bar {
+  padding: 0.5rem 0.75rem;
+  border-radius: 18px;
+  border: 1px solid var(--glass-edge);
+  background: linear-gradient(180deg, var(--glass-fill-top), var(--glass-fill-bottom));
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  box-shadow: inset 0 1px 0 var(--glass-edge-inner), 0 14px 34px -20px rgb(var(--shadow-color) / 0.35);
+}
+
+[data-theme="glass"] ::selection,
+.glass ::selection {
+  background: rgba(22, 168, 112, 0.24);
+  color: var(--ink);
+}
+
+/* Optional refraction (Chromium only). GlassEnhancer sets data-glass-fx when
+   the engine renders SVG-filter backdrops correctly and the user has not asked
+   for reduced transparency or motion; only the few hero surfaces opt in, so
+   the cost stays bounded. Every other browser keeps the blur recipe above. */
+[data-theme="glass"][data-glass-fx="refract"] .glass-refract {
+  -webkit-backdrop-filter: url(#promptea-glass-refract) blur(16px) saturate(170%);
+  backdrop-filter: url(#promptea-glass-refract) blur(16px) saturate(170%);
+}
+
+/* Fallbacks: no backdrop-filter, or reduced transparency requested. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-theme="glass"] .surface,
+  [data-theme="glass"] .glass-panel,
+  [data-theme="glass"] .site-header-bar,
+  .glass .surface,
+  .glass .glass-panel,
+  .glass .site-header-bar {
+    background: var(--glass-dense);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  [data-theme="glass"] .surface,
+  [data-theme="glass"] .glass-panel,
+  [data-theme="glass"] .site-header-bar,
+  [data-theme="glass"] .surface-soft,
+  [data-theme="glass"] .pill,
+  [data-theme="glass"] .btn-icon,
+  [data-theme="glass"] .mode-switch {
+    background: var(--glass-dense);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="glass"] .brand-logo-light,
+  .glass .brand-logo-light {
+    display: none;
+  }
+  [data-theme="glass"] .brand-logo-dark,
+  .glass .brand-logo-dark {
+    display: block;
+  }
+}
+
+/* Hub cards in Glass use the full material (and refraction where enabled). */
+[data-theme="glass"] .hub-card,
+.glass .hub-card {
+  border-radius: 22px;
+  border: 1px solid var(--glass-edge);
+  background:
+    radial-gradient(120% 70% at 0% 0%, var(--glass-shine), transparent 46%),
+    linear-gradient(180deg, var(--glass-fill-top), var(--glass-fill-bottom));
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge-inner),
+    0 22px 48px -20px rgb(var(--shadow-color) / 0.3);
+}
+@media (prefers-reduced-transparency: reduce) {
+  [data-theme="glass"] .hub-card {
+    background: var(--glass-dense);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+:root[data-theme="glass"] :is([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]).surface,
+:root[data-theme="glass"] :is([role="dialog"], [role="alertdialog"]) .surface {
+  background:
+    radial-gradient(120% 60% at 0% 0%, var(--glass-shine), transparent 40%),
+    var(--overlay-fill);
+}
+
+:root:lang(zh).glass body,
+:root:lang(zh)[data-theme="glass"] body {
+  font-family: var(--font-body), ui-sans-serif, var(--zh-font-stack);
+}
+:root:lang(zh).glass :is(h1, h2, h3, h4, h5, h6),
+:root:lang(zh)[data-theme="glass"] :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-title), var(--font-body), var(--zh-font-stack);
+}

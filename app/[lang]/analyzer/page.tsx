@@ -17,10 +17,11 @@ import AdSlot from "@/components/AdSlot";
 import PromptOfTheDay from "@/components/PromptOfTheDay";
 import HowItWorks from "@/components/HowItWorks";
 import ModeSwitcher from "@/components/ModeSwitcher";
-import AiDailyPromo from "@/components/blog/AiDailyPromo";
-import NewsletterMarquee from "@/components/newsletter/NewsletterMarquee";
-import AnalyzerAbout from "@/components/seo/AnalyzerAbout";
+import AnalyzerAbout from "@/components/analyzer/AnalyzerAbout";
+import Link from "next/link";
+import { weeklyArchivePath } from "@/lib/newsletter/paths";
 import { ANALYZER_PAGE_FAQ } from "@/lib/seo/content/analyzerContent";
+import { ANALYZER_UI } from "@/components/analyzer/copy";
 
 // v1.2.0: types + normalization come from the shared domain module, so URL
 // prefill supports every purpose (translation/summarization were silently
@@ -74,7 +75,8 @@ export default async function AnalyzerPage({
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
 
-  const dict = await getDictionary(lang as Lang);
+  const l = lang as Lang;
+  const dict = await getDictionary(l);
 
   const sp = (await searchParams) ?? {};
   const rawPrompt = pickFirst(sp.prompt);
@@ -93,87 +95,96 @@ export default async function AnalyzerPage({
   const showAds = process.env.NEXT_PUBLIC_ENABLE_ADS === "true";
 
   return (
-    <main className="px-4 pb-10 pt-8 sm:pt-10">
+    <main className="px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
       <JsonLd
         data={registryPageGraph(lang, `/${lang}/analyzer`, {
           aboutSoftware: true,
           faq: ANALYZER_PAGE_FAQ.map((x) => ({ q: x.q[lang as Lang], a: x.a[lang as Lang] })),
         })}
       />
+
+      {/* v2.0.0 hero: centred on the page (not on the console column), the
+          title and lead kept clear of the background bubbles. */}
+      <header className="az-hero mx-auto w-full max-w-4xl">
+        <p className="az-eyebrow" data-reveal="fade">
+          {ANALYZER_UI.eyebrow[l]}
+        </p>
+        <h1 className="az-title mt-5" data-bubbles-keepout>
+          {dict.analyzerPage.title}
+        </h1>
+        <p className="az-sub mt-5" data-bubbles-keepout>
+          {dict.analyzerPage.subtitle}
+        </p>
+        {/* How it works + the two editorial promos, as one row of quiet chips
+            (v1.4.1 kept AI Daily above the tool; the chips keep it there). */}
+        <div className="mt-7 flex w-full flex-wrap items-center justify-center gap-2" data-reveal-stagger="0.06">
+          <HowItWorks lang={l} />
+          <Link href={`/${l}/blog`} className="az-chip">
+            <span className="badge badge-accent">{dict.blog.promo.badge}</span>
+            <span className="az-chip-strong">{dict.blog.promo.title}</span>
+            <span className="hidden text-ink-faint md:inline">{dict.blog.promo.blurb}</span>
+            <span className="az-chip-arrow" aria-hidden>
+              →
+            </span>
+          </Link>
+          <Link href={weeklyArchivePath(l)} className="az-chip">
+            <span className="min-w-0 truncate">{dict.newsletter.marquee.text}</span>
+            <span className="az-chip-strong shrink-0">{dict.newsletter.marquee.cta}</span>
+            <span className="az-chip-arrow" aria-hidden>
+              →
+            </span>
+          </Link>
+        </div>
+      </header>
+
+      <div className="mx-auto mt-10 w-full max-w-3xl sm:mt-12">
+        <ModeSwitcher lang={l} active="improve" dict={dict.mode} />
+      </div>
+
       <div
         className={[
-          "mx-auto grid w-full gap-8 xl:gap-10",
+          "mx-auto mt-10 grid w-full gap-6 xl:gap-8",
           showAds
-            ? "grid-cols-1 xl:grid-cols-[320px_minmax(0,1180px)_320px] 2xl:grid-cols-[320px_minmax(0,1320px)_320px] 3xl:grid-cols-[320px_minmax(0,1480px)_320px]"
-            : "grid-cols-1 xl:grid-cols-[minmax(0,1fr)_300px] xl:max-w-6xl 2xl:max-w-7xl",
+            ? "grid-cols-1 xl:grid-cols-[300px_minmax(0,1fr)_300px] 2xl:max-w-[1640px]"
+            : "max-w-4xl grid-cols-1 xl:max-w-[1180px] xl:grid-cols-[minmax(0,1fr)_320px]",
         ].join(" ")}
       >
-        {/* Center */}
-        <section className={showAds ? "xl:col-start-2" : ""}>
-          <header className="text-center">
-            <h1 className="font-title text-3xl font-semibold tracking-tight sm:text-4xl">{dict.analyzerPage.title}</h1>
-            <p className="mx-auto mt-3 max-w-2xl text-sm opacity-80 sm:text-base">{dict.analyzerPage.subtitle}</p>
-            <div className="mt-3 flex justify-center">
-              <HowItWorks lang={lang as Lang} />
-            </div>
-            {/* v1.4.1: AI Daily promo closes the hero block — visible without
-                scrolling and above the mode switcher, so it never sits between
-                the analyzer input and its actions. */}
-            <div className="mt-3">
-              <AiDailyPromo lang={lang as Lang} dict={dict.blog.promo} />
-            </div>
-            <div className="mt-2">
-              <NewsletterMarquee lang={lang as Lang} dict={dict.newsletter.marquee} />
-            </div>
-          </header>
-
-          <div className="mt-6">
-            <ModeSwitcher lang={lang as Lang} active="improve" dict={dict.mode} />
+        {/* Centre: the console and its results. */}
+        <section className={["min-w-0", showAds ? "xl:col-start-2" : ""].join(" ")}>
+          {/* Phones and tablets: Prompt of the Day folds into one line above the console. */}
+          <div className="mb-6 xl:hidden">
+            <PromptOfTheDay lang={l} collapsible />
           </div>
-
-          {/* Mobile: Prompt of the Day above the analyzer */}
-          <div className="mt-6 xl:hidden">
-            <PromptOfTheDay lang={lang as Lang} />
-          </div>
-
-          <div className="mt-8">
-            <PromptBox
-              dict={dict}
-              lang={lang as Lang}
-              initialPrompt={initialPrompt}
-              initialPurpose={initialPurpose}
-              initialTarget={initialTarget}
-              initialModelId={initialModelId}
-              handoff={handoff}
-            />
-          </div>
+          <PromptBox
+            dict={dict}
+            lang={l}
+            initialPrompt={initialPrompt}
+            initialPurpose={initialPurpose}
+            initialTarget={initialTarget}
+            initialModelId={initialModelId}
+            handoff={handoff}
+          />
         </section>
 
-        {/* Ad: izquierda en XL+ (solo si enabled) */}
+        {/* Ad: left column on XL+ (only when enabled). */}
         {showAds && (
-          <aside className="xl:col-start-1 xl:row-start-1 xl:justify-self-end xl:sticky xl:top-24">
-            <div className="mx-auto w-full max-w-[320px] xl:mx-0">
+          <aside className="xl:col-start-1 xl:row-start-1 xl:sticky xl:top-28 xl:self-start">
+            <div className="mx-auto w-full max-w-[300px] xl:mx-0">
               <AdSlot label={dict.app.ad} />
             </div>
           </aside>
         )}
 
-        {/* Sticky Prompt of the Day (desktop only when ads disabled) */}
-        {!showAds && (
-          <aside className="hidden xl:block xl:row-start-1 xl:col-start-2">
-            <div className="xl:sticky xl:top-24">
-              <PromptOfTheDay lang={lang as Lang} />
-            </div>
-          </aside>
-        )}
+        {/* Desktop: Prompt of the Day rides along in the side column. */}
+        <aside className={["hidden xl:block", showAds ? "xl:col-start-3 xl:row-start-1" : ""].join(" ")}>
+          <div className="xl:sticky xl:top-28">
+            <PromptOfTheDay lang={l} />
+          </div>
+        </aside>
       </div>
 
       {/* v1.8.6: what the analyzer checks + FAQ (below the tool, never above it). */}
-      <AnalyzerAbout lang={lang as Lang} />
+      <AnalyzerAbout lang={l} />
     </main>
   );
 }
-
-
-
-

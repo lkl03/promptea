@@ -33,6 +33,8 @@ import DailyTabs from "@/components/blog/DailyTabs";
 import XFeed from "@/components/home/XFeed";
 import NewsletterDock from "@/components/newsletter/NewsletterDock";
 import JsonLd from "@/components/seo/JsonLd";
+import Mascot from "@/components/brand/Mascot";
+import { editorialDate } from "@/lib/blog/dates";
 import { getDictionary } from "@/app/[lang]/dictionaries";
 import { blogIndexJsonLd, blogSectionFeedPath, blogSectionIndexPath } from "@/lib/blog/jsonld";
 import {
@@ -49,7 +51,7 @@ import {
 import type { BlogFilterState } from "@/lib/blog/filters";
 import { loadPublishedCards } from "@/lib/blog/cached";
 import type { ArticleCard } from "@/lib/blog/types";
-import { CONTENT_LANGS, blogLangFor, contentIsFallback, contentLangFor, type ArticleLang, type BlogSection, type Lang } from "@/lib/domain";
+import { CONTENT_LANGS, INTL_LOCALE, blogLangFor, contentIsFallback, contentLangFor, type ArticleLang, type BlogSection, type Lang } from "@/lib/domain";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { getSiteUrl } from "@/lib/seo/site";
 import { getXLinks } from "@/lib/social";
@@ -292,54 +294,64 @@ export default async function BlogIndexView({ lang: l, sp, section }: { lang: La
 
   // In the Tech index every story is the Tech edition: the chip would repeat the page title on each row.
   const hideEdition = section === "tech";
+  // The masthead date: today in the editorial timezone (the page renders per request).
+  const today = editorialDate();
 
   return (
-    // v1.7.0 — two columns from `lg` up: the list keeps a readable measure
-    // (~68ch) and the newsletter dock sticks in the side column; below `lg`
-    // it is one column and the dock becomes a slim bottom bar.
-    <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:pt-8">
+    // v2.0.0 — Pure Glass editorial: the tabs on top, a light masthead, the
+    // search pill and facet chips, the lead story on its own glass pane, the
+    // rest as rows on one glass pane, and the side column (newsletter card, X
+    // feed) sticky from lg up. Below lg it is one column; the floating card
+    // (NewsletterNudges) covers the newsletter there.
+    <main className="daily-page">
       {/* A /pt view is canonicalised to the English index, which carries the structured data.
           v1.8.9: /zh is its own canonical once a story has Chinese text (v1.8.8), so it carries it too. */}
       {contentIsFallback(l) && !(l === "zh" && all.some((c) => c.lang === "zh")) ? null : <JsonLd data={indexLd} />}
 
       <DailyTabs lang={l} active={section === "tech" ? "tech" : "news"} dict={dict.dailyTabs} />
 
-      <div className="mt-8 grid grid-cols-1 gap-10 sm:mt-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-12">
-        <div className="min-w-0">
+      <div className="daily-grid">
+        <div className="daily-main">
           {/* ── Masthead ──────────────────────────────────────────────────────
-              Name and one-line promise. The editorial disclosure sits under the
+              Today's date (a live mint dot: the brand's one colour), the name
+              and the one-line promise. The editorial disclosure sits under the
               list: it stays on every page without pushing the first headline down. */}
-          <header>
-            <h1 className="font-title text-3xl font-semibold leading-tight sm:text-4xl">{copy.title}</h1>
-            <p className="mt-2 max-w-xl text-base text-ink-muted sm:text-lg">{copy.tagline}</p>
+          <header data-reveal="fade" data-bubbles-keepout>
+            <p className="daily-eyebrow">
+              <span className="daily-live" aria-hidden="true" />
+              <time dateTime={today}>{longDate(today, l)}</time>
+            </p>
+            <h1 className="daily-title">{copy.title}</h1>
+            <p className="daily-tagline">{copy.tagline}</p>
             <ContentLangNotice
               lang={l}
               // v1.8.9: an EMPTY /zh index is still a view of /en (its canonical says so), so it shows the notice too.
               show={contentIsFallback(l) && (l !== "zh" || all.length === 0 || all.some((c) => c.lang !== "zh"))}
               text={copy.langNotice}
               hrefs={{ es: blogSectionIndexPath("es", section), en: blogSectionIndexPath("en", section) }}
-              className="mt-4"
+              className="mt-6"
             />
           </header>
 
           {all.length === 0 ? (
             // Nothing has ever been published in this section (or Firestore is
             // unreachable). A first-run state, not a failed search — no filters, no "clear".
-            <section className="surface mt-10 p-8 text-center sm:p-10">
-              <h2 className="font-title text-xl font-semibold sm:text-2xl">{copy.emptyTitle}</h2>
-              <p className="mx-auto mt-2 max-w-xl text-sm text-ink-muted">{copy.empty}</p>
+            <section className="daily-empty surface mt-10" data-reveal data-bubbles-keepout>
+              <Mascot className="daily-empty-mascot" interactive={false} />
+              <h2 className="daily-empty-title">{copy.emptyTitle}</h2>
+              <p>{copy.empty}</p>
 
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+              <div className="daily-empty-actions">
                 {section === "tech" ? (
-                  <Link className="btn btn-primary h-9 px-4" href={`/${l}/blog`}>
+                  <Link className="btn btn-primary" href={`/${l}/blog`}>
                     {t.tech.emptyCta}
                   </Link>
                 ) : (
-                  <Link className="btn btn-primary h-9 px-4" href={`/${l}/guides`}>
+                  <Link className="btn btn-primary" href={`/${l}/guides`}>
                     {t.relatedGuides}
                   </Link>
                 )}
-                <Link className="btn btn-secondary h-9 px-4" href={section === "tech" ? `/${l}/guides` : `/${l}/models`}>
+                <Link className="btn btn-ghost" href={section === "tech" ? `/${l}/guides` : `/${l}/models`}>
                   {section === "tech" ? t.relatedGuides : t.relatedModels}
                 </Link>
               </div>
@@ -358,12 +370,12 @@ export default async function BlogIndexView({ lang: l, sp, section }: { lang: La
 
               {items.length === 0 ? (
                 // Articles exist, these filters just match none of them.
-                <section className="surface-soft mx-auto mt-10 max-w-xl p-6 text-center">
-                  <p className="text-sm font-medium">{t.filters.noResults}</p>
-                  <p className="mx-auto mt-1.5 max-w-md text-sm text-ink-muted">{t.filters.noResultsHint}</p>
+                <section className="daily-empty surface mt-10" data-reveal="fade">
+                  <h2 className="daily-empty-title">{t.filters.noResults}</h2>
+                  <p>{t.filters.noResultsHint}</p>
 
-                  <div className="mt-4">
-                    <Link className="btn btn-secondary h-9 px-4" href={basePath}>
+                  <div className="daily-empty-actions">
+                    <Link className="btn btn-ghost" href={basePath}>
                       {t.filters.clear}
                     </Link>
                   </div>
@@ -371,47 +383,49 @@ export default async function BlogIndexView({ lang: l, sp, section }: { lang: La
               ) : (
                 <>
                   {featured ? (
-                    <section aria-label={t.featured} className="mt-10 sm:mt-12">
+                    <section aria-label={t.featured} className="mt-10 sm:mt-12" data-reveal="scale" data-bubbles-keepout>
                       <ArticleCardItem card={featured} lang={l} dict={cardDict} featured hideEdition={hideEdition} />
                     </section>
                   ) : null}
 
                   {rest.length > 0 ? (
-                    <section aria-labelledby="blog-latest" className={featured ? "mt-10" : "mt-10 sm:mt-12"}>
-                      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-3">
-                        <h2 id="blog-latest" className="font-title text-lg font-semibold sm:text-xl">
+                    <section aria-labelledby="blog-latest" className={featured ? "mt-12" : "mt-10 sm:mt-12"}>
+                      <div className="daily-section-head">
+                        <h2 id="blog-latest" className="daily-section-title">
                           {copy.latest}
                         </h2>
-                        <p className="text-xs tabular-nums text-ink-muted">{resultCount}</p>
+                        <p className="daily-count">{resultCount}</p>
                       </div>
 
-                      <ul>
-                        {rest.map((card) => (
-                          <li key={`${card.canonicalSlug}-${card.slug}`} className="border-b border-line last:border-b-0">
-                            <ArticleCardItem card={card} lang={l} dict={cardDict} hideEdition={hideEdition} />
-                          </li>
-                        ))}
-                      </ul>
+                      <div className="daily-list surface" data-bubbles-keepout>
+                        <ul data-reveal-stagger="0.06">
+                          {rest.map((card) => (
+                            <li key={`${card.canonicalSlug}-${card.slug}`}>
+                              <ArticleCardItem card={card} lang={l} dict={cardDict} hideEdition={hideEdition} />
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     </section>
                   ) : (
                     // Exactly one result, already shown as the lead story.
-                    <p className="mt-8 text-xs tabular-nums text-ink-muted">{resultCount}</p>
+                    <p className="daily-count mt-8">{resultCount}</p>
                   )}
 
                   {pages > 1 ? (
-                    <nav aria-label={t.pagination.label} className="mt-10 flex flex-wrap items-center justify-center gap-3 text-sm">
+                    <nav aria-label={t.pagination.label} className="daily-pager">
                       {hasPrev ? (
-                        <Link href={hrefForPage(page - 1)} className="btn btn-secondary h-9 px-4">
+                        <Link href={hrefForPage(page - 1)} className="btn btn-ghost">
                           {t.pagination.newer}
                         </Link>
                       ) : null}
 
-                      <span className="text-xs tabular-nums text-ink-muted">
+                      <span className="daily-pager-page">
                         {t.pagination.page.replace("{page}", String(page)).replace("{pages}", String(pages))}
                       </span>
 
                       {hasNext ? (
-                        <Link href={hrefForPage(page + 1)} className="btn btn-primary h-9 px-4">
+                        <Link href={hrefForPage(page + 1)} className="btn btn-primary">
                           {t.loadMore}
                         </Link>
                       ) : null}
@@ -422,11 +436,8 @@ export default async function BlogIndexView({ lang: l, sp, section }: { lang: La
             </>
           )}
 
-          <p className="mt-12 border-t border-line pt-5 text-xs leading-relaxed text-ink-muted">
-            {t.editorialNote}{" "}
-            <Link href={`/${l}/sources`} className="underline underline-offset-2 hover:text-ink">
-              {t.sourcesLink}
-            </Link>
+          <p className="daily-colophon">
+            {t.editorialNote} <Link href={`/${l}/sources`}>{t.sourcesLink}</Link>
           </p>
         </div>
 
@@ -438,4 +449,11 @@ export default async function BlogIndexView({ lang: l, sp, section }: { lang: La
       </div>
     </main>
   );
+}
+
+/** "miércoles, 3 de diciembre" — the masthead's date, in the interface language. */
+function longDate(ymd: string, lang: Lang): string {
+  const d = new Date(`${ymd}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return ymd;
+  return new Intl.DateTimeFormat(INTL_LOCALE[lang], { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(d);
 }

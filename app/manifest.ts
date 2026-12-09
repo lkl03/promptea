@@ -11,8 +11,9 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#eaf1fe",
-    theme_color: "#eaf1fe",
+    // v2.0.0: the Pure Glass canvas (same as viewport.themeColor in app/[lang]/layout.tsx).
+    background_color: "#0e0e10",
+    theme_color: "#0e0e10",
     icons: [
       { src: "/brand/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/brand/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },

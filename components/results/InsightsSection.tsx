@@ -24,63 +24,57 @@ export default function InsightsSection({
   const followUps = stringList(result.meta.followUpQuestions, 5);
   const modelNotes = typeof result.meta.modelNotes === "string" ? result.meta.modelNotes : "";
 
-  const hasTop = strengths.length > 0 || quickWins.length > 0;
-  const hasBottom = followUps.length > 0 || modelNotes;
-  if (!hasTop && !hasBottom) return null;
+  if (strengths.length === 0 && quickWins.length === 0 && followUps.length === 0 && !modelNotes) return null;
 
+  // v2.0.0: quiet glass cards; only the strengths' check keeps the success
+  // colour (it means "this already works").
   return (
-    <>
-      {hasTop && (
-        <div className="grid gap-2 sm:grid-cols-2">
-          {strengths.length > 0 && (
-            <section className="surface-soft p-3 space-y-2" aria-label={dict.strengthsTitle}>
-              <h4 className="text-sm font-medium">{dict.strengthsTitle}</h4>
-              <ul className="space-y-1 text-sm text-ink-muted">
-                {strengths.map((s) => (
-                  <li key={s} className="flex items-start gap-2">
-                    <span aria-hidden className="mt-0.5 text-success">✓</span>
-                    <span>{s}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          {quickWins.length > 0 && (
-            <section className="surface-soft p-3 space-y-2" aria-label={dict.quickWinsTitle}>
-              <h4 className="text-sm font-medium">{dict.quickWinsTitle}</h4>
-              <ul className="space-y-1 text-sm text-ink-muted">
-                {quickWins.map((q) => (
-                  <li key={q} className="flex items-start gap-2">
-                    <span aria-hidden className="mt-0.5 text-warning">→</span>
-                    <span>{q}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </div>
+    <div className="grid gap-3 sm:grid-cols-2" data-reveal-stagger="0.07">
+      {strengths.length > 0 && (
+        <section className="surface-soft az-card space-y-2.5" aria-label={dict.strengthsTitle}>
+          <h4 className="text-sm font-medium text-ink">{dict.strengthsTitle}</h4>
+          <ul className="space-y-1.5 text-sm text-ink-muted">
+            {strengths.map((s) => (
+              <li key={s} className="flex items-start gap-2.5">
+                <span aria-hidden className="mt-px text-success">✓</span>
+                <span className="leading-relaxed">{s}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
-
-      {hasBottom && (
-        <div className="grid gap-2 sm:grid-cols-2">
-          {followUps.length > 0 && (
-            <section className="surface-soft p-3 space-y-2" aria-label={dict.followUpsTitle}>
-              <h4 className="text-sm font-medium">{dict.followUpsTitle}</h4>
-              <ul className="space-y-1 text-sm text-ink-muted list-disc pl-5">
-                {followUps.map((q) => (
-                  <li key={q}>{q}</li>
-                ))}
-              </ul>
-            </section>
-          )}
-          {modelNotes && (
-            <section className="surface-soft p-3 space-y-1" aria-label={dict.modelNotesTitle}>
-              <h4 className="text-sm font-medium">{dict.modelNotesTitle}</h4>
-              <p className="text-sm text-ink-muted leading-relaxed">{modelNotes}</p>
-            </section>
-          )}
-        </div>
+      {quickWins.length > 0 && (
+        <section className="surface-soft az-card space-y-2.5" aria-label={dict.quickWinsTitle}>
+          <h4 className="text-sm font-medium text-ink">{dict.quickWinsTitle}</h4>
+          <ul className="space-y-1.5 text-sm text-ink-muted">
+            {quickWins.map((q) => (
+              <li key={q} className="flex items-start gap-2.5">
+                <span aria-hidden className="mt-px text-ink-faint">→</span>
+                <span className="leading-relaxed">{q}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
-    </>
+      {followUps.length > 0 && (
+        <section className="surface-soft az-card space-y-2.5" aria-label={dict.followUpsTitle}>
+          <h4 className="text-sm font-medium text-ink">{dict.followUpsTitle}</h4>
+          <ul className="space-y-1.5 text-sm text-ink-muted">
+            {followUps.map((q) => (
+              <li key={q} className="flex items-start gap-2.5">
+                <span aria-hidden className="mt-px text-ink-faint">?</span>
+                <span className="leading-relaxed">{q}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {modelNotes && (
+        <section className="surface-soft az-card space-y-2" aria-label={dict.modelNotesTitle}>
+          <h4 className="text-sm font-medium text-ink">{dict.modelNotesTitle}</h4>
+          <p className="text-sm leading-relaxed text-ink-muted">{modelNotes}</p>
+        </section>
+      )}
+    </div>
   );
 }

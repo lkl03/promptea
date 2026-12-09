@@ -194,3 +194,9 @@ export type UiDict = {
 
 /** v1.9.0 — Agent-Ready (/[lang]/agent-ready). The JSON is the source of the shape. */
 export type AgentReadyDict = (typeof import("@/app/[lang]/dictionaries/en.json"))["agentReady"];
+
+/** v2.0.0 — the footer sitemap's labels (dict.footer). */
+export type FooterDict = (typeof import("@/app/[lang]/dictionaries/en.json"))["footer"];
+
+/** v2.0.0 — the UI around the home hub's dots (dict.hub.dots); titles and bodies live in lib/functions.ts. */
+export type HubDotsDict = (typeof import("@/app/[lang]/dictionaries/en.json"))["hub"]["dots"];

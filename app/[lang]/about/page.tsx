@@ -3,18 +3,17 @@
 // and how to cite it. Content: lib/seo/content/sitePages.ts (shared with the
 // markdown twin /{lang}/about.md).
 
-import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { hasLocale } from "../dictionaries";
-import DocSections from "@/components/seo/DocSections";
+import DocLayout from "@/components/prompts/DocLayout";
 import JsonLd from "@/components/seo/JsonLd";
 import { aboutDoc } from "@/lib/seo/content/sitePages";
 import { markdownPathOf } from "@/lib/seo/registry";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { docPageGraph } from "@/lib/seo/pageGraphs";
-import { pick, toLang, type Lang } from "@/lib/domain";
+import { toLang, type Lang } from "@/lib/domain";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -31,17 +30,9 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
   const doc = aboutDoc(l);
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 pb-12 pt-12">
+    <>
       <JsonLd data={docPageGraph({ doc, lang: l, path: `/${l}/about`, kind: "about", label: doc.h1 })} />
-      <nav aria-label={pick(l, { es: "Ruta de navegación", en: "Breadcrumb", pt: "Trilha de navegação", zh: "面包屑导航" })} className="text-xs opacity-70">
-        <Link href={`/${l}`} className="hover:underline underline-offset-2">
-          {pick(l, { es: "Inicio", en: "Home", pt: "Início", zh: "首页" })}
-        </Link>
-        <span aria-hidden="true"> / </span>
-        <span>{doc.h1}</span>
-      </nav>
-      <h1 className="mt-3 font-title text-3xl font-semibold sm:text-4xl">{doc.h1}</h1>
-      <DocSections doc={doc} lang={l} />
-    </main>
+      <DocLayout lang={l} doc={doc} />
+    </>
   );
 }

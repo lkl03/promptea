@@ -1,0 +1,737 @@
+/* app/styles/sections/flow.css — owned by the Flow package (/flow). */
+/* ── Prompt flow (/[lang]/flow) ──────────────────────────────────────────────
+   v1.8.9 — the main task on top, one row per level below it.
+   v2.0.0 (Flujo v2) — Pure Glass:
+   - cards are glass nodes (.surface + data-glass-hover); the main task is
+     `.flow-root-card` (it was `.flow-root`, which Tailwind owns as the
+     `display: flow-root` utility);
+   - the real dependency edges are an SVG overlay (FlowEdges, `.flow-edges`)
+     that draws in; the CSS trunk and buses below are the fallback without JS
+     and in one column, and step aside when `.flow-tree[data-edges="on"]`;
+   - drag affordances: a grip handle per card in parallel rows (from 768 px),
+     the lifted overlay, the dimmed source, valid/blocked drop targets in the
+     "Edit steps" list (`data-over`);
+   - the validation gate attached to every branch-ending card (`.flow-gate`).
+
+   Rules of this block:
+   - layered in `components`, so a Tailwind utility on the element still wins;
+     only design tokens (plus the white/black alphas of the glass effects);
+   - grey everywhere; colour only where it means something (done = success,
+     the warnings of an edit = warning, remove = danger);
+   - every state is complete without motion: the entrances, the draw-in of
+     the edges and the flow along the highlighted ones live in the
+     `prefers-reduced-motion: no-preference` block at the end;
+   - nothing changes the size of a box after it is on screen: motion is
+     transform, opacity and stroke. */
+@layer components {
+  /* ── Tree structure and the CSS connectors (fallback) ───────────────────── */
+  .flow-tree {
+    position: relative;
+  }
+  .flow-root-card,
+  .flow-levels {
+    position: relative;
+    z-index: 1;
+  }
+  .flow-levels {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .flow-level {
+    position: relative;
+    padding-top: 30px;
+  }
+  .flow-level::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2px;
+    height: 16px;
+    transform: translateX(-1px);
+    background: var(--line-strong);
+    border-radius: 1px;
+  }
+  .flow-row {
+    --flow-gap: 14px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--flow-gap);
+  }
+  /* A single step is as wide as the main task card, not the whole page. */
+  .flow-row:not([data-parallel="true"]) {
+    max-width: 48rem;
+    margin-inline: auto;
+  }
+  .flow-node-wrap {
+    position: relative;
+    min-width: 0;
+  }
+  /* An open step menu floats above the neighbouring cards. */
+  .flow-node-wrap:has(.flow-menu[open]) {
+    z-index: 5;
+  }
+
+  /* ── The step card (a glass node) ───────────────────────────────────────── */
+  .flow-node {
+    position: relative;
+    transition:
+      border-color 200ms ease,
+      opacity 200ms ease;
+  }
+  .flow-node[data-done="true"] {
+    border-color: color-mix(in srgb, var(--success) 55%, transparent);
+  }
+  .flow-node[data-busy="true"] {
+    opacity: 0.72;
+  }
+  .flow-node-num {
+    display: inline-flex;
+    height: 1.75rem;
+    width: 1.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .flow-node[data-done="true"] .flow-node-num {
+    background: var(--success-soft);
+    color: var(--success);
+  }
+  .flow-node-busy::before {
+    content: "";
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-inline-end: 0.45rem;
+    border-radius: 9999px;
+    background: var(--ink-muted);
+    vertical-align: 0.05em;
+  }
+
+  /* Drag handle: a grip, in parallel rows only, from 768 px. */
+  .flow-handle {
+    display: none;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.75rem;
+    flex-shrink: 0;
+    border-radius: 8px;
+    color: var(--ink-faint);
+    cursor: grab;
+    touch-action: none;
+    transition:
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+  .flow-handle-always {
+    display: grid;
+  }
+  .flow-handle:active {
+    cursor: grabbing;
+  }
+  .flow-handle:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .flow-handle:not(:disabled):hover {
+      background: var(--accent-soft);
+      color: var(--ink);
+    }
+  }
+  .flow-node-wrap[data-dragging="true"] > .flow-node {
+    opacity: 0.35;
+    border-style: dashed;
+  }
+  [data-overlay="true"] > .flow-node,
+  .flow-node[data-overlay="true"] {
+    cursor: grabbing;
+    border-color: var(--line-strong);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 2px 4px rgba(0, 0, 0, 0.3),
+      0 30px 60px -24px rgba(0, 0, 0, 0.75);
+  }
+
+  /* The prompt disclosure. */
+  .flow-prompt > summary,
+  .flow-brief > summary,
+  .flow-gate > summary {
+    list-style: none;
+  }
+  .flow-prompt > summary::-webkit-details-marker,
+  .flow-brief > summary::-webkit-details-marker,
+  .flow-gate > summary::-webkit-details-marker {
+    display: none;
+  }
+  .flow-prompt > summary::before,
+  .flow-brief > summary::before {
+    content: "";
+    display: inline-block;
+    width: 0.4em;
+    height: 0.4em;
+    margin-inline-end: 0.55em;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-0.12em) rotate(-45deg);
+    transition: transform 160ms var(--ease-out-strong);
+  }
+  .flow-prompt[open] > summary::before,
+  .flow-brief[open] > summary::before {
+    transform: translateY(-0.2em) rotate(45deg);
+  }
+  .flow-prompt > summary {
+    display: inline-block;
+    padding: 0.2rem 0.1rem;
+    border-radius: 6px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .flow-prompt > summary:hover {
+      color: var(--ink);
+    }
+  }
+
+  /* ── The validation gate (attached to a branch-ending step) ─────────────── */
+  .flow-gate {
+    border-radius: 12px;
+    border: 1px dashed var(--line-strong);
+    background: rgba(255, 255, 255, 0.025);
+  }
+  .flow-gate-summary {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.6rem;
+    border-radius: 11px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    user-select: none;
+  }
+  .flow-gate-static .flow-gate-summary {
+    cursor: default;
+  }
+  .flow-gate-count {
+    margin-inline-start: auto;
+    min-width: 1.25rem;
+    padding: 0 0.35rem;
+    border-radius: 9999px;
+    background: var(--accent-soft);
+    color: var(--ink-muted);
+    font-size: 11px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .flow-gate[open] .flow-gate-count {
+    color: var(--ink);
+  }
+  .flow-gate-body {
+    padding: 0 0.7rem 0.7rem;
+  }
+  .flow-gate-static .flow-gate-body {
+    padding-top: 0;
+    margin-top: 0;
+  }
+  .flow-gate-check {
+    position: relative;
+    padding-inline-start: 1.1rem;
+  }
+  .flow-gate-check::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0.15rem;
+    top: 0.45em;
+    width: 0.5rem;
+    height: 0.28rem;
+    border-left: 1.5px solid var(--ink-muted);
+    border-bottom: 1.5px solid var(--ink-muted);
+    transform: rotate(-45deg);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .flow-gate:not(.flow-gate-static) > .flow-gate-summary:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+  }
+
+  /* ── Step menu (a <details> popover) ────────────────────────────────────── */
+  .flow-menu {
+    position: relative;
+    flex-shrink: 0;
+  }
+  .flow-menu-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-muted);
+  }
+  .flow-menu[open] > .flow-menu-trigger {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+  .flow-menu-panel {
+    position: absolute;
+    inset-inline-end: 0;
+    top: calc(100% + 6px);
+    z-index: 20;
+    width: min(17rem, calc(100vw - 3rem));
+    padding: 0.75rem;
+    border-radius: 16px;
+    border: 1px solid var(--line-strong);
+    background: var(--overlay-fill, var(--surface-raised));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 24px 48px -20px rgba(0, 0, 0, 0.7);
+  }
+  .flow-menu-item {
+    display: block;
+    width: 100%;
+    padding: 0.5rem 0.6rem;
+    border-radius: 10px;
+    text-align: start;
+    font-size: 13px;
+    color: var(--ink);
+    transition: background-color 160ms ease;
+  }
+  .flow-menu-item[data-tone="danger"] {
+    color: var(--danger);
+  }
+  .flow-menu-item:disabled {
+    color: var(--ink-faint);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .flow-menu-item:not(:disabled):hover {
+      background: var(--accent-soft);
+    }
+  }
+
+  /* ── Progress, CTA, links, skeleton ─────────────────────────────────────── */
+  .flow-progress {
+    background: var(--success);
+    transition: width 320ms var(--ease-out-strong);
+  }
+  .flow-cta-idle {
+    opacity: 0.4;
+  }
+  .flow-link {
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 200ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .flow-link:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+  .flow-skeleton {
+    background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.05) 50%, transparent 70%) 0 0 / 220% 100%, var(--surface-soft);
+  }
+
+  /* ── Dependency edges (FlowEdges) ───────────────────────────────────────── */
+  .flow-edges {
+    position: absolute;
+    inset: 0 auto auto 0;
+    z-index: 0;
+    overflow: visible;
+    pointer-events: none;
+    transition: opacity 200ms ease;
+  }
+  .flow-edge,
+  .flow-edge-pulse {
+    fill: none;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .flow-edge {
+    stroke: var(--line-strong);
+    stroke-width: 1.5;
+    transition:
+      stroke 220ms ease,
+      stroke-width 220ms ease;
+  }
+  .flow-edge[data-active="true"] {
+    stroke: var(--ink-faint);
+    stroke-width: 2;
+  }
+  .flow-edge-pulse {
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-dasharray: 0.04 0.08;
+    opacity: 0.55;
+  }
+  .flow-tree[data-dragging="true"] > .flow-edges {
+    opacity: 0;
+  }
+  /* The edges are drawn: the CSS trunk and buses step aside. */
+  .flow-tree[data-edges="on"] .flow-level::before,
+  .flow-tree[data-edges="on"] .flow-row::before,
+  .flow-tree[data-edges="on"] .flow-row::after,
+  .flow-tree[data-edges="on"] .flow-node-wrap::before,
+  .flow-tree[data-edges="on"] .flow-node-wrap::after {
+    display: none;
+  }
+
+  /* ── "Edit steps" (FlowEditor) ──────────────────────────────────────────── */
+  .flow-editor-wrap {
+    position: relative;
+    z-index: 1;
+    margin-top: 1.75rem;
+  }
+  .flow-edit-item {
+    list-style: none;
+    position: relative;
+    transition:
+      border-color 200ms ease,
+      background-color 200ms ease,
+      opacity 200ms ease;
+  }
+  .flow-edit-item[data-row-start="true"] {
+    margin-top: 1.25rem;
+  }
+  .flow-edit-item[data-row-start="true"]::before {
+    content: "";
+    position: absolute;
+    top: -0.85rem;
+    inset-inline: 1rem;
+    height: 1px;
+    background: var(--line);
+  }
+  .flow-edit-item[data-dragging="true"] {
+    opacity: 0.4;
+    border-style: dashed;
+  }
+  .flow-edit-item[data-over="ok"] {
+    border-color: var(--line-strong);
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .flow-edit-item[data-over="blocked"] {
+    border-color: color-mix(in srgb, var(--warning) 55%, transparent);
+  }
+  .flow-edit-overlay {
+    cursor: grabbing;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 24px 48px -20px rgba(0, 0, 0, 0.7);
+  }
+  .flow-dep {
+    display: inline-flex;
+    max-width: 100%;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 9999px;
+    border: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition:
+      border-color 160ms ease,
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+  .flow-dep > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .flow-dep[data-checked="true"] {
+    border-color: var(--line-strong);
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+  .flow-dep[data-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  .flow-dep:focus-within {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .flow-dep input:focus-visible {
+    outline: none;
+  }
+
+  /* ── Export (FlowExport) ────────────────────────────────────────────────── */
+  .flow-brief {
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    padding: 0.6rem 0.8rem;
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .flow-brief-summary {
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    border-radius: 6px;
+  }
+  .flow-formats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 4px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.025);
+  }
+  .flow-format {
+    position: relative;
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    cursor: pointer;
+    text-align: center;
+    transition:
+      background-color 200ms ease,
+      color 200ms ease,
+      box-shadow 200ms ease;
+  }
+  .flow-format[data-checked="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+  .flow-format:focus-within {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .flow-format-tag {
+    padding: 0 0.4rem;
+    border-radius: 9999px;
+    border: 1px solid currentColor;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.5;
+    opacity: 0.8;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .flow-format:not([data-checked="true"]):hover {
+      background: var(--accent-soft);
+      color: var(--ink);
+    }
+  }
+  .flow-files {
+    list-style: none;
+    margin: 0;
+    padding: 0.6rem 0.75rem;
+    max-height: 12rem;
+    overflow: auto;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(0, 0, 0, 0.18);
+  }
+  .flow-files > li {
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+  }
+
+  @media (min-width: 640px) {
+    .flow-formats {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 768px) {
+    .flow-row {
+      --flow-gap: 18px;
+      grid-template-columns: repeat(var(--flow-cols, 1), minmax(0, 1fr));
+    }
+    .flow-row[data-parallel="true"] .flow-handle {
+      display: grid;
+    }
+    /* Parallel branches that join below: a drop under each card into a bottom bus. */
+    .flow-row[data-parallel="true"][data-joins="true"]::after {
+      content: "";
+      position: absolute;
+      bottom: -14px;
+      height: 2px;
+      background: var(--line-strong);
+      border-radius: 1px;
+      left: calc((100% - (var(--flow-cols) - 1) * var(--flow-gap)) / (2 * var(--flow-cols)));
+      right: calc((100% - (var(--flow-cols) - 1) * var(--flow-gap)) / (2 * var(--flow-cols)));
+    }
+    .flow-row[data-parallel="true"][data-joins="true"] > .flow-node-wrap::after {
+      content: "";
+      position: absolute;
+      bottom: -14px;
+      left: 50%;
+      width: 2px;
+      height: 14px;
+      transform: translateX(-1px);
+      background: var(--line-strong);
+    }
+    /* Horizontal bus from the first column's centre to the last one's. */
+    .flow-row[data-parallel="true"]::before {
+      content: "";
+      position: absolute;
+      top: -14px;
+      height: 2px;
+      background: var(--line-strong);
+      border-radius: 1px;
+      left: calc((100% - (var(--flow-cols) - 1) * var(--flow-gap)) / (2 * var(--flow-cols)));
+      right: calc((100% - (var(--flow-cols) - 1) * var(--flow-gap)) / (2 * var(--flow-cols)));
+    }
+    .flow-row[data-parallel="true"] > .flow-node-wrap::before {
+      content: "";
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      width: 2px;
+      height: 14px;
+      transform: translateX(-1px);
+      background: var(--line-strong);
+    }
+    .flow-level {
+      padding-top: 36px;
+    }
+  }
+
+  /* ── Motion (only when the visitor allows it) ───────────────────────────── */
+  @media (prefers-reduced-motion: no-preference) {
+    /* Cards rise in with a stagger. On the card, not on the list item (whose
+       transform belongs to the drag), and `backwards` so the hover lift of the
+       glass still works once the entrance is over. */
+    .flow-tree:not(.flow-tree-static) .flow-node-wrap > .flow-node {
+      animation: flow-node-in 560ms var(--ease-out-expo) backwards;
+      animation-delay: calc(var(--flow-i, 0) * 70ms + 60ms);
+    }
+    .flow-tree:not(.flow-tree-static) > .flow-root-card {
+      animation: flow-node-in 520ms var(--ease-out-expo) backwards;
+    }
+    .flow-edge {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: flow-edge-draw 760ms var(--ease-out-expo) forwards;
+      animation-delay: calc(var(--edge-i, 0) * 55ms + 220ms);
+    }
+    .flow-edge-pulse {
+      animation: flow-edge-flow 1.4s linear infinite;
+    }
+    .flow-skeleton {
+      animation: flow-shimmer 1.6s linear infinite;
+    }
+    .flow-node-busy::before {
+      animation: flow-busy 1s ease-in-out infinite alternate;
+    }
+    .flow-edit-item {
+      transition:
+        border-color 200ms ease,
+        background-color 200ms ease,
+        opacity 200ms ease;
+    }
+    [data-overlay="true"] > .flow-node,
+    .flow-edit-overlay {
+      transform: scale(1.02);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flow-node,
+    .flow-edge,
+    .flow-progress,
+    .flow-format,
+    .flow-dep,
+    .flow-edit-item,
+    .flow-prompt > summary::before,
+    .flow-brief > summary::before {
+      transition: none;
+    }
+    .flow-edge-pulse {
+      display: none;
+    }
+  }
+}
+
+@keyframes flow-node-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes flow-edge-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes flow-edge-flow {
+  to {
+    stroke-dashoffset: -0.12;
+  }
+}
+@keyframes flow-shimmer {
+  to {
+    background-position: -120% 0, 0 0;
+  }
+}
+@keyframes flow-busy {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ── Library: the "Prompts | Flows" tabs (v2.0.0, owned by the Flow package
+   with the Library's Flows tab) ──────────────────────────────────────────── */
+@layer components {
+  .library-tabs {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 9999px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .library-tab {
+    min-height: 2.25rem;
+    padding: 0 1.1rem;
+    border-radius: 9999px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    transition:
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+  .library-tab[aria-selected="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .library-tab:not([aria-selected="true"]):hover {
+      background: var(--accent-soft);
+      color: var(--ink);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .library-tab {
+      transition: none;
+    }
+  }
+}

@@ -75,13 +75,13 @@ export async function GET(req: Request) {
   const data = decodeCard(url.searchParams);
   const [mascot, wordmark] = await Promise.all([pngDataUri("mascot-og.png"), pngDataUri("wordmark-og.png")]);
 
-  const bg = "radial-gradient(circle at 10% 8%, rgba(120,170,255,0.5), rgba(255,255,255,0) 46%), radial-gradient(circle at 92% 92%, rgba(95,224,168,0.5), rgba(255,255,255,0) 50%), linear-gradient(160deg, #eaf1fe 0%, #ece9f8 50%, #e4f5ee 100%)";
+  const bg = "radial-gradient(circle at 12% 6%, rgba(196,167,255,0.16), rgba(14,14,16,0) 46%), radial-gradient(circle at 92% 94%, rgba(166,243,192,0.16), rgba(14,14,16,0) 50%), linear-gradient(160deg, #17171a 0%, #0e0e10 60%, #121214 100%)";
 
   const logo = (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {wordmark ? <img src={wordmark} width={230} height={Math.round((230 * 345) / 1591)} alt="" /> : <div style={{ display: "flex", fontSize: 34, fontWeight: 700 }}>Promptea</div>}
-      <div style={{ display: "flex", fontSize: 24, color: "#3f5249" }}>promptea.me</div>
+      {wordmark ? <img src={wordmark} width={230} height={Math.round((230 * 264) / 1400)} alt="" /> : <div style={{ display: "flex", fontSize: 34, fontWeight: 700 }}>Promptea</div>}
+      <div style={{ display: "flex", fontSize: 24, color: "#a1a1aa" }}>promptea.me</div>
     </div>
   );
 
@@ -92,11 +92,11 @@ export async function GET(req: Request) {
         <div style={{ display: "flex", width: W, height: H, alignItems: "center", justifyContent: "space-between", padding: "0 84px", background: bg }}>
           <div style={{ display: "flex", flexDirection: "column" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {wordmark ? <img src={wordmark} width={520} height={Math.round((520 * 345) / 1591)} alt="" /> : null}
-            <div style={{ display: "flex", marginTop: 40, fontSize: 52, fontWeight: 700, color: "#0e1f18" }}>{c.tagline}</div>
+            {wordmark ? <img src={wordmark} width={520} height={Math.round((520 * 264) / 1400)} alt="" /> : null}
+            <div style={{ display: "flex", marginTop: 40, fontSize: 52, fontWeight: 700, color: "#f4f4f5" }}>{c.tagline}</div>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {mascot ? <img src={mascot} width={360} height={360} alt="" /> : null}
+          {mascot ? <img src={mascot} width={360} height={Math.round((360 * 378) / 493)} alt="" /> : null}
         </div>
       ),
       { width: W, height: H }
@@ -109,30 +109,30 @@ export async function GET(req: Request) {
 
   const res = new ImageResponse(
     (
-      <div style={{ display: "flex", width: W, height: H, flexDirection: "column", padding: "44px 64px", background: bg, color: "#0e1f18" }}>
+      <div style={{ display: "flex", width: W, height: H, flexDirection: "column", padding: "44px 64px", background: bg, color: "#f4f4f5" }}>
         {logo}
 
         <div style={{ display: "flex", flex: 1, alignItems: "center", marginTop: 8 }}>
           {/* Score */}
           <div style={{ display: "flex", flexDirection: "column", width: 470 }}>
-            <div style={{ display: "flex", fontSize: 26, color: "#3f5249" }}>{c.score}</div>
+            <div style={{ display: "flex", fontSize: 26, color: "#a1a1aa" }}>{c.score}</div>
             <div style={{ display: "flex", alignItems: "baseline" }}>
               {hasAfter ? (
                 <>
-                  <div style={{ display: "flex", fontSize: 96, fontWeight: 700, color: "#6b7a72", lineHeight: 1 }}>{data.score}</div>
-                  <div style={{ display: "flex", fontSize: 56, margin: "0 18px", color: "#6b7a72" }}>→</div>
+                  <div style={{ display: "flex", fontSize: 96, fontWeight: 700, color: "#8b8b93", lineHeight: 1 }}>{data.score}</div>
+                  <div style={{ display: "flex", fontSize: 56, margin: "0 18px", color: "#8b8b93" }}>→</div>
                 </>
               ) : null}
-              <div style={{ display: "flex", fontSize: hasAfter ? 190 : 230, fontWeight: 700, color: bandColor(main), lineHeight: 1 }}>{main}</div>
-              <div style={{ display: "flex", fontSize: 56, fontWeight: 700, color: bandColor(main), marginLeft: 6 }}>%</div>
+              <div style={{ display: "flex", fontSize: hasAfter ? 190 : 230, fontWeight: 700, color: bandColor(main, "dark"), lineHeight: 1 }}>{main}</div>
+              <div style={{ display: "flex", fontSize: 56, fontWeight: 700, color: bandColor(main, "dark"), marginLeft: 6 }}>%</div>
             </div>
-            <div style={{ display: "flex", marginTop: 12, fontSize: 34, fontWeight: 700, color: bandColor(main) }}>{c.bands[qualityBand(main)]}</div>
+            <div style={{ display: "flex", marginTop: 12, fontSize: 34, fontWeight: 700, color: bandColor(main, "dark") }}>{c.bands[qualityBand(main)]}</div>
             {hasAfter ? (
-              <div style={{ display: "flex", marginTop: 6, fontSize: 24, color: "#3f5249" }}>
+              <div style={{ display: "flex", marginTop: 6, fontSize: 24, color: "#a1a1aa" }}>
                 {c.original} {data.score} · {c.optimized} {data.optimizedScore}
               </div>
             ) : null}
-            {meta ? <div style={{ display: "flex", marginTop: 14, fontSize: 24, color: "#3f5249" }}>{meta}</div> : null}
+            {meta ? <div style={{ display: "flex", marginTop: 14, fontSize: 24, color: "#a1a1aa" }}>{meta}</div> : null}
           </div>
 
           {/* Breakdown */}
@@ -140,23 +140,23 @@ export async function GET(req: Request) {
             {data.breakdown ? (
               BREAKDOWN_ORDER.map((k, i) => (
                 <div key={k} style={{ display: "flex", flexDirection: "column", marginBottom: 16 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 24, color: "#0e1f18" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 24, color: "#f4f4f5" }}>
                     <div style={{ display: "flex" }}>{c.criteria[k]}</div>
                     <div style={{ display: "flex", fontWeight: 700 }}>{data.breakdown![i]}</div>
                   </div>
-                  <div style={{ display: "flex", height: 16, marginTop: 6, borderRadius: 8, background: "rgba(16,64,46,0.12)" }}>
-                    <div style={{ display: "flex", width: `${data.breakdown![i]}%`, height: 16, borderRadius: 8, background: bandColor(data.breakdown![i]) }} />
+                  <div style={{ display: "flex", height: 16, marginTop: 6, borderRadius: 8, background: "rgba(255,255,255,0.12)" }}>
+                    <div style={{ display: "flex", width: `${data.breakdown![i]}%`, height: 16, borderRadius: 8, background: bandColor(data.breakdown![i], "dark") }} />
                   </div>
                 </div>
               ))
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              mascot ? <img src={mascot} width={300} height={300} alt="" style={{ marginLeft: 120 }} /> : null
+              mascot ? <img src={mascot} width={300} height={Math.round((300 * 378) / 493)} alt="" style={{ marginLeft: 120 }} /> : null
             )}
           </div>
         </div>
 
-        <div style={{ display: "flex", fontSize: 22, color: "#3f5249" }}>{c.tagline}</div>
+        <div style={{ display: "flex", fontSize: 22, color: "#a1a1aa" }}>{c.tagline}</div>
       </div>
     ),
     { width: W, height: H }

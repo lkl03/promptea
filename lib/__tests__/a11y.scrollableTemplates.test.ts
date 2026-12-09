@@ -14,11 +14,16 @@ const PACKS = readdirSync(join(process.cwd(), "app", "[lang]", "prompts"), { wit
   .filter((d) => d.isDirectory())
   .map((d) => ["app", "[lang]", "prompts", d.name, "page.tsx"]);
 
+// v2.0.0 — the six pack pages were the same JSX six times; they now keep only
+// their data and render components/prompts/PromptPackView.tsx, so the boxes are
+// checked there (once) and every pack page must render it.
+const PACK_VIEW = ["components", "prompts", "PromptPackView.tsx"];
+
 const PAGES = [
   ["app", "[lang]", "guides", "[slug]", "page.tsx"],
   ["app", "[lang]", "models", "[slug]", "page.tsx"],
   ["app", "[lang]", "glossary", "[slug]", "page.tsx"],
-  ...PACKS,
+  PACK_VIEW,
 ];
 
 /** The id expression of an attribute: `"x"` or a template literal `{`x-${idx}`}`. */
@@ -32,7 +37,14 @@ describe("scrollable prompt boxes are keyboard-reachable and named", () => {
     expect(PACKS.length).toBe(6);
   });
 
-  test.each(PAGES.map((p) => [p.slice(2, 4).join("/"), p] as const))("%s", (_name, parts) => {
+  test.each(PACKS.map((p) => [p[3], p] as const))("prompt pack %s renders the shared PromptPackView", (_name, parts) => {
+    const src = readFileSync(join(process.cwd(), ...parts), "utf8");
+    expect(src).toMatch(/<PromptPackView\b/);
+    // A pack page that grows its own boxes again must make them reachable too.
+    if (/<pre\b/.test(src)) expect(src).toContain('role="group"');
+  });
+
+  test.each(PAGES.map((p) => [p.slice(-3).join("/"), p] as const))("%s", (_name, parts) => {
     const src = readFileSync(join(process.cwd(), ...parts), "utf8");
     const pres = [...src.matchAll(/<pre\b[^>]*>/g)].map((m) => m[0]);
     const scrollable = pres.filter((tag) => tag.includes("overflow-auto"));

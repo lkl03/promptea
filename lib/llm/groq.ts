@@ -72,6 +72,8 @@ export async function fetchGroqHints(args: GroqRequestArgs): Promise<GroqHint | 
       body: JSON.stringify({
         model,
         temperature: 0.2,
+        // Four short questions and a short rewrite: never an open-ended answer.
+        max_tokens: 700,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: sys },

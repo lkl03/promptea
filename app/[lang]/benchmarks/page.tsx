@@ -21,6 +21,8 @@ import { notFound } from "next/navigation";
 
 import { getDictionary, hasLocale } from "../dictionaries";
 import BenchmarkDashboard, { type DashboardCopy } from "@/components/benchmarks/BenchmarkDashboard";
+import BenchSubnav from "@/components/benchmarks/BenchSubnav";
+import { Chevron, SectionHead } from "@/components/benchmarks/SectionHead";
 import { MODEL_COPY } from "@/lib/benchmarks/modelCopy";
 import { getBenchmarks } from "@/lib/benchmarks/server";
 import { frontierModels, FRONTIER_TOP_N } from "@/lib/benchmarks/normalize";
@@ -46,6 +48,7 @@ const COPY = {
     title: "Benchmarks de modelos de IA",
     intro: "Quién lidera cada benchmark hoy, qué modelos están en la frontera y qué mide cada prueba. Cada ranking usa su propia métrica: no hay un puntaje universal.",
     live: "Datos en vivo de OpenRouter",
+    stats: { label: "El snapshot en números", benchmarks: "benchmarks", models: "modelos medidos", categories: "categorías" },
     asOf: "actualizados el {date}",
     fetched: "consultados el {date}",
     staleTitle: "Mostrando el último snapshot válido",
@@ -173,6 +176,7 @@ const COPY = {
     title: "AI model benchmarks",
     intro: "Who leads each benchmark today, which models are at the frontier, and what each test measures. Every ranking uses its own metric: there is no universal score.",
     live: "Live data from OpenRouter",
+    stats: { label: "The snapshot in numbers", benchmarks: "benchmarks", models: "models measured", categories: "categories" },
     asOf: "updated {date}",
     fetched: "fetched {date}",
     staleTitle: "Showing the last valid snapshot",
@@ -300,6 +304,7 @@ const COPY = {
     title: "Benchmarks de modelos de IA",
     intro: "Quem lidera cada benchmark hoje, quais modelos estão na fronteira e o que cada teste mede. Cada ranking usa sua própria métrica: não existe uma pontuação universal.",
     live: "Dados ao vivo da OpenRouter",
+    stats: { label: "O snapshot em números", benchmarks: "benchmarks", models: "modelos medidos", categories: "categorias" },
     asOf: "atualizado em {date}",
     fetched: "consultado em {date}",
     staleTitle: "Mostrando o último snapshot válido",
@@ -427,6 +432,7 @@ const COPY = {
     title: "AI模型基准测试",
     intro: "当前谁在各项基准测试中领先、哪些模型处于前沿，以及每项测试衡量什么。每个排名都使用自己的指标：不存在通用的评分。",
     live: "来自OpenRouter的实时数据",
+    stats: { label: "快照数据一览", benchmarks: "个基准测试", models: "个已测模型", categories: "个类别" },
     asOf: "更新于{date}",
     fetched: "获取于{date}",
     staleTitle: "正在显示最近一次有效的快照",
@@ -589,27 +595,53 @@ export default async function BenchmarksPage({ params }: { params: Promise<{ lan
     { id: "about", label: c.nav.about },
   ];
 
+  const stats = snapshot
+    ? [
+        { n: snapshot.tables.length, label: c.stats.benchmarks },
+        { n: new Set(snapshot.tables.flatMap((t) => t.rows.map((r) => r.modelId))).size, label: c.stats.models },
+        { n: new Set(snapshot.tables.map((t) => t.def.category)).size, label: c.stats.categories },
+      ]
+    : [];
+
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:pt-8">
+    <main className="bm-page mx-auto w-full max-w-6xl px-4 pb-20 pt-8 sm:pt-14">
       <JsonLd data={jsonLd} />
-      <header className="max-w-3xl">
-        <h1 className="font-title text-3xl font-semibold leading-tight sm:text-4xl">{c.title}</h1>
-        <p className="mt-3 text-base leading-relaxed text-ink-muted sm:text-lg">{c.intro}</p>
+      <header className="bm-hero" data-reveal>
+        <h1 className="bm-title" data-bubbles-keepout>
+          {c.title}
+        </h1>
+        <p className="bm-lede" data-bubbles-keepout>
+          {c.intro}
+        </p>
 
         {result.status === "live" ? (
-          <p className="mt-4 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
-            <span className="badge badge-success">{c.live}</span>
-            <span>
+          <p className="bm-live">
+            <span className="bm-live-badge">
+              <span aria-hidden="true" className="bm-live-dot" />
+              {c.live}
+            </span>
+            <span className="text-ink-faint">
               {fmtDate(result.snapshot.asOf, l)
                 ? c.asOf.replace("{date}", fmtDate(result.snapshot.asOf, l)!)
                 : c.fetched.replace("{date}", fmtDate(result.snapshot.fetchedAt, l) ?? "")}
             </span>
           </p>
         ) : null}
+
+        {stats.length ? (
+          <dl aria-label={c.stats.label} className="bm-stats" data-reveal-stagger data-bubbles-keepout>
+            {stats.map((st) => (
+              <div key={st.label} className="bm-stat">
+                <dt className="bm-stat-label">{st.label}</dt>
+                <dd className="bm-stat-value">{st.n.toLocaleString(INTL_LOCALE[l])}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
       </header>
 
       {result.status === "stale" ? (
-        <div role="status" className="surface-soft mt-6 max-w-3xl border-l-4 p-4" style={{ borderLeftColor: "var(--warning)" }}>
+        <div role="status" className="bm-callout mt-8 max-w-3xl" data-tone="warning">
           <p className="text-sm font-medium text-ink">{c.staleTitle}</p>
           <p className="mt-1 text-sm text-ink-muted">
             {c.staleBody
@@ -620,14 +652,14 @@ export default async function BenchmarksPage({ params }: { params: Promise<{ lan
       ) : null}
 
       {!snapshot ? (
-        <section className="surface mt-10 max-w-3xl p-8">
-          <h2 className="font-title text-xl font-semibold">{c.emptyTitle}</h2>
-          <p className="mt-2 text-sm leading-relaxed text-ink-muted">{c.emptyBody.replace("{reason}", c.reasons[result.status === "unavailable" ? result.reason : "empty"])}</p>
-          <div className="mt-5 flex flex-wrap gap-2">
-            <Link href={`/${l}/best-ai`} className="btn btn-primary h-9 px-4">
+        <section className="surface mt-12 max-w-3xl p-8 sm:p-10" data-reveal data-bubbles-keepout>
+          <h2 className="bm-h3">{c.emptyTitle}</h2>
+          <p className="mt-3 text-sm leading-relaxed text-ink-muted">{c.emptyBody.replace("{reason}", c.reasons[result.status === "unavailable" ? result.reason : "empty"])}</p>
+          <div className="mt-6 flex flex-wrap gap-2">
+            <Link href={`/${l}/best-ai`} className="btn btn-primary h-10 px-5">
               {c.bestAiCta}
             </Link>
-            <Link href={`/${l}/models`} className="btn btn-ghost h-9 px-4">
+            <Link href={`/${l}/models`} className="btn btn-ghost h-10 px-5">
               {pick(l, { es: "Guías por modelo", en: "Model guides", pt: "Guias de modelos", zh: "模型指南" })}
             </Link>
           </div>
@@ -635,22 +667,9 @@ export default async function BenchmarksPage({ params }: { params: Promise<{ lan
       ) : (
         <>
           {/* Sticky in-page navigation: one screen of context instead of a long scroll */}
-          <nav
-            aria-label={c.nav.label}
-            className="bm-subnav sticky top-2 z-30 mt-6 -mx-1 overflow-x-auto rounded-xl border border-line bg-[var(--overlay-fill)] px-2 py-1.5 shadow-sm"
-          >
-            <ul className="m-0 flex min-w-max list-none items-center gap-1 p-0 text-sm">
-              {navItems.map((n) => (
-                <li key={n.id}>
-                  <a href={`#${n.id}`} className="block rounded-lg px-3 py-1.5 text-ink-muted transition-colors hover:bg-surface-soft hover:text-ink">
-                    {n.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <BenchSubnav items={navItems} label={c.nav.label} />
 
-          <div className="mt-10">
+          <div className="mt-12 sm:mt-16">
             <BenchmarkDashboard
               tables={compactTables(snapshot.tables)}
               lang={l}
@@ -670,15 +689,18 @@ export default async function BenchmarksPage({ params }: { params: Promise<{ lan
             />
           </div>
 
-          <section id="about" aria-labelledby="bm-context" className="mt-16 scroll-mt-24">
-            <h2 id="bm-context" className="font-title text-2xl font-semibold">{c.context}</h2>
-            <details className="surface-soft mt-4 p-4">
-              <summary className="cursor-pointer text-sm font-medium text-ink">{c.aboutSummary.replace("{n}", String(snapshot.tables.length))}</summary>
-              <dl className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <section id="about" aria-labelledby="bm-context" className="bm-section mt-24 scroll-mt-28 sm:mt-28">
+            <SectionHead index="05" id="bm-context" title={c.context} />
+            <details className="bm-disclosure mt-6">
+              <summary className="bm-disclosure-summary">
+                <span>{c.aboutSummary.replace("{n}", String(snapshot.tables.length))}</span>
+                <Chevron />
+              </summary>
+              <dl className="mt-5 grid grid-cols-1 gap-3 lg:grid-cols-2">
                 {snapshot.tables.map((t) => (
-                  <div key={t.def.key} className="rounded-xl border border-line p-5">
-                    <dt className="font-title text-base font-semibold text-ink">
-                      {t.def.label[l]} <span className="text-xs font-normal text-ink-muted">· {CATEGORY_LABELS[t.def.category][l]}</span>
+                  <div key={t.def.key} className="bm-about-card">
+                    <dt className="text-[15px] font-medium tracking-[-0.01em] text-ink">
+                      {t.def.label[l]} <span className="text-xs font-normal text-ink-faint">· {CATEGORY_LABELS[t.def.category][l]}</span>
                     </dt>
                     <dd className="mt-2 space-y-2 text-sm leading-relaxed text-ink-muted">
                       <p>
@@ -689,10 +711,10 @@ export default async function BenchmarksPage({ params }: { params: Promise<{ lan
                         <span className="font-medium text-ink">{c.limits}{PUNCT[l].colon}</span>
                         {t.def.limitations[l]}
                       </p>
-                      <p className="text-xs">
+                      <p className="text-xs text-ink-faint">
                         {c.source}
                         {PUNCT[l].colon}
-                        <a href={SOURCE_INFO[t.def.source].url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink">
+                        <a href={SOURCE_INFO[t.def.source].url} target="_blank" rel="noopener noreferrer" className="bm-link">
                           {SOURCE_INFO[t.def.source].name}
                         </a>{" "}
                         · {t.def.metricLabel[l]}
@@ -706,13 +728,13 @@ export default async function BenchmarksPage({ params }: { params: Promise<{ lan
         </>
       )}
 
-      <section className="surface mt-16 flex flex-col items-start gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
+      <section className="bm-cta surface mt-24 flex flex-col items-start gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8" data-reveal data-bubbles-keepout>
         <div>
-          <h2 className="font-title text-lg font-semibold">{c.bestAiTitle}</h2>
-          <p className="mt-1 max-w-xl text-sm text-ink-muted">{c.bestAiBody}</p>
+          <h2 className="bm-h3">{c.bestAiTitle}</h2>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-muted">{c.bestAiBody}</p>
         </div>
-        <Link href={`/${l}/best-ai`} className="btn btn-primary h-10 shrink-0 px-5">
-          {c.bestAiCta} →
+        <Link href={`/${l}/best-ai`} className="btn btn-primary h-11 shrink-0 px-6">
+          {c.bestAiCta} <span aria-hidden="true">→</span>
         </Link>
       </section>
     </main>

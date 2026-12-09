@@ -5,11 +5,13 @@
 // v1.9.1 — the journey as five steps: scan, score, readers, findings, agent.
 // During the scan it shows where the audit is; in the result it is a list of
 // links to the four sections, and it marks the one on screen. It stays at the
-// top of the viewport while the result is scrolled.
+// top of the viewport while the result is scrolled (v2.0: under the site's
+// floating bar while that one shows; a frosted pill like it).
 
 import { useEffect, useState } from "react";
 
 import type { AgentReadyDict } from "@/lib/uiDict";
+import { scrollToEl } from "./shared";
 
 export const RAIL_SECTIONS = ["score", "readers", "findings", "agent"] as const;
 export type RailSection = (typeof RAIL_SECTIONS)[number];
@@ -40,10 +42,8 @@ export default function StageRail({ dict, phase, reduced }: Props) {
 
   const go = (s: RailSection) => {
     setCurrent(s);
-    document.getElementById(`ar-${s}`)?.scrollIntoView({
-      block: "start",
-      behavior: reduced ? "auto" : "smooth",
-    });
+    const el = document.getElementById(`ar-${s}`);
+    if (el) scrollToEl(el, { block: "start", reduced });
   };
 
   return (

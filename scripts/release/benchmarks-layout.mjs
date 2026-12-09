@@ -47,7 +47,7 @@ for (const width of WIDTHS) {
   }
   await page.evaluateOnNewDocument(() => {
     try {
-      localStorage.setItem("theme", "glass");
+      localStorage.setItem("theme", "pureglass");
     } catch {}
   });
   await page.goto(`${BASE}/${LANG}/benchmarks`, { waitUntil: "networkidle2", timeout: 60_000 });

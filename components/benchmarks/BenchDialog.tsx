@@ -56,7 +56,7 @@ export default function BenchDialog({
   return (
     <Portal>
       <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" role="presentation">
-        <div className="absolute inset-0 bg-black/55 backdrop-blur-[2px]" onClick={onClose} aria-hidden="true" />
+        <div className="bm-scrim absolute inset-0" onClick={onClose} aria-hidden="true" />
         <div
           ref={ref}
           role="dialog"
@@ -64,7 +64,7 @@ export default function BenchDialog({
           aria-labelledby={titleId}
           aria-describedby={descId}
           tabIndex={-1}
-          className="bm-dialog surface relative flex max-h-[88dvh] w-full animate-toast-in flex-col overflow-hidden rounded-b-none pb-[env(safe-area-inset-bottom)] outline-none sm:max-h-[86dvh] sm:max-w-3xl sm:rounded-2xl sm:pb-0"
+          className="bm-dialog surface relative flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-b-none pb-[env(safe-area-inset-bottom)] outline-none sm:max-h-[86dvh] sm:max-w-3xl sm:rounded-[26px] sm:pb-0"
         >
           {children}
         </div>

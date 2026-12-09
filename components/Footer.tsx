@@ -1,11 +1,36 @@
 // components/Footer.tsx
+//
+// v2.0.0 — the footer is the full sitemap. The navbar shrank to two menus and
+// two links (components/TopBar.tsx), so this is where every page of the site
+// is one click away, sitewide, in the server HTML (crawl paths and link
+// equity for the long-tail pages: guides, models, glossary, prompt packs):
+//
+//   Tools       Analyzer · Best AI · Flow · Agent-Ready        (lib/functions.ts)
+//   News & data AI Daily · Tech · Weekly digest · Benchmarks
+//   Resources   Prompts · Guides · Models · Glossary · Library (lib/functions.ts)
+//   Promptea    How it works · About · Methodology · Sources · Changelog ·
+//               Privacy · RSS (AI Daily, Tech) · llms.txt
+//
+// Above the columns: the logo (a link home), the tagline, the feedback button
+// and the X link. Below: version, credit and "back to top". (The first v2.0.0
+// preview had Operar's giant "promptea" word under the columns; the owner
+// dropped it.)
+//
+// Labels: dict.footer (new in v2.0, four languages) and dict.nav for the
+// function names, so the bar, the menus and the footer say the same thing.
+// Server component; "back to top" is a small island.
+
 import Link from "next/link";
 import AppFeedbackButton from "@/components/AppFeedbackButton";
+import BrandLogo from "@/components/BrandLogo";
+import BackToTop from "@/components/footer/BackToTop";
 import { APP_VERSION } from "@/lib/version";
-import type { AppFeedbackDict } from "@/lib/uiDict";
+import type { AppFeedbackDict, FooterDict } from "@/lib/uiDict";
+import type { NavDict } from "@/lib/nav";
 import { weeklyArchivePath } from "@/lib/newsletter/paths";
 import { getXLinks } from "@/lib/social";
-import { pick, PUNCT, type Lang } from "@/lib/domain";
+import { functionHref, functionsInTier, linkFunctions } from "@/lib/functions";
+import type { Lang } from "@/lib/domain";
 
 function XIcon({ className }: { className?: string }) {
   return (
@@ -18,142 +43,115 @@ function XIcon({ className }: { className?: string }) {
   );
 }
 
+type Col = { id: string; title: string; links: Array<{ href: string; label: string }> };
+
 export default function Footer({
   lang,
+  dict,
+  nav,
   appFeedbackDict,
-  labels,
 }: {
   lang: Lang;
+  dict: FooterDict;
+  /** Function names and the logo link's label, shared with the navbar. */
+  nav: NavDict;
   appFeedbackDict: AppFeedbackDict;
-  /** v1.8.3 — labels of the links added with the Tech edition; they come from the dictionaries (dict.nav). */
-  labels: { tech: string; sources: string };
 }) {
   const year = new Date().getFullYear();
-  const privacyLabel = pick(lang, { es: "Privacidad", en: "Privacy", pt: "Privacidade", zh: "隐私" });
-  const homeLabel = pick(lang, { es: "Inicio", en: "Home", pt: "Início", zh: "首页" });
-  // v1.8.7: these two were English literals in every language; es/en/pt keep the same word.
-  const changelogLabel = pick(lang, { es: "Changelog", en: "Changelog", pt: "Changelog", zh: "更新日志" });
-  const benchmarksLabel = pick(lang, { es: "Benchmarks", en: "Benchmarks", pt: "Benchmarks", zh: "基准测试" });
-  const promptsLabel = pick(lang, { es: "Prompts", en: "Prompts", pt: "Prompts", zh: "提示词" });
-  const guidesLabel = pick(lang, { es: "Guías", en: "Guides", pt: "Guias", zh: "指南" });
-  const modelsLabel = pick(lang, { es: "Modelos", en: "Models", pt: "Modelos", zh: "模型" });
-  const glossaryLabel = pick(lang, { es: "Glosario", en: "Glossary", pt: "Glossário", zh: "术语表" });
-  const blogLabel = pick(lang, { es: "IA al Día", en: "AI Daily", pt: "AI Daily", zh: "AI Daily" });
-  const weeklyLabel = pick(lang, { es: "Resumen semanal", en: "Weekly digest", pt: "Resumo semanal", zh: "每周摘要" });
-  const resourcesLabel = pick(lang, { es: "Recursos útiles", en: "Useful resources", pt: "Recursos úteis", zh: "实用资源" });
-  const eterlabMessage = pick(lang, { es: "diseñado y desarrollado por", en: "designed and developed by", pt: "design e desenvolvimento por", zh: "由" });
-  // Chinese puts the verb after the name, with no spaces: "由eterlab设计与开发。"
-  const eterlabSuffix = pick(lang, { es: ".", en: ".", pt: ".", zh: "设计与开发。" });
-  const followLabel = pick(lang, { es: "Seguinos en X", en: "Follow us on X", pt: "Siga a gente no X", zh: "在X上关注我们" });
   const xUrl = getXLinks().url;
+  const l = `/${lang}`;
+  const byKey = new Map(linkFunctions().map((f) => [f.navKey, f]));
+  const fn = (key: "daily" | "benchmarks") => ({ href: functionHref(lang, byKey.get(key)!), label: nav[key] });
+
+  const cols: Col[] = [
+    { id: "tools", title: dict.tools, links: functionsInTier("tools").map((f) => ({ href: functionHref(lang, f), label: nav[f.navKey] })) },
+    {
+      id: "news",
+      title: dict.news,
+      links: [fn("daily"), { href: `${l}/blog/tech`, label: dict.tech }, { href: weeklyArchivePath(lang), label: dict.weekly }, fn("benchmarks")],
+    },
+    { id: "resources", title: dict.resources, links: functionsInTier("resources").map((f) => ({ href: functionHref(lang, f), label: nav[f.navKey] })) },
+    {
+      id: "promptea",
+      title: dict.promptea,
+      links: [
+        { href: `${l}/how-it-works`, label: dict.howItWorks },
+        { href: `${l}/about`, label: dict.about },
+        { href: `${l}/methodology`, label: dict.methodology },
+        { href: `${l}/sources`, label: dict.sources },
+        { href: `${l}/agents`, label: dict.agents },
+        { href: `${l}/changelog`, label: dict.changelog },
+        { href: `${l}/privacy`, label: dict.privacy },
+      ],
+    },
+  ];
+  // Feeds are files, not pages: plain <a> (no client-side navigation, no prefetch).
+  const feeds = [
+    { href: `${l}/blog/feed.xml`, label: dict.rss, type: "application/rss+xml" },
+    { href: `${l}/blog/tech/feed.xml`, label: dict.rssTech, type: "application/rss+xml" },
+    { href: `${l}/llms.txt`, label: dict.llms, type: "text/plain" },
+  ];
 
   return (
-    <footer className="mx-auto w-full max-w-6xl px-4 pb-8 pt-10 3xl:max-w-7xl">
-      <div className="h-px w-full bg-line" />
+    <footer className="site-footer">
+      <div className="foot-panel">
+        <div className="foot-top">
+          <div className="foot-brand">
+            <Link href={l} className="foot-logo" aria-label={nav.home}>
+              <BrandLogo height={26} />
+            </Link>
+            <p className="foot-tag">{dict.tagline}</p>
+            <div className="foot-actions">
+              <span className="foot-feedback">
+                <AppFeedbackButton lang={lang} dict={appFeedbackDict} />
+              </span>
+              <a href={xUrl} target="_blank" rel="noreferrer" aria-label={dict.follow} title={dict.follow} className="foot-x" data-magnetic="0.3" data-magnetic-max="4">
+                <XIcon className="h-4 w-4" />
+              </a>
+            </div>
+          </div>
 
-      {/* Primary navigation */}
-      <nav
-        aria-label={pick(lang, { es: "Pie de página", en: "Footer navigation", pt: "Navegação do rodapé", zh: "页脚导航" })}
-        className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs opacity-80"
-      >
-        <span>V{APP_VERSION}</span>
+          <nav aria-label={dict.aria} className="foot-cols">
+            {cols.map((c) => (
+              <div key={c.id} className="foot-col">
+                <h2 className="foot-col-title" id={`foot-${c.id}`}>
+                  {c.title}
+                </h2>
+                <ul aria-labelledby={`foot-${c.id}`}>
+                  {c.links.map((link) => (
+                    <li key={link.href}>
+                      <Link href={link.href} className="foot-link">
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                  {c.id === "promptea"
+                    ? feeds.map((f) => (
+                        <li key={f.href}>
+                          <a href={f.href} type={f.type} className="foot-link foot-link-file">
+                            {f.label}
+                          </a>
+                        </li>
+                      ))
+                    : null}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </div>
 
-        <Link href={`/${lang}/`} className="hover:underline underline-offset-2 transition-all ease-in-out">
-          {homeLabel}
-        </Link>
-
-        <Link href={`/${lang}/changelog`} className="hover:underline underline-offset-2 transition-all ease-in-out">
-          {changelogLabel}
-        </Link>
-
-        <Link href={`/${lang}/privacy`} className="hover:underline underline-offset-2 transition-all ease-in-out">
-          {privacyLabel}
-        </Link>
-
-        <AppFeedbackButton lang={lang} dict={appFeedbackDict} />
-
-        <a
-          href={xUrl}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={followLabel}
-          className="group relative inline-flex items-center justify-center h-8 w-8 rounded-full border
-                     border-line bg-surface-soft hover:border-line-strong hover:text-ink
-                     transition"
-        >
-          <XIcon className="h-4 w-4 opacity-90" />
-          <span
-            className="pointer-events-none absolute -top-9 hidden sm:block left-1/2 -translate-x-1/2 whitespace-nowrap
-                       rounded-full border px-2.5 py-1 text-[11px] leading-none
-                       bg-surface-raised text-ink border-line
-                       opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0
-                       transition"
-          >
-            {followLabel}
+        <div className="foot-bottom">
+          <span className="foot-version">{dict.version.replace("{version}", APP_VERSION)}</span>
+          <span>
+            {/* "{studio}" marks where the studio's name goes: Chinese puts the verb after it. */}
+            © {year} · {dict.credit.split("{studio}")[0]}
+            <a href="https://eterlab.co" className="foot-credit">
+              eterlab
+            </a>
+            {dict.credit.split("{studio}")[1]}
           </span>
-        </a>
-      </nav>
-
-      {/* Useful resources */}
-      <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs opacity-80">
-        <span className="opacity-70">{resourcesLabel}{PUNCT[lang].colon.trimEnd()}</span>
-
-        <Link href={`/${lang}/prompts`} className="hover:underline underline-offset-2 transition-all ease-in-out">
-          {promptsLabel}
-        </Link>
-
-        <Link href={`/${lang}/guides`} className="hover:underline underline-offset-2 transition-all ease-in-out">
-          {guidesLabel}
-        </Link>
-
-        <Link href={`/${lang}/models`} className="hover:underline underline-offset-2 transition-all ease-in-out">
-          {modelsLabel}
-        </Link>
-
-        <Link href={`/${lang}/glossary`} className="hover:underline underline-offset-2 transition-all ease-in-out">
-          {glossaryLabel}
-        </Link>
-
-        <Link href={`/${lang}/blog`} className="hover:underline underline-offset-2 transition-all ease-in-out">
-          {blogLabel}
-        </Link>
-
-        {/* v1.8.3: the Tech section of AI Daily and the public page about its sources. */}
-        <Link href={`/${lang}/blog/tech`} className="hover:underline underline-offset-2 transition-all ease-in-out">
-          {labels.tech}
-        </Link>
-
-        <Link href={`/${lang}/sources`} className="hover:underline underline-offset-2 transition-all ease-in-out">
-          {labels.sources}
-        </Link>
-
-        <Link href={weeklyArchivePath(lang)} className="hover:underline underline-offset-2 transition-all ease-in-out">
-          {weeklyLabel}
-        </Link>
-
-        <Link href={`/${lang}/benchmarks`} className="hover:underline underline-offset-2 transition-all ease-in-out">
-          {benchmarksLabel}
-        </Link>
-
-        <Link href={`/${lang}/analyzer`} className="hover:underline underline-offset-2 transition-all ease-in-out">
-          {pick(lang, { es: "Analizador", en: "Analyzer", pt: "Analisador", zh: "分析器" })}
-        </Link>
-
-        <Link href={`/${lang}/library`} className="hover:underline underline-offset-2 transition-all ease-in-out">
-          {pick(lang, { es: "Biblioteca", en: "Library", pt: "Biblioteca", zh: "提示词库" })}
-        </Link>
-      </div>
-
-      {/* Copyright */}
-      <div className="mt-4 flex flex-wrap items-center justify-center text-xs text-ink-faint">
-        <span>
-          © {year} · {eterlabMessage}
-          {PUNCT[lang].gap}
-          <Link href="https://eterlab.co" className="hover:text-ink transition-all ease-in-out">
-            eterlab
-          </Link>
-          {eterlabSuffix}
-        </span>
+          <BackToTop label={dict.backToTop} />
+        </div>
       </div>
     </footer>
   );

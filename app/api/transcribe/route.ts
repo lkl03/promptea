@@ -12,7 +12,10 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "crypto";
+import { isSameOrigin } from "@/lib/agentReady/http";
 import { isLang, type TranscribeErrorReason } from "@/lib/domain";
+import { createRateLimiter } from "@/lib/rateLimit";
+import { isBotUserAgent } from "@/lib/telemetry/bots";
 
 export const runtime = "nodejs";
 
@@ -49,6 +52,15 @@ function fail(reason: TranscribeErrorReason, status: number) {
 // Best-effort per-instance cooldown against rapid-fire uploads.
 const lastAccepted = new Map<string, number>();
 
+// v2.0.0 (pre-release cost review): the cooldown above is only written after a
+// successful transcript, so silence, provider errors and parallel requests
+// never tripped it while every one of them was forwarded to the paid
+// transcription API. These two count ATTEMPTS, before the upload is even read.
+// A person dictating does a handful a minute. Per instance, like the cooldown.
+export const TRANSCRIBE_RATE_LIMITS = { minute: { limit: 8, windowMs: 60_000 }, day: { limit: 60, windowMs: 24 * 60 * 60_000 } };
+const perMinute = createRateLimiter(TRANSCRIBE_RATE_LIMITS.minute);
+const perDay = createRateLimiter(TRANSCRIBE_RATE_LIMITS.day);
+
 function cooldownKey(req: NextRequest): string {
   const basis = req.headers.get("x-forwarded-for") ?? "local";
   return createHash("sha256").update(basis).digest("hex").slice(0, 32);
@@ -65,11 +77,16 @@ export async function POST(req: NextRequest) {
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey || apiKey.trim().length <= 10) return fail("missing_api_key", 503);
 
+  // Only the site's own pages record audio: a request from another origin, with
+  // no Origin at all (a script) or from a crawler never reaches the provider.
+  if (!isSameOrigin(req) || isBotUserAgent(req.headers.get("user-agent"))) return fail("rate_limited", 403);
+
   const now = Date.now();
   const key = cooldownKey(req);
   if (now - (lastAccepted.get(key) ?? 0) < COOLDOWN_MS) {
     return fail("rate_limited", 429);
   }
+  if (!perMinute.check(key, now).allowed || !perDay.check(key, now).allowed) return fail("rate_limited", 429);
 
   let form: FormData;
   try {

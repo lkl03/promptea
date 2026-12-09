@@ -1,0 +1,2062 @@
+/* app/styles/sections/agent-ready.css — owned by the Agent-Ready package
+   (/agent-ready and its report, including the print stylesheet). */
+
+/* ── Agent-Ready (/[lang]/agent-ready) ───────────────────────────────────────
+   v1.9.0 — the audit. v1.9.1 — the same audit as one journey: a rail of five
+   steps, a ring of 21 checks that fills during the scan and IS the score, the
+   two readers on one stage with a lens between them, findings as a deck of
+   compact cards, and a terminal to close.
+
+   v2.0.0 — Pure Glass. Same structure and class names, re-skinned: the drop
+   zone, the rail and the folds are frosted panes with a hairline and a
+   specular top edge; nested panes (tiers, costs, lanes, cards) are translucent
+   fills without a blur of their own (one blur per top-level pane); the lens's
+   agent side and the terminal are dense, nearly opaque panes because they
+   carry long text. Grey everywhere; colour only where it means something
+   (the status of a check, a level, a bar, the cheapest way to read a page).
+   The motion is the v1.9 motion tuned calmer: expo-out, longer, shorter
+   travel; the result's sections rise with the site-wide `data-reveal`.
+
+   Rules of this block:
+   - layered in `components`, so a Tailwind utility on the element still wins;
+     the few hard-coded colours are glass effects (white/black alphas) and the
+     print sheet's paper values;
+   - every state is complete without motion: the animations live in the
+     `prefers-reduced-motion: no-preference` block at the end, and the
+     `reduce` block removes the transitions;
+   - nothing here changes the size of a box after it is on screen (CLS 0):
+     motion is transform, opacity, stroke and colour. The one exception is the
+     lens, whose `left` moves inside a box of fixed height. */
+@layer components {
+  .ar-stage {
+    min-height: 26rem;
+  }
+  /* A saved audit is opening (?s=…): the page arrives with the drop zone, and the result replaces
+     it a moment later. An inline script on the page marks <html> before first paint; the stage
+     then takes a screen's worth and keeps the drop zone out of sight, so what follows it starts
+     below the fold and nothing on screen moves when the result lands. */
+  html[data-ar-restoring] .ar-stage {
+    min-height: 100vh;
+  }
+  html[data-ar-restoring] .ar-stage > .ar-idle {
+    visibility: hidden;
+  }
+  .ar-journey {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    /* A screen's worth from the first request on: when the result arrives under the score, what
+       follows the stage (the folded sections, the footer) is already below the fold, so nothing
+       on screen is pushed. */
+    min-height: 100vh;
+  }
+
+  /* ── Page head ── */
+  .ar-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 1.9rem;
+    padding-inline: 0.8rem 0.9rem;
+    border-radius: 9999px;
+    border: 1px solid var(--glass-edge);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    color: var(--ink-muted);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+  .ar-eyebrow-dot {
+    position: relative;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--success);
+  }
+  /* The size, weight and tracking come from the shared .page-title. */
+  .ar-title {
+    text-wrap: balance;
+  }
+
+  /* ── 0. The drop zone ── */
+  .ar-drop {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 28px;
+    border: 1px solid var(--glass-edge);
+    background:
+      radial-gradient(90% 70% at 50% 0%, rgba(255, 255, 255, 0.06), transparent 60%),
+      linear-gradient(180deg, var(--glass-fill-top), var(--glass-fill-bottom)),
+      var(--glass-base);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
+    box-shadow:
+      inset 0 1px 0 var(--glass-edge-inner),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+      0 1px 2px rgba(0, 0, 0, 0.3),
+      0 30px 70px -30px rgba(0, 0, 0, 0.75);
+    transition:
+      border-color 300ms ease,
+      box-shadow 500ms var(--ease-out-expo),
+      transform 600ms var(--ease-out-expo);
+  }
+  /* The drop target proper: a dashed hairline inset from the pane's edge. */
+  .ar-drop::after {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    z-index: -1;
+    border-radius: 20px;
+    border: 1px dashed rgba(255, 255, 255, 0.12);
+    pointer-events: none;
+    transition:
+      border-color 300ms ease,
+      background-color 300ms ease;
+  }
+  .ar-drop[data-over="true"] {
+    border-color: rgba(255, 255, 255, 0.24);
+    transform: scale(1.006);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+      0 0 0 4px rgba(255, 255, 255, 0.04),
+      0 36px 80px -30px rgba(0, 0, 0, 0.8);
+  }
+  .ar-drop[data-over="true"]::after {
+    border-style: solid;
+    border-color: rgba(255, 255, 255, 0.38);
+    background-color: rgba(255, 255, 255, 0.025);
+  }
+  /* The radar: concentric rings behind the drop target. Decorative. */
+  .ar-radar {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+  .ar-radar > span {
+    position: absolute;
+    width: var(--d);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .ar-drop-icon {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    border: 1px solid var(--glass-edge);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 12px 28px -14px rgba(0, 0, 0, 0.8);
+    color: var(--ink);
+    transition: transform 600ms var(--ease-spring);
+  }
+  .ar-drop[data-over="true"] .ar-drop-icon {
+    transform: translateY(4px) scale(1.08);
+  }
+  .ar-drop-title {
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+  /* The address field and its button: one pill-shaped row. */
+  :is(.pureglass, [data-theme="pureglass"]) .ar-url {
+    border-radius: 9999px;
+  }
+  .ar-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 2.25rem;
+    padding-inline: 0.8rem 0.95rem;
+    border-radius: 9999px;
+    border: 1px solid var(--glass-edge);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    color: #d4d4d8;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: grab;
+    user-select: none;
+    transition:
+      transform 300ms var(--ease-out-expo),
+      translate 450ms var(--ease-out-expo),
+      background-color 200ms ease,
+      color 200ms ease,
+      border-color 200ms ease,
+      box-shadow 300ms ease;
+  }
+  .ar-chip:active {
+    cursor: grabbing;
+    transform: scale(0.97);
+  }
+  .ar-chip[data-dragging="true"] {
+    opacity: 0.45;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ar-chip:hover {
+      border-color: var(--line-strong);
+      background-color: rgba(255, 255, 255, 0.06);
+      color: var(--ink);
+      translate: 0 -2px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+        0 12px 24px -14px rgba(0, 0, 0, 0.8);
+    }
+    .ar-chip:hover .ar-chip-dot {
+      background: var(--ink);
+      transform: scale(1.25);
+    }
+  }
+  .ar-chip-dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--ink-faint);
+    transition:
+      background-color 200ms ease,
+      transform 400ms var(--ease-spring);
+  }
+
+  /* ── The rail: five steps, on top while the result is scrolled ── */
+  .ar-rail {
+    position: sticky;
+    /* Under the site's floating bar while it shows, at the top when it hides on the way down. */
+    top: 0.6rem;
+    z-index: 20;
+    justify-self: center;
+    max-width: 100%;
+    transition: top 650ms var(--ease-out-expo);
+  }
+  html:has(.site-header:not([data-hidden])) .ar-rail {
+    top: 4.6rem;
+  }
+  .ar-rail ol {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    margin: 0;
+    padding: 0.3rem;
+    list-style: none;
+    border-radius: 9999px;
+    border: 1px solid var(--glass-edge);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.02)),
+      rgba(20, 20, 23, 0.72);
+    -webkit-backdrop-filter: blur(20px) saturate(1.1);
+    backdrop-filter: blur(20px) saturate(1.1);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+      0 2px 6px rgba(0, 0, 0, 0.3),
+      0 18px 40px -18px rgba(0, 0, 0, 0.75);
+  }
+  .ar-rail-step {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9999px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    transition:
+      background-color 300ms ease,
+      color 300ms ease,
+      box-shadow 300ms ease;
+  }
+  .ar-rail-step:not(:has(.ar-rail-link)),
+  .ar-rail-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 2.15rem;
+    padding-inline: 0.45rem 0.85rem;
+    border-radius: 9999px;
+  }
+  .ar-rail-link {
+    color: inherit;
+    font: inherit;
+  }
+  .ar-rail-num {
+    display: inline-grid;
+    place-items: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.07);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--ink-muted);
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    transition:
+      background-color 300ms ease,
+      color 300ms ease,
+      box-shadow 300ms ease;
+  }
+  .ar-rail-step[data-state="todo"] {
+    color: var(--ink-faint);
+  }
+  .ar-rail-step[data-state="current"] {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.06));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    color: var(--ink);
+  }
+  .ar-rail-step[data-state="current"] .ar-rail-num {
+    background: var(--accent);
+    box-shadow: none;
+    color: var(--on-accent);
+  }
+  .ar-rail-step[data-state="done"] .ar-rail-num {
+    background: var(--success-soft);
+    box-shadow: inset 0 0 0 1px rgba(134, 217, 166, 0.25);
+    color: var(--success);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ar-rail-step:not([data-state="current"]):has(.ar-rail-link:hover) {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink);
+    }
+  }
+  /* Narrow screens: only the current step keeps its label; the others keep their number
+     (the label stays in the accessibility tree). */
+  @media (max-width: 639px) {
+    .ar-rail-step:not([data-state="current"]) .ar-rail-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .ar-rail-step:not([data-state="current"]):not(:has(.ar-rail-link)),
+    .ar-rail-step:not([data-state="current"]) .ar-rail-link {
+      padding-inline: 0.4rem;
+    }
+  }
+
+  /* ── 1 + 2. Scan and score: one block around the ring ── */
+  .ar-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 1.75rem;
+    padding: 1.5rem 1.25rem;
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .surface.ar-hero {
+    border-radius: 28px;
+  }
+  .ar-hero-ring {
+    position: relative;
+    width: min(15rem, 68vw);
+  }
+  /* A soft light behind the ring, so it sits in the pane rather than on it. */
+  .ar-hero-ring::before {
+    content: "";
+    position: absolute;
+    inset: -18%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.06), transparent 75%);
+    pointer-events: none;
+  }
+  .ar-hero-body {
+    width: 100%;
+    min-width: 0;
+  }
+  @media (min-width: 768px) {
+    .ar-hero {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      justify-items: stretch;
+      gap: 3rem;
+      padding: 2.5rem 2.75rem;
+    }
+    .ar-hero-ring {
+      width: 16.5rem;
+    }
+    /* Tall enough for either phase, and both start at the same line, so neither the block nor the
+       ring moves when the scan ends. */
+    .ar-hero-body {
+      min-height: 22rem;
+    }
+  }
+  .ar-kicker {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .ar-site {
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .ar-ring {
+    position: relative;
+    aspect-ratio: 1;
+  }
+  .ar-ring svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .ar-ring-track {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.05);
+    stroke-width: 12;
+  }
+  .ar-ring-seg {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.11);
+    stroke-width: 12;
+    outline: none;
+    transition:
+      stroke 400ms ease,
+      stroke-width 300ms var(--ease-out-expo),
+      opacity 300ms ease;
+  }
+  .ar-ring-seg[data-status="pass"] {
+    stroke: var(--success);
+  }
+  .ar-ring-seg[data-status="warn"] {
+    stroke: var(--warning);
+  }
+  .ar-ring-seg[data-status="fail"] {
+    stroke: var(--danger);
+  }
+  .ar-ring-seg[role="button"] {
+    cursor: pointer;
+  }
+  .ar-ring-seg[data-active="true"],
+  .ar-ring-seg:focus-visible {
+    stroke-width: 20;
+  }
+  /* The SVG path has no outline of its own: a focused segment also gets a light halo. */
+  .ar-ring-seg:focus-visible {
+    filter: drop-shadow(0 0 3px rgba(244, 244, 245, 0.9));
+  }
+  .ar-ring[data-dim="true"] .ar-ring-seg:not([data-lit="true"]) {
+    opacity: 0.18;
+  }
+  .ar-ring-sweep {
+    display: none;
+    transform-origin: 100px 100px;
+  }
+  .ar-ring-sweep path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 12;
+    stroke-linecap: round;
+    opacity: 0.32;
+  }
+  .ar-ring-center {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    pointer-events: none;
+  }
+  .ar-ring-number {
+    display: block;
+    font-size: 4.5rem;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+  .ar-ring-number-sm {
+    font-size: 2.75rem;
+  }
+  .ar-ring-total {
+    font-size: 1.15rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--ink-faint);
+  }
+  .ar-ring-unit {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--ink-faint);
+  }
+  .ar-level {
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .ar-hero[data-level="invisible"] .ar-level {
+    color: var(--danger);
+  }
+  .ar-hero[data-level="readable"] .ar-level {
+    color: var(--warning);
+  }
+  .ar-hero[data-level="friendly"] .ar-level {
+    color: var(--info-ink);
+  }
+  .ar-hero[data-level="ready"] .ar-level {
+    color: var(--success);
+  }
+  /* One line: the hovered or focused check, or the level's hint. Two lines of room so it never moves what is below. */
+  .ar-hero-caption {
+    min-height: 2.6em;
+  }
+
+  /* The 12 requests of the scan. */
+  .ar-probes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 640px) {
+    .ar-probes {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1100px) {
+    .ar-probes {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .ar-probe {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    height: 2.1rem;
+    padding-inline: 0.7rem;
+    border-radius: 9999px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-faint);
+    transition:
+      border-color 400ms ease,
+      background-color 400ms ease,
+      color 400ms ease;
+  }
+  .ar-probe[data-state="found"] {
+    border-color: rgba(134, 217, 166, 0.3);
+    background: var(--success-soft);
+    color: var(--ink);
+  }
+  .ar-probe[data-state="missing"] {
+    border-color: var(--line-strong);
+    background: rgba(255, 255, 255, 0.045);
+    color: var(--ink-muted);
+  }
+  .ar-probe-led {
+    width: 0.4rem;
+    height: 0.4rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+  }
+  .ar-probe[data-state="found"] .ar-probe-led {
+    background: var(--success);
+    box-shadow: 0 0 8px rgba(134, 217, 166, 0.6);
+  }
+  .ar-probe[data-state="missing"] .ar-probe-led {
+    background: var(--warning);
+  }
+
+  /* The six categories: points, and a bar. Hovering one lights its segments on the ring. */
+  .ar-cats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem 0.6rem;
+  }
+  @media (min-width: 640px) {
+    .ar-cats {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .ar-cat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.35rem 0.5rem;
+    min-width: 0;
+    padding: 0.45rem 0.55rem;
+    border-radius: 12px;
+    font-size: 12px;
+    transition: background-color 250ms ease;
+  }
+  .ar-cat[data-on="true"] {
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .ar-cat-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+    color: #d4d4d8;
+  }
+  .ar-cat-points {
+    color: var(--ink-faint);
+  }
+  .ar-cat .ar-bar {
+    grid-column: 1 / -1;
+  }
+  .ar-cats-scan .ar-cat[data-on="true"] .ar-cat-points {
+    color: var(--success);
+  }
+  .ar-bar {
+    display: block;
+    height: 4px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+  }
+  .ar-bar > span {
+    display: block;
+    height: 100%;
+    width: var(--v, 0%);
+    border-radius: inherit;
+    background: var(--bar, var(--ink));
+    transform-origin: left center;
+  }
+
+  /* v1.9.3 — the score in two parts: core signals and emerging ones. Hovering a part
+     lights its segments on the ring, as a category does. */
+  .ar-tiers-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+  @media (min-width: 480px) {
+    .ar-tiers-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .ar-tier {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+    padding: 0.8rem 0.95rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    transition:
+      background-color 300ms ease,
+      border-color 300ms ease;
+  }
+  .ar-tier[data-on="true"] {
+    background-color: rgba(255, 255, 255, 0.04);
+    border-color: var(--line-strong);
+  }
+  .ar-tier-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 12px;
+  }
+  .ar-tier-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+  .ar-tier-points {
+    color: var(--ink-faint);
+  }
+  .ar-tier-score {
+    margin: 0;
+    font-size: 1.85rem;
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .ar-tier-unit {
+    margin-inline-start: 0.15rem;
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--ink-faint);
+  }
+  .ar-tier-hint,
+  .ar-tiers-note {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+  .ar-tiers-note {
+    margin-top: 0.5rem;
+    color: var(--ink-faint);
+  }
+
+  /* Segmented controls: reader presets, HTML / markdown, the agent clients. A dark well with a
+     raised glass thumb, like the site's mode switcher. */
+  .ar-seg {
+    display: inline-flex;
+    gap: 0.15rem;
+    padding: 3px;
+    border-radius: 9999px;
+    border: 1px solid var(--line);
+    background: rgba(0, 0, 0, 0.28);
+    box-shadow:
+      inset 0 1px 2px rgba(0, 0, 0, 0.45),
+      0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  .ar-tab {
+    height: 2rem;
+    padding-inline: 0.85rem;
+    border-radius: 9999px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    transition:
+      background-color 250ms ease,
+      color 200ms ease,
+      box-shadow 250ms ease;
+  }
+  .ar-tab[aria-selected="true"],
+  .ar-tab[aria-pressed="true"] {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07));
+    color: var(--ink);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 6px 16px -8px rgba(0, 0, 0, 0.7);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ar-tab:not([aria-selected="true"]):not([aria-pressed="true"]):not(:disabled):hover {
+      color: var(--ink);
+    }
+  }
+  .ar-tab:disabled {
+    color: var(--ink-faint);
+    cursor: not-allowed;
+  }
+
+  /* Section heads of the result. */
+  .ar-h2 {
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+  .ar-h3 {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  /* ── 3. Two readers on one stage ──
+     The person's view fills the stage; the agent's view covers it from --lens to the right edge. */
+  .ar-lens {
+    --lens: 50%;
+    position: relative;
+    /* The handle's entrance travels half the stage: 50cqw. */
+    container-type: inline-size;
+    isolation: isolate;
+    height: clamp(20rem, 58vh, 34rem);
+    overflow: hidden;
+    border-radius: 20px;
+    border: 1px solid var(--glass-edge);
+    background: #111114;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 18px 40px -24px rgba(0, 0, 0, 0.8);
+  }
+  .ar-lens-human {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .ar-frame {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(100% / var(--frame-scale, 0.5));
+    height: calc(100% / var(--frame-scale, 0.5));
+    border: 0;
+    transform: scale(var(--frame-scale, 0.5));
+    transform-origin: 0 0;
+    background: #fff;
+  }
+  .ar-lens[data-dragging="true"] .ar-frame {
+    pointer-events: none;
+  }
+  .ar-lens-tag {
+    position: absolute;
+    top: 0.7rem;
+    left: 0.7rem;
+    z-index: 2;
+    max-width: calc(100% - 1.4rem);
+    padding: 0.3rem 0.75rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-radius: 9999px;
+    border: 1px solid var(--glass-edge);
+    background: rgba(20, 20, 23, 0.82);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    color: var(--ink);
+    font-size: 11.5px;
+    font-weight: 500;
+    pointer-events: none;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 6px 16px -8px rgba(0, 0, 0, 0.7);
+  }
+  .ar-lens-agent {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    left: var(--lens);
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    /* Dense: it carries long text. */
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 30%),
+      #161619;
+  }
+  .ar-lens-agent-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 3.1rem;
+    flex-shrink: 0;
+    padding: 0.45rem 0.6rem 0.45rem 1.85rem;
+    border-bottom: 1px solid var(--line);
+  }
+  /* A narrow agent side (a phone, or the lens pulled right): the tabs scroll instead of spilling. */
+  .ar-lens-agent-head .ar-seg {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ar-lens-agent-head .ar-seg::-webkit-scrollbar {
+    display: none;
+  }
+  /* A phone-wide stage: the agent's side is too narrow for its name next to the tabs; the name
+     stays for screen readers (the lens tag says the same on the other side). */
+  @container (max-width: 560px) {
+    .ar-lens-agent-head > h3 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .ar-lens-agent-head {
+      padding-left: 1.6rem;
+    }
+  }
+  .ar-lens-agent-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+  .ar-agent-text {
+    margin: 0;
+    padding: 0.95rem 1.1rem 0.95rem 1.85rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.7;
+    color: #d4d4d8;
+  }
+  .ar-lens-handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: clamp(1.375rem, var(--lens), calc(100% - 1.375rem));
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    margin-left: -1.375rem;
+    cursor: ew-resize;
+    touch-action: none;
+    outline: none;
+  }
+  .ar-lens-handle::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    margin-left: -0.5px;
+    background: rgba(255, 255, 255, 0.7);
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
+  }
+  .ar-lens-knob {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    background: linear-gradient(180deg, #ffffff, #e4e4e7);
+    color: var(--on-accent);
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+      0 10px 26px -8px rgba(0, 0, 0, 0.7);
+    transition: transform 450ms var(--ease-spring);
+  }
+  .ar-lens-handle:focus-visible .ar-lens-knob {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .ar-lens[data-dragging="true"] .ar-lens-knob {
+    transform: scale(1.12);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ar-lens-handle:hover .ar-lens-knob {
+      transform: scale(1.08);
+    }
+  }
+  /* The schematic page: blocks for the landmarks the HTML declares. */
+  .ar-wire {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    gap: 6px;
+    padding: 3.1rem 0.9rem 0.9rem;
+    grid-template-rows: auto auto 1fr auto;
+  }
+  .ar-wire-block {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2rem;
+    padding: 0.4rem 0.65rem;
+    border-radius: 10px;
+    border: 1px dashed rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.03);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .ar-wire-block[data-missing="true"] {
+    border-color: rgba(255, 255, 255, 0.06);
+    background: transparent;
+    color: var(--ink-faint);
+  }
+  .ar-wire-main {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .ar-wire-line {
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  /* What it costs to read: three numbers. */
+  .ar-costs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  @media (min-width: 768px) {
+    .ar-costs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .ar-cost {
+    display: grid;
+    align-content: start;
+    gap: 0.45rem;
+    min-width: 0;
+    padding: 1rem 1.1rem 1.1rem;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  .ar-cost[data-best="true"] {
+    border-color: rgba(134, 217, 166, 0.32);
+    background:
+      linear-gradient(180deg, rgba(134, 217, 166, 0.09), rgba(134, 217, 166, 0.02));
+  }
+  .ar-cost-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 1.5rem;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+  .ar-cost-value {
+    font-size: 1.85rem;
+    font-weight: 300;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+  }
+  .ar-cost[data-missing="true"] .ar-cost-value {
+    color: var(--ink-faint);
+  }
+  .ar-savings {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--success);
+  }
+  .ar-more {
+    min-width: 0;
+    padding: 0.7rem 0.9rem;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+    transition:
+      background-color 250ms ease,
+      border-color 250ms ease;
+  }
+  .ar-more[open] {
+    background: rgba(255, 255, 255, 0.045);
+  }
+  .ar-more > summary {
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 8px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ar-more:hover {
+      border-color: var(--line-strong);
+    }
+  }
+
+  /* ── 4. Board: findings on the left, the plan on the right ── */
+  .ar-board {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 900px) {
+    .ar-board {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  /* A lane is a well cut into the pane: darker than it, with an inner shadow. */
+  .ar-lane {
+    min-width: 0;
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background: rgba(0, 0, 0, 0.2);
+    box-shadow:
+      inset 0 1px 3px rgba(0, 0, 0, 0.4),
+      0 1px 0 rgba(255, 255, 255, 0.04);
+    padding: 0.8rem;
+    transition:
+      border-color 300ms ease,
+      background-color 300ms ease;
+  }
+  @media (max-width: 639px) {
+    .ar-lane {
+      padding: 0.5rem;
+      border-radius: 18px;
+    }
+    .ar-card-main > .ar-card-title {
+      flex-basis: 7rem;
+    }
+  }
+  .ar-board[data-carrying="true"] .ar-lane {
+    border-style: dashed;
+    border-color: var(--line-strong);
+  }
+  .ar-lane[data-over="true"],
+  .ar-board[data-carrying="true"] .ar-lane[data-over="true"] {
+    border-style: solid;
+    border-color: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .ar-lane-list {
+    display: grid;
+    gap: 0.5rem;
+    min-height: 5.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    align-content: start;
+  }
+  .ar-card {
+    position: relative;
+    min-width: 0;
+    border-radius: 16px;
+    border: 1px solid var(--glass-edge);
+    background:
+      var(--glass-sheen) -10% 0 / 250% 100% no-repeat,
+      linear-gradient(180deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.02)),
+      rgba(30, 30, 34, 0.86);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 1px 2px rgba(0, 0, 0, 0.3),
+      0 10px 24px -16px rgba(0, 0, 0, 0.8);
+    padding: 0.45rem 0.5rem;
+    touch-action: manipulation;
+    transition:
+      translate 450ms var(--ease-out-expo),
+      border-color 250ms ease,
+      box-shadow 400ms var(--ease-out-expo),
+      opacity 250ms ease;
+  }
+  .ar-card[data-done="true"] {
+    border-color: rgba(134, 217, 166, 0.35);
+  }
+  .ar-card[data-dragging="true"] {
+    opacity: 0.28;
+  }
+  .ar-card[data-overlay="true"] {
+    cursor: grabbing;
+    border-color: rgba(255, 255, 255, 0.3);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03)),
+      rgba(34, 34, 38, 0.96);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 4px 10px rgba(0, 0, 0, 0.35),
+      0 34px 60px -20px rgba(0, 0, 0, 0.9);
+    transform: rotate(-1.2deg) scale(1.03);
+  }
+  .ar-card[data-flash="true"] {
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 0 0 3px rgba(255, 255, 255, 0.08);
+  }
+  .ar-card-row {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+  .ar-card-main {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem 0.5rem;
+    min-width: 0;
+    padding-block: 0.15rem;
+  }
+  .ar-card-title {
+    flex: 1 1 9rem;
+    min-width: 0;
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+  }
+  .ar-card-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-inline: 0.2rem 0.3rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--warning);
+    box-shadow: 0 0 0 3px var(--warning-soft);
+  }
+  .ar-card-dot[data-status="fail"] {
+    background: var(--danger);
+    box-shadow: 0 0 0 3px var(--danger-soft);
+  }
+  .ar-gain {
+    display: inline-flex;
+    align-items: center;
+    height: 1.4rem;
+    padding-inline: 0.5rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.07);
+    color: #d4d4d8;
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .ar-card-act,
+  .ar-card-more {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    color: var(--ink-muted);
+    transition:
+      background-color 200ms ease,
+      color 200ms ease,
+      border-color 200ms ease,
+      transform 300ms var(--ease-out-expo);
+  }
+  .ar-card-act {
+    border: 1px solid var(--glass-edge);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    color: var(--ink);
+    font-size: 1.05rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .ar-card-act:active {
+    transform: scale(0.9);
+  }
+  .ar-card-chevron {
+    transition: transform 400ms var(--ease-out-expo);
+  }
+  .ar-card-more[aria-expanded="true"] .ar-card-chevron {
+    transform: rotate(180deg);
+  }
+  .ar-card-detail {
+    padding: 0.55rem 0.4rem 0.35rem 2.25rem;
+  }
+  .ar-card-detail[hidden] {
+    display: none;
+  }
+  .ar-handle {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 2rem;
+    flex-shrink: 0;
+    border-radius: 10px;
+    color: var(--ink-faint);
+    cursor: grab;
+    touch-action: none;
+    transition:
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+  .ar-handle:active {
+    cursor: grabbing;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ar-handle:hover,
+    .ar-card-more:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--ink);
+    }
+    .ar-card-act:hover {
+      border-color: rgba(255, 255, 255, 0.6);
+      background: linear-gradient(180deg, #ffffff, #e4e4e7);
+      color: var(--on-accent);
+    }
+    .ar-card:not([data-overlay="true"]):hover {
+      border-color: var(--line-strong);
+      background-position: 110% 0, 0 0, 0 0;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 2px 4px rgba(0, 0, 0, 0.3),
+        0 18px 34px -18px rgba(0, 0, 0, 0.85);
+      transition:
+        translate 450ms var(--ease-out-expo),
+        border-color 250ms ease,
+        box-shadow 400ms var(--ease-out-expo),
+        opacity 250ms ease,
+        background-position 900ms var(--ease-out-expo);
+    }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    /* `translate`, not `transform`: dnd-kit writes the card's transform while cards make room. */
+    .ar-card:not([data-overlay="true"]):not([data-dragging="true"]):hover {
+      translate: 0 -2px;
+    }
+  }
+  .ar-plan-num {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .ar-card[data-done="true"] .ar-plan-num {
+    background: var(--success-soft);
+    box-shadow: inset 0 0 0 1px rgba(134, 217, 166, 0.25);
+    color: var(--success);
+  }
+  /* The empty plan: the first slot, waiting. */
+  .ar-slot {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 4.75rem;
+    padding: 0.85rem;
+    border-radius: 16px;
+    border: 1px dashed rgba(255, 255, 255, 0.16);
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ink-faint);
+    transition:
+      border-color 300ms ease,
+      background-color 300ms ease,
+      color 300ms ease;
+  }
+  .ar-board[data-carrying="true"] .ar-slot {
+    border-color: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--ink);
+  }
+  .ar-passed > summary {
+    border-radius: 8px;
+  }
+
+  /* ── 5. The close: a terminal and the agent's progress ── */
+  .ar-term {
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 18px;
+    border: 1px solid var(--glass-edge);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 40%),
+      #101012;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 2px 4px rgba(0, 0, 0, 0.3),
+      0 24px 50px -24px rgba(0, 0, 0, 0.85);
+  }
+  .ar-term-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.65rem;
+    padding: 0.45rem 0.5rem 0.45rem 0.85rem;
+    border-bottom: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.025);
+  }
+  .ar-term-dots {
+    display: inline-flex;
+    gap: 0.35rem;
+  }
+  .ar-term-dots > i {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .ar-term-dots > i:nth-child(2) {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .ar-term-dots > i:nth-child(3) {
+    background: rgba(255, 255, 255, 0.07);
+  }
+  .ar-term-title {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+  .ar-code {
+    margin: 0;
+    padding: 0.8rem 0.95rem;
+    overflow-x: auto;
+    white-space: pre;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: rgba(22, 22, 25, 0.94);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: #e4e4e7;
+  }
+  .ar-term .ar-code {
+    min-height: 4.8rem;
+    padding: 1.1rem 1.1rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: 13px;
+  }
+  .ar-code:focus-visible {
+    outline-offset: -3px;
+  }
+  .ar-code[data-shell="true"] > code::before {
+    content: "$ ";
+    color: var(--ink-faint);
+    font-weight: 600;
+    user-select: none;
+  }
+  .ar-term-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.7rem 0.8rem 0.85rem;
+    border-top: 1px solid var(--line);
+  }
+  .ar-progress {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    padding: 1.1rem 1.2rem;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  .ar-progress[data-done="true"] {
+    border-color: rgba(134, 217, 166, 0.32);
+    background: linear-gradient(180deg, rgba(134, 217, 166, 0.09), rgba(134, 217, 166, 0.02));
+  }
+  .ar-progress-num {
+    margin: 0;
+    font-size: 2.75rem;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .ar-progress-num > span {
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--ink-faint);
+  }
+  .ar-live {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .ar-live-dot {
+    position: relative;
+    width: 0.4rem;
+    height: 0.4rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--success);
+  }
+  .ar-steps {
+    display: grid;
+    gap: 0.65rem;
+  }
+  .ar-steps > li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  /* The page's reference sections, folded: glass panes that open in place. */
+  .ar-fold {
+    border-radius: 20px;
+    border: 1px solid var(--glass-edge);
+    background:
+      linear-gradient(180deg, var(--glass-fill-top), var(--glass-fill-bottom)),
+      var(--glass-base);
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    backdrop-filter: blur(var(--glass-blur));
+    box-shadow:
+      inset 0 1px 0 var(--glass-edge-inner),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+      0 16px 36px -22px rgba(0, 0, 0, 0.7);
+    transition:
+      border-color 300ms ease,
+      background-color 300ms ease;
+  }
+  .ar-fold[open] {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 30%),
+      var(--glass-dense);
+  }
+  .ar-fold > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.05rem 1.15rem 1.05rem 1.35rem;
+    border-radius: 20px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .ar-fold > summary::-webkit-details-marker {
+    display: none;
+  }
+  .ar-fold > summary::marker {
+    content: "";
+  }
+  /* The chevron, in a small glass circle. */
+  .ar-fold > summary::after {
+    content: "";
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23a1a1aa' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") center / 14px no-repeat,
+      rgba(255, 255, 255, 0.04);
+    transition:
+      transform 500ms var(--ease-out-expo),
+      background-color 250ms ease,
+      border-color 250ms ease;
+  }
+  .ar-fold[open] > summary::after {
+    transform: rotate(180deg);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ar-fold:hover {
+      border-color: var(--line-strong);
+    }
+    .ar-fold > summary:hover::after {
+      border-color: var(--line-strong);
+      background-color: rgba(255, 255, 255, 0.09);
+    }
+  }
+  .ar-fold-title {
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+  .ar-fold-body {
+    padding: 0 1.35rem 1.35rem;
+  }
+  .ar-weight {
+    padding: 1rem 1.1rem;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  /* The "link copied" note. */
+  .ar-toast {
+    border-radius: 9999px;
+    border: 1px solid var(--glass-edge-inner);
+    background: var(--overlay-fill);
+    color: var(--ink);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 18px 40px -16px rgba(0, 0, 0, 0.75);
+  }
+
+  /* ── The report (/[lang]/agent-ready/report) — v1.9.1 ────────────────────────
+     A dense glass sheet on screen; on paper, ink on white (the print block). "Save as PDF" is the
+     browser's print dialog. */
+  .ar-report-wrap {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 52rem;
+  }
+  .ar-report-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.1rem;
+  }
+  .ar-report {
+    padding: 1.5rem;
+    border-radius: 26px;
+    border: 1px solid var(--glass-edge);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 18%),
+      var(--glass-dense);
+    box-shadow:
+      inset 0 1px 0 var(--glass-edge-inner),
+      0 2px 4px rgba(0, 0, 0, 0.3),
+      0 40px 80px -36px rgba(0, 0, 0, 0.85);
+    color: var(--ink);
+  }
+  @media (min-width: 640px) {
+    .ar-report {
+      padding: 2.75rem;
+    }
+  }
+  .ar-report-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1.1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .ar-report-score {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 1.5rem;
+    padding-block: 1.75rem;
+  }
+  .ar-report-ring {
+    width: min(11rem, 60vw);
+  }
+  .ar-report-ring .ar-ring-number {
+    font-size: 3.25rem;
+  }
+  @media (min-width: 560px) {
+    .ar-report-score {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      justify-items: stretch;
+      gap: 2.25rem;
+    }
+  }
+  .ar-report .ar-level[data-level="invisible"] {
+    color: var(--danger);
+  }
+  .ar-report .ar-level[data-level="readable"] {
+    color: var(--warning);
+  }
+  .ar-report .ar-level[data-level="friendly"] {
+    color: var(--info-ink);
+  }
+  .ar-report .ar-level[data-level="ready"] {
+    color: var(--success);
+  }
+  .ar-report-block {
+    min-width: 0;
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--line);
+  }
+  .ar-report-block > h2 {
+    margin: 0 0 0.65rem;
+    font-family: var(--app-font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .ar-report-headline {
+    font-size: 1.45rem;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+  .ar-report-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 2rem;
+  }
+  @media (min-width: 640px) {
+    .ar-report-cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .ar-report-list {
+    margin: 0;
+    padding-inline-start: 1.1rem;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  ul.ar-report-list {
+    list-style: disc;
+  }
+  ol.ar-report-list {
+    list-style: decimal;
+  }
+  .ar-report-list > li::marker {
+    color: var(--ink-faint);
+  }
+  .ar-report-list > li + li {
+    margin-top: 0.4rem;
+  }
+  .ar-report-prio {
+    display: grid;
+    gap: 0.8rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ar-report-prio > li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+  }
+  .ar-report-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .ar-report-table th,
+  .ar-report-table td {
+    padding: 0.45rem 0.5rem 0.45rem 0;
+    border-bottom: 1px solid var(--line);
+    text-align: start;
+    vertical-align: top;
+    font-weight: 400;
+  }
+  .ar-report-table thead th {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-faint);
+  }
+  .ar-report-table tbody th {
+    color: var(--ink-muted);
+  }
+  .ar-report-table td:last-child,
+  .ar-report-table th:last-child {
+    padding-inline-end: 0;
+    text-align: end;
+    white-space: nowrap;
+  }
+  .ar-report-foot {
+    display: grid;
+    gap: 0.35rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line);
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--ink-faint);
+    overflow-wrap: anywhere;
+  }
+
+  /* ── Motion ── */
+  @media (prefers-reduced-motion: no-preference) {
+    .ar-radar > span {
+      animation: ar-ring 7.2s cubic-bezier(0.25, 0.1, 0.25, 1) infinite;
+      animation-delay: calc(var(--i, 0) * -1.8s);
+    }
+    .ar-drop[data-over="true"] .ar-radar > span {
+      animation-duration: 2.4s;
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+    .ar-eyebrow-dot::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: inherit;
+      animation: ar-ping 2.8s var(--ease-out-expo) infinite;
+    }
+    /* Entrances: the drop zone's content, each phase of the hero. */
+    .ar-enter > * {
+      animation: ar-rise 900ms var(--ease-out-expo) both;
+      animation-delay: calc(120ms + var(--i, 0) * 80ms);
+    }
+    .ar-hero-scan,
+    .ar-hero-result {
+      animation: ar-rise 800ms var(--ease-out-expo) both;
+    }
+    /* The scan: a sweep travels the ring; each segment lands as its check finishes. */
+    .ar-ring[data-scanning="true"] .ar-ring-sweep {
+      display: block;
+      animation: ar-spin 1.8s linear infinite;
+    }
+    .ar-ring-seg[data-status] {
+      /* `backwards` only: once landed, the segment answers to hover and focus again. */
+      animation: ar-seg 700ms var(--ease-out-expo) backwards;
+    }
+    /* A saved audit opens with every status known: the ring fills clockwise. */
+    .ar-hero[data-phase="result"] .ar-ring-seg[data-status],
+    .ar-feature .ar-ring-seg[data-status] {
+      animation-delay: calc(var(--i, 0) * 30ms);
+    }
+    .ar-hero[data-phase="result"] .ar-ring {
+      animation: ar-settle 1100ms var(--ease-out-expo) both;
+    }
+    .ar-probe[data-state="pending"] .ar-probe-led {
+      animation: ar-blink 1.2s ease-in-out infinite;
+      animation-delay: calc(var(--i, 0) * 80ms);
+    }
+    .ar-probe[data-state="found"],
+    .ar-probe[data-state="missing"] {
+      animation: ar-pop 500ms var(--ease-out-expo);
+    }
+    .ar-hero-result .ar-bar > span {
+      animation: ar-grow 1200ms var(--ease-out-expo) both;
+      animation-delay: 300ms;
+    }
+    /* The result's sections rise with the site-wide reveal (data-reveal); their bars wait for it,
+       then grow. Only while Reveal has bound the section: if it never does, nothing is held. */
+    .ar-reveal .ar-bar > span {
+      transition: transform 1200ms var(--ease-out-expo) 150ms;
+    }
+    html.motion-ok .ar-reveal[data-reveal-bound]:not([data-revealed]) .ar-bar > span {
+      transform: scaleX(0);
+    }
+    /* First sight of the stage: the agent's view is uncovered from the right edge to the lens, and
+       the handle rides in with it. Clip and transform only, so no layout moves. */
+    .ar-lens-agent {
+      transition: clip-path 1200ms var(--ease-out-expo) 200ms;
+    }
+    .ar-lens-handle {
+      transition: transform 1200ms var(--ease-out-expo) 200ms;
+    }
+    .ar-lens:not([data-seen="true"]) .ar-lens-agent {
+      clip-path: inset(0 0 0 100%);
+    }
+    .ar-lens:not([data-seen="true"]) .ar-lens-handle {
+      transform: translateX(50cqw);
+    }
+    .ar-card {
+      animation: ar-rise 600ms var(--ease-out-expo) both;
+    }
+    .ar-card[data-overlay="true"],
+    .ar-card[data-settled="true"] {
+      animation: none;
+    }
+    .ar-card .ar-plan-num {
+      animation: ar-pop 450ms var(--ease-spring);
+    }
+    .ar-card[data-flash="true"] {
+      animation: ar-flash 1100ms ease-out 2;
+    }
+    .ar-board[data-carrying="true"] .ar-slot {
+      animation: ar-breathe 1.6s ease-in-out infinite;
+    }
+    .ar-live-dot::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: inherit;
+      animation: ar-ping 2.2s var(--ease-out-expo) infinite;
+    }
+    .ar-fold[open] > .ar-fold-body {
+      animation: ar-rise 600ms var(--ease-out-expo) both;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ar-drop,
+    .ar-drop::after,
+    .ar-drop-icon,
+    .ar-chip,
+    .ar-chip-dot,
+    .ar-rail,
+    .ar-ring-seg,
+    .ar-probe,
+    .ar-rail-step,
+    .ar-rail-num,
+    .ar-lens-knob,
+    .ar-card,
+    .ar-card-act,
+    .ar-card-chevron,
+    .ar-slot,
+    .ar-fold,
+    .ar-fold > summary::after {
+      transition: none;
+    }
+    .ar-drop[data-over="true"],
+    .ar-card[data-overlay="true"] {
+      transform: none;
+    }
+  }
+  @keyframes ar-ring {
+    from {
+      transform: scale(0.5);
+      opacity: 0;
+    }
+    20% {
+      opacity: 1;
+    }
+    to {
+      transform: scale(1.3);
+      opacity: 0;
+    }
+  }
+  @keyframes ar-ping {
+    from {
+      transform: scale(1);
+      opacity: 0.7;
+    }
+    70%,
+    to {
+      transform: scale(3.2);
+      opacity: 0;
+    }
+  }
+  @keyframes ar-blink {
+    50% {
+      opacity: 0.3;
+    }
+  }
+  @keyframes ar-pop {
+    from {
+      transform: scale(0.94);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes ar-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes ar-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes ar-seg {
+    from {
+      stroke-width: 22;
+      opacity: 0.15;
+    }
+  }
+  @keyframes ar-settle {
+    from {
+      transform: scale(1.04);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes ar-grow {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes ar-flash {
+    50% {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 0 0 6px rgba(255, 255, 255, 0.1);
+    }
+  }
+  @keyframes ar-breathe {
+    50% {
+      transform: scale(0.988);
+    }
+  }
+}
+
+/* ── Print: the report as ink on paper ───────────────────────────────────────
+   Whatever is on screen, the sheet takes paper values. The wordmark is drawn
+   in currentColor (components/brand/Wordmark.tsx), so it follows the sheet's
+   ink; the mascot keeps its mint. The glass effects above are hard-coded
+   white alphas, so the parts that use them are re-painted here. */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  /* Only the sheet prints: the site's bar, footer, backgrounds and prompts stay out. */
+  body:has(.ar-report) > :not(main),
+  body:has(.ar-report) [data-noprint] {
+    display: none !important;
+  }
+  html:has(.ar-report),
+  body:has(.ar-report) {
+    background: #fff !important;
+  }
+  .ar-report-page {
+    padding: 0 !important;
+  }
+  .ar-report-wrap {
+    max-width: none;
+  }
+  .ar-report {
+    --ink: #111111;
+    --ink-muted: #3d3d3d;
+    --ink-faint: #6b6b6b;
+    --line: #d9d9d9;
+    --line-strong: #a8a8a8;
+    --surface-raised: #ffffff;
+    --surface-soft: #f4f4f4;
+    --canvas: #ffffff;
+    --accent: #111111;
+    --accent-ink: #111111;
+    --accent-soft: #ededed;
+    --on-accent: #ffffff;
+    --success: #157a43;
+    --success-soft: #e3f3ea;
+    --warning: #8a5200;
+    --warning-soft: #f8eeda;
+    --danger: #b4232c;
+    --danger-soft: #fae6e7;
+    --info-ink: #0b5cad;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    color: #111;
+    font-size: 11pt;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .ar-report * {
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .ar-report .ar-ring-track {
+    stroke: #ececec;
+  }
+  .ar-report .ar-ring-seg:not([data-status]) {
+    stroke: #d9d9d9;
+  }
+  .ar-report .ar-bar {
+    background: #ececec;
+  }
+  .ar-report :is(.ar-tier, .ar-cost) {
+    background: #fafafa;
+    border-color: #d9d9d9;
+  }
+  .ar-report .ar-cat-name {
+    color: #111;
+  }
+  .ar-report .ar-plan-num {
+    background: #ededed;
+    color: #111;
+  }
+  .ar-report .badge-neutral {
+    background: #f1f1f1;
+    color: #3d3d3d;
+    border-color: #d9d9d9;
+  }
+  .ar-report .badge-accent {
+    background: #ededed;
+    color: #111;
+  }
+  .ar-report-score,
+  .ar-report-block,
+  .ar-report-prio > li,
+  .ar-report-table tr {
+    break-inside: avoid;
+  }
+  .ar-report-block > h2 {
+    break-after: avoid;
+  }
+  .ar-report-break {
+    break-before: page;
+    border-top: 0;
+  }
+}

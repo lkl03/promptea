@@ -1,0 +1,264 @@
+/* app/styles/accent.css — v2.0.0. The accent and the colour of hover.
+
+   Fourth pass: what the pointer is on takes a colour of the approved palette
+   (tokens.css --pal-*), a different one each time: components/motion/HoverTint
+   writes it as --hc on the element under the pointer, and every hover rule
+   below reads var(--hc, var(--mint)). Without JavaScript, or when the visitor
+   fixed one accent in the Customize panel, hover is the accent (--mint).
+   Focus, selection and "current" stay the accent: state must not flicker.
+
+   Third pass (the text that follows):
+
+   Pure Glass is a grey scale, and with nothing but grey the interface read as
+   disabled. The mascot's mint (tokens.css --mint) is now the colour of
+   attention: keyboard focus (the ring), the field being typed in, what the
+   pointer is on (an edge, an arrow, an icon, an underline) and what is
+   selected (tabs, chips, the current page). Grey stays the motif: surfaces,
+   text and primary buttons do not change; mint only marks state.
+
+   Imported last and unlayered, so these rules sit over every section's own
+   (all of those live in cascade layers). One file on purpose: the accent is
+   one decision, and it can be tuned or removed here without touching the
+   sections. */
+
+:is(.pureglass, [data-theme="pureglass"]) ::selection {
+  background: var(--mint);
+  color: #0e0e10;
+}
+:is(.pureglass, [data-theme="pureglass"]) :is(input, textarea, select, [contenteditable="true"]) {
+  caret-color: var(--mint);
+  accent-color: var(--mint);
+}
+
+/* ── Focus: the field being typed in ─────────────────────────────────────── */
+:is(.pureglass, [data-theme="pureglass"]) .field:is(:focus, :focus-within),
+:is(.pureglass, [data-theme="pureglass"]) .field.az-editor:focus-within,
+:is(.pureglass, [data-theme="pureglass"]) :is(.prompt-bar-field, .matcher-composer, .daily-search):focus-within {
+  border-color: var(--mint-edge);
+  box-shadow:
+    0 0 0 3px var(--mint-glow),
+    inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* ── Selected / current ──────────────────────────────────────────────────── */
+:is(.pureglass, [data-theme="pureglass"]) .pill:is([aria-pressed="true"], [aria-checked="true"], [aria-current="page"]),
+:is(.pureglass, [data-theme="pureglass"]) .pill:is([aria-pressed="true"], [aria-checked="true"], [aria-current="page"]):hover,
+:is(.pureglass, [data-theme="pureglass"]) .flow-format[data-checked="true"],
+:is(.pureglass, [data-theme="pureglass"]) .library-tab[aria-selected="true"],
+:is(.pureglass, [data-theme="pureglass"]) .hiw-index-link[aria-current] {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mint) 20%, transparent), color-mix(in srgb, var(--mint) 9%, transparent));
+  color: var(--mint-ink);
+  border-color: var(--mint-edge);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--mint) 22%, transparent),
+    0 6px 18px -12px var(--mint-edge);
+}
+:is(.pureglass, [data-theme="pureglass"]) .hiw-index-link[aria-current] .hiw-index-num {
+  color: var(--mint);
+}
+:is(.pureglass, [data-theme="pureglass"]) .mode-switch-item:is([aria-current="true"], [aria-current="page"]),
+:is(.pureglass, [data-theme="pureglass"]) .ar-tab:is([aria-selected="true"], [aria-pressed="true"]),
+:is(.pureglass, [data-theme="pureglass"]) .az-seg-item:is([aria-selected="true"], [aria-checked="true"]),
+:is(.pureglass, [data-theme="pureglass"]) .bm-seg-item[aria-pressed="true"],
+:is(.pureglass, [data-theme="pureglass"]) .bm-subnav-link[aria-current] {
+  color: var(--mint-ink);
+  box-shadow:
+    inset 0 0 0 1px var(--mint-edge),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 6px 16px -8px rgba(0, 0, 0, 0.7);
+}
+:is(.pureglass, [data-theme="pureglass"]) .bm-pick[aria-pressed="true"],
+:is(.pureglass, [data-theme="pureglass"]) .flow-dep[data-checked="true"],
+:is(.pureglass, [data-theme="pureglass"]) .nav-sheet-link[aria-current="page"] {
+  border-color: var(--mint-edge);
+}
+:is(.pureglass, [data-theme="pureglass"]) :is(.nl-check, .bm-compare-check):checked {
+  border-color: var(--mint);
+}
+:is(.pureglass, [data-theme="pureglass"]) .rs-toc a[aria-current],
+:is(.pureglass, [data-theme="pureglass"]) .rs-toc a.is-active {
+  border-left-color: var(--mint);
+}
+
+/* ── Hover: an edge, an underline, an arrow, an icon ─────────────────────── */
+@media (hover: hover) and (pointer: fine) {
+  /* Glass you can press: its edge. */
+  :is(.pureglass, [data-theme="pureglass"]) :is(a, button, summary):is(.surface, .surface-soft):hover,
+  :is(.pureglass, [data-theme="pureglass"]) :is(.surface, .surface-soft)[data-glass-hover]:hover,
+  :is(.pureglass, [data-theme="pureglass"]) :is(.btn-ghost, .btn-secondary, .btn-icon):hover:not(:disabled),
+  :is(.pureglass, [data-theme="pureglass"]) .pill:hover:not(:disabled):not([aria-pressed="true"]):not([aria-checked="true"]):not([aria-current="page"]),
+  :is(.pureglass, [data-theme="pureglass"])
+    :is(
+      .ar-chip,
+      .ar-more,
+      .ar-fold,
+      .ar-card:not([data-overlay="true"]),
+      .az-chip,
+      .bm-pick:not([aria-pressed="true"]),
+      .daily-back,
+      .page-meta-md,
+      .hiw-index-link:not([aria-current]),
+      .nav-sheet-link,
+      .foot-x,
+      .foot-feedback > button,
+      .newsletter-pill,
+      .agents-pill,
+      .news-marquee,
+      .flow-format:not([data-checked="true"]),
+      .library-tab:not([aria-selected="true"]),
+      .nl-check,
+      .bm-compare-check:not(:disabled)
+    ):hover,
+  :is(.pureglass, [data-theme="pureglass"]) .rs-template:hover .rs-prompt {
+    border-color: color-mix(in srgb, var(--hc, var(--mint)) 50%, transparent);
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .btn-primary:hover:not(:disabled) {
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      inset 0 -1px 0 rgba(0, 0, 0, 0.1),
+      0 0 0 3px color-mix(in srgb, var(--hc, var(--mint)) 16%, transparent),
+      0 14px 36px -12px color-mix(in srgb, var(--hc, var(--mint)) 55%, transparent);
+  }
+  /* The icon inside a small glass button. */
+  :is(.pureglass, [data-theme="pureglass"]) .btn-icon:hover:not(:disabled) {
+    color: var(--hc, var(--mint));
+  }
+  /* Text links: the underline (and the link itself) turn mint. */
+  :is(.pureglass, [data-theme="pureglass"])
+    :is(
+      .az-link,
+      .bm-model-link,
+      .bm-guide-link,
+      .bm-link,
+      .daily-clear,
+      .daily-colophon a,
+      .daily-inline-link,
+      .daily-prose a,
+      .daily-source-link,
+      .daily-langnote-links a,
+      .rs-prose a,
+      .rs-callout a,
+      .rs-crumbs a,
+      .flow-link,
+      .x-post-link,
+      .foot-link,
+      .foot-credit,
+      .news-marquee-link,
+      .home-how-link,
+      .sn-x-post
+    ):hover {
+    color: color-mix(in oklab, var(--hc, var(--mint)) 52%, #ffffff);
+    text-decoration-color: var(--hc, var(--mint));
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .rs-toc a:hover {
+    border-left-color: var(--hc, var(--mint));
+  }
+  /* The arrow that nudges forward on hover. */
+  :is(.pureglass, [data-theme="pureglass"]) :is(.rs-card, .rs-explore-link, .rs-intro-links a):hover .rs-arrow,
+  :is(.pureglass, [data-theme="pureglass"]) .doc-link:hover .doc-link-arrow,
+  :is(.pureglass, [data-theme="pureglass"]) .az-chip:hover .az-chip-arrow,
+  :is(.pureglass, [data-theme="pureglass"]) .daily-row:hover .daily-row-go,
+  :is(.pureglass, [data-theme="pureglass"]) :is(.blog-row, .blog-lead):hover .blog-row-arrow,
+  :is(.pureglass, [data-theme="pureglass"]) .md-card:hover .md-card-arrow,
+  :is(.pureglass, [data-theme="pureglass"]) .foot-up:hover .foot-up-icon,
+  :is(.pureglass, [data-theme="pureglass"]) .ar-chip:hover .ar-chip-dot {
+    color: var(--hc, var(--mint));
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .ar-chip:hover .ar-chip-dot {
+    background: var(--hc, var(--mint));
+  }
+  /* Flow: handles, menus and the folds of a step. */
+  :is(.pureglass, [data-theme="pureglass"]) .flow-handle:not(:disabled):hover,
+  :is(.pureglass, [data-theme="pureglass"]) .flow-menu-item:not(:disabled):hover {
+    background: color-mix(in srgb, var(--hc, var(--mint)) 12%, transparent);
+    color: color-mix(in oklab, var(--hc, var(--mint)) 52%, #ffffff);
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .flow-prompt > summary:hover,
+  :is(.pureglass, [data-theme="pureglass"]) .flow-gate:not(.flow-gate-static) > .flow-gate-summary:hover {
+    color: color-mix(in oklab, var(--hc, var(--mint)) 52%, #ffffff);
+  }
+
+  /* Chrome: the rail's links and buttons, the pills of the top row. */
+  :is(.pureglass, [data-theme="pureglass"]) .sn-link:hover {
+    background: color-mix(in srgb, var(--hc, var(--mint)) 9%, rgba(255, 255, 255, 0.04));
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .sn-link:hover .sn-icon,
+  :is(.pureglass, [data-theme="pureglass"]) .sn-iconbtn:hover,
+  :is(.pureglass, [data-theme="pureglass"]) :is(.site-tool, .lang-trigger):hover svg,
+  :is(.pureglass, [data-theme="pureglass"]) :is(.newsletter-pill, .agents-pill):hover :is(.nl-mark, .agents-pill-mark),
+  :is(.pureglass, [data-theme="pureglass"]) .news-marquee-all:hover {
+    color: var(--hc, var(--mint));
+  }
+  :is(.pureglass, [data-theme="pureglass"]) :is(.site-lang, .site-tool-wrap):is(:hover, :focus-within)::after {
+    border-color: color-mix(in srgb, var(--hc, var(--mint)) 50%, transparent);
+  }
+  :is(.pureglass, [data-theme="pureglass"]) :is(.newsletter-pill, .agents-pill):hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+      0 0 34px -10px color-mix(in srgb, var(--hc, var(--mint)) 55%, transparent),
+      0 18px 40px -16px rgba(0, 0, 0, 0.8);
+  }
+
+  /* The home hub: the icon, the rim and the glow of the glass take the colour. */
+  :is(.pureglass, [data-theme="pureglass"]) .hub-dot:hover .hub-icon {
+    color: var(--hc, var(--mint));
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .hub-dot:hover .hub-bubble {
+    border-color: color-mix(in srgb, var(--hc, var(--mint)) 62%, transparent);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.45),
+      inset 0 -14px 22px -10px color-mix(in srgb, var(--hc, var(--mint)) 26%, rgba(0, 0, 0, 0.55)),
+      0 0 0 6px color-mix(in srgb, var(--hc, var(--mint)) 9%, transparent),
+      0 0 56px -4px color-mix(in srgb, var(--hc, var(--mint)) 55%, transparent),
+      0 20px 40px -16px rgba(0, 0, 0, 0.9);
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .hub-dot:hover .hub-bubble::before {
+    border-top-color: color-mix(in srgb, var(--hc, var(--mint)) 85%, #ffffff);
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .hub-dot:hover .hub-bubble::after {
+    background: var(--hc, var(--mint));
+  }
+  /* Resources' children: the pill's edge and glow, its pin and its name. */
+  :is(.pureglass, [data-theme="pureglass"]) .hub-child-dot:hover {
+    color: color-mix(in oklab, var(--hc, var(--mint)) 52%, #ffffff);
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .hub-child-dot:hover .hub-child-pin {
+    background: var(--hc, var(--mint));
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--hc, var(--mint)) 18%, transparent),
+      0 0 14px color-mix(in srgb, var(--hc, var(--mint)) 70%, transparent);
+  }
+  :is(.pureglass, [data-theme="pureglass"]) .hub-dots > .hub-node-group > .hub-children > .hub-child > .hub-child-dot:hover {
+    border-color: color-mix(in srgb, var(--hc, var(--mint)) 60%, transparent);
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--hc, var(--mint)) 16%, transparent), color-mix(in srgb, var(--hc, var(--mint)) 4%, transparent)),
+      rgba(28, 28, 32, 0.86);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      0 0 32px -8px color-mix(in srgb, var(--hc, var(--mint)) 60%, transparent),
+      0 12px 26px -14px rgba(0, 0, 0, 0.9);
+  }
+}
+:is(.pureglass, [data-theme="pureglass"]) :is(.hub-icon, .hub-child-pin) {
+  transition:
+    color 220ms ease,
+    background-color 220ms ease,
+    box-shadow 220ms ease;
+}
+/* Keyboard focus, and Resources while it is open: the same colour on the icon,
+   the rim and the glow (fifth pass: the icon stayed mint while the glass took
+   the hover colour). The open dot keeps the colour it was opened with. */
+:is(.pureglass, [data-theme="pureglass"]) .hub-dot:focus-visible .hub-icon,
+:is(.pureglass, [data-theme="pureglass"]) .hub-node-group[data-expanded="true"] > .hub-float .hub-icon {
+  color: var(--hc, var(--mint));
+}
+:is(.pureglass, [data-theme="pureglass"]) .hub-node-group[data-expanded="true"] > .hub-float .hub-bubble {
+  border-color: color-mix(in srgb, var(--hc, var(--mint)) 62%, transparent);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    inset 0 -14px 22px -10px color-mix(in srgb, var(--hc, var(--mint)) 26%, rgba(0, 0, 0, 0.55)),
+    0 0 0 6px color-mix(in srgb, var(--hc, var(--mint)) 9%, transparent),
+    0 0 56px -4px color-mix(in srgb, var(--hc, var(--mint)) 55%, transparent),
+    0 20px 40px -16px rgba(0, 0, 0, 0.9);
+}

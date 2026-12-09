@@ -3,7 +3,7 @@
 // Step 4 — attachments. Owns the file-selection flow and its errors; the
 // parent only receives the validated attachment list.
 
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import {
   ATTACHMENT_ACCEPT,
   fileToAttachmentInput,
@@ -53,6 +53,7 @@ export default function AttachmentsPanel({
   onError: (message: string | null) => void;
 }) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const hintId = useId();
   const [reading, setReading] = useState(false);
 
   const totalBytes = attachments.reduce((acc, f) => acc + f.size, 0);
@@ -92,42 +93,49 @@ export default function AttachmentsPanel({
     }
   }
 
-  return (
-    <div className="space-y-2">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-ink-faint">{hint}</p>
+  const off = !attachmentsEnabled || disabled || reading;
 
-        <div className="flex items-center gap-2 sm:justify-end">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept={ATTACHMENT_ACCEPT}
-            multiple
-            className="hidden"
-            onChange={(e) => void handleFiles(e.target.files)}
-            disabled={!attachmentsEnabled || disabled || reading}
-          />
-          <button
-            type="button"
-            className="btn btn-ghost h-9 px-3 disabled:opacity-45 disabled:cursor-not-allowed"
-            disabled={!attachmentsEnabled || disabled || reading}
-            onClick={() => fileInputRef.current?.click()}
-            title={hint}
-          >
-            <UploadIcon className="h-4 w-4" />
-            <span>{dict.attachButton}</span>
-          </button>
+  // v2.0.0: one instrument row (round glass button + title + hint), matching
+  // the voice row above it; the attached files follow as removable chips.
+  return (
+    <div className="space-y-3">
+      <div className="flex items-start gap-3">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept={ATTACHMENT_ACCEPT}
+          multiple
+          className="hidden"
+          onChange={(e) => void handleFiles(e.target.files)}
+          disabled={off}
+        />
+        <button
+          type="button"
+          className="btn-icon h-10 w-10 shrink-0 disabled:cursor-not-allowed"
+          disabled={off}
+          onClick={() => fileInputRef.current?.click()}
+          aria-label={dict.attachButton}
+          aria-describedby={hintId}
+          title={hint}
+        >
+          <UploadIcon className="h-4 w-4" />
+        </button>
+        <div className="min-w-0 pt-0.5">
+          <div className={["text-[13px] font-medium", off ? "text-ink-muted" : "text-ink"].join(" ")}>{dict.attachButton}</div>
+          <p id={hintId} className="mt-0.5 text-xs leading-relaxed text-ink-faint">
+            {hint}
+          </p>
         </div>
       </div>
 
       {attachments.length > 0 && (
-        <div className="surface-soft p-3 space-y-2">
+        <div className="space-y-2 pl-[3.25rem]">
           <div className="text-xs text-ink-muted tabular-nums">
             {tpl(dict.attachCount, { n: attachments.length, max: MAX_ATTACHMENTS, size: formatBytes(totalBytes) })}
           </div>
           <ul className="flex flex-wrap gap-2">
             {attachments.map((file) => (
-              <li key={file.name} className="pill h-auto py-1.5 gap-2 max-w-full">
+              <li key={file.name} className="pill h-auto max-w-full gap-2 py-1.5 pr-1.5">
                 <span className="truncate max-w-55">{file.name}</span>
                 <span className="text-ink-faint tabular-nums">{formatBytes(file.size)}</span>
                 <button
@@ -136,11 +144,11 @@ export default function AttachmentsPanel({
                     onChange(attachments.filter((f) => f.name !== file.name));
                     if (fileInputRef.current) fileInputRef.current.value = "";
                   }}
-                  className="text-ink-faint hover:text-danger transition-colors"
+                  className="grid h-6 w-6 place-items-center rounded-full text-ink-faint transition-colors hover:bg-danger-soft hover:text-danger"
                   aria-label={tpl(dict.attachRemove, { name: file.name })}
                   disabled={disabled}
                 >
-                  ×
+                  <span aria-hidden>×</span>
                 </button>
               </li>
             ))}

@@ -18,8 +18,8 @@ export default function ModelRegistryList({ target, lang }: { target: TargetAI; 
   if (models.length === 0) return null;
 
   return (
-    <section aria-labelledby="current-models-title" className="mt-10">
-      <h2 id="current-models-title" className="text-sm font-medium">
+    <section aria-labelledby="current-models-title" className="mt-20 sm:mt-24">
+      <h2 id="current-models-title" className="bm-h2" data-reveal>
         {pick(lang, {
           es: "Modelos vigentes que soporta Promptea",
           en: "Current models Promptea supports",
@@ -27,7 +27,7 @@ export default function ModelRegistryList({ target, lang }: { target: TargetAI; 
           zh: "Promptea支持的当前模型",
         })}
       </h2>
-      <p className="mt-1 text-xs opacity-70">
+      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-muted" data-reveal>
         {pick(lang, {
           es: "Datos tomados de la documentación oficial de cada proveedor; cada ficha indica la fecha de su última verificación.",
           en: "Data taken from each provider’s official documentation; every entry shows the date it was last verified.",
@@ -36,50 +36,50 @@ export default function ModelRegistryList({ target, lang }: { target: TargetAI; 
         })}
       </p>
 
-      <div className="mt-3 grid gap-3 md:grid-cols-2">
+      <div className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-2" data-reveal-stagger="0.06">
         {models.map((m) => {
           const s = modelSummary(m, lang);
           return (
-            <article key={s.id} className="surface space-y-3 p-4">
+            <article key={s.id} className="md-reg surface flex min-w-0 flex-col gap-4 p-5 sm:p-6" data-bubbles-keepout>
               <header className="flex flex-wrap items-center gap-2">
-                <h3 className="text-sm font-semibold">{s.label}</h3>
+                <h3 className="md-reg-name">{s.label}</h3>
                 {s.default ? <span className="badge badge-accent">{pick(lang, { es: "por defecto", en: "default", pt: "padrão", zh: "默认" })}</span> : null}
                 {s.status === "preview" ? <span className="badge badge-info">{pick(lang, { es: "preview", en: "preview", pt: "preview", zh: "预览版" })}</span> : null}
               </header>
-              <p className="text-sm opacity-85">{s.note}</p>
-              <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
-                <dt className="opacity-70">{pick(lang, { es: "Contexto", en: "Context window", pt: "Janela de contexto", zh: "上下文窗口" })}</dt>
-                <dd>{s.context} tokens</dd>
-                <dt className="opacity-70">{pick(lang, { es: "Salida máxima", en: "Max output", pt: "Saída máxima", zh: "最大输出" })}</dt>
-                <dd>{s.maxOutput} tokens</dd>
-                <dt className="opacity-70">{pick(lang, { es: "Entrada / salida", en: "Input / output", pt: "Entrada / saída", zh: "输入 / 输出" })}</dt>
-                <dd>
+              <p className="text-sm leading-relaxed text-ink-muted">{s.note}</p>
+              <dl className="md-specs m-0 grid grid-cols-2 text-[13px]">
+                <dt>{pick(lang, { es: "Contexto", en: "Context window", pt: "Janela de contexto", zh: "上下文窗口" })}</dt>
+                <dd className="text-ink">{s.context} tokens</dd>
+                <dt>{pick(lang, { es: "Salida máxima", en: "Max output", pt: "Saída máxima", zh: "最大输出" })}</dt>
+                <dd className="text-ink">{s.maxOutput} tokens</dd>
+                <dt>{pick(lang, { es: "Entrada / salida", en: "Input / output", pt: "Entrada / saída", zh: "输入 / 输出" })}</dt>
+                <dd className="text-ink">
                   {s.inputs} / {s.outputs}
                 </dd>
-                <dt className="opacity-70">{pick(lang, { es: "Latencia", en: "Latency", pt: "Latência", zh: "延迟" })}</dt>
-                <dd>{s.latency}</dd>
-                <dt className="opacity-70">{pick(lang, { es: "Salida estructurada", en: "Structured output", pt: "Saída estruturada", zh: "结构化输出" })}</dt>
-                <dd>{yes(lang, s.structuredOutput)}</dd>
-                <dt className="opacity-70">{pick(lang, {
+                <dt>{pick(lang, { es: "Latencia", en: "Latency", pt: "Latência", zh: "延迟" })}</dt>
+                <dd className="text-ink">{s.latency}</dd>
+                <dt>{pick(lang, { es: "Salida estructurada", en: "Structured output", pt: "Saída estruturada", zh: "结构化输出" })}</dt>
+                <dd className="text-ink">{yes(lang, s.structuredOutput)}</dd>
+                <dt>{pick(lang, {
                   es: "Herramientas / búsqueda nativa",
                   en: "Tool use / native search",
                   pt: "Uso de ferramentas / busca nativa",
                   zh: "工具调用 / 原生搜索",
                 })}</dt>
-                <dd>
+                <dd className="text-ink">
                   {yes(lang, s.toolUse)} / {yes(lang, s.nativeSearch)}
                 </dd>
               </dl>
               {s.promptGuidance ? (
-                <p className="text-xs leading-relaxed opacity-85">
-                  <strong className="font-medium">{pick(lang, { es: "Cómo promptearlo: ", en: "How to prompt it: ", pt: "Como escrever o prompt: ", zh: "提示词写法：" })}</strong>
+                <p className="md-guidance text-[13px] leading-relaxed text-ink-muted">
+                  <strong className="font-medium text-ink">{pick(lang, { es: "Cómo promptearlo: ", en: "How to prompt it: ", pt: "Como escrever o prompt: ", zh: "提示词写法：" })}</strong>
                   {s.promptGuidance}
                 </p>
               ) : null}
-              <p className="text-[11px] opacity-60">
+              <p className="mt-auto text-xs text-ink-faint">
                 {pick(lang, { es: "Verificado el ", en: "Verified on ", pt: "Verificado em ", zh: "核实于" })}
                 {formatDay(s.verifiedAt, lang)} ·{" "}
-                <a href={s.sourceUrl} rel="noreferrer noopener" target="_blank" className="underline-offset-2 hover:underline">
+                <a href={s.sourceUrl} rel="noreferrer noopener" target="_blank" className="bm-link">
                   {pick(lang, { es: "fuente oficial", en: "official source", pt: "fonte oficial", zh: "官方来源" })}
                 </a>
               </p>

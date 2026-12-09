@@ -16,6 +16,11 @@ import { LANG_TAG, type ContentLang, pick, LANGS, PUNCT, toLang } from "@/lib/do
 import ContentLangNotice from "@/components/blog/ContentLangNotice";
 import { ANALYZER_LINK_TEXT, GUIDE_ANALYZER_CTA } from "@/lib/seo/content/analyzerContent";
 import CopyTemplateButton from "@/components/guides/CopyTemplateButton";
+import ResourceHero from "@/components/prompts/ResourceHero";
+import FaqList from "@/components/prompts/FaqList";
+import { RS } from "@/components/prompts/copy";
+import { modelLabel } from "@/lib/promptTemplates";
+import { exampleLabel, isFlowExampleId } from "@/lib/flow/examples";
 
 export function generateStaticParams() {
   return LANGS.flatMap((lang) => guides.map((g) => ({ lang, slug: g.slug })));
@@ -68,110 +73,186 @@ export default async function GuidePage({
   const faq = guide.faq.map((x) => ({ q: x.q[cl], a: x.a[cl] }));
   const dict = await getDictionary(l);
 
+  const other = cl === l ? undefined : LANG_TAG[cl];
+  const openLabel = pick(l, RS.openInPromptea);
+  const num = (i: number) => String(i + 1).padStart(2, "0");
+  // v2.0.0: the guide's example as a prebuilt flow (/flow?example=<id>; the flow page loads it and cleans the URL).
+  const flowExample = isFlowExampleId(guide.flowExample) ? guide.flowExample : undefined;
+
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 pt-12 pb-12 3xl:max-w-7xl">
+    <main className="rs-page" data-width="read">
       {/* JSON-LD: one graph (WebPage + Article + BreadcrumbList + FAQPage), same text as below */}
       {/* Structured data describes the canonical page: the guide in the language it is written in. */}
       <JsonLd data={guideGraph(guide, cl, updated)} />
 
-      <div className="mx-auto max-w-3xl text-center space-y-2">
-        <h1 className="font-title text-3xl sm:text-4xl font-semibold" lang={cl === l ? undefined : LANG_TAG[cl]}>{guide.title[cl]}</h1>
-        <p className="opacity-80 text-sm sm:text-base" lang={cl === l ? undefined : LANG_TAG[cl]}>{guide.description[cl]}</p>
+      <ResourceHero
+        lang={l}
+        size="md"
+        crumbs={[{ label: pick(l, RS.guides), href: `/${l}/guides` }, { label: guide.title[cl], lang: other }]}
+        title={guide.title[cl]}
+        lede={guide.description[cl]}
+        contentLang={other}
+      >
         <PageMeta lang={l} updated={updated} markdownPath={markdownPathOf(`/${cl}/guides/${slug}`)} />
         {cl === l ? null : (
           <ContentLangNotice
             lang={l}
             text={dict.guides.langNotice}
             hrefs={{ es: `/es/guides/${slug}`, en: `/en/guides/${slug}` }}
-            className="mt-4 text-left"
+            className="w-full text-left"
           />
         )}
+      </ResourceHero>
 
-        <div className="pt-2 text-xs opacity-70">
-          <Link href={`/${l}/guides`} className="hover:underline underline-offset-2">
-            {pick(l, { es: "← Volver a guías", en: "← Back to guides", pt: "← Voltar aos guias", zh: "← 返回指南" })}
-          </Link>
-        </div>
-      </div>
+      <div className="rs-read">
+        <div className="rs-read-main">
+          {/* Sections */}
+          <article className="surface surface-dense rs-prose" lang={other} data-reveal="" data-bubbles-keepout="">
+            {guide.sections.map((s, idx) => (
+              <section key={idx} id={`part-${idx + 1}`} className="rs-prose-section">
+                <h2>
+                  <span className="rs-num" aria-hidden="true">
+                    {num(idx)}
+                  </span>
+                  {s.heading[cl]}
+                </h2>
+                <ul>
+                  {s.bullets[cl].map((b, i) => (
+                    <li key={i}>{b}</li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </article>
 
-      {/* Secciones */}
-      <div className="mt-8 grid gap-3" lang={cl === l ? undefined : LANG_TAG[cl]}>
-        {guide.sections.map((s, idx) => (
-          <section key={idx} className="surface p-5">
-            <h2 className="text-sm font-medium">{s.heading[cl]}</h2>
-            <ul className="mt-3 list-disc pl-5 text-sm opacity-90 space-y-1">
-              {s.bullets[cl].map((b, i) => (
-                <li key={i}>{b}</li>
-              ))}
-            </ul>
+          {/* v1.8.6: contextual link to the analyzer from the most-read guides. */}
+          {GUIDE_ANALYZER_CTA[guide.slug] ? (
+            <p className="surface-soft rs-callout" lang={other} data-reveal="">
+              <span>
+                {GUIDE_ANALYZER_CTA[guide.slug][cl]}
+                {PUNCT[cl].gap}
+                <Link href={`/${l}/analyzer`}>{ANALYZER_LINK_TEXT[cl]}</Link>
+                {PUNCT[cl].stop.trim()}
+              </span>
+            </p>
+          ) : null}
+
+          {/* Templates */}
+          <section id="templates" aria-labelledby="templates-title" className="rs-section">
+            <div className="rs-section-head">
+              <h2 id="templates-title" className="rs-h2">
+                {pick(l, RS.templates)}
+              </h2>
+              <p className="rs-section-note">{pick(l, RS.opensHint)}</p>
+            </div>
+
+            <div className="rs-template-grid" lang={other}>
+              {guide.templates.map((t, idx) => {
+                const href = buildPrefillHref({ lang: l, prompt: t.prompt[cl], purpose: t.purpose, target: t.target });
+                return (
+                  <article key={idx} className="surface rs-template" data-reveal="">
+                    <div className="rs-template-head">
+                      <span className="rs-template-num" aria-hidden="true">
+                        {num(idx)}
+                      </span>
+                      <h3 id={`template-${idx}-title`} className="rs-template-title">
+                        {t.title[cl]}
+                      </h3>
+                    </div>
+                    {/* v1.8.4: scrolls inside; focusable so it can be scrolled from the keyboard (WCAG 2.1.1). */}
+                    <pre tabIndex={0} role="group" aria-labelledby={`template-${idx}-title`} data-lenis-prevent="" className="rs-prompt whitespace-pre-wrap break-words [overflow-wrap:anywhere] max-h-56 overflow-auto">{t.prompt[cl]}</pre>
+                    <div className="rs-template-foot" lang={other ? LANG_TAG[l] : undefined}>
+                      <span className="rs-template-tag">
+                        {pick(l, RS.forModel)}
+                        {l === "zh" ? "" : " "}
+                        {modelLabel(t.target)}
+                      </span>
+                      {/* Every card has the same visible label; the accessible name
+                          starts with it and adds the template title, so screen-reader
+                          link lists can tell the buttons apart (WCAG 2.4.4 / 2.5.3). */}
+                      <div className="rs-template-actions">
+                        <CopyTemplateButton lang={l} text={t.prompt[cl]} title={t.title[cl]} />
+                        <Link href={href} className="btn btn-primary h-9 px-4" aria-label={`${openLabel}: ${t.title[cl]}`}>
+                          {openLabel}
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
           </section>
-        ))}
+
+          {flowExample ? (
+            <section className="surface rs-flow-card" aria-labelledby="flow-card-title" data-reveal="">
+              <div className="rs-flow-card-text">
+                <h2 id="flow-card-title" className="rs-flow-card-title">
+                  {pick(l, RS.flowCardTitle)}
+                </h2>
+                <p>{pick(l, RS.flowCardBody)}</p>
+              </div>
+              <Link
+                href={`/${l}/flow?example=${flowExample}`}
+                className="btn btn-secondary h-10 px-4"
+                aria-label={`${pick(l, RS.flowCardLink)}: ${exampleLabel(flowExample, l)}`}
+              >
+                {pick(l, RS.flowCardLink)}
+              </Link>
+            </section>
+          ) : null}
+
+          {/* FAQ visible */}
+          <FaqList lang={l} items={faq} contentLang={other} />
+        </div>
+
+        <aside className="rs-aside" aria-label={pick(l, RS.inThisGuide)} data-bubbles-keepout="">
+          <nav className="rs-aside-block rs-toc" aria-labelledby="toc-title">
+            <h2 id="toc-title" className="rs-aside-title">
+              {pick(l, RS.inThisGuide)}
+            </h2>
+            <ol>
+              {guide.sections.map((s, idx) => (
+                <li key={idx} lang={other}>
+                  <a href={`#part-${idx + 1}`}>{s.heading[cl]}</a>
+                </li>
+              ))}
+              <li>
+                <a href="#templates">{pick(l, RS.templates)}</a>
+              </li>
+              {faq.length > 0 ? (
+                <li>
+                  <a href="#faq">{pick(l, RS.faq)}</a>
+                </li>
+              ) : null}
+            </ol>
+          </nav>
+          <div className="rs-aside-block">
+            <h2 className="rs-aside-title">{pick(l, RS.keepExploring)}</h2>
+            <ul className="rs-chips">
+              <li>
+                <Link href={`/${l}/guides`} className="pill">
+                  {pick(l, RS.guides)}
+                </Link>
+              </li>
+              <li>
+                <Link href={`/${l}/prompts`} className="pill">
+                  {pick(l, RS.packs)}
+                </Link>
+              </li>
+              <li>
+                <Link href={`/${l}/models`} className="pill">
+                  {pick(l, RS.models)}
+                </Link>
+              </li>
+              <li>
+                <Link href={`/${l}/glossary`} className="pill">
+                  {pick(l, RS.glossary)}
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </aside>
       </div>
-
-      {/* v1.8.6: contextual link to the analyzer from the most-read guides. */}
-      {GUIDE_ANALYZER_CTA[guide.slug] ? (
-        <p className="mt-6 surface-soft p-4 text-sm" lang={cl === l ? undefined : LANG_TAG[cl]}>
-          {GUIDE_ANALYZER_CTA[guide.slug][cl]}
-          {PUNCT[cl].gap}
-          <Link href={`/${l}/analyzer`} className="font-medium underline underline-offset-2">
-            {ANALYZER_LINK_TEXT[cl]}
-          </Link>
-          {PUNCT[cl].stop.trim()}
-        </p>
-      ) : null}
-
-      {/* Templates */}
-      <section className="mt-10">
-        <h2 className="text-sm font-medium">{pick(l, { es: "Plantillas", en: "Templates", pt: "Templates", zh: "模板" })}</h2>
-
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          {guide.templates.map((t, idx) => {
-            const href = buildPrefillHref({ lang: l, prompt: t.prompt[cl], purpose: t.purpose, target: t.target });
-            const openLabel = pick(l, { es: "Abrir en Promptea", en: "Open in Promptea", pt: "Abrir no Promptea", zh: "在Promptea中打开" });
-            return (
-              <article key={idx} className="surface p-4 space-y-3">
-                <h3 id={`template-${idx}-title`} className="text-sm font-medium">{t.title[cl]}</h3>
-                {/* v1.8.4: scrolls inside; focusable so it can be scrolled from the keyboard (WCAG 2.1.1). */}
-                <pre tabIndex={0} role="group" aria-labelledby={`template-${idx}-title`} className="surface-soft p-3 text-xs whitespace-pre-wrap max-h-56 overflow-auto">{t.prompt[cl]}</pre>
-
-                <div className="flex items-center justify-between gap-3">
-                  <div className="text-xs opacity-70">
-                    {pick(l, {
-                      es: "Se abre en el analizador con el prompt precargado.",
-                      en: "Opens the analyzer with the prompt prefilled.",
-                      pt: "Abre o analisador com o prompt já preenchido.",
-                      zh: "将在分析器中打开，并预先填入该提示词。",
-                    })}
-                  </div>
-                  {/* Every card has the same visible label; the accessible name
-                      starts with it and adds the template title, so screen-reader
-                      link lists can tell the buttons apart (WCAG 2.4.4 / 2.5.3). */}
-                  <div className="flex shrink-0 items-center gap-2">
-                    <CopyTemplateButton lang={l} text={t.prompt[cl]} title={t.title[cl]} />
-                    <Link href={href} className="btn btn-primary h-9 px-4" aria-label={`${openLabel}: ${t.title[cl]}`}>
-                      {openLabel}
-                    </Link>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* FAQ visible */}
-      <section className="mt-10 surface p-5">
-        <h2 className="text-sm font-medium">{pick(l, { es: "Preguntas frecuentes", en: "FAQ", pt: "Perguntas frequentes", zh: "常见问题" })}</h2>
-        <div className="mt-3 space-y-2">
-          {faq.map((x) => (
-            <details key={x.q} className="surface-soft p-3 rounded-2xl">
-              <summary className="cursor-pointer text-sm font-medium">{x.q}</summary>
-              <div className="mt-2 text-sm opacity-80">{x.a}</div>
-            </details>
-          ))}
-        </div>
-      </section>
     </main>
   );
 }
-

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // scripts/release/overflow.mjs — v1.8.1. Which elements stick out of the viewport?
-//   node scripts/release/overflow.mjs --url=http://localhost:3181/en/benchmarks [--w=375] [--theme=glass]
+//   node scripts/release/overflow.mjs --url=http://localhost:3181/en/benchmarks [--w=375] [--theme=pureglass]
 // Prints the page's horizontal overflow and the deepest elements whose right edge
 // passes the viewport (ignoring anything inside a horizontally scrollable parent).
 import puppeteer from "puppeteer-core";
@@ -10,7 +10,7 @@ const w = Number(a.w ?? 375);
 const b = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--no-sandbox"] });
 const p = await b.newPage();
 await p.setViewport({ width: w, height: 812, deviceScaleFactor: 1, isMobile: w < 600, hasTouch: w < 600 });
-await p.evaluateOnNewDocument((t) => { try { localStorage.setItem("theme", t); } catch {} }, a.theme ?? "glass");
+await p.evaluateOnNewDocument((t) => { try { localStorage.setItem("theme", t); } catch {} }, a.theme ?? "pureglass"); // v2.0.0: Pure Glass is the only theme
 await p.goto(a.url, { waitUntil: "networkidle2", timeout: 60000 });
 await new Promise((r) => setTimeout(r, 600));
 const out = await p.evaluate(() => {

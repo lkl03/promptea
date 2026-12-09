@@ -46,23 +46,24 @@ export default function FeedbackBar({
     }
   }
 
+  // v2.0.0: one quiet glass row — the question, two pills, the optional reason.
   return (
-    <div className="surface-soft p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div className="text-sm text-ink-muted">{dict.feedbackQuestion}</div>
+    <div className="surface-soft flex flex-col gap-3 p-4 md:flex-row md:items-center md:gap-4" data-reveal="fade">
+      <div className="shrink-0 text-sm text-ink">{dict.feedbackQuestion}</div>
 
       {value === null ? (
         <>
-          <div className="flex items-center gap-2 justify-end">
-            <button type="button" className="btn btn-ghost h-9 px-4" disabled={sending} onClick={() => send("yes")}>
+          <div className="flex items-center gap-2">
+            <button type="button" className="pill h-9 px-4 text-[13px]" disabled={sending} onClick={() => send("yes")}>
               {dict.feedbackYes}
             </button>
-            <button type="button" className="btn btn-ghost h-9 px-4" disabled={sending} onClick={() => send("no")}>
+            <button type="button" className="pill h-9 px-4 text-[13px]" disabled={sending} onClick={() => send("no")}>
               {dict.feedbackNo}
             </button>
           </div>
-          <div className="w-full sm:max-w-md">
+          <div className="w-full min-w-0 md:flex-1">
             <input
-              className="field w-full px-3 py-2 text-sm"
+              className="field h-10 w-full px-3.5 text-sm placeholder:text-ink-faint"
               aria-label={dict.feedbackPlaceholder}
               placeholder={dict.feedbackPlaceholder}
               value={reason}
@@ -72,7 +73,8 @@ export default function FeedbackBar({
           </div>
         </>
       ) : (
-        <div className="text-xs text-ink-faint" aria-live="polite">
+        <div className="inline-flex items-center gap-2 text-xs text-ink-muted" aria-live="polite">
+          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-success" />
           {value === "yes" ? dict.feedbackSentHelpful : dict.feedbackSentNotHelpful}
         </div>
       )}

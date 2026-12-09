@@ -1,6 +1,7 @@
 // lib/flow/prompt.ts
 //
-// v1.8.9 — what Claude is told when it plans a prompt flow.
+// v1.8.9 — what Claude is told when it plans a prompt flow. (v2.0.0: acceptance
+// criteria per step, for the validation gates.)
 //
 // FLOW_SYSTEM is the cached prefix: it must stay byte-identical across
 // requests (no dates, no language, no user data) and above the 512-token
@@ -34,6 +35,12 @@ HOW TO WRITE EACH STEP'S PROMPT
 - Do not name or recommend an AI model, provider or product in the prompts: Promptea picks the best AI for each step separately.
 - Keep each prompt under ${FLOW_LIMITS.targetPromptChars} characters (plus the main task, when a step quotes it), each title under 60 characters, each goal to one sentence and each output to a short phrase.
 
+ACCEPTANCE CRITERIA
+- "checks": 2 to 4 short criteria that a reviewer can verify on THIS step's own output, one line each (under 120 characters), phrased as facts that should be true ("Every requirement has a testable acceptance criterion").
+- Cover the format the next steps need, coverage of what the step was asked to do, and the constraints from the main task that this step must keep.
+- Never invent numbers, thresholds or facts that are not in the task; prefer checks that a person can mark PASS or FAIL by reading the output.
+- The criteria are used as a validation gate before a branch's output is passed on, so they must be about the output, not about the process.
+
 OTHER FIELDS
 - "title": a short imperative label for the step (for example "Define the scope").
 - "goal": one sentence on what the step achieves.
@@ -45,8 +52,8 @@ SAFETY
 - If the task asks for something harmful or illegal, return a two-step flow whose prompts explain, politely, that this cannot be helped with and suggest a safe, legitimate alternative.
 
 OUTPUT
-- Return only the JSON object that matches the schema: {"summary": string, "steps": [{"title", "goal", "prompt", "output", "dependsOn"}]}.
-- Write every human-readable field (summary, title, goal, prompt, output) in the response language given in the rules below, whatever the language of the task.`;
+- Return only the JSON object that matches the schema: {"summary": string, "steps": [{"title", "goal", "prompt", "output", "dependsOn", "checks"}]}.
+- Write every human-readable field (summary, title, goal, prompt, output, checks) in the response language given in the rules below, whatever the language of the task.`;
 
 /** JSON schema for structured output (Zod re-validates; limits are enforced after). */
 export const FLOW_JSON_SCHEMA: Record<string, unknown> = {
@@ -63,8 +70,9 @@ export const FLOW_JSON_SCHEMA: Record<string, unknown> = {
           prompt: { type: "string" },
           output: { type: "string" },
           dependsOn: { type: "array", items: { type: "integer" } },
+          checks: { type: "array", items: { type: "string" } },
         },
-        required: ["title", "goal", "prompt", "output", "dependsOn"],
+        required: ["title", "goal", "prompt", "output", "dependsOn", "checks"],
         additionalProperties: false,
       },
     },

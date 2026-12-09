@@ -25,7 +25,8 @@ if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(BASE)) {
 }
 const SITE = a.site ?? "wikipedia.org";
 const LANG = a.lang ?? "es";
-const THEMES = ["aqua", "metro", "glass"];
+// v2.0.0: Pure Glass is the only theme (forced, dark); aqua/metro/glass are retired.
+const THEMES = ["pureglass"];
 const WIDTHS = [375, 768, 1280, 1920];
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -57,7 +58,7 @@ async function open(browser, { theme, width, reduce = false, path }) {
   await page.setUserAgent(UA);
   await page.setViewport({ width, height: mobile ? 812 : 900, deviceScaleFactor: 1, isMobile: mobile, hasTouch: mobile });
   await page.emulateMediaFeatures([
-    { name: "prefers-color-scheme", value: "light" },
+    { name: "prefers-color-scheme", value: "dark" },
     { name: "prefers-reduced-motion", value: reduce ? "reduce" : "no-preference" },
   ]);
   await page.evaluateOnNewDocument((t) => {
@@ -86,7 +87,7 @@ const browser = await puppeteer.launch({ executablePath: CHROME, headless: true,
 // ── 1. One scan: the canvas, the scan, the result. CLS across the whole journey. ──
 let sessionId = null;
 {
-  const page = await open(browser, { theme: "glass", width: 1280, path: `/${LANG}/agent-ready` });
+  const page = await open(browser, { theme: "pureglass", width: 1280, path: `/${LANG}/agent-ready` });
   await sleep(600);
   const input = await page.waitForSelector(".ar-stage input", { timeout: 15000 });
   await input.type(SITE);
@@ -138,7 +139,7 @@ if (sessionId) {
 
   // ── 3. Keyboard. ──
   {
-    const page = await open(browser, { theme: "aqua", width: 1280, path });
+    const page = await open(browser, { theme: "pureglass", width: 1280, path });
     await page.waitForSelector("#ar-score[data-level]", { timeout: 30000 });
     await sleep(1500);
 
@@ -227,7 +228,7 @@ if (sessionId) {
 
   // ── 4. Reduced motion: every state is there at once, and nothing in the stage is animating. ──
   {
-    const page = await open(browser, { theme: "glass", width: 1280, reduce: true, path });
+    const page = await open(browser, { theme: "pureglass", width: 1280, reduce: true, path });
     await page.waitForSelector("#ar-score[data-level]", { timeout: 30000 });
     await sleep(400);
     const early = await page.evaluate(() => ({ number: document.querySelector(".ar-ring-number")?.textContent, running: document.getAnimations().filter((x) => x.playState === "running" && x.effect?.target?.closest?.(".ar-stage")).length }));

@@ -17,8 +17,7 @@
 //     untranslated guides, old changelog); under /zh it also lists text with no
 //     Chinese at all, for a human to look at (not a failure: model names and
 //     technical terms are Latin on purpose)
-// and, with --shots=1, saves screenshots (3 themes × light/dark for the home and
-// the analyzer; one theme for the rest).
+// and, with --shots=1, saves screenshots (v2.0.0: Pure Glass, the only theme, dark).
 //
 // Exit code 1 when a check fails.
 
@@ -70,14 +69,8 @@ const PAGES = [
 ];
 // v1.8.3: --widths=1440,768,375 adds the tablet width (default: desktop and phone).
 const VIEWPORTS = (args.widths ?? "1440,375").split(",").map(Number);
-const THEMES = [
-  ["aqua", "light"],
-  ["aqua", "dark"],
-  ["metro", "light"],
-  ["metro", "dark"],
-  ["glass", "light"],
-  ["glass", "dark"],
-];
+// v2.0.0: Pure Glass is the only theme (forced, dark); aqua/metro/glass are retired.
+const THEMES = [["pureglass", "dark"]];
 /** Pages whose every theme is checked (the rest use one theme per viewport). */
 const ALL_THEMES = new Set(["home", "analyzer"]);
 
@@ -170,7 +163,7 @@ async function inspect(page, lang, sentinels) {
           height: Math.round(r.height),
           top: Math.round(r.top + window.scrollY),
         };
-        const bar = sw.closest(".site-header-bar");
+        const bar = sw.closest(".site-top");
         if (bar) {
           const tops = new Set([...bar.children].filter((c) => c.getBoundingClientRect().height > 0 && !c.matches("nav[id]")).map((c) => Math.round(c.getBoundingClientRect().top / 12)));
           out.headerRows = tops.size;
@@ -210,7 +203,7 @@ for (const lang of LANGS) {
   console.log(`\n== /${lang}`);
   for (const [name, path] of PAGES) {
     for (const w of VIEWPORTS) {
-      const combos = ALL_THEMES.has(name) ? THEMES : [w === 1440 ? ["glass", "dark"] : w === 768 ? ["metro", "dark"] : ["aqua", "light"]];
+      const combos = THEMES;
       for (const [theme, scheme] of combos) {
         const where = `/${lang}${path || ""} @${w} ${theme}-${scheme}`;
         let ctx;
@@ -281,7 +274,7 @@ for (const flow of FLOWS) {
     const where = `/${flow.lang}/analyzer flow @${w}`;
     let ctx;
     try {
-      ctx = await open(flow.lang, `/analyzer?prompt=${encodeURIComponent(flow.prompt)}&purpose=text&target=claude`, w, "aqua", "light");
+      ctx = await open(flow.lang, `/analyzer?prompt=${encodeURIComponent(flow.prompt)}&purpose=text&target=claude`, w, "pureglass", "dark");
       const { page } = ctx;
       await page.waitForSelector("textarea", { timeout: 20_000 });
       const filled = await page.$eval("textarea", (t) => t.value);
@@ -302,7 +295,7 @@ for (const flow of FLOWS) {
         if (r.overflow > 1) fail(where, `horizontal overflow ${r.overflow}px — ${r.offenders.join("; ")}`);
         for (const u of r.untranslated.slice(0, 4)) fail(where, `not translated: ${u}`);
         if (SHOTS) {
-          await page.screenshot({ path: join(OUT, `analyzer-result__${flow.lang}__${w}__aqua-light.jpg`), type: "jpeg", quality: 68, fullPage: true });
+          await page.screenshot({ path: join(OUT, `analyzer-result__${flow.lang}__${w}__pureglass-dark.jpg`), type: "jpeg", quality: 68, fullPage: true });
           shots++;
         }
         console.log(`  ok  ${where}`);

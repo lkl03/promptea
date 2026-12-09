@@ -91,12 +91,14 @@ export default function VoiceRecorderButton({
   const recording = state === "recording";
   const busy = state === "requesting" || state === "processing";
 
+  // v2.0.0 (Pure Glass): an instrument row — the round glass mic, a title and
+  // the status line under it; recording turns the ring red with a live pulse.
   return (
     <div className="w-full">
-      <div className="flex items-center gap-2">
+      <div className="flex items-start gap-3">
         <button
           type="button"
-          className="btn-icon relative"
+          className={["btn-icon relative h-10 w-10 shrink-0 disabled:cursor-not-allowed", recording ? "border-danger/60" : ""].join(" ")}
           aria-label={recording ? dict.stop : dict.start}
           title={recording ? dict.stop : dict.start}
           aria-pressed={recording}
@@ -112,30 +114,42 @@ export default function VoiceRecorderButton({
           )}
         </button>
 
-        {/* Status region: idle explainer / recording timer / processing note / errors. */}
-        <div aria-live="polite" className="min-w-0 flex-1 text-xs">
-          {state === "idle" && <span className="text-ink-faint">{dict.hint}</span>}
-          {recording && (
-            <span className="inline-flex items-center gap-2 text-ink-muted">
-              <span className="font-medium text-danger">{dict.recording}</span>
-              <span className="tabular-nums">{formatTime(elapsed)} / {formatTime(MAX_RECORDING_SECONDS)}</span>
-              <span className="hidden sm:inline text-ink-faint">{dict.limitsHint}</span>
-            </span>
-          )}
-          {state === "processing" && <span className="text-ink-muted">{dict.processing}</span>}
-          {state === "unsupported" && <span className="text-danger">{dict.errorUnsupported}</span>}
-          {state === "error" && (
-            <span className="inline-flex flex-wrap items-center gap-2">
-              <span className="text-danger">{errorText(dict, errorKey)}</span>
-              <button type="button" className="underline underline-offset-2 text-ink-muted hover:text-ink" onClick={() => void start()}>
-                {dict.retry}
-              </button>
-            </span>
-          )}
+        <div className="min-w-0 flex-1 pt-0.5">
+          <div className="text-[13px] font-medium text-ink">{recording ? dict.stop : dict.start}</div>
+          {/* Status region: idle explainer / recording timer / processing note / errors. */}
+          <div aria-live="polite" className="mt-0.5 text-xs leading-relaxed">
+            {state === "idle" && <span className="text-ink-faint">{dict.hint}</span>}
+            {state === "requesting" && <span className="text-ink-faint">{dict.hint}</span>}
+            {recording && (
+              <span className="inline-flex flex-wrap items-center gap-x-2 text-ink-muted">
+                <span className="font-medium text-danger">{dict.recording}</span>
+                <span className="tabular-nums">
+                  {formatTime(elapsed)} / {formatTime(MAX_RECORDING_SECONDS)}
+                </span>
+                <span className="hidden text-ink-faint sm:inline">{dict.limitsHint}</span>
+              </span>
+            )}
+            {state === "processing" && (
+              <span className="inline-flex items-center gap-2 text-ink-muted">
+                <span className="progress-sweep inline-block h-[3px] w-8 rounded-full bg-surface-soft" aria-hidden />
+                {dict.processing}
+              </span>
+            )}
+            {state === "review" && <span className="text-ink-faint">{dict.reviewHint}</span>}
+            {state === "unsupported" && <span className="text-danger">{dict.errorUnsupported}</span>}
+            {state === "error" && (
+              <span className="inline-flex flex-wrap items-center gap-2">
+                <span className="text-danger">{errorText(dict, errorKey)}</span>
+                <button type="button" className="az-link text-ink-muted" onClick={() => void start()}>
+                  {dict.retry}
+                </button>
+              </span>
+            )}
+          </div>
         </div>
 
         {(recording || busy) && (
-          <button type="button" className="btn btn-ghost h-8 px-3 text-xs" onClick={cancel}>
+          <button type="button" className="btn btn-ghost h-8 shrink-0 px-3 text-xs" onClick={cancel}>
             {dict.cancel}
           </button>
         )}
@@ -143,19 +157,19 @@ export default function VoiceRecorderButton({
 
       {/* Review step: nothing reaches the prompt until the user decides. */}
       {state === "review" && (
-        <div className="surface-soft mt-2 p-3 animate-toast-in">
-          <label htmlFor={reviewId} className="text-xs font-medium text-ink-muted">
+        <div className="surface-soft mt-3 p-3 animate-toast-in sm:ml-[3.25rem]">
+          <label htmlFor={reviewId} className="text-xs font-medium text-ink">
             {dict.reviewTitle}
           </label>
-          <p className="mt-0.5 text-[11px] text-ink-faint">{dict.reviewHint}</p>
           <textarea
             id={reviewId}
             value={transcript}
             onChange={(e) => setTranscript(e.target.value)}
             rows={4}
-            className="field mt-2 w-full resize-y p-2.5"
+            data-lenis-prevent
+            className="field mt-2 w-full resize-y p-2.5 text-sm leading-relaxed"
           />
-          <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
+          <div className="mt-2.5 flex flex-wrap items-center justify-end gap-2">
             <button type="button" className="btn btn-ghost h-8 px-3 text-xs" onClick={reset}>
               {dict.discard}
             </button>

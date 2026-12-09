@@ -76,7 +76,7 @@ function Post({ post, lang, now, handle, dict }: { post: XPost; lang: Lang; now:
     <li className="x-post">
       <article aria-label={`${handle ? `@${handle}` : "X"} · ${full}`}>
         <p className="x-post-meta">
-          <span className="font-semibold text-ink">Promptea</span>
+          <span className="x-post-name">Promptea</span>
           {handle ? <span> @{handle}</span> : null}
           <span aria-hidden="true"> · </span>
           <time dateTime={post.createdAt} title={full}>
@@ -100,38 +100,44 @@ export default async function XFeed({ lang, handle, profileUrl, dict }: { lang: 
   const now = new Date().getTime();
   const posts = feed.posts;
   const follow = (
-    <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary h-10 w-full gap-2 px-4 text-sm">
+    <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="x-feed-follow btn btn-primary">
       <XIcon className="h-3.5 w-3.5 shrink-0" />
       {dict.follow}
     </a>
   );
 
+  // v2.0.0 — Pure Glass: a glass card, the X mark in a small glass circle, the
+  // posts in a darker inset well whose last lines fade out (there is more
+  // below). The well scrolls natively (data-lenis-prevent: smooth scroll
+  // leaves it alone). Styles: app/styles/sections/daily.css → .x-feed*.
   return (
-    <section aria-labelledby="xfeed-title" className="x-feed surface p-4 sm:p-5" data-x-feed={posts.length ? feed.source : "empty"}>
-      {/* Title and handle share a row when they fit; in a narrow column the handle wraps under the title. */}
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <h2 id="xfeed-title" className="flex items-center gap-2 whitespace-nowrap font-title text-lg font-semibold">
-          <XIcon className="h-4 w-4 shrink-0" />
+    <section aria-labelledby="xfeed-title" className="x-feed surface" data-x-feed={posts.length ? feed.source : "empty"} data-reveal="fade" data-bubbles-keepout>
+      <div className="x-feed-head">
+        <h2 id="xfeed-title" className="x-feed-title">
+          <span className="x-feed-mark">
+            <XIcon className="h-3.5 w-3.5" />
+          </span>
           {dict.title}
         </h2>
         {handle ? (
-          <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost h-8 shrink-0 px-3 text-xs">
+          <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="x-feed-handle btn btn-ghost shrink-0">
             @{handle}
             <span className="sr-only"> — {dict.open.replace("{handle}", handle)}</span>
           </a>
         ) : null}
       </div>
-      <p className="mt-1 text-sm text-ink-muted">{dict.subtitle}</p>
+      <p className="x-feed-sub">{dict.subtitle}</p>
 
       {posts.length ? (
         <>
           {/* Fixed height in every case: the posts scroll inside, the page never moves. */}
           <div
-            className="x-feed-box x-feed-scroll mt-3 overflow-y-auto overscroll-contain rounded-xl border border-line"
+            className="x-feed-box x-feed-scroll overflow-y-auto overscroll-contain"
             style={{ height: FEED_HEIGHT }}
             role="region"
             aria-label={handle ? dict.listLabel.replace("{handle}", handle) : dict.title}
             tabIndex={0}
+            data-lenis-prevent
           >
             <ol className="m-0 list-none p-0">
               {posts.map((p) => (
@@ -139,16 +145,16 @@ export default async function XFeed({ lang, handle, profileUrl, dict }: { lang: 
               ))}
             </ol>
           </div>
-          <div className="mt-3">{follow}</div>
+          {follow}
         </>
       ) : (
-        <div className="x-feed-empty mt-3 rounded-xl border border-line p-4">
+        <div className="x-feed-empty">
           <p className="text-sm leading-relaxed text-ink-muted">{dict.empty}</p>
-          <div className="mt-3">{follow}</div>
+          {follow}
         </div>
       )}
 
-      {posts.length ? <p className="mt-2 text-[11px] leading-snug text-ink-muted">{dict.note.replace("@{handle}", handle ? `@${handle}` : "X")}</p> : null}
+      {posts.length ? <p className="x-feed-note">{dict.note.replace("@{handle}", handle ? `@${handle}` : "X")}</p> : null}
     </section>
   );
 }

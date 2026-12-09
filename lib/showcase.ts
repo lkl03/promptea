@@ -20,7 +20,9 @@ export const SHOWCASE: {
   poster: PerLang;
   captions: PerLang;
 } = {
-  available: true,
+  // v2.0.0: off until the tour is re-recorded on the Pure Glass UI (scripts/showcase/README.md;
+  // encode.mjs flips it back). The v1.7.0 files still exist but show the old light interface.
+  available: false,
   version: "1.7.0",
   width: 1280,
   height: 720,

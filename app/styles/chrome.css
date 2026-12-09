@@ -1,0 +1,871 @@
+/* app/styles/chrome.css — site chrome: the (legacy) ambient wash used by
+   AnimatedBackground (retired with the v1.7 themes, kept for them), and since
+   v2.0.0 the floating glass navbar (components/TopBar.tsx, LanguageSwitcher
+   menu) and the sitemap footer (components/Footer.tsx). The logo and mascot
+   moved to brand.css. */
+/* ── Ambient background (theme-aware) ────────────────────────────────────── */
+
+/* Base wash; every theme overrides it below. */
+.ambient {
+  background:
+    radial-gradient(60rem 32rem at 18% -8%, var(--accent-soft), transparent 60%),
+    radial-gradient(48rem 30rem at 100% 12%, var(--canvas-deep), transparent 55%),
+    var(--canvas);
+}
+
+/* ── Ambient motion (v1.8.0; v1.8.1: clearly perceptible) ────────────────────
+   Five soft washes drift behind everything. v1.8.0 moved them so slowly
+   (34–59 s per leg, one easing curve) that the background read as static.
+   v1.8.1: each blob follows a closed four-point path of roughly 13–16 % of
+   the viewport in 22–38 s, with a gentle change of scale (0.9–1.2) and
+   opacity, so the wash visibly breathes within a few seconds without ever
+   pulling the eye from the content.
+
+   Cost model (unchanged): each blob is one composited layer rasterised ONCE
+   (a radial gradient); the animation only changes transform + opacity, which
+   the compositor handles without layout or paint, so there is no main-thread
+   work per frame. will-change is set on these five elements only, the
+   container is paint-contained and fixed (it can never shift layout), and
+   the two extra blobs are dropped on small screens. Metro stays flat (blobs
+   not displayed); under prefers-reduced-motion the blobs stay put, i.e. the
+   static wash. */
+.ambient-blob {
+  display: none;
+  position: absolute;
+  left: var(--bx);
+  top: var(--by);
+  width: var(--bw);
+  height: var(--bh);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--blob-c, transparent), transparent);
+  transform: translate3d(-50%, -50%, 0);
+  pointer-events: none;
+}
+.aqua .ambient-blob,
+[data-theme="aqua"] .ambient-blob,
+.glass .ambient-blob,
+[data-theme="glass"] .ambient-blob {
+  display: block;
+}
+.ambient-blob-1 { --bx: 12%; --by: 8%;  --bw: 46rem; --bh: 36rem; --blob-c: var(--blob-1); --dur: 26s; --dx: 15vw;  --dy: 13vh;  --delay: 0s; }
+.ambient-blob-2 { --bx: 88%; --by: 2%;  --bw: 41rem; --bh: 34rem; --blob-c: var(--blob-2); --dur: 33s; --dx: -14vw; --dy: 15vh;  --delay: -9s; }
+.ambient-blob-3 { --bx: 78%; --by: 88%; --bw: 50rem; --bh: 42rem; --blob-c: var(--blob-3); --dur: 29s; --dx: -15vw; --dy: -14vh; --delay: -17s; }
+.ambient-blob-4 { --bx: 8%;  --by: 92%; --bw: 38rem; --bh: 36rem; --blob-c: var(--blob-4); --dur: 38s; --dx: 16vw;  --dy: -12vh; --delay: -25s; }
+.ambient-blob-5 { --bx: 50%; --by: 50%; --bw: 42rem; --bh: 36rem; --blob-c: var(--blob-5); --dur: 22s; --dx: 13vw;  --dy: 11vh;  --delay: -5s; }
+
+/* A closed loop (no "alternate"): four waypoints around the resting position,
+   so the path never retraces itself and the motion has no visible turnaround. */
+@keyframes ambientDrift {
+  0%   { transform: translate3d(-50%, -50%, 0) scale(1); opacity: 1; }
+  25%  { transform: translate3d(calc(-50% + var(--dx)), calc(-50% + var(--dy) * 0.55), 0) scale(1.2); opacity: 0.8; }
+  50%  { transform: translate3d(calc(-50% + var(--dx) * 0.3), calc(-50% + var(--dy)), 0) scale(0.9); opacity: 1; }
+  75%  { transform: translate3d(calc(-50% + var(--dx) * -0.75), calc(-50% + var(--dy) * 0.3), 0) scale(1.12); opacity: 0.78; }
+  100% { transform: translate3d(-50%, -50%, 0) scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aqua .ambient-blob,
+  [data-theme="aqua"] .ambient-blob,
+  .glass .ambient-blob,
+  [data-theme="glass"] .ambient-blob {
+    will-change: transform, opacity;
+    animation: ambientDrift var(--dur) ease-in-out var(--delay) infinite;
+  }
+}
+@media (max-width: 639px) {
+  .ambient-blob-4,
+  .ambient-blob-5 {
+    display: none !important;
+  }
+}
+
+/* Fine grain: off in every current theme (Aqua glass, Metro tiles and Glass
+   stay clean); kept as a hook. */
+.grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.028'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v2.0.0 — Site header: one floating glass pill (components/TopBar.tsx)
+
+   The header is sticky and transparent; only the pill (and the open menus)
+   take pointer events, so the strip around the pill never blocks the page.
+   Desktop (lg+): the pill hugs its content, centred — logo · Tools ▾ · AI
+   Daily · Benchmarks · Resources ▾ · language. Below lg: full width, logo +
+   language + menu button (on the home: no logo, a small pill at the right).
+   TopBar writes data-compact (scrolled) and data-hidden (scrolling down) on
+   the header; dropdowns are collapsed with visibility (their links stay in
+   the HTML), the sheet uses the hidden attribute.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@layer components {
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    padding: 12px 12px 6px;
+    pointer-events: none;
+    transition: transform 650ms var(--ease-out-expo);
+  }
+  .site-header > * {
+    pointer-events: auto;
+  }
+  .site-header[data-hidden] {
+    transform: translateY(calc(-100% - 12px));
+  }
+
+  /* The glass is painted by ::after, not by the bar itself: an element with
+     backdrop-filter becomes the "backdrop root" of everything inside it, so
+     the dropdowns (children of the bar) would blur only the bar, not the page
+     under them. isolation keeps ::after (z-index −1) inside the bar. */
+  .site-header-bar {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    max-width: 72rem;
+    min-height: 54px;
+    margin-inline: auto;
+    padding: 6px 6px 6px 18px;
+    border-radius: 9999px;
+    transition:
+      min-height 500ms var(--ease-out-expo),
+      padding 500ms var(--ease-out-expo);
+  }
+  .site-header-bar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    border: 1px solid var(--glass-edge);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.02)),
+      rgba(22, 22, 25, 0.55);
+    -webkit-backdrop-filter: blur(20px) saturate(1.1);
+    backdrop-filter: blur(20px) saturate(1.1);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+      0 2px 6px rgba(0, 0, 0, 0.3),
+      0 18px 40px -18px rgba(0, 0, 0, 0.75);
+    transition:
+      background-color 300ms ease,
+      box-shadow 300ms ease;
+  }
+  .site-header[data-home] .site-header-bar {
+    padding-left: 6px;
+  }
+  .site-header[data-compact] .site-header-bar {
+    min-height: 48px;
+    padding-block: 3px;
+  }
+  .site-header[data-compact] .site-header-bar::after {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02)),
+      rgba(18, 18, 21, 0.74);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+      0 2px 6px rgba(0, 0, 0, 0.35),
+      0 22px 48px -18px rgba(0, 0, 0, 0.85);
+  }
+  /* The pointer glow (TopBar writes --gx / --gy, mouse only). */
+  .site-header-bar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(240px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.075), transparent 70%);
+    opacity: 0;
+    transition: opacity 400ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .site-header-bar:hover::before {
+      opacity: 1;
+    }
+  }
+  .site-header-bar > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .nav-logo {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    margin-right: 10px;
+    border-radius: 10px;
+    color: var(--ink);
+  }
+
+  .nav-main {
+    display: none;
+  }
+  .nav-list {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .nav-item {
+    position: relative;
+  }
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+  }
+
+  /* Links and dropdown buttons share one look: quiet grey text, a light pill
+     and a dot on hover, the dot stays on the current section. */
+  .nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding-inline: 14px;
+    border-radius: 9999px;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    color: var(--ink-muted);
+    transition:
+      color 250ms ease,
+      background-color 250ms ease,
+      translate 500ms var(--ease-out-expo);
+  }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 5px;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    border-radius: 9999px;
+    background: currentColor;
+    transform: scale(0);
+    transition: transform 400ms var(--ease-spring);
+  }
+  .nav-trigger::after {
+    margin-left: -9px; /* centred under the label, not under label + chevron */
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nav-link:hover {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .nav-link:hover::after {
+      transform: scale(1);
+    }
+  }
+  .nav-link[aria-current="page"],
+  .nav-trigger[data-active],
+  .nav-trigger[aria-expanded="true"] {
+    color: var(--ink);
+  }
+  .nav-link[aria-current="page"]::after,
+  .nav-trigger[data-active]::after {
+    transform: scale(1);
+  }
+  .nav-trigger[aria-expanded="true"] {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .nav-chevron {
+    width: 14px;
+    height: 14px;
+    opacity: 0.7;
+    transition: transform 400ms var(--ease-out-expo);
+  }
+  .nav-trigger[aria-expanded="true"] .nav-chevron {
+    transform: rotate(180deg);
+  }
+
+  /* ── Dropdowns (Tools ▾, Resources ▾, the language menu) ─────────────── */
+  .nav-drop {
+    position: absolute;
+    top: calc(100% + 14px);
+    left: 50%;
+    z-index: 10;
+    padding: 8px;
+    border-radius: 24px;
+    border: 1px solid var(--glass-edge-inner);
+    background:
+      radial-gradient(120% 60% at 0% 0%, rgba(255, 255, 255, 0.06), transparent 45%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01)),
+      rgba(20, 20, 23, 0.9);
+    -webkit-backdrop-filter: blur(24px) saturate(1.1);
+    backdrop-filter: blur(24px) saturate(1.1);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 0 0 1px rgba(0, 0, 0, 0.35),
+      0 30px 70px -20px rgba(0, 0, 0, 0.85);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, -8px) scale(0.97);
+    transform-origin: 50% 0;
+    transition:
+      opacity 180ms ease,
+      transform 350ms var(--ease-out-expo),
+      visibility 0s linear 350ms;
+  }
+  .nav-drop[data-open] {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0) scale(1);
+    transition:
+      opacity 200ms ease,
+      transform 500ms var(--ease-out-expo),
+      visibility 0s;
+  }
+  /* No JavaScript (crawlers' renderers, script blockers): the buttons cannot
+     toggle data-open, so the menus open on hover and on keyboard focus
+     instead — the Tab key walks from the button into its links. The footer
+     sitemap carries the same links either way. */
+  @media (scripting: none) {
+    .nav-item:is(:hover, :focus-within) > .nav-drop {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0) scale(1);
+      transition: none;
+    }
+  }
+  /* A bridge over the gap under the button, so the mouse can cross it. */
+  .nav-drop::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -16px;
+    height: 16px;
+  }
+  .nav-drop-list {
+    display: grid;
+    gap: 2px;
+  }
+  .nav-drop-tools {
+    width: 22.5rem;
+  }
+  .nav-drop-resources {
+    width: 19rem;
+  }
+  .nav-drop-link {
+    display: grid;
+    gap: 2px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    transition:
+      background-color 200ms ease,
+      transform 400ms var(--ease-out-expo);
+  }
+  .nav-drop-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--app-font-title);
+    font-size: 14.5px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .nav-drop-body {
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--ink-muted);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nav-drop-link:hover {
+      background: rgba(255, 255, 255, 0.065);
+    }
+  }
+  .nav-drop-link:focus-visible {
+    background: rgba(255, 255, 255, 0.065);
+  }
+  .nav-drop-link[aria-current="page"],
+  .nav-sheet-link[aria-current="page"] {
+    background: rgba(255, 255, 255, 0.09);
+  }
+  .nav-drop-link[aria-current="page"] .nav-drop-title::after,
+  .nav-sheet-link[aria-current="page"] .nav-drop-title::after {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 9999px;
+    background: var(--ink);
+  }
+  /* Analyzer, the main tool, wears the brand's one colour as a small mark. */
+  .nav-drop-link[data-primary] .nav-drop-title::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: #a6f3c0;
+    box-shadow: 0 0 10px rgba(166, 243, 192, 0.55);
+  }
+
+  /* ── Language menu (LanguageSwitcher variant="menu") ─────────────────── */
+  .lang-switch {
+    position: relative;
+  }
+  .lang-trigger {
+    gap: 7px;
+    padding-inline: 12px;
+    font-size: 13px;
+  }
+  .lang-trigger::after {
+    display: none;
+  }
+  .lang-drop {
+    left: auto;
+    right: 0;
+    display: grid;
+    gap: 2px;
+    min-width: 7.5rem;
+    padding: 6px;
+    border-radius: 20px;
+    transform: translateY(-8px) scale(0.97);
+    transform-origin: 100% 0;
+  }
+  .lang-drop[data-open] {
+    transform: none;
+  }
+  .lang-option {
+    display: block;
+    padding: 8px 12px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    transition:
+      color 200ms ease,
+      background-color 200ms ease;
+  }
+  .lang-option:hover,
+  .lang-option:focus-visible {
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.065);
+  }
+  .lang-option.is-current {
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  /* ── Menu button + sheet (below lg) ──────────────────────────────────── */
+  .nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    border: 1px solid var(--glass-edge);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+    color: var(--ink);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      transform 300ms var(--ease-out-expo);
+  }
+  .nav-toggle:active {
+    transform: scale(0.94);
+  }
+  .nav-toggle[aria-expanded="true"] {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: var(--line-strong);
+  }
+
+  .nav-sheet {
+    position: absolute;
+    top: 100%;
+    right: 12px;
+    width: min(44rem, calc(100% - 24px));
+    max-height: calc(100dvh - 92px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: grid;
+    gap: 16px;
+    margin-top: 4px;
+    padding: 14px;
+    border-radius: 28px;
+    border: 1px solid var(--glass-edge-inner);
+    background:
+      radial-gradient(120% 50% at 0% 0%, rgba(255, 255, 255, 0.06), transparent 45%),
+      rgba(20, 20, 23, 0.9);
+    -webkit-backdrop-filter: blur(28px) saturate(1.1);
+    backdrop-filter: blur(28px) saturate(1.1);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 0 0 1px rgba(0, 0, 0, 0.35),
+      0 30px 80px -20px rgba(0, 0, 0, 0.9);
+    transform-origin: 100% 0;
+  }
+  .nav-sheet[hidden] {
+    display: none;
+  }
+  .nav-sheet-heading {
+    padding: 0 6px 8px;
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .nav-sheet-grid {
+    display: grid;
+    gap: 6px;
+  }
+  .nav-sheet-grid-compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .nav-sheet-link {
+    display: grid;
+    gap: 2px;
+    height: 100%;
+    padding: 12px 14px;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.035);
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease;
+  }
+  .nav-sheet-link:hover,
+  .nav-sheet-link:focus-visible {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: var(--line-strong);
+  }
+  .nav-sheet-link[aria-current="page"] {
+    border-color: var(--line-strong);
+  }
+  @media (min-width: 640px) {
+    .nav-sheet-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .nav-sheet-grid-compact {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* Phones: a 320–375 px row fits logo + language + menu. */
+  @media (max-width: 380px) {
+    .site-header-bar {
+      padding-left: 14px;
+    }
+    .lang-trigger {
+      padding-inline: 10px;
+    }
+  }
+  /* The home has no logo in the bar (the logo is the page's <h1>): below lg
+     the pill is just the two controls, at the right. */
+  @media (max-width: 1023.98px) {
+    .site-header[data-home] .site-header-bar {
+      width: fit-content;
+      margin-right: 0;
+    }
+  }
+  @media (min-width: 1024px) {
+    .site-header {
+      padding-top: 16px;
+    }
+    /* The home with its news strip: the pill moves to the LEFT of the page's
+       column (same 75 rem / 2 rem gutters as .home-main) and the strip fills
+       the row to its right (home.css .home-top). Without headlines there is
+       no strip and the pill stays centred, as on every other page. */
+    body:has(.home-top) .site-header[data-home] {
+      max-width: 75rem;
+      margin-inline: auto;
+      padding-inline: 2rem;
+    }
+    body:has(.home-top) .site-header[data-home] .site-header-bar {
+      margin-inline: 0 auto;
+    }
+    .site-header-bar {
+      width: fit-content;
+      max-width: calc(100% - 8px);
+    }
+    .nav-main {
+      display: block;
+    }
+    .nav-toggle,
+    .nav-sheet {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nav-sheet:not([hidden]) {
+      animation: nav-sheet-in 450ms var(--ease-out-expo) both;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .site-header,
+    .site-header-bar,
+    .nav-drop,
+    .nav-drop[data-open],
+    .nav-chevron {
+      transition: none;
+    }
+  }
+}
+
+@keyframes nav-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v2.0.0 — Footer: the sitemap on one glass panel (components/Footer.tsx).
+   ═══════════════════════════════════════════════════════════════════════════ */
+@layer components {
+  .site-footer {
+    padding: 72px 12px max(20px, env(safe-area-inset-bottom));
+  }
+  /* Phones: room under the last row for the fixed newsletter pill
+     (NewsletterNudges), so "Back to top" and the credit are never under it. */
+  @media (max-width: 639px) {
+    .site-footer {
+      padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    }
+  }
+  .foot-panel {
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: clamp(24px, 4vw, 44px) clamp(20px, 4vw, 44px) clamp(18px, 2.5vw, 26px);
+    border-radius: 34px;
+    border: 1px solid var(--glass-edge);
+    background:
+      radial-gradient(90% 70% at 100% 0%, rgba(255, 255, 255, 0.05), transparent 60%),
+      linear-gradient(180deg, var(--glass-fill-top), var(--glass-fill-bottom)),
+      rgba(22, 22, 25, 0.6);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.1);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.1);
+    box-shadow:
+      inset 0 1px 0 var(--glass-edge-inner),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+      0 30px 70px -30px rgba(0, 0, 0, 0.8);
+  }
+  .foot-top {
+    display: grid;
+    gap: 40px;
+  }
+  .foot-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .foot-logo {
+    display: inline-flex;
+    border-radius: 10px;
+    color: var(--ink);
+  }
+  .foot-tag {
+    max-width: 22rem;
+    font-family: var(--app-font-title);
+    font-size: 1.05rem;
+    font-weight: 400;
+    line-height: 1.45;
+    letter-spacing: -0.012em;
+    color: var(--ink-muted);
+  }
+  .foot-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  /* The feedback button is AppFeedbackButton's own <button>: dress it as a small glass pill. */
+  .foot-feedback > button,
+  .foot-x {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    border-radius: 9999px;
+    border: 1px solid var(--glass-edge);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.025));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    color: #d4d4d8;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      color 200ms ease,
+      translate 500ms var(--ease-out-expo);
+  }
+  .foot-feedback > button {
+    padding-inline: 16px;
+  }
+  .foot-feedback > button:hover {
+    text-decoration: none;
+  }
+  .foot-x {
+    width: 36px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .foot-feedback > button:hover,
+    .foot-x:hover {
+      color: var(--ink);
+      border-color: var(--line-strong);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+    }
+  }
+
+  .foot-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 20px;
+  }
+  .foot-col-title {
+    margin-bottom: 14px;
+    font-family: var(--app-font-sans);
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .foot-col ul {
+    display: grid;
+    gap: 9px;
+  }
+  /* An underline that draws in from the left on hover. */
+  .foot-link {
+    font-size: 14px;
+    color: var(--ink-muted);
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    padding-bottom: 1px;
+    transition:
+      color 200ms ease,
+      background-size 450ms var(--ease-out-expo);
+  }
+  .foot-link:hover,
+  .foot-link:focus-visible {
+    color: var(--ink);
+    background-size: 100% 1px;
+  }
+  .foot-link-file {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+  }
+
+  .foot-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 20px;
+    margin-top: clamp(18px, 3vw, 28px);
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--ink-faint);
+  }
+  .foot-version {
+    font-variant-numeric: tabular-nums;
+  }
+  .foot-credit {
+    color: var(--ink-muted);
+    transition: color 200ms ease;
+  }
+  .foot-credit:hover {
+    color: var(--ink);
+  }
+  .foot-up {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink-muted);
+    transition: color 200ms ease;
+  }
+  .foot-up-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9999px;
+    border: 1px solid var(--line-strong);
+    transition:
+      transform 400ms var(--ease-out-expo),
+      background-color 200ms ease;
+  }
+  .foot-up:hover {
+    color: var(--ink);
+  }
+  .foot-up:hover .foot-up-icon {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .foot-up:hover .foot-up-icon {
+      transform: translateY(-3px);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .foot-cols {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .foot-top {
+      grid-template-columns: minmax(15rem, 1fr) 2.6fr;
+      gap: 48px;
+    }
+  }
+}
+
+/* ── Chrome fallbacks: no backdrop-filter, or less transparency asked ────── */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header-bar::after,
+  .site-header[data-compact] .site-header-bar::after {
+    background: #1a1a1d;
+  }
+  .nav-drop,
+  .nav-sheet {
+    background: #18181b;
+  }
+  .foot-panel {
+    background: #161619;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .site-header-bar::after,
+  .nav-drop,
+  .nav-sheet,
+  .foot-panel {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .site-header-bar::after,
+  .site-header[data-compact] .site-header-bar::after {
+    background: #1a1a1d;
+  }
+  .nav-drop,
+  .nav-sheet {
+    background: #18181b;
+  }
+  .foot-panel {
+    background: #161619;
+  }
+}

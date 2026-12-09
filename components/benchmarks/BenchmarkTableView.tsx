@@ -13,7 +13,7 @@ import { useMemo, useState } from "react";
 import type { BenchmarkTable } from "@/lib/benchmarks/normalize";
 import { formatPrice, formatScore } from "@/lib/benchmarks/normalize";
 import { PROVIDER_TO_PROMPTEA, SOURCE_INFO } from "@/lib/benchmarks/catalog";
-import { providerColor } from "@/lib/benchmarks/chart";
+import ProviderMark from "./ProviderMark";
 import { type Lang } from "@/lib/domain";
 
 type Sort = "score" | "score-asc" | "price" | "name";
@@ -101,13 +101,13 @@ export default function BenchmarkTableView({
   return (
     <div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <label className="flex flex-col gap-1 text-xs text-ink-muted">
+        <label className="bm-label">
           {copy.search}
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={copy.searchPlaceholder} className="field h-10 px-3 text-sm" />
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={copy.searchPlaceholder} className="field h-11 px-4 text-sm" />
         </label>
-        <label className="flex flex-col gap-1 text-xs text-ink-muted">
+        <label className="bm-label">
           {copy.provider}
-          <select value={effectiveProvider} onChange={(e) => setProvider(e.target.value)} className="field h-10 px-3 text-sm">
+          <select value={effectiveProvider} onChange={(e) => setProvider(e.target.value)} className="field bm-select h-11 px-4 text-sm">
             <option value="">{copy.allProviders}</option>
             {providers.map(([id, label]) => (
               <option key={id} value={id}>
@@ -116,9 +116,9 @@ export default function BenchmarkTableView({
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-xs text-ink-muted">
+        <label className="bm-label">
           {copy.sort}
-          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="field h-10 px-3 text-sm">
+          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="field bm-select h-11 px-4 text-sm">
             <option value="score">{copy.sortScore}</option>
             <option value="score-asc">{copy.sortScoreAsc}</option>
             <option value="price">{copy.sortPrice}</option>
@@ -127,20 +127,20 @@ export default function BenchmarkTableView({
         </label>
       </div>
 
-      <p className="mt-4 text-xs text-ink-muted" aria-live="polite">
+      <p className="mt-5 text-xs text-ink-faint" aria-live="polite">
         {copy.results.replace("{n}", String(shown.length))} · {table.def.metricLabel[lang]} ·{" "}
-        <a href={SOURCE_INFO[table.def.source].url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink">
+        <a href={SOURCE_INFO[table.def.source].url} target="_blank" rel="noopener noreferrer" className="bm-link">
           {SOURCE_INFO[table.def.source].name}
         </a>
       </p>
 
-      <div className="surface-soft mt-3 max-h-[34rem] overflow-auto">
-        <table className="w-full min-w-[720px] text-left text-sm">
+      <div className="bm-table-wrap mt-3 max-h-[34rem] overflow-auto" data-lenis-prevent tabIndex={0} role="group" aria-label={`${table.def.label[lang]} — ${table.def.metricLabel[lang]}`}>
+        <table className="bm-table w-full min-w-[720px] text-left text-sm">
           <caption className="sr-only">
             {table.def.label[lang]} — {table.def.metricLabel[lang]}
           </caption>
-          <thead className="sticky top-0 z-10 bg-[var(--overlay-fill)]">
-            <tr className="border-b border-line text-xs uppercase tracking-wide text-ink-muted">
+          <thead className="bm-thead sticky top-0 z-10">
+            <tr>
               <th scope="col" className="w-12 px-3 py-3 font-medium">{copy.colRank}</th>
               <th scope="col" className="px-3 py-3 font-medium">{copy.colModel}</th>
               <th scope="col" className="px-3 py-3 font-medium">{copy.colProvider}</th>
@@ -170,13 +170,13 @@ export default function BenchmarkTableView({
                 return (
                   <tr
                     key={r.modelId}
-                    className={["border-b border-line last:border-b-0", active ? "bg-accent-soft" : ""].join(" ")}
+                    data-active={active || undefined}
                     onMouseEnter={onHighlight ? () => onHighlight(r.modelId) : undefined}
                     onMouseLeave={onHighlight ? () => onHighlight(null) : undefined}
                   >
                     <td className="px-3 py-3 tabular-nums text-ink-muted">{r.rank}</td>
-                    <td className="px-3 py-3">
-                      <span aria-hidden="true" className="mr-2 inline-block h-2 w-2 rounded-full align-middle" style={{ background: providerColor(r.provider) }} />
+                    <td className="min-w-[13rem] px-3 py-3">
+                      <ProviderMark provider={r.provider} size={9} className="mr-2 -mt-0.5" />
                       {onOpen ? (
                         <button
                           type="button"
@@ -188,13 +188,13 @@ export default function BenchmarkTableView({
                           {r.name}
                         </button>
                       ) : (
-                        <a href={`https://openrouter.ai/${r.modelId}`} target="_blank" rel="noopener noreferrer" className="font-medium text-ink hover:text-accent">
+                        <a href={`https://openrouter.ai/${r.modelId}`} target="_blank" rel="noopener noreferrer" className="bm-model-link font-medium text-ink">
                           {r.name}
                         </a>
                       )}
                       {promptea ? (
                         <span className="ml-2 whitespace-nowrap text-xs">
-                          <Link href={`/${lang}/models/${promptea.modelPage}`} className="text-accent hover:underline">
+                          <Link href={`/${lang}/models/${promptea.modelPage}`} className="bm-guide-link">
                             {copy.guide}
                           </Link>
                         </span>
@@ -235,7 +235,7 @@ export default function BenchmarkTableView({
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-[11px] text-ink-muted">{copy.priceHint}</p>
+      <p className="mt-3 text-[11px] text-ink-faint">{copy.priceHint}</p>
     </div>
   );
 }

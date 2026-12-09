@@ -183,9 +183,9 @@ export default function DualView({ dict, audit, preview = null, sessionId = null
   ];
 
   return (
-    <section id="ar-readers" className="surface ar-reveal scroll-mt-20 p-4 sm:p-6" style={{ ["--i" as string]: 1 }} aria-labelledby={`${id}-title`}>
+    <section id="ar-readers" className="surface ar-reveal scroll-mt-24 p-4 sm:p-8" data-reveal data-bubbles-keepout aria-labelledby={`${id}-title`}>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h2 id={`${id}-title`} className="font-title text-xl font-semibold sm:text-2xl">
+        <h2 id={`${id}-title`} className="ar-h2 font-title text-2xl sm:text-3xl">
           {t.title}
         </h2>
         <div role="group" aria-label={t.presetsAria} className="ar-seg">
@@ -199,7 +199,7 @@ export default function DualView({ dict, audit, preview = null, sessionId = null
 
       <div
         ref={stageRef}
-        className="ar-lens mt-4"
+        className="ar-lens mt-6"
         data-dragging={dragging}
         data-seen={seen ? "true" : undefined}
         style={{
@@ -227,8 +227,8 @@ export default function DualView({ dict, audit, preview = null, sessionId = null
         {/* On top, from the lens to the right edge: what an agent reads. */}
         <div className="ar-lens-agent" aria-hidden={lens >= 100 ? true : undefined}>
           <div className="ar-lens-agent-head">
-            <h3 className="min-w-0 truncate text-sm font-semibold">{t.agent}</h3>
-            <div role="tablist" aria-label={t.tabsAria} className="ar-seg shrink-0">
+            <h3 className="ar-h3 min-w-0 truncate">{t.agent}</h3>
+            <div role="tablist" aria-label={t.tabsAria} className="ar-seg">
               <button type="button" role="tab" id={`${id}-html`} aria-selected={tab === "html"} aria-controls={`${id}-panel`} className="ar-tab" onClick={() => setTab("html")}>
                 {t.tabHtml}
               </button>
@@ -246,7 +246,7 @@ export default function DualView({ dict, audit, preview = null, sessionId = null
               </button>
             </div>
           </div>
-          <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-${tab}`} className="ar-lens-agent-body" tabIndex={lens >= 100 ? -1 : 0}>
+          <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-${tab}`} className="ar-lens-agent-body" tabIndex={lens >= 100 ? -1 : 0} data-lenis-prevent>
             {shownText.trim() ? <pre className="ar-agent-text">{shownText}</pre> : <p className="p-4 text-sm text-ink-muted">{t.noText}</p>}
           </div>
         </div>
@@ -286,7 +286,7 @@ export default function DualView({ dict, audit, preview = null, sessionId = null
         </div>
       </div>
 
-      <p className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-ink-faint">
+      <p className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-ink-faint">
         <span>
           {mode === "render" ? `${t.renderedPreview} ` : mode === "schematic" ? `${t.blockedPreview} ` : ""}
           {Math.round(h.textRatio * 100)}% {t.wire.textShare}
@@ -299,9 +299,9 @@ export default function DualView({ dict, audit, preview = null, sessionId = null
       </p>
 
       {/* What it costs to read: the same three numbers, as the headline. */}
-      <div className="mt-6">
+      <div className="mt-8">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h3 className="text-sm font-semibold">{t.tokensTitle}</h3>
+          <h3 className="ar-h3">{t.tokensTitle}</h3>
           {saved > 0 ? (
             <p className="ar-savings">
               {fmt(a.markdownTokens !== null ? t.savings : t.savingsText, {
@@ -343,7 +343,7 @@ export default function DualView({ dict, audit, preview = null, sessionId = null
             {t.outline} <span className="font-normal text-ink-faint tabular-nums">({a.headings.length})</span>
           </summary>
           {a.headings.length > 0 ? (
-            <ul className="m-0 mt-2 max-h-48 list-none space-y-1 overflow-auto p-0 text-xs" tabIndex={0} aria-label={t.outline}>
+            <ul className="m-0 mt-2 max-h-48 list-none space-y-1 overflow-auto p-0 text-xs" tabIndex={0} aria-label={t.outline} data-lenis-prevent>
               {a.headings.slice(0, 14).map((hd, i) => (
                 <li key={i} className="flex gap-2" style={{ paddingInlineStart: `${(hd.level - 1) * 10}px` }}>
                   <span className="shrink-0 font-mono text-ink-faint">h{hd.level}</span>

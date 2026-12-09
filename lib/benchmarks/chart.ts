@@ -123,28 +123,78 @@ export function buildBarChart(table: BenchmarkTable, topN: number): BarChartMode
 // Provider colours — fixed per provider, never the only cue (bars carry text)
 // ---------------------------------------------------------------------------
 
-/** Mid-tone hues with ≥3:1 contrast against the light and the dark canvases. */
-const PALETTE = ["#2f7de1", "#d9642b", "#1f9d68", "#8b5cf6", "#c2417e", "#a67c00", "#0e8fa6", "#6b7280", "#d94b4b", "#4f9d2f"] as const;
+/**
+ * v2.0.0 (Pure Glass) — a greyscale-compatible provider palette. Three grey
+ * luminance steps plus seven muted hues (OKLCH chroma <= 0.10), every one
+ * >= 3.6:1 against the dark glass (#1c1c20), so the marks read on the grey
+ * mesh without turning the dashboard into a rainbow. Ten desaturated colours
+ * can never all be told apart by colour alone, so each slot also has a SHAPE
+ * (used by the scatter points and every legend swatch, see
+ * components/benchmarks/ProviderMark.tsx), and the slots whose colours are
+ * closest (normal vision or red/green colour blindness) carry different
+ * shapes. Names are always printed next to the marks as well.
+ *
+ * Order = the FIXED indices below. Validated with the dataviz palette script:
+ * worst normal-vision pair (OKLab ΔE×100) 8.4, and every pair under 8 in
+ * protan/deutan simulation differs in shape.
+ */
+const PALETTE = [
+  "#eeeef0", // 0 near-white  ● openai
+  "#ca8f6e", // 1 clay        ■ anthropic
+  "#8fbde5", // 2 steel blue  ◆ google
+  "#85868c", // 3 mid grey    ▲ x-ai
+  "#a082c3", // 4 lavender    ● deepseek
+  "#76bab0", // 5 sea glass   ■ moonshotai
+  "#e8d393", // 6 sand        ◆ meta-llama
+  "#e8a9c0", // 7 rose        ▲ mistralai
+  "#7c9e69", // 8 sage        ● qwen
+  "#5c75a1", // 9 slate       ■ z-ai
+] as const;
+
+export type ProviderShape = "circle" | "square" | "diamond" | "triangle";
+const BASE_SHAPES: readonly ProviderShape[] = ["circle", "square", "diamond", "triangle"];
+const SHAPES: readonly ProviderShape[] = ["circle", "square", "diamond", "triangle", "circle", "square", "diamond", "triangle", "circle", "square"];
 
 const FIXED: Record<string, number> = {
-  openai: 2,
+  openai: 0,
   anthropic: 1,
-  google: 0,
-  "x-ai": 7,
-  deepseek: 3,
-  moonshotai: 6,
-  "meta-llama": 5,
-  mistralai: 4,
+  google: 2,
+  "x-ai": 3,
+  deepseek: 4,
+  moonshotai: 5,
+  "meta-llama": 6,
+  mistralai: 7,
   qwen: 8,
   "z-ai": 9,
 };
 
-export function providerColor(provider: string): string {
-  if (provider in FIXED) return PALETTE[FIXED[provider]];
+function hashOf(provider: string): number {
   let h = 0;
   for (let i = 0; i < provider.length; i++) h = (h * 31 + provider.charCodeAt(i)) >>> 0;
-  return PALETTE[h % PALETTE.length];
+  return h;
 }
+
+export function providerColor(provider: string): string {
+  return PALETTE[provider in FIXED ? FIXED[provider] : hashOf(provider) % PALETTE.length];
+}
+
+/**
+ * The mark shape of a provider (scatter points, legend swatches): the second cue next to
+ * colour. Known providers take their slot's shape; any other provider draws its shape from
+ * higher bits of the same hash, so two unknown labs that share a colour usually differ in
+ * shape (10 colours × 4 shapes).
+ */
+export function providerShape(provider: string): ProviderShape {
+  if (provider in FIXED) return SHAPES[FIXED[provider]];
+  return BASE_SHAPES[(hashOf(provider) >>> 7) % BASE_SHAPES.length];
+}
+
+/**
+ * Four series for the comparison dialog (up to four models): near-white, steel
+ * blue, clay and lavender — the four most separable palette colours
+ * (worst pair ΔE×100 15 normal, 12 protan/deutan).
+ */
+export const COMPARE_SERIES = ["#eeeef0", "#8fbde5", "#ca8f6e", "#a082c3"] as const;
 
 // ---------------------------------------------------------------------------
 // Provider share (v1.8.1) — who the top-N of a benchmark belongs to

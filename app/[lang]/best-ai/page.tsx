@@ -47,26 +47,29 @@ export default async function BestAiPage({ params }: { params: Promise<{ lang: s
   const dict = await getDictionary(lang as Lang);
 
   return (
-    <main className="px-4 pb-10 pt-8 sm:pt-10">
+    <main className="matcher-page px-4 pb-20 pt-10 sm:pt-14">
       <JsonLd data={registryPageGraph(lang, `/${lang}/best-ai`, { aboutSoftware: true })} />
       <div className="mx-auto w-full max-w-6xl">
-        <header className="text-center">
-          <h1 className="font-title text-3xl font-semibold tracking-tight sm:text-4xl">
+        <header className="text-center" data-reveal>
+          <h1
+            className="page-title mx-auto max-w-3xl"
+            data-bubbles-keepout
+          >
             {dict.mode.bestAiLabel}
           </h1>
-          <p className="mx-auto mt-3 max-w-2xl text-sm opacity-80 sm:text-base">
+          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
             {dict.matcher.subtitle}
           </p>
-          <div className="mt-3 flex justify-center">
+          <div className="mt-5 flex justify-center">
             <HowItWorks lang={lang as Lang} mode="best-ai" />
           </div>
         </header>
 
-        <div className="mt-6">
+        <div className="mt-8 sm:mt-10" data-reveal>
           <ModeSwitcher lang={lang as Lang} active="best-ai" dict={dict.mode} />
         </div>
 
-        <div className="mt-8">
+        <div className="mt-8 sm:mt-10">
           <MatcherBox dict={dict} lang={lang as Lang} />
         </div>
       </div>

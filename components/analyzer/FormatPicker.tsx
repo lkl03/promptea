@@ -4,6 +4,8 @@
 
 import type { FormatChoice, Lang } from "@/lib/domain";
 import FormatExplainModal from "@/components/FormatExplainModal";
+import { useId } from "react";
+import Step from "./Step";
 
 export default function FormatPicker({
   label,
@@ -27,13 +29,17 @@ export default function FormatPicker({
     { value: "json", label: jsonLabel },
   ];
 
+  const labelId = useId();
+  // v2.0.0: numbered step + a compact glass segmented control (.az-seg).
   return (
-    <div className="flex flex-col items-center gap-2">
-      <div className="flex items-center gap-2 text-xs sm:text-sm text-ink-muted">
-        <span>{label}</span>
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <Step n={5} id={labelId}>
+          {label}
+        </Step>
         <FormatExplainModal lang={lang} />
       </div>
-      <div role="radiogroup" aria-label={label} className="surface-soft inline-flex items-center rounded-full p-1">
+      <div role="radiogroup" aria-labelledby={labelId} className="az-seg">
         {options.map((opt) => (
           <button
             key={opt.value}
@@ -42,12 +48,7 @@ export default function FormatPicker({
             aria-checked={value === opt.value}
             disabled={disabled}
             onClick={() => onChange(opt.value)}
-            className={[
-              "h-8 rounded-full px-3.5 text-xs font-medium transition-colors",
-              value === opt.value
-                ? "bg-ink text-canvas font-semibold"
-                : "text-ink-muted hover:text-ink",
-            ].join(" ")}
+            className="az-seg-item"
           >
             {opt.label}
           </button>

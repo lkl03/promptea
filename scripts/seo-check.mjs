@@ -399,7 +399,7 @@ async function checkAgents() {
   record("robots.txt declares Content-Signal in every group", signals.length > 0 && signals.length === groups, `${signals.length} signal line(s) for ${groups} group(s)`);
   record("Content-Signal names search, ai-input and ai-train", signals.every((s) => /\bsearch=(yes|no)\b/.test(s) && /\bai-input=(yes|no)\b/.test(s) && /\bai-train=(yes|no)\b/.test(s)), signals[0] || "(none)");
 
-  const NEGOTIATED = ["/en", "/es/about", "/pt/methodology", "/zh/benchmarks", "/en/analyzer", "/es/best-ai", "/zh/flow", "/pt/agent-ready", "/en/guides/prompt-chaining", "/pt/models/claude"];
+  const NEGOTIATED = ["/en", "/es/about", "/pt/methodology", "/es/agents", "/zh/benchmarks", "/en/analyzer", "/es/best-ai", "/zh/flow", "/pt/agent-ready", "/en/guides/prompt-chaining", "/pt/models/claude"];
   for (const p of NEGOTIATED) {
     const md = await get(p, { headers: { "user-agent": "promptea-seo-check/1.0", accept: "text/markdown, text/html;q=0.8" } });
     const problems = [];
@@ -415,6 +415,7 @@ async function checkAgents() {
     if (mime(html) !== "text/html") hp.push(`content-type ${mime(html)}`);
     if (!link.includes(`<${p}.md>; rel="alternate"; type="text/markdown"`)) hp.push("Link has no markdown alternate");
     if (!/rel="api-catalog"/.test(link) || !/rel="describedby"/.test(link)) hp.push("Link has no api-catalog/describedby");
+    if (!new RegExp(`</${p.split("/")[1]}/agents>; rel="service-doc"`).test(link)) hp.push("Link has no service-doc (the page for agents)");
     record(`browser Accept on ${p} still returns HTML, with its Link headers`, hp.length === 0, hp.join("; "));
   }
   const optOut = await get("/en/about?format=html", { headers: { accept: "text/markdown" } });
@@ -514,7 +515,7 @@ async function checkAgents() {
 // ---------------------------------------------------------------------------
 
 // v1.8.3: + /sources (every locale) and /blog/tech (the Tech section of AI Daily).
-const KEY_PATHS = ["", "/how-it-works", "/about", "/methodology", "/sources", "/benchmarks", "/guides", "/models", "/glossary", "/blog", "/blog/tech", "/blog/weekly", "/analyzer", "/best-ai", "/flow", "/agent-ready"];
+const KEY_PATHS = ["", "/how-it-works", "/about", "/methodology", "/agents", "/sources", "/benchmarks", "/guides", "/models", "/glossary", "/blog", "/blog/tech", "/blog/weekly", "/analyzer", "/best-ai", "/flow", "/agent-ready"];
 
 function pickKeyPages(urls, origin) {
   const picks = new Set();

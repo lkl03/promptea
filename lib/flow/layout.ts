@@ -1,7 +1,7 @@
 // lib/flow/layout.ts
 //
 // v1.8.9 — turn the planner's steps into a clean tree: validated dependencies
-// and levels. Pure.
+// and levels. Pure. (v2.0.0: criteria clamps, the 8-step cap of edited plans.)
 //
 // Rules (whatever the planner wrote):
 //   - a step may depend only on EARLIER steps (no cycles by construction);
@@ -56,16 +56,39 @@ export function clampBlock(text: string, max: number): string {
   return clean.length <= max ? clean : `${clean.slice(0, max - 1).trimEnd()}…`;
 }
 
-/** Shape-clean the drafts: field lengths, step count. Returns null when unusable. */
-export function cleanDrafts(drafts: readonly FlowStepDraft[]): FlowStepDraft[] | null {
+/** v2: clean a criteria list: strings, one line each, no bullets, empties or duplicates, at most `maxChecks`. */
+export function clampChecks(list: unknown): string[] {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of list) {
+    if (typeof raw !== "string") continue;
+    const line = clampLine(raw.replace(/^\s*[-*•·]\s*/, ""), FLOW_LIMITS.maxCheckChars);
+    const key = line.toLowerCase();
+    if (!line || seen.has(key)) continue;
+    seen.add(key);
+    out.push(line);
+    if (out.length >= FLOW_LIMITS.maxChecks) break;
+  }
+  return out;
+}
+
+/**
+ * Shape-clean the drafts: field lengths, step count. Returns null when unusable.
+ * v2: criteria are clamped too; a step with none is KEPT (the gate falls back
+ * to the default criteria, lib/flow/checks.ts). `maxSteps` is 6 for a planner's
+ * answer and `maxEditedSteps` (8) for a plan the visitor split or extended.
+ */
+export function cleanDrafts(drafts: readonly FlowStepDraft[], maxSteps: number = FLOW_LIMITS.maxSteps): FlowStepDraft[] | null {
   const usable = drafts
-    .slice(0, FLOW_LIMITS.maxSteps)
+    .slice(0, Math.min(maxSteps, FLOW_LIMITS.maxEditedSteps))
     .map((d) => ({
       title: clampLine(d.title, FLOW_LIMITS.maxTitleChars),
       goal: clampLine(d.goal, FLOW_LIMITS.maxGoalChars),
       prompt: clampBlock(d.prompt, FLOW_LIMITS.maxPromptChars),
       output: clampLine(d.output, FLOW_LIMITS.maxOutputChars),
       dependsOn: Array.isArray(d.dependsOn) ? d.dependsOn : [],
+      checks: clampChecks(d.checks),
     }));
   if (usable.length < FLOW_LIMITS.minSteps) return null;
   if (usable.some((d) => d.title.length === 0 || d.prompt.length < 20)) return null;

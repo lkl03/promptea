@@ -4,7 +4,7 @@
 // v1.8.2 translated to Portuguese (174 pages nobody had looked at), and usable
 // for any family of pages.
 //
-//   node scripts/release/sweep.mjs --base=http://localhost:3181 --match=/guides/ [--widths=1440,768,375] [--theme=aqua] [--scheme=light] [--json=out.json] [--extra=/pt/blog,/pt/library]
+//   node scripts/release/sweep.mjs --base=http://localhost:3181 --match=/guides/ [--widths=1440,768,375] [--theme=pureglass] [--scheme=dark] [--json=out.json] [--extra=/pt/blog,/pt/library]
 //
 // Per load it checks: HTTP 200, the requested viewport really applied
 // (innerWidth), no horizontal overflow (and which elements stick out), no text
@@ -23,8 +23,9 @@ const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/
 const BASE = (args.base ?? "http://localhost:3181").replace(/\/+$/, "");
 const MATCH = new RegExp(args.match ?? "/guides/");
 const WIDTHS = (args.widths ?? "1440,768,375").split(",").map(Number);
-const THEME = args.theme ?? "aqua";
-const SCHEME = args.scheme ?? "light";
+// v2.0.0: Pure Glass is the only theme (forced, dark); aqua/metro/glass are retired.
+const THEME = args.theme ?? "pureglass";
+const SCHEME = args.scheme ?? "dark";
 const EXTRA = args.extra ? args.extra.split(",") : [];
 const CONCURRENCY = Number(args.concurrency ?? 4);
 const CHROME = process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";

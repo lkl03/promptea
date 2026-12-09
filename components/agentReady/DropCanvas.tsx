@@ -2,7 +2,7 @@
 
 // components/agentReady/DropCanvas.tsx
 //
-// v1.9.0 — where an audit starts: a canvas that takes a site by drag and drop.
+// v1.9.0 — where an audit starts: a canvas (v2.0: a glass drop zone, .ar-drop) that takes a site by drag and drop.
 // Accepted drops: a link or text dragged from anywhere (the address bar, a
 // page, one of the example chips below), and a file — a sitemap, a saved page
 // or a text file — from which the first web address is read IN THE BROWSER
@@ -82,8 +82,9 @@ export default function DropCanvas({ dict, disabled, initialUrl = "", error, onS
   return (
     <div>
       <div
-        className="ar-canvas px-4 py-8 sm:px-8 sm:py-10"
+        className="ar-drop px-5 py-9 sm:px-10 sm:py-11"
         data-over={over}
+        data-bubbles-keepout="120"
         onDragEnter={(e) => {
           e.preventDefault();
           depth.current += 1;
@@ -101,7 +102,7 @@ export default function DropCanvas({ dict, disabled, initialUrl = "", error, onS
       >
         <div className="ar-radar" aria-hidden="true">
           {[0, 1, 2, 3].map((i) => (
-            <span key={i} style={{ ["--d" as string]: "min(34rem, 92%)", ["--i" as string]: i }} />
+            <span key={i} style={{ ["--d" as string]: "min(40rem, 110%)", ["--i" as string]: i }} />
           ))}
         </div>
 
@@ -112,13 +113,13 @@ export default function DropCanvas({ dict, disabled, initialUrl = "", error, onS
               <path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3" />
             </svg>
           </span>
-          <p className="mt-4 font-title text-xl font-semibold" aria-live="polite" style={{ ["--i" as string]: 1 }}>
+          <p className="ar-drop-title mt-5 font-title text-2xl sm:text-[1.75rem]" aria-live="polite" style={{ ["--i" as string]: 1 }}>
             {over ? t.dropActive : t.dropTitle}
           </p>
-          <p className="mt-1 text-sm text-ink-muted" style={{ ["--i" as string]: 2 }}>{t.dropHint}</p>
+          <p className="mt-2 text-sm text-ink-muted" style={{ ["--i" as string]: 2 }}>{t.dropHint}</p>
 
           <form
-            className="mt-6 flex w-full flex-col gap-2 sm:flex-row"
+            className="mt-7 flex w-full flex-col gap-2.5 sm:flex-row"
             style={{ ["--i" as string]: 3 }}
             onSubmit={(e) => {
               e.preventDefault();
@@ -130,7 +131,7 @@ export default function DropCanvas({ dict, disabled, initialUrl = "", error, onS
             </label>
             <input
               id={inputId}
-              className="field h-11 min-w-0 flex-1 px-3.5"
+              className="field ar-url h-12 w-full min-w-0 px-5 text-[15px] sm:w-auto sm:flex-1"
               type="text"
               inputMode="url"
               autoComplete="url"
@@ -147,7 +148,7 @@ export default function DropCanvas({ dict, disabled, initialUrl = "", error, onS
                 if (error) onError(null);
               }}
             />
-            <button type="submit" className="btn btn-primary h-11 px-6" disabled={disabled}>
+            <button type="submit" className="btn btn-primary h-12 px-7 text-[15px]" disabled={disabled}>
               {t.scanCta}
             </button>
           </form>
@@ -157,7 +158,7 @@ export default function DropCanvas({ dict, disabled, initialUrl = "", error, onS
         </div>
       </div>
 
-      <div className="mt-4 flex flex-col items-center gap-2 text-center">
+      <div className="mt-6 flex flex-col items-center gap-3 text-center">
         <p className="text-xs font-medium text-ink-faint">{t.examplesLabel}</p>
         <ul className="m-0 flex list-none flex-wrap justify-center gap-2 p-0">
           {EXAMPLES.map((site) => (
@@ -184,7 +185,7 @@ export default function DropCanvas({ dict, disabled, initialUrl = "", error, onS
             </li>
           ))}
         </ul>
-        <p className="mt-1 text-xs text-ink-faint">{t.note}</p>
+        <p className="mt-1 max-w-md text-xs leading-relaxed text-ink-faint">{t.note}</p>
       </div>
     </div>
   );
