@@ -15,10 +15,15 @@
 //               pushes the page.
 //   below lg    the same list as an off-canvas drawer with a scrim: Esc, the
 //               scrim, a link or the close button close it.
-//   the top row (.site-top) carries, at every width, the language pill at the
-//               right; below lg also the menu button and, off the home page,
-//               the logo. On the home page the news strip shares this row
-//               (home.css .home-top), to the left of the language pill.
+//   the top row (.site-top) carries, at every width, the Customize pill and
+//               the language pill at the right; below lg also the menu button
+//               and, off the home page, the logo. On the home page the news
+//               strip shares this row (home.css .home-top), to their left.
+//   the foot    (fourth pass) Promptea's latest posts on X (the same cached
+//               feed as AI Daily's card, lib/social; no script of X), the
+//               link to follow, the studio's credit, and the copyright with
+//               the version. The posts show while the rail is open and the
+//               screen is tall enough.
 // Collapsed, every link keeps its accessible name (the label is clipped, not
 // removed) and a native tooltip. Every link is in the server HTML.
 
@@ -29,6 +34,7 @@ import LogoMotion from "@/components/brand/LogoMotion";
 import Mascot from "@/components/brand/Mascot";
 import Wordmark from "@/components/brand/Wordmark";
 import HubIcon from "@/components/home/hub/HubIcon";
+import CustomizePanel, { type CustomizeDict } from "@/components/customize/CustomizePanel";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import type { NavDict } from "@/components/TopBar";
 import { functionHref, linkFunctions, type FunctionId, type LinkFunction } from "@/lib/functions";
@@ -50,6 +56,9 @@ const CHILD_GLYPH: Partial<Record<FunctionId, string>> = {
   library: "M5 4.5v15M9.5 4.5v15M14 5l4.5 14",
 };
 
+/** One post of Promptea's X account, ready to print (the date is already relative and localized). */
+export type SideNavPost = { id: string; url: string; text: string; when: string };
+
 export type SideNavExtras = {
   /** Promptea's profile on X. */
   xUrl: string;
@@ -57,9 +66,18 @@ export type SideNavExtras = {
   follow: string;
   /** "Made by {studio}": {studio} marks where the studio's name goes. */
   madeBy: string;
+  /** "© 2026 Promptea · v2.0.0", already filled in. */
+  rights: string;
+  /** Heading of the posts ("Promptea on X") and the posts themselves (newest first; may be empty). */
+  xTitle: string;
+  xPosts: SideNavPost[];
+  /** The Customize pill: its label, the panel's texts and the family of the default title face. */
+  customize: string;
+  cz: CustomizeDict;
+  defaultFont: string;
 };
 
-export default function SideNav({ lang, dict, xUrl, follow, madeBy }: { lang: Lang; dict: NavDict } & SideNavExtras) {
+export default function SideNav({ lang, dict, xUrl, follow, madeBy, rights, xTitle, xPosts, customize, cz, defaultFont }: { lang: Lang; dict: NavDict } & SideNavExtras) {
   const pathname = usePathname() ?? `/${lang}`;
   const [pinned, setPinned] = useState(false);
   const [resources, setResources] = useState(false);
@@ -156,6 +174,7 @@ export default function SideNav({ lang, dict, xUrl, follow, madeBy }: { lang: La
             </LogoMotion>
           </Link>
         )}
+        <CustomizePanel label={customize} dict={cz} defaultFont={defaultFont} />
         <div className="site-lang">
           <LanguageSwitcher lang={lang} label={dict.language} variant="menu" />
         </div>
@@ -224,6 +243,26 @@ export default function SideNav({ lang, dict, xUrl, follow, madeBy }: { lang: La
         </nav>
 
         <div className="sn-foot">
+          {xPosts.length ? (
+            <section className="sn-x-feed" aria-labelledby="sn-x-title">
+              <p className="sn-heading" id="sn-x-title">
+                {xTitle}
+              </p>
+              <ol className="sn-x-list" data-lenis-prevent>
+                {xPosts.map((p) => (
+                  <li key={p.id}>
+                    <a href={p.url} target="_blank" rel="noopener noreferrer nofollow" className="sn-x-post">
+                      <span className="sn-x-text">{p.text}</span>
+                      <span className="sn-x-when">
+                        {p.when}
+                        <span aria-hidden="true"> ↗</span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
           <a href={xUrl} target="_blank" rel="noreferrer" className="sn-link sn-x" title={follow}>
             <svg viewBox="0 0 24 24" className="sn-icon sn-icon-x" fill="currentColor" aria-hidden="true" focusable="false">
               <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
@@ -240,6 +279,7 @@ export default function SideNav({ lang, dict, xUrl, follow, madeBy }: { lang: La
               {madeBy.split("{studio}")[1]}
             </span>
           </a>
+          <p className="sn-meta">{rights}</p>
         </div>
       </aside>
     </>

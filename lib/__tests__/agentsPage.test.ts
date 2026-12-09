@@ -70,8 +70,14 @@ describe("the page for AI agents", () => {
   });
 
   test("people and agents reach it from a floating pill on every page and from the footer", () => {
-    // v2.0.0 (third pass): the pill left the home page; it floats in the bottom-left corner
-    // of every page (the newsletter pill has the other corner), as a server-rendered link.
+    // v2.0.0: the pill left the home page (third pass) and floats on every page as a
+    // server-rendered link; since the fourth pass, in the bottom-right corner, right above
+    // the newsletter pill (it measures what the newsletter shows and lifts itself over it).
+    const nav = read("app", "styles", "sidenav.css");
+    expect(nav).toMatch(/\.agents-pill-wrap \{\s*position: fixed;\s*right: /);
+    expect(nav).toMatch(/var\(--agents-lift, 0px\)/);
+    // The newsletter's controller must not treat it as a control to keep clear of.
+    expect(read("components", "agents", "AgentsPill.tsx")).toMatch(/data-nudge-root/);
     const layout = read("app", "[lang]", "layout.tsx");
     const pill = read("components", "agents", "AgentsPill.tsx");
     expect(layout.match(/<AgentsPill /g)).toHaveLength(1);
@@ -102,25 +108,35 @@ describe("the mint accent", () => {
 
   test("mint is the focus ring and a token of its own", () => {
     const tokens = css("tokens.css");
-    expect(tokens).toMatch(/--mint: #a6f3c0;/);
+    // Fourth pass: mint is the first colour of the approved palette; the accent defaults to it.
+    expect(tokens).toMatch(/--pal-1: #a6f3c0;/);
+    expect(tokens).toMatch(/--mint: var\(--pal-1\);/);
     expect(tokens).toMatch(/--ring: var\(--mint\);/);
   });
 
-  test("accent.css is imported last, so it sits over every section", () => {
+  test("accent.css sits over every section; only the visitor's own choices come after it", () => {
     const imports = [...read("app", "globals.css").matchAll(/^@import "([^"]+)";/gm)].map((m) => m[1]);
-    expect(imports[imports.length - 1]).toBe("./styles/accent.css");
+    expect(imports.slice(-2)).toEqual(["./styles/accent.css", "./styles/customize.css"]);
   });
 
-  test("hovering a dot of the home hub colours its icon, and only the icon", () => {
-    expect(css("accent.css")).toMatch(/\.hub-dot:hover \.hub-icon,[^{]*\{\s*color: var\(--mint\);/);
+  test("hovering a dot of the home hub colours its icon, its rim and its glow", () => {
+    const accent = css("accent.css");
+    // Fourth pass: the colour is the random palette colour HoverTint wrote (--hc), mint without it.
+    expect(accent).toMatch(/\.hub-dot:hover \.hub-icon \{\s*color: var\(--hc, var\(--mint\)\);/);
+    expect(accent).toMatch(/\.hub-dot:hover \.hub-bubble \{\s*border-color: color-mix\(in srgb, var\(--hc, var\(--mint\)\)/);
+    // ...and so do the children of Resources.
+    expect(accent).toMatch(/\.hub-child-dot:hover \.hub-child-pin \{\s*background: var\(--hc, var\(--mint\)\);/);
   });
 
-  test("the mascot is always mint and turns through other tones on hover", () => {
+  test("the mascot turns through the approved palette; each letter has its colour under the pointer", () => {
     const brand = css("brand.css");
-    expect(brand).not.toMatch(/grayscale/);
-    for (const n of [1, 2, 3, 4]) expect(brand).toContain(`.mascot[data-tone="${n}"]`);
-    expect(read("components", "brand", "LogoMotion.tsx")).toMatch(/const TONES = 4;/);
-    // ...and each letter of the wordmark has a colour of its own under the pointer.
+    expect(brand).not.toMatch(/grayscale|hue-rotate/);
+    for (const n of [1, 2, 3, 4, 5, 6, 7]) expect(brand).toContain(`.mascot[data-tone="${n}"] { --m-c: var(--pal-${n + 1}); }`);
+    const motion = read("components", "brand", "LogoMotion.tsx");
+    expect(motion).toMatch(/import \{ MASCOT_TONES \} from "@\/lib\/brand\/palette";/);
+    // The hop belongs to the mascot alone; the wordmark only waves.
+    expect(motion).toMatch(/m\.addEventListener\("pointerenter", onMascotEnter\)/);
+    expect(motion).not.toMatch(/host\.addEventListener/);
     expect(brand).toMatch(/\.wm-g:hover \.wm-l \{\s*fill: var\(--wm-c\);/);
     expect(read("components", "brand", "Wordmark.tsx")).toMatch(/<rect className="wm-hit"/);
   });

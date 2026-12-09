@@ -352,8 +352,8 @@
     "agentsAsk": "Você é um agente?",
     "agentsGo": "Entre aqui",
     "marqueeLabel": "Últimas notícias de IA",
-    "marqueePause": "Pausar manchetes",
-    "marqueePlay": "Retomar manchetes",
+    "marqueeAll": "Ver todas",
+    "marqueeAllAria": "Ver todas as notícias no AI Daily",
     "promptBox": {
       "title": "Cole seu prompt e analise",
       "label": "Seu prompt",
@@ -537,6 +537,37 @@
   },
   "nav": {
     "madeBy": "Feito por {studio}",
+    "customize": "Personalizar",
+    "xTitle": "Promptea no X",
+    "cz": {
+      "title": "Personalize o Promptea",
+      "note": "Fica salvo apenas neste navegador.",
+      "reset": "Restaurar",
+      "background": "Fundo",
+      "bubbles": "Bolhas flutuantes",
+      "font": "Tipografia",
+      "accent": "Cor ao passar o mouse",
+      "close": "Fechar",
+      "fonts": {
+        "default": "Promptea",
+        "system": "Do sistema",
+        "serif": "Com serifa",
+        "legible": "Alta legibilidade",
+        "mono": "Monoespaçada"
+      },
+      "accents": {
+        "palette": "Paleta completa, aleatória",
+        "mint": "Menta",
+        "orange": "Laranja",
+        "violet": "Violeta",
+        "blue": "Azul",
+        "pink": "Rosa",
+        "yellow": "Amarelo",
+        "teal": "Turquesa",
+        "coral": "Vermelho coral",
+        "grey": "Sem cor"
+      }
+    },
     "main": "Navegação principal",
     "home": "Promptea — início",
     "menu": "Menu",
@@ -567,7 +598,8 @@
         "Uma barra de navegação mais simples (Ferramentas, AI Daily, Benchmarks e Recursos) e um logo novo: o nome mais fino e um mascote com mais movimento.",
         "Fluxo v2: uma validação no fim de cada ramo, reordenar e editar etapas, regenerar ou dividir uma etapa, 6 exemplos prontos (também a partir dos guias), salvar na aba Fluxos da sua Biblioteca e exportar para Claude Code, Codex ou Orca (experimental).",
         "“Como funciona” foi reescrito com uma parte por função, e a metodologia explica como a pontuação do Agent-Ready é calculada.",
-      "Retoques antes de publicar: a navegação passa para uma barra lateral de ícones, com o idioma em uma pílula ao lado das últimas notícias de IA; o logo um pouco mais encorpado, com uma mascote verde que muda de cor ao passar o mouse e letras que se colorem uma a uma; o verde-menta marca o foco, o que está selecionado e o que você está prestes a tocar em todo o site; barras de rolagem no tom do design.",
+      "Ajustes antes de publicar: a navegação passa para uma barra lateral de ícones, que no rodapé mostra as últimas publicações do Promptea no X e a versão; o logo ficou um pouco mais encorpado, cada letra ganha uma cor ao passar o mouse e a mascote vai mudando sozinha entre as oito cores da paleta; e o que está sob o mouse ganha uma dessas cores, diferente a cada vez.",
+      "Novo botão «Personalizar», ao lado do idioma: você pode desligar as bolhas do fundo, escolher entre cinco tipografias e fixar uma cor (ou nenhuma) para os efeitos ao passar o mouse. Fica salvo apenas no seu navegador.",
       "Nova página “Promptea para agentes de IA” (Você é um agente? Entre aqui, em uma pílula no rodapé de cada página): como ler o site em markdown e o que um programa pode usar (llms.txt, a API pública, MCP e WebMCP)."
       ]
     },

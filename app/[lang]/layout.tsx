@@ -16,6 +16,11 @@ import Providers from "@/components/Providers";
 import AgentsPill from "@/components/agents/AgentsPill";
 import SideNav from "@/components/SideNav";
 import { getXLinks } from "@/lib/social";
+import { getXFeed } from "@/lib/social/server";
+import { relativeDate } from "@/lib/social/feed";
+import { APP_VERSION } from "@/lib/version";
+import { PREFS_BOOT_SCRIPT } from "@/lib/prefs";
+import HoverTint from "@/components/motion/HoverTint";
 import Footer from "@/components/Footer";
 import ToastProvider from "@/components/ToastProvider";
 import Backdrop from "@/components/motion/Backdrop";
@@ -28,7 +33,7 @@ import NewsletterNudges from "@/components/newsletter/NewsletterNudges";
 import JsonLd from "@/components/seo/JsonLd";
 import { siteGraph } from "@/lib/seo/jsonld";
 import { LOCALES, LOCALE_TAG, OG_LOCALE, getSiteUrl } from "@/lib/seo/site";
-import { LANGS, toLang, type Lang } from "@/lib/domain";
+import { INTL_LOCALE, LANGS, toLang, type Lang } from "@/lib/domain";
 import { ACTIVE_THEME } from "@/lib/themes";
 
 /**
@@ -88,6 +93,34 @@ const monoFont = localFont({
   variable: "--font-mono",
   display: "swap",
 });
+
+// v2.0.0 (fourth pass): the typefaces a visitor may pick in the Customize
+// panel (lib/prefs.ts, app/styles/customize.css). Self-hosted like the rest
+// (Fontsource, OFL) and never preloaded: the @font-face rules ship, the files
+// are fetched only when a page actually renders text in them.
+const serifFont = localFont({
+  src: [
+    { path: "../fonts/lora-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/lora-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/lora-latin-600-normal.woff2", weight: "600", style: "normal" },
+  ],
+  variable: "--font-serif",
+  display: "swap",
+  preload: false,
+});
+
+const legibleFont = localFont({
+  src: [
+    { path: "../fonts/atkinson-hyperlegible-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/atkinson-hyperlegible-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-legible",
+  display: "swap",
+  preload: false,
+});
+
+/** How many of Promptea's posts on X the sidebar lists. */
+const SIDEBAR_POSTS = 5;
 
 const SEO: Record<Lang, { title: string; description: string; keywords: string[] }> = {
   en: {
@@ -241,6 +274,17 @@ export default async function RootLayout({
   const dict = await getDictionary(lang);
   // One connected graph (Organization, studio, logo, WebSite, SoftwareApplication) with stable @ids.
   const jsonLd = siteGraph(lang, seoForLang(lang).description);
+  // The sidebar's "Promptea on X": the same cached feed as AI Daily's card
+  // (lib/social/server.ts: at most one upstream call per window whatever the
+  // traffic; never throws, an outage is an empty list and the block is not rendered).
+  const feed = await getXFeed();
+  const renderedAt = new Date();
+  const xPosts = feed.posts.slice(0, SIDEBAR_POSTS).map((p) => ({
+    id: p.id,
+    url: p.url,
+    text: p.text,
+    when: relativeDate(p.createdAt, renderedAt.getTime(), INTL_LOCALE[lang], p.dateOnly),
+  }));
 
   return (
     // v2.0.0: the theme is rendered on <html> by the server (class for
@@ -254,6 +298,8 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_MIGRATION_SCRIPT }} />
         {/* Scroll-reveal gate — before the body paints. */}
         <script dangerouslySetInnerHTML={{ __html: MOTION_GATE_SCRIPT }} />
+        {/* The visitor's look (bubbles, typeface, accent) — before the body paints. */}
+        <script dangerouslySetInnerHTML={{ __html: PREFS_BOOT_SCRIPT }} />
 
         {/* ✅ Google Ads (gtag.js) */}
         {GOOGLE_ADS_ID && (
@@ -281,6 +327,8 @@ export default async function RootLayout({
           titleFont.variable,
           bodyFont.variable,
           monoFont.variable,
+          serifFont.variable,
+          legibleFont.variable,
           "min-h-dvh",
         ].join(" ")}
       >
@@ -297,18 +345,32 @@ export default async function RootLayout({
           <ToastProvider>
             {/* The navigation: the icon sidebar and the top row with the language pill
                 (v2.0.0, third pass; the navbar pill of components/TopBar.tsx is retired). */}
-            <SideNav lang={lang} dict={dict.nav} xUrl={getXLinks().url} follow={dict.footer.follow} madeBy={dict.nav.madeBy} />
+            <SideNav
+              lang={lang}
+              dict={dict.nav}
+              xUrl={getXLinks().url}
+              follow={dict.footer.follow}
+              madeBy={dict.nav.madeBy}
+              rights={`© ${renderedAt.getFullYear()} Promptea · v${APP_VERSION}`}
+              xTitle={dict.nav.xTitle}
+              xPosts={xPosts}
+              customize={dict.nav.customize}
+              cz={dict.nav.cz}
+              defaultFont={titleFont.style.fontFamily}
+            />
             {children}
             <Footer lang={lang} dict={dict.footer} nav={dict.nav} appFeedbackDict={dict.appFeedback} />
             {/* The one controller of newsletter prompts (v1.8.1: first-visit card + pill; AI Daily modal; coordinates the dock) */}
             <NewsletterNudges lang={lang} dict={dict.newsletterNudge} formDict={dict.newsletter.bar} />
-            {/* Its counterpart for AI agents, in the other corner: the door to /{lang}/agents. */}
+            {/* Its counterpart for AI agents, right above it: the door to /{lang}/agents. */}
             <AgentsPill lang={lang} dict={{ ask: dict.hub.agentsAsk, go: dict.hub.agentsGo, hide: dict.hub.agentsHide }} />
           </ToastProvider>
         </Providers>
         <SmoothScroll />
         <Reveal />
         <MagneticField />
+        {/* The colour of hover: a random colour of the approved palette each time. */}
+        <HoverTint />
         <Cursor />
         <Analytics />
       </body>

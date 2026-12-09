@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { PREFS_EVENT, readPrefs } from "@/lib/prefs";
 import { REDUCED_MOTION_QUERY, watchMedia } from "./motion";
 
 /*
@@ -34,7 +35,8 @@ import { REDUCED_MOTION_QUERY, watchMedia } from "./motion";
   strings), keep-out rects re-read at most every 250 ms or after a scroll
   (reads only; the canvas never writes to the DOM, so no layout thrash),
   nothing drawn while the tab is hidden. Reduced motion: one static frame,
-  redrawn on resize/scroll so the keep-outs stay right.
+  redrawn on resize/scroll so the keep-outs stay right. Turned off by the
+  visitor (Customize panel): no loop at all.
 */
 
 const FRAME_MS = 33;
@@ -270,8 +272,11 @@ export default function Bubbles() {
       lastFrame = now;
       draw(now, true);
     };
+    // The visitor may turn the bubbles off (Customize panel, lib/prefs.ts): the
+    // canvas is hidden by CSS and nothing is computed or drawn meanwhile.
+    let off = !readPrefs().bubbles;
     const play = () => {
-      if (still || raf || document.hidden) return;
+      if (off || still || raf || document.hidden) return;
       last = performance.now();
       raf = requestAnimationFrame(loop);
     };
@@ -281,7 +286,7 @@ export default function Bubbles() {
     };
     /** Reduced motion: one frame, batched to the next animation frame. */
     const drawStill = () => {
-      if (pendingStill) return;
+      if (pendingStill || off) return;
       pendingStill = requestAnimationFrame(() => {
         pendingStill = 0;
         keepOutAt = -Infinity;
@@ -308,6 +313,12 @@ export default function Bubbles() {
       if (still) drawStill();
     };
     const onVisibility = () => (document.hidden ? pause() : play());
+    const onPrefs = () => {
+      off = !readPrefs().bubbles;
+      if (off) pause();
+      else if (still) drawStill();
+      else play();
+    };
 
     resize();
     if (still) drawStill();
@@ -325,7 +336,9 @@ export default function Bubbles() {
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
     document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener(PREFS_EVENT, onPrefs);
     return () => {
+      window.removeEventListener(PREFS_EVENT, onPrefs);
       pause();
       cancelAnimationFrame(pendingStill);
       unwatch();

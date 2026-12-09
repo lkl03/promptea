@@ -957,62 +957,52 @@
     }
   }
 
-  /* "First time here? See how it works": a quiet glass pill in the row of the
-     prompt bar's title (v2.0.0, third pass: it used to be a small link under
-     the bar, easy to miss). */
+  /* "First time on Promptea? See how it works": one centred line of text
+     between the news strip and the hub (v2.0.0, fourth pass: it was a pill in
+     the prompt bar's row). */
   .home-how {
-    margin: 0 0 0.7rem;
+    position: relative;
+    z-index: 3;
+    margin: 0.9rem 0 0;
+    text-align: center;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--ink-muted);
   }
   .home-how-link {
     display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.15rem 0.45rem;
-    min-height: 2.25rem;
-    padding: 0.3rem 0.85rem;
-    border-radius: 9999px;
-    border: 1px solid var(--glass-edge);
-    background: rgba(255, 255, 255, 0.04);
-    font-size: 0.8125rem;
-    color: var(--ink-muted);
-    transition:
-      color 200ms ease,
-      border-color 200ms ease,
-      background-color 200ms ease;
-  }
-  .home-how-go {
-    display: inline-flex;
     align-items: center;
     gap: 0.35rem;
+    min-height: 1.75rem;
     font-weight: 500;
     color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition:
+      color 200ms ease,
+      text-decoration-color 200ms ease;
+  }
+  .home-how-link:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+    border-radius: 4px;
   }
   .home-how-arrow {
     display: inline-block;
-    color: var(--mint);
-    transition: translate 350ms var(--ease-out-expo);
-  }
-  .home-how-link:hover {
-    border-color: var(--mint-edge);
-    background: rgba(255, 255, 255, 0.065);
+    transition:
+      translate 350ms var(--ease-out-expo),
+      color 200ms ease;
   }
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .home-how-link:hover .home-how-arrow {
       translate: 3px 0;
     }
   }
-  @media (min-width: 640px) {
-    /* One row: the bar's title at the left, the invitation at the right. */
+  @media (min-width: 1024px) {
     .home-how {
-      position: absolute;
-      top: -0.55rem;
-      right: 0;
-      z-index: 1;
-      margin: 0;
-    }
-    .home-quick .prompt-bar-title {
-      text-align: left;
-      padding-left: 0.35rem;
+      margin-top: 0.35rem;
     }
   }
 
@@ -1037,7 +1027,7 @@
     height: 44px;
     /* Up into the top row (sidenav.css .site-top: 66 px, its pills 44 px tall
        from 17 px down), between the menu button and the language pill. */
-    margin: -49px calc(var(--site-lang-w) + 8px) 5px 52px;
+    margin: -49px calc(var(--site-lang-w) + var(--site-tool-w) + 16px) 5px 52px;
   }
   .home-top .news-marquee {
     width: 100%;
@@ -1045,7 +1035,14 @@
     padding-inline: 0.7rem 0.65rem;
   }
   @media (max-width: 639.98px) {
-    /* Phones: the label is the live dot alone (the text stays for screen readers). */
+    /* Phones (fourth pass): the top row holds the menu, Customize and the
+       language; the strip takes a row of its own right under it. */
+    .home-top {
+      margin: 6px 0 0;
+      /* Under the top row's menus (the Customize panel, the language list). */
+      z-index: 2;
+    }
+    /* The label is the live dot alone (the text stays for screen readers). */
     .home-top .news-marquee {
       gap: 0.55rem;
     }
@@ -1065,7 +1062,7 @@
     /* The rail is at the left: the strip takes the row up to the language pill. */
     .home-top {
       height: 54px;
-      margin: -54px calc(var(--site-lang-w) + 10px) 6px 0;
+      margin: -54px calc(var(--site-lang-w) + var(--site-tool-w) + 20px) 6px 0;
     }
   }
   .news-marquee {
@@ -1119,6 +1116,47 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
     border-radius: 4px;
+  }
+  /* "Read all": to AI Daily's index, at the end of the strip. */
+  .news-marquee-all {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.35rem;
+    height: 1.9rem;
+    padding: 0 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid var(--line);
+    transition:
+      color 200ms ease,
+      border-color 200ms ease;
+  }
+  .news-marquee-all:hover {
+    border-color: color-mix(in srgb, var(--hc, var(--mint)) 50%, transparent);
+  }
+  .news-marquee-all:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .news-marquee-all-arrow {
+    width: 0.8rem;
+    height: 0.8rem;
+  }
+  @media (max-width: 639.98px) {
+    /* Phones: the arrow alone (the link keeps its name). */
+    .news-marquee-all {
+      width: 1.9rem;
+      padding: 0;
+      justify-content: center;
+    }
+    .news-marquee-all-text {
+      display: none;
+    }
   }
   .news-marquee-sep {
     width: 3px;

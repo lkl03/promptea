@@ -3,7 +3,7 @@
    and the lock-up's hooks (components/BrandLogo.tsx: .brand-logo box,
    .brand-wordmark / .brand-mascot slots). LogoMotion (the client island)
    only toggles the classes used here: .is-waving, .is-hopping, .is-offscreen,
-   and writes --look-x / --look-y.
+   sets data-tone (the mascot's colour) and writes --look-x / --look-y.
 
    Unlayered on purpose: these are the logo's own rules, nothing should
    restyle them by accident, and SVG transforms must not lose to a utility.
@@ -36,14 +36,14 @@
   fill: transparent;
   pointer-events: all;
 }
-.wm-g:nth-child(8n + 1) { --wm-c: #a6f3c0; }
-.wm-g:nth-child(8n + 2) { --wm-c: #ffb86b; }
-.wm-g:nth-child(8n + 3) { --wm-c: #c4a7ff; }
-.wm-g:nth-child(8n + 4) { --wm-c: #7cc8ff; }
-.wm-g:nth-child(8n + 5) { --wm-c: #ff9ec7; }
-.wm-g:nth-child(8n + 6) { --wm-c: #ffe27a; }
-.wm-g:nth-child(8n + 7) { --wm-c: #7ee8d2; }
-.wm-g:nth-child(8n + 8) { --wm-c: #ff8f7a; }
+.wm-g:nth-child(8n + 1) { --wm-c: var(--pal-1); }
+.wm-g:nth-child(8n + 2) { --wm-c: var(--pal-2); }
+.wm-g:nth-child(8n + 3) { --wm-c: var(--pal-3); }
+.wm-g:nth-child(8n + 4) { --wm-c: var(--pal-4); }
+.wm-g:nth-child(8n + 5) { --wm-c: var(--pal-5); }
+.wm-g:nth-child(8n + 6) { --wm-c: var(--pal-6); }
+.wm-g:nth-child(8n + 7) { --wm-c: var(--pal-7); }
+.wm-g:nth-child(8n + 8) { --wm-c: var(--pal-8); }
 @media (hover: hover) and (pointer: fine) {
   .wm-g:hover .wm-l {
     fill: var(--wm-c);
@@ -89,38 +89,45 @@
 /* Layers (components/brand/Mascot.tsx): every moving part is an HTML-level box
    stacked on the same 360 × 280 grid, so its transform / opacity animation is
    composited (no style + layout per frame, unlike an animated SVG child). */
+/* --m-c is the one colour the artwork is drawn from. Registered as a colour so
+   a change of tone fades (an unregistered custom property would jump). */
+@property --m-c {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a6f3c0;
+}
 .mascot {
   display: block;
   /* The hop pivots on the feet. */
   transform-origin: 50% 96%;
-  /* Mint, always (v2.0.0, third pass): on the grey site the mascot is the one
-     thing in colour. On hover / tap LogoMotion steps it through the other
-     tones (data-tone: orange, violet, blue, pink) and back to mint when the
-     pointer leaves; the filter turns the same artwork, eyes untouched. */
-  filter: hue-rotate(var(--m-hue, 0deg)) saturate(var(--m-sat, 1)) brightness(var(--m-lum, 1));
-  transition: filter 520ms ease;
+  /* The approved palette (tokens.css --pal-*, lib/brand/palette.ts): LogoMotion
+     sets data-tone to a random one every few seconds. No data-tone = mint. */
+  --m-c: var(--pal-1);
+  transition: --m-c 1100ms ease;
 }
-.mascot[data-tone="1"] {
-  /* orange */
-  --m-hue: -112deg;
-  --m-sat: 1.9;
-  --m-lum: 1.02;
-}
-.mascot[data-tone="2"] {
-  /* violet */
-  --m-hue: 118deg;
-  --m-sat: 1.5;
-  --m-lum: 0.98;
-}
-.mascot[data-tone="3"] {
-  /* blue */
-  --m-hue: 62deg;
-  --m-sat: 1.5;
-}
-.mascot[data-tone="4"] {
-  /* pink */
-  --m-hue: 176deg;
-  --m-sat: 1.5;
+.mascot[data-tone="1"] { --m-c: var(--pal-2); }
+.mascot[data-tone="2"] { --m-c: var(--pal-3); }
+.mascot[data-tone="3"] { --m-c: var(--pal-4); }
+.mascot[data-tone="4"] { --m-c: var(--pal-5); }
+.mascot[data-tone="5"] { --m-c: var(--pal-6); }
+.mascot[data-tone="6"] { --m-c: var(--pal-7); }
+.mascot[data-tone="7"] { --m-c: var(--pal-8); }
+/* Every shade of the artwork from --m-c: the lightness and chroma of each stop
+   relative to the base, measured on the mint original (so mint renders as it
+   was drawn). Where relative colours are not supported the SVG keeps its own
+   mint attributes. */
+@supports (color: oklch(from red l c h)) {
+  .m-c-spark { stroke: oklch(from var(--m-c) min(0.97, calc(l * 1.026)) calc(c * 0.875) h); }
+  .m-c-face1 { stop-color: oklch(from var(--m-c) min(0.97, calc(l * 1.04)) calc(c * 0.73) h); }
+  .m-c-face2 { stop-color: var(--m-c); }
+  .m-c-face3 { stop-color: oklch(from var(--m-c) calc(l * 0.965) calc(c * 1.117) h); }
+  .m-c-face4 { stop-color: oklch(from var(--m-c) calc(l * 0.889) calc(c * 1.175) h); }
+  .m-c-rim1 { stop-color: oklch(from var(--m-c) calc(l * 0.84) calc(c * 1.21) h); }
+  .m-c-rim2 { stop-color: oklch(from var(--m-c) calc(l * 0.717) calc(c * 1.23) h); }
+  .m-c-limb { stop-color: oklch(from var(--m-c) calc(l * 0.657) calc(c * 1.15) h); }
+  .m-c-leg3 { stop-color: oklch(from var(--m-c) calc(l * 0.613) calc(c * 1.11) h); }
+  .m-c-leg2 { stop-color: oklch(from var(--m-c) calc(l * 0.58) calc(c * 1.03) h); }
+  .m-c-leg1 { stop-color: oklch(from var(--m-c) calc(l * 0.504) calc(c * 0.93) h); }
 }
 .mascot-art {
   position: relative;
@@ -329,9 +336,6 @@
 }
 
 @media print {
-  .mascot {
-    filter: none;
-  }
   .wm-l {
     fill: currentColor !important;
   }

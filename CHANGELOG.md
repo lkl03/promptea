@@ -54,6 +54,25 @@ After the owner's review of the preview. Still v2.0.0, unpublished.
 - **Sidebar prototype** (`components/nav-preview/`), to compare with the navbar: an icon rail that expands on hover, focus or a pin, and a drawer on phones. It exists only under `next dev` or in a build made with `NEXT_PUBLIC_NAV_PREVIEW=1` (`?nav=sidebar` or the Preview switch); any other build resolves the module to an empty component (`next.config.ts`). The navbar stays the navigation.
 - **Tests:** `agentsPage.test.ts` is new (the agents page, where it is announced, and the prototype staying out of production). `home.v181.test.ts` changed on purpose: the strip now comes before the hub, and the agents link sits after "How it works".
 
+### Fourth pass before release (2026-12-08)
+After the owner's third review. Still v2.0.0, unpublished. It supersedes parts of the third pass below (the mascot's tones, where the agents pill and the "How it works" invitation sit, the marquee's pause button).
+- **The approved palette** (`lib/brand/palette.ts`, tokens `--pal-1` … `--pal-8`): the eight colours the wordmark's letters take on hover (mint, orange, violet, blue, pink, yellow, teal, coral) are now the brand's palette, one list mirrored in CSS (test-enforced).
+- **Mascot:** it turns through the palette on its own, a random tone every few seconds, never the one it has. The artwork is drawn from one registered colour (`--m-c`, `@property`), so each tone is the exact palette colour (the third pass used a hue filter) and a change fades. The hop and the arm wave play only when the pointer (or a tap) is on the mascot itself; the wordmark keeps its letter wave and its per-letter colours. Reduced motion: mint, still. Browsers without relative colours keep the mint artwork.
+- **The colour of hover** (`components/motion/HoverTint.tsx`, `app/styles/accent.css`): whatever the pointer is on takes one palette colour, a different one each time (`--hc`, one delegated passive listener). Every hover rule reads `var(--hc, var(--mint))`, so without JavaScript hover is the accent. Focus, selection and "current" stay the accent.
+  - **Home hub:** a dot's icon, rim and glass glow take the colour; so do the children of Resources (edge, glow, pin, name).
+  - The rail's links, the top row's pills, the floating pills and the marquee's link follow.
+- **Customize** (`components/customize/CustomizePanel.tsx`, `lib/prefs.ts`, `app/styles/customize.css`): a pill next to the language one. Background bubbles on / off; typeface (Promptea's, system, Lora, Atkinson Hyperlegible, JetBrains Mono); hover colour (full palette at random, one fixed colour, or none).
+  - Stored in `localStorage` only (`promptea-prefs`), applied as attributes on `<html>` by a head script before paint. Nothing is sent anywhere.
+  - Lora and Atkinson Hyperlegible are self-hosted (`app/fonts`, Fontsource, OFL) and not preloaded: a file is fetched only once its face is chosen (or the panel is opened).
+  - With the bubbles off the canvas is hidden and its loop does not run.
+- **Home:** "First time on Promptea? See how it works" is one centred line of text between the news strip and the hub (it was a pill by the prompt bar). On phones the news strip has a row of its own under the top row.
+- **News strip:** the pause / play button is gone; in its place "Read all" links to AI Daily. Headlines still pause on hover and on keyboard focus.
+- **Agents pill:** bottom-right, right above the newsletter pill (it measures what the newsletter shows there and lifts itself over it). Icon alone below 1280 px.
+- **Sidebar foot:** Promptea's five latest posts on X (the same cached feed as AI Daily's card, `lib/social`: no script of X, no extra upstream calls), the follow link, the credit, and "© year Promptea · version". The posts show while the rail is open and the viewport is at least 820 px tall.
+- **Dictionaries:** `nav.customize`, `nav.cz.*`, `nav.xTitle`, `hub.marqueeAll`, `hub.marqueeAllAria` added; `hub.marqueePause` / `hub.marqueePlay` removed (four languages).
+- **Tests:** new `customize.v200.test.ts` (palette mirror, random tint, preferences and the boot script, fonts never preloaded, the strip's link, the sidebar's foot); `agentsPage.test.ts` and `home.v181.test.ts` changed on purpose.
+- **Known:** the news strip has no pause control for touch screens any more (it stops under `prefers-reduced-motion`). The mascot's tones need `oklch(from …)` and `@property` (Chrome 119+, Safari 16.4+, Firefox 128+); older browsers show it mint.
+
 ### Third pass before release (2026-12-08)
 After the owner's second review. Still v2.0.0, unpublished. It supersedes parts of the second pass above.
 - **The sidebar is the navigation** (`components/SideNav.tsx`, `app/styles/sidenav.css`): the prototype replaced the navbar pill. A 68 px icon rail that widens on hover, focus or a pin; a drawer below 1024 px. No flag, no alias and no `components/nav-preview/` any more. `components/TopBar.tsx` stays in the repo, unrendered (`NAV_LINKS` and the dictionary type still come from it).

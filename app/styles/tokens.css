@@ -109,13 +109,27 @@
   --accent-ink: #e4e4e7;
   --accent-soft: rgba(255, 255, 255, 0.1);
   --on-accent: #0e0e10;
-  /* v2.0.0, third pass: the mascot's mint is the colour of attention (focus,
-     hover, selected); see app/styles/accent.css. */
-  --mint: #a6f3c0;
-  --mint-ink: #d2fae0;
-  --mint-soft: rgba(166, 243, 192, 0.12);
-  --mint-edge: rgba(166, 243, 192, 0.5);
-  --mint-glow: rgba(166, 243, 192, 0.16);
+  /* v2.0.0, fourth pass: the approved palette (lib/brand/palette.ts mirrors
+     it, test-enforced). The wordmark's letters take these on hover, the
+     mascot turns through them, and every hover on the site picks one at
+     random (--hc, written by components/motion/HoverTint.tsx). */
+  --pal-1: #a6f3c0; /* mint */
+  --pal-2: #ffb86b; /* orange */
+  --pal-3: #c4a7ff; /* violet */
+  --pal-4: #7cc8ff; /* blue */
+  --pal-5: #ff9ec7; /* pink */
+  --pal-6: #ffe27a; /* yellow */
+  --pal-7: #7ee8d2; /* teal */
+  --pal-8: #ff8f7a; /* coral */
+  /* The accent: the colour of attention (focus, selected, and hover when no
+     random colour applies). Mint unless the visitor fixes another one in the
+     Customize panel (customize.css sets --mint from data-accent); the name
+     stays "mint" for what it is by default. See app/styles/accent.css. */
+  --mint: var(--pal-1);
+  --mint-ink: color-mix(in oklab, var(--mint) 52%, #ffffff);
+  --mint-soft: color-mix(in srgb, var(--mint) 12%, transparent);
+  --mint-edge: color-mix(in srgb, var(--mint) 50%, transparent);
+  --mint-glow: color-mix(in srgb, var(--mint) 16%, transparent);
   --ring: var(--mint);
   --success: #86d9a6;
   --success-soft: rgba(134, 217, 166, 0.12);

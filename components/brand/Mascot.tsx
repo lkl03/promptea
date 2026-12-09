@@ -7,10 +7,14 @@
 // black oval eyes with specular dots, a small smile, an arm waving from the
 // right side, two stubby legs, three sparkles.
 //
-// Colour (v2.0.0, third pass): the mascot is always mint, the one thing in
-// colour on the grey Pure Glass site. On hover / tap LogoMotion steps it
-// through other tones (orange, violet, blue, pink: a hue filter over the same
-// artwork, set with data-tone) and returns it to mint afterwards.
+// Colour (v2.0.0, fourth pass): the mascot turns through the approved palette
+// (lib/brand/palette.ts). Its artwork is drawn from ONE colour, --m-c: every
+// gradient stop carries a class (m-c-*) and brand.css derives its shade from
+// --m-c (lighter face, darker rim, limbs and legs), so each tone is the exact
+// palette colour, not a filter's guess. The attributes below are the mint
+// artwork, used as is where the browser cannot derive colours. LogoMotion
+// picks the tone (data-tone) at random every few seconds; eyes and mouth
+// never change.
 //
 // Layers: every moving part is its own HTML-level layer (an <svg> or a <span>
 // stacked over the same 360×280 box), not a <g> inside one SVG. A transform or
@@ -64,7 +68,7 @@ export default function Mascot({ className = "", style, interactive = true, entr
   const svg = (
     <span className={`mascot ${className}`} data-entrance={entrance} style={style}>
       <span className="mascot-art">
-        <svg className="m-layer m-sparkles" {...layer} stroke="#b8f8c9" strokeWidth="10" strokeLinecap="round" fill="none">
+        <svg className="m-layer m-sparkles m-c-spark" {...layer} stroke="#b8f8c9" strokeWidth="10" strokeLinecap="round" fill="none">
           <path d="M303 22L307 50" />
           <path d="M330 63L351 42" />
           <path d="M331 89L354 94" />
@@ -73,9 +77,9 @@ export default function Mascot({ className = "", style, interactive = true, entr
         <svg className="m-layer m-legs" {...layer}>
           <defs>
             <linearGradient id={id("leg")} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#176641" />
-              <stop offset="0.45" stopColor="#1f7c54" />
-              <stop offset="1" stopColor="#228658" />
+              <stop className="m-c-leg1" offset="0" stopColor="#176641" />
+              <stop className="m-c-leg2" offset="0.45" stopColor="#1f7c54" />
+              <stop className="m-c-leg3" offset="1" stopColor="#228658" />
             </linearGradient>
           </defs>
           <g fill={`url(#${id("leg")})`}>
@@ -88,8 +92,8 @@ export default function Mascot({ className = "", style, interactive = true, entr
           <svg className="m-layer m-arm" {...layer}>
             <defs>
               <linearGradient id={id("limb")} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#2a9364" />
-                <stop offset="1" stopColor="#1f7c54" />
+                <stop className="m-c-limb" offset="0" stopColor="#2a9364" />
+                <stop className="m-c-leg2" offset="1" stopColor="#1f7c54" />
               </linearGradient>
             </defs>
             <path d="M254 172C284 166 300 142 301 110" stroke={`url(#${id("limb")})`} strokeWidth="32" strokeLinecap="round" fill="none" />
@@ -98,14 +102,14 @@ export default function Mascot({ className = "", style, interactive = true, entr
           <svg className="m-layer m-body" {...layer}>
             <defs>
               <linearGradient id={id("face")} x1="0.12" y1="0" x2="0.9" y2="1">
-                <stop offset="0" stopColor="#c2fad5" />
-                <stop offset="0.42" stopColor="#a8f4c2" />
-                <stop offset="0.78" stopColor="#92ebb4" />
-                <stop offset="1" stopColor="#71d6a2" />
+                <stop className="m-c-face1" offset="0" stopColor="#c2fad5" />
+                <stop className="m-c-face2" offset="0.42" stopColor="#a8f4c2" />
+                <stop className="m-c-face3" offset="0.78" stopColor="#92ebb4" />
+                <stop className="m-c-face4" offset="1" stopColor="#71d6a2" />
               </linearGradient>
               <linearGradient id={id("rim")} x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#5fc893" />
-                <stop offset="1" stopColor="#36a571" />
+                <stop className="m-c-rim1" offset="0" stopColor="#5fc893" />
+                <stop className="m-c-rim2" offset="1" stopColor="#36a571" />
               </linearGradient>
               <linearGradient id={id("gloss")} x1="0" y1="0" x2="0.35" y2="1">
                 <stop offset="0" stopColor="#ffffff" stopOpacity="0.75" />

@@ -2,17 +2,19 @@
 
 // components/agents/AgentsPill.tsx
 //
-// v2.0.0 (third pass) — "Are you an agent? Come in here": the door to
-// /{lang}/agents as a floating glass pill in the bottom-left corner, the
-// counterpart of the newsletter pill in the bottom-right one (people get the
-// newsletter, agents get this). It is a plain link, rendered by the server on
-// every page, so a program reading the HTML or the accessibility tree finds
-// it; the script only adds what a person needs: a button to hide it (kept in
-// localStorage), stepping aside when the footer comes into view (the footer
-// has the same link) and not showing on the agents page itself.
+// v2.0.0 — "Are you an agent? Come in here": the door to /{lang}/agents as a
+// floating glass pill. Fourth pass: it sits in the bottom-right corner, right
+// above the newsletter pill (third pass had it alone at the bottom-left), so
+// the two floating invitations read as one stack: people get the newsletter,
+// agents get this. It is a plain link, rendered by the server on every page,
+// so a program reading the HTML or the accessibility tree finds it; the script
+// only adds what a person needs: a button to hide it (kept in localStorage),
+// stepping aside when the footer comes into view (the footer has the same
+// link), not showing on the agents page itself, and staying clear of whatever
+// the newsletter shows in that corner (its pill, or the taller sign-up card):
+// that element's height is measured and published as --agents-lift.
 //
-// Phones: the pill is the icon alone (the newsletter pill needs the row); the
-// link keeps its full accessible name.
+// Phones: the pill is the icon alone; the link keeps its full accessible name.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -49,6 +51,41 @@ export default function AgentsPill({ lang, dict }: { lang: Lang; dict: AgentsPil
     return () => io.disconnect();
   }, [pathname]);
 
+  // Stay above what the newsletter shows in the same corner. Its controller
+  // (NewsletterNudges) mounts it a moment after the page, so look again a few
+  // times; once found, follow its size and its shown / hidden state.
+  const [lift, setLift] = useState(0);
+  const [crowded, setCrowded] = useState(false);
+  useEffect(() => {
+    let ro: ResizeObserver | null = null;
+    let mo: MutationObserver | null = null;
+    const timers: number[] = [];
+    const measure = (el: HTMLElement) => {
+      const shown = el.classList.contains("is-visible");
+      const h = shown ? el.offsetHeight : 0;
+      setLift(h ? h + 10 : 0);
+      // A sign-up card that fills the corner leaves no room above it.
+      setCrowded(h > window.innerHeight * 0.55);
+    };
+    const find = () => {
+      if (ro) return;
+      const el = document.querySelector<HTMLElement>(".newsletter-pill-wrap");
+      if (!el) return;
+      ro = new ResizeObserver(() => measure(el));
+      ro.observe(el);
+      mo = new MutationObserver(() => measure(el));
+      mo.observe(el, { attributes: true, attributeFilter: ["class"] });
+      measure(el);
+    };
+    find();
+    for (const ms of [300, 1200, 3500, 8000]) timers.push(window.setTimeout(find, ms));
+    return () => {
+      for (const t of timers) window.clearTimeout(t);
+      ro?.disconnect();
+      mo?.disconnect();
+    };
+  }, [pathname]);
+
   const href = `/${lang}/agents`;
   if (hidden || pathname === href || pathname.startsWith(`${href}/`)) return null;
 
@@ -60,7 +97,15 @@ export default function AgentsPill({ lang, dict }: { lang: Lang; dict: AgentsPil
   };
 
   return (
-    <div className="agents-pill-wrap" data-away={atFooter || undefined} inert={atFooter || undefined}>
+    // data-nudge-root: the newsletter's controller must not count this pill as a
+    // control it has to keep clear of (it would hide its own pill).
+    <div
+      className="agents-pill-wrap"
+      data-nudge-root
+      data-away={atFooter || crowded || undefined}
+      inert={atFooter || crowded || undefined}
+      style={{ "--agents-lift": `${lift}px` } as React.CSSProperties}
+    >
       <div className="agents-pill">
         <Link href={href} className="agents-pill-open" data-agent-entry="" aria-label={`${dict.ask} ${dict.go}`}>
           <span className="agents-pill-mark" aria-hidden="true">

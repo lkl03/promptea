@@ -18,8 +18,9 @@
 //      real link with its one-line description in the HTML. On phones the
 //      same list hangs from a trunk line under the logo;
 //   2. the Analyzer's quick entry: a slim prompt bar (paste a prompt, land in
-//      the analyzer with it loaded; also the WebMCP tool `analyze_prompt`),
-//      and the link to How it works;
+//      the analyzer with it loaded; also the WebMCP tool `analyze_prompt`).
+//      The invitation to How it works is one centred line between the news
+//      strip and the hub (fourth pass);
 //   3. the weekly newsletter sign-up;
 //   4. the footer (the full sitemap).
 //
@@ -111,9 +112,20 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           when no story of the last 72 h qualifies; the navbar then stays centred. */}
       {marquee.length > 0 ? (
         <div className="home-top">
-          <NewsMarquee items={marquee} lang={l} dict={{ label: t.marqueeLabel, pause: t.marqueePause, play: t.marqueePlay }} />
+          <NewsMarquee items={marquee} lang={l} dict={{ label: t.marqueeLabel, all: t.marqueeAll, allAria: t.marqueeAllAria }} />
         </div>
       ) : null}
+
+      {/* For a first visit: one centred line under the news strip, over the hub, to "How it works". */}
+      <p className="home-how">
+        {t.howFirst}{" "}
+        <Link href={`/${l}/how-it-works`} className="home-how-link">
+          {t.howGo}
+          <span aria-hidden="true" className="home-how-arrow">
+            →
+          </span>
+        </Link>
+      </p>
 
       {/* 1. The hub: the logo with a bubble per function around it. */}
       <Hub lang={l} dict={t.dots}>
@@ -131,19 +143,6 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
       {/* 2. The Analyzer's quick entry: paste a prompt, land in the analyzer with it loaded. */}
       <div className="home-quick" data-reveal data-bubbles-keepout="40">
-        {/* For a first visit: the way to "How it works", in the row of the prompt bar's
-            title (above it on phones). */}
-        <p className="home-how">
-          <Link href={`/${l}/how-it-works`} className="home-how-link">
-            <span className="home-how-ask">{t.howFirst}</span>
-            <span className="home-how-go">
-              {t.howGo}
-              <span aria-hidden="true" className="home-how-arrow">
-                →
-              </span>
-            </span>
-          </Link>
-        </p>
         <HomePromptBox lang={l} dict={t.promptBox} />
         {/* The same action as a WebMCP tool for in-browser agents (renders nothing). */}
         <WebMcpTools lang={l} />

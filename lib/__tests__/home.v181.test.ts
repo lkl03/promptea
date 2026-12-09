@@ -29,7 +29,7 @@ describe("one navigation for every page", () => {
 
   test("the layout renders the sidebar once, on every page, and the home renders no controls of its own", () => {
     expect(sideNav).not.toMatch(/return null/);
-    expect(layout.match(/<SideNav /g)).toHaveLength(1);
+    expect(layout.match(/<SideNav\s/g)).toHaveLength(1);
     expect(layout).not.toMatch(/<TopBar /);
     expect(home).not.toMatch(/LanguageSwitcher|ThemeToggle/);
   });
@@ -86,8 +86,9 @@ describe("home page structure", () => {
   // one bubble per function; under it the analyzer's quick entry, the link to How
   // it works, the news marquee and the newsletter. The v1.8 blocks left the page
   // (their components stay, used elsewhere or kept for later).
-  test("reading order: marquee, logo inside the hub, the way to how it works, the prompt bar, newsletter", () => {
-    const order = ["<NewsMarquee", "<Hub ", "<h1", "</Hub>", "/how-it-works", "<HomePromptBox", "<SubscribeForm"];
+  // Fourth pass: the invitation to How it works is one centred line between the strip and the hub.
+  test("reading order: marquee, the way to how it works, logo inside the hub, the prompt bar, newsletter", () => {
+    const order = ["<NewsMarquee", "/how-it-works`", "<Hub ", "<h1", "</Hub>", "<HomePromptBox", "<SubscribeForm"];
     const at = order.map((m) => home.indexOf(m));
     expect(at.every((i) => i > 0), JSON.stringify(at)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
@@ -222,7 +223,7 @@ describe("news marquee on the home page", () => {
   test("its strings exist in both dictionaries", () => {
     for (const lang of LOCALES) {
       const h = dict(lang).hub;
-      for (const k of ["marqueeLabel", "marqueePause", "marqueePlay"]) expect(h[k], `${lang}.hub.${k}`).toBeTruthy();
+      for (const k of ["marqueeLabel", "marqueeAll", "marqueeAllAria"]) expect(h[k], `${lang}.hub.${k}`).toBeTruthy();
     }
   });
 });

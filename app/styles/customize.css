@@ -1,0 +1,385 @@
+/* app/styles/customize.css — v2.0.0, fourth pass. What the Customize panel
+   changes (lib/prefs.ts writes the attributes on <html>; the panel itself is
+   components/customize/CustomizePanel.tsx, styled at the end of this file).
+   Unlayered: these are the visitor's choices, they sit over the theme. */
+
+/* ── Background bubbles off ──────────────────────────────────────────────── */
+html[data-bubbles="off"] .pg-bubbles {
+  display: none;
+}
+
+/* ── Typeface ────────────────────────────────────────────────────────────────
+   next/font declares --font-title / --font-body on <body>; every font rule of
+   the theme reads them, so replacing the two here changes the whole interface.
+   The faces are self-hosted and not preloaded: the browser downloads one only
+   when a rule that is in use asks for it. Chinese keeps the system's Han font
+   behind any of them (--zh-font-stack, i18n-zh.css). */
+html[data-font="system"] body {
+  --font-title: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, var(--zh-font-stack, sans-serif);
+  --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, var(--zh-font-stack, sans-serif);
+}
+html[data-font="serif"] body {
+  --font-title: var(--font-serif), Georgia, "Times New Roman", var(--zh-font-stack, serif);
+  --font-body: var(--font-serif), Georgia, "Times New Roman", var(--zh-font-stack, serif);
+}
+html[data-font="legible"] body {
+  --font-title: var(--font-legible), Verdana, "Segoe UI", var(--zh-font-stack, sans-serif);
+  --font-body: var(--font-legible), Verdana, "Segoe UI", var(--zh-font-stack, sans-serif);
+}
+html[data-font="mono"] body {
+  --font-title: var(--font-mono), ui-monospace, "Cascadia Code", Consolas, var(--zh-font-stack, monospace);
+  --font-body: var(--font-mono), ui-monospace, "Cascadia Code", Consolas, var(--zh-font-stack, monospace);
+}
+/* Titles were tightened for Space Grotesk; other faces want their own spacing. */
+:root:root[data-font="serif"],
+:root:root[data-font="legible"] {
+  --title-tracking: -0.012em;
+  --body-tracking: 0;
+}
+:root:root[data-font="mono"] {
+  --title-tracking: -0.03em;
+  --body-tracking: -0.015em;
+}
+
+/* ── Accent ──────────────────────────────────────────────────────────────────
+   A fixed accent: focus, selection and every hover use it (HoverTint stops
+   picking random colours). "grey" is the site with no colour at all. */
+:root:root[data-accent="mint"] { --mint: var(--pal-1); }
+:root:root[data-accent="orange"] { --mint: var(--pal-2); }
+:root:root[data-accent="violet"] { --mint: var(--pal-3); }
+:root:root[data-accent="blue"] { --mint: var(--pal-4); }
+:root:root[data-accent="pink"] { --mint: var(--pal-5); }
+:root:root[data-accent="yellow"] { --mint: var(--pal-6); }
+:root:root[data-accent="teal"] { --mint: var(--pal-7); }
+:root:root[data-accent="coral"] { --mint: var(--pal-8); }
+:root:root[data-accent="grey"] { --mint: #e4e4e7; }
+
+/* ── The panel ───────────────────────────────────────────────────────────── */
+.site-tool-wrap {
+  position: relative;
+  isolation: isolate;
+  height: 44px;
+  border-radius: 9999px;
+  color: var(--ink);
+}
+.site-tool-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  border: 1px solid var(--glass-edge);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015)),
+    rgba(22, 22, 25, 0.62);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 16px 36px -22px rgba(0, 0, 0, 0.85);
+  transition: border-color 200ms ease;
+}
+.site-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: var(--site-tool-w);
+  height: 100%;
+  padding: 0;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+}
+.site-tool svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  transition: color 200ms ease;
+}
+.site-tool-label {
+  display: none;
+}
+.site-tool:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (min-width: 1024px) {
+  .site-tool-wrap {
+    height: 54px;
+  }
+  .site-tool-label {
+    display: inline;
+  }
+}
+
+.cz-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 70;
+  width: min(21.5rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 5.5rem);
+  overflow: hidden auto;
+  padding: 1rem;
+  border-radius: 1.25rem;
+  border: 1px solid var(--glass-edge-inner);
+  background: var(--overlay-fill);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 30px 70px -24px rgba(0, 0, 0, 0.95);
+  color: var(--ink);
+  transform-origin: top right;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px) scale(0.98);
+  transition:
+    opacity 180ms ease,
+    transform 260ms var(--ease-out-expo),
+    visibility 0s linear 260ms;
+}
+.cz-panel[data-open] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 180ms ease,
+    transform 260ms var(--ease-out-expo),
+    visibility 0s;
+}
+@media (max-width: 639.98px) {
+  /* Phones: the panel hangs from the right edge of the screen, not of its button. */
+  .cz-panel {
+    right: calc(-1 * var(--site-lang-w) - 8px);
+  }
+}
+.cz-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.cz-title {
+  margin: 0;
+  font-family: var(--app-font-title);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: var(--title-tracking);
+}
+.cz-reset {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-strong);
+  cursor: pointer;
+}
+.cz-reset:hover {
+  color: var(--ink);
+  text-decoration-color: var(--hc, var(--mint));
+}
+.cz-reset:disabled {
+  opacity: 0.45;
+  cursor: default;
+  text-decoration: none;
+}
+.cz-note {
+  margin: 0.2rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--ink-faint);
+}
+.cz-group {
+  margin: 0.95rem 0 0;
+  padding: 0.85rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.cz-legend {
+  padding: 0;
+  margin-bottom: 0.55rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+:lang(zh) .cz-legend {
+  letter-spacing: 0.02em;
+}
+/* The bubbles switch. */
+.cz-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  font-size: 0.875rem;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+.cz-switch-track {
+  position: relative;
+  flex: none;
+  width: 2.5rem;
+  height: 1.45rem;
+  border-radius: 9999px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.06);
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease;
+}
+.cz-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(1.45rem - 6px);
+  height: calc(1.45rem - 6px);
+  border-radius: 50%;
+  background: var(--ink-muted);
+  transition:
+    translate 320ms var(--ease-spring),
+    background-color 220ms ease;
+}
+.cz-switch[aria-checked="true"] .cz-switch-track {
+  background: var(--mint-soft);
+  border-color: var(--mint-edge);
+}
+.cz-switch[aria-checked="true"] .cz-switch-track::after {
+  translate: 1.05rem 0;
+  background: var(--mint);
+}
+.cz-switch:focus-visible,
+.cz-font:focus-visible,
+.cz-swatch:focus-visible,
+.cz-reset:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 0.6rem;
+}
+/* Typefaces: each option is set in its own face. */
+.cz-fonts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.cz-font {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  min-height: 3.4rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.8rem;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+.cz-font:first-child {
+  grid-column: 1 / -1;
+}
+.cz-font-sample {
+  font-size: 1.05rem;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+.cz-font-name {
+  font-size: 0.6875rem;
+  color: var(--ink-muted);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.cz-font[data-font-id="default"] .cz-font-sample {
+  font-family: var(--cz-font-default);
+}
+.cz-font[data-font-id="system"] .cz-font-sample {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.cz-font[data-font-id="serif"] .cz-font-sample {
+  font-family: var(--font-serif), Georgia, serif;
+}
+.cz-font[data-font-id="legible"] .cz-font-sample {
+  font-family: var(--font-legible), Verdana, sans-serif;
+}
+.cz-font[data-font-id="mono"] .cz-font-sample {
+  font-family: var(--font-mono), ui-monospace, Consolas, monospace;
+  font-size: 0.95rem;
+}
+.cz-font:hover {
+  border-color: color-mix(in srgb, var(--hc, var(--mint)) 50%, transparent);
+  background: rgba(255, 255, 255, 0.055);
+}
+.cz-font[aria-checked="true"] {
+  border-color: var(--mint-edge);
+  background: var(--mint-soft);
+}
+/* Accent swatches. */
+.cz-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.cz-swatch {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--cz-c, transparent);
+  cursor: pointer;
+  transition:
+    scale 300ms var(--ease-spring),
+    box-shadow 200ms ease;
+}
+.cz-swatch[data-accent-id="palette"] {
+  background: conic-gradient(from 210deg, var(--pal-1), var(--pal-7), var(--pal-4), var(--pal-3), var(--pal-5), var(--pal-8), var(--pal-2), var(--pal-6), var(--pal-1));
+}
+.cz-swatch[data-accent-id="grey"] {
+  background: linear-gradient(135deg, #f4f4f5, #71717a);
+}
+.cz-swatch:hover {
+  scale: 1.1;
+}
+.cz-swatch[aria-checked="true"] {
+  box-shadow:
+    0 0 0 2px var(--canvas),
+    0 0 0 4px var(--ink);
+}
+.cz-swatch[aria-checked="true"]::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #0e0e10;
+}
+.cz-accent-name {
+  margin: 0.55rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cz-panel,
+  .cz-switch-track::after,
+  .cz-swatch {
+    transition: none !important;
+  }
+}
+@media print {
+  .site-tool-wrap {
+    display: none !important;
+  }
+}

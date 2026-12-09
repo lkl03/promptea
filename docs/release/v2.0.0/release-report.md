@@ -295,3 +295,43 @@ Ajustes del dueño después de la segunda revisión. Sigue siendo v2.0.0, sin pu
 - `components/TopBar.tsx` y sus reglas en `chrome.css` quedan sin uso; se pueden borrar cuando la barra lateral esté confirmada.
 
 Capturas de esta pasada: `.claude/shots-iter3/` (carpeta local, fuera del repo).
+
+## 12. Cuarta pasada (2026-12-08)
+
+Ajustes del dueño después de la tercera revisión. Sigue siendo v2.0.0, sin publicar. Reemplaza partes de la sección 11: los tonos de la mascota, el lugar de la píldora de agentes y de la invitación a «Cómo funciona», y el botón de pausa de la tira de noticias.
+
+### Qué cambió
+- **Paleta aprobada** (`lib/brand/palette.ts`, tokens `--pal-1` a `--pal-8`). Los ocho colores que toman las letras del logo (menta, naranja, violeta, azul, rosa, amarillo, turquesa, coral) son ahora la paleta de la marca. Es una sola lista, reflejada en CSS y controlada por un test.
+- **Mascota.** Rota sola entre los colores de la paleta: uno al azar cada pocos segundos, nunca el que ya tiene. El dibujo se pinta desde un único color (`--m-c`), así que cada tono es el color exacto de la paleta (antes era un filtro aproximado) y el cambio es gradual. El salto y el saludo solo se disparan con el mouse (o un toque) sobre la mascota. Las letras conservan su ola y su color por letra.
+- **Color al pasar el mouse** (`components/motion/HoverTint.tsx`, `app/styles/accent.css`). Lo que está bajo el mouse toma un color de la paleta, distinto cada vez. Sin JavaScript, el hover usa el color de acento (menta). El foco de teclado y lo seleccionado siguen en el acento, para que el estado no parpadee.
+  - **Hub de la portada:** el icono, el borde y el brillo del vidrio de cada burbuja toman el color. También los hijos de Recursos (borde, brillo, punto y nombre).
+  - Lo mismo en los enlaces de la barra lateral, las píldoras de la fila superior, las píldoras flotantes y el enlace de la tira de noticias.
+- **Personalizar** (`components/customize/CustomizePanel.tsx`, `lib/prefs.ts`, `app/styles/customize.css`). Una píldora junto a la de idioma, con tres opciones:
+  - burbujas del fondo, sí o no;
+  - tipografía: la de Promptea, la del sistema, Lora (con serifa), Atkinson Hyperlegible (alta legibilidad) o JetBrains Mono;
+  - color al pasar el mouse: toda la paleta al azar, un color fijo, o ninguno.
+  - Se guarda solo en `localStorage` del navegador y se aplica antes del primer pintado. No se envía nada a ningún servidor.
+  - Las dos tipografías nuevas están alojadas en el sitio (`app/fonts`, licencia OFL) y no se precargan: el archivo se descarga recién cuando alguien la elige o abre el panel.
+- **Portada.** «¿Primera vez en Promptea? Descubrí cómo funciona» es una línea de texto centrada entre la tira de noticias y el hub. En el teléfono, la tira de noticias tiene su propia fila debajo de la fila superior.
+- **Tira de noticias.** Se quitó el botón de pausa. En su lugar, «Ver todas» lleva a IA al Día. Los titulares se siguen pausando con el mouse encima o con el foco de teclado.
+- **Píldora de agentes.** Abajo a la derecha, justo arriba de la del newsletter (mide lo que muestra el newsletter y se ubica por encima). Por debajo de 1280 px es solo el icono.
+- **Pie de la barra lateral.** Las cinco últimas publicaciones de Promptea en X, el enlace para seguir, el crédito y «© año Promptea · versión». Las publicaciones salen del mismo feed en caché que la tarjeta de IA al Día: sin scripts de X y sin llamadas extra a Buffer. Se ven con la barra abierta y una pantalla de al menos 820 px de alto.
+
+### Verificación
+| Chequeo | Resultado |
+| --- | --- |
+| `tsc --noEmit` | sin errores |
+| `eslint .` | sin errores |
+| `vitest run` | 123 archivos, 2.534 tests en verde |
+| `next build` | compila |
+| `scripts/seo-check.mjs` contra `next start` | 1114 de 1114 |
+| Recorrido de 20 rutas a 1440 y 390 px | sin errores de consola, sin desborde horizontal, un solo `h1` |
+| Capturas | `.claude/shots-iter4/` (portada, barra abierta, hover del hub y de Recursos, mascota en cuatro momentos, panel Personalizar, 390, 768 y 1024 px) |
+
+### Limitaciones conocidas
+- La tira de noticias ya no tiene un control de pausa para pantallas táctiles. Se detiene con `prefers-reduced-motion`.
+- Los tonos de la mascota necesitan `oklch(from …)` y `@property` (Chrome 119+, Safari 16.4+, Firefox 128+). En navegadores más viejos la mascota queda en menta.
+- Sin JavaScript no hay color aleatorio (el hover usa el menta) ni panel de personalización.
+- No se probó en Firefox ni en Safari.
+- El chequeo funcional completo de cada sección (bugs, contenido desactualizado, costos) queda para el paso siguiente, antes del release.
+
