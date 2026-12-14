@@ -558,10 +558,21 @@
     "library": "Biblioteca",
     "flow": "Fluxo",
     "agentReady": "Agent-Ready",
+    "mcps": "MCPs",
     "tools": "Ferramentas",
     "resources": "Recursos"
   },
   "changelog": {
+    "v210": {
+      "released": "Publicado: 2026-12-14",
+      "items": [
+        "Novo diretório de MCPs: servidores para Claude Code, Claude Desktop, Cursor, VS Code, Codex e Windsurf, com busca, filtros e a configuração de cada cliente pronta para copiar. Ele sempre mostra marcadores para suas chaves, nunca valores.",
+        "Envie um servidor MCP: cole um repositório público do GitHub e o formulário se preenche com o README e o package.json dele. Uma pessoa revisa cada envio antes de publicá-lo, e o Promptea nunca executa o código enviado.",
+        "Novo criador de MCPs: descreva o que o servidor deve fazer, defina as ferramentas e baixe um projeto em TypeScript com o SDK oficial, mais um prompt para terminá-lo no Claude Code. O zip é montado no seu navegador; as sugestões de ferramentas com IA são opcionais e têm um limite diário.",
+        "O servidor MCP do Promptea para agentes de código não trava mais quando o banco de dados demora: cada chamada tem um tempo máximo e devolve um erro claro.",
+        "MCPs agora é uma das funções do Promptea: aparece na página inicial, na barra lateral, no rodapé e em «Como funciona»."
+      ]
+    },
     "v200": {
       "released": "Publicado: 2026-12-09",
       "items": [

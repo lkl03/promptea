@@ -12,7 +12,7 @@
 //    validates it again and stores it as pending (app/api/mcps/submit).
 
 import Link from "next/link";
-import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { pick, type Lang } from "@/lib/domain";
 import { autofill } from "@/lib/mcps/autofill";
@@ -134,6 +134,11 @@ export default function SubmitForm({ lang }: { lang: Lang }) {
   const summary = useRef<HTMLDivElement>(null);
   const sentRef = useRef<HTMLDivElement>(null);
   const id = useId();
+
+  // The form is replaced by the confirmation: move focus there once it is on screen.
+  useEffect(() => {
+    if (send.state === "sent") sentRef.current?.focus();
+  }, [send.state]);
   const fid = (k: string) => `${id}-${k}`;
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setF((s) => ({ ...s, [k]: v }));
@@ -203,7 +208,6 @@ export default function SubmitForm({ lang }: { lang: Lang }) {
       if (res.ok && body.ok) {
         trackProductEvent({ name: "MCP Submitted", lang });
         setSend({ state: "sent" });
-        requestAnimationFrame(() => sentRef.current?.focus());
         return;
       }
       if (body.error === "duplicate" || body.error === "already_listed") message = pick(lang, MC.errDuplicate);

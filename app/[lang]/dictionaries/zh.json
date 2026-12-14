@@ -558,10 +558,21 @@
     "library": "提示词库",
     "flow": "流程",
     "agentReady": "Agent-Ready",
+    "mcps": "MCP",
     "tools": "工具",
     "resources": "资源"
   },
   "changelog": {
+    "v210": {
+      "released": "发布日期：2026-12-14",
+      "items": [
+        "新增MCP目录：适用于Claude Code、Claude Desktop、Cursor、VS Code、Codex和Windsurf的服务器，可搜索、筛选，并提供每个客户端可直接复制的配置。密钥处始终只显示占位符，从不显示真实值。",
+        "提交MCP服务器：粘贴一个公开的GitHub仓库，表单会根据它的README和package.json自动填写。每个提交在列出前都由人工审核，Promptea从不运行提交的代码。",
+        "新增MCP创建器：描述服务器要做什么，定义它的工具，然后下载一个基于官方SDK的TypeScript项目，外加一个在Claude Code中完成它的提示词。zip在你的浏览器中生成；用AI建议工具是可选的，并有每日上限。",
+        "Promptea供编程智能体使用的MCP服务器在数据库变慢时不再卡住：每次调用都有时间上限，并返回明确的错误。",
+        "MCP现在是Promptea的一项功能：出现在首页、侧边栏、页脚和「工作原理」中。"
+      ]
+    },
     "v200": {
       "released": "发布日期：2026-12-09",
       "items": [

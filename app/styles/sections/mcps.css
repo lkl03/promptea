@@ -349,6 +349,11 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
+  /* A word of a shell command (ShellText): wrap at spaces only, never after the
+     first "-" of "--"; a word longer than the line scrolls with the block. */
+  .mcp-tok {
+    white-space: nowrap;
+  }
 
   /* Tools */
   .mcp-tools {

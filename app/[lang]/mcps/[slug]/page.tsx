@@ -19,7 +19,7 @@ import { loadMcpEntry } from "@/lib/mcps/cached";
 import { installSnippets, placeholder } from "@/lib/mcps/install";
 import { PROMPTEA_MCP_ON_NPM, SEED_MCPS } from "@/lib/mcps/seed";
 import { describe, MCP_CLIENT_NAMES } from "@/lib/mcps/types";
-import { pageMetadata } from "@/lib/seo/metadata";
+import { clampTitle, pageMetadata } from "@/lib/seo/metadata";
 import { hasLocale } from "../../dictionaries";
 
 export const revalidate = 3600;
@@ -40,7 +40,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     lang: l,
     path: `/${l}/mcps/${entry.slug}`,
     title: `${entry.name} MCP`,
-    description: describe(entry, l).slice(0, 300),
+    // Cut at a whole word, short enough for a search snippet in every language.
+    description: clampTitle(describe(entry, l), 160),
     // A community entry is the author's text, in the author's language, and Promptea
     // did not verify it: keep it out of search results until it is verified.
     noindex: entry.source === "submission" && !entry.verified,

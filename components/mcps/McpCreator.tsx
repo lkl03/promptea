@@ -22,6 +22,7 @@ import type { SuggestNotice, SuggestResult } from "@/lib/mcps/creator/suggest";
 import { createZip } from "@/lib/mcps/creator/zip";
 import { fill, MC } from "./copy";
 import { MCC, PARAM_TYPE_LABELS, SUGGEST_NOTICE_TEXT } from "./creatorCopy";
+import { ShellText } from "./ShellText";
 
 type ParamRow = { key: number; name: string; type: ParamType; description: string; required: boolean; values: string };
 type ToolRow = { key: number; name: string; description: string; readOnly: boolean; params: ParamRow[] };
@@ -110,7 +111,7 @@ function Field({ id, label, required, hint, error, children }: { id: string; lab
 }
 
 function CopyText({ lang, text, label }: { lang: Lang; text: string; label: string }) {
-  const [copied, setCopied] = useState(false);
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const timer = useRef<number | null>(null);
   useEffect(
     () => () => {
@@ -119,19 +120,21 @@ function CopyText({ lang, text, label }: { lang: Lang; text: string; label: stri
     [],
   );
   async function copy() {
+    let ok = true;
     try {
       await navigator.clipboard.writeText(text);
     } catch {
-      return;
+      // No clipboard access: say so; the text stays selectable.
+      ok = false;
     }
-    setCopied(true);
+    setState(ok ? "copied" : "failed");
     if (timer.current) window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setCopied(false), 2000);
+    timer.current = window.setTimeout(() => setState("idle"), ok ? 2000 : 4000);
   }
-  const shown = pick(lang, copied ? MCC.copied : label === "prompt" ? MCC.copyPrompt : MC.copy);
+  const shown = pick(lang, state === "copied" ? MCC.copied : state === "failed" ? MC.copyFailed : label === "prompt" ? MCC.copyPrompt : MC.copy);
   return (
     <>
-      <button type="button" onClick={copy} className="btn btn-ghost rs-copy h-9 px-3" data-copied={copied ? "" : undefined}>
+      <button type="button" onClick={copy} className="btn btn-ghost rs-copy h-9 px-3" data-copied={state === "copied" ? "" : undefined}>
         <svg className="rs-copy-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
           <g className="rs-copy-sheets" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round">
             <rect x="5.5" y="5.5" width="8" height="8" rx="2" />
@@ -142,7 +145,7 @@ function CopyText({ lang, text, label }: { lang: Lang; text: string; label: stri
         <span>{shown}</span>
       </button>
       <span className="sr-only" role="status">
-        {copied ? pick(lang, MCC.copied) : ""}
+        {state === "idle" ? "" : shown}
       </span>
     </>
   );
@@ -721,7 +724,9 @@ export default function McpCreator({ lang }: { lang: Lang }) {
                   <li>
                     {pick(lang, MCC.next2)}
                     <pre className="rs-prompt mcp-code mcc-cmd" data-format="shell">
-                      <code>{`cd ${result.spec.name}\nnpm install\nnpm run build`}</code>
+                      <code>
+                        <ShellText text={`cd ${result.spec.name}\nnpm install\nnpm run build`} />
+                      </code>
                     </pre>
                   </li>
                   <li>{pick(lang, MCC.next3)}</li>

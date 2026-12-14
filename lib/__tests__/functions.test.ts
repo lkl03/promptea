@@ -27,8 +27,8 @@ function all(list: readonly PrompteaFunction[] = FUNCTIONS): PrompteaFunction[] 
 }
 
 describe("the functions registry", () => {
-  test("the home hub's order: six functions, then Resources with its five children", () => {
-    expect(FUNCTIONS.map((f) => f.id)).toEqual(["analyzer", "best-ai", "flow", "agent-ready", "daily", "benchmarks", "resources"]);
+  test("the home hub's order: seven functions, then Resources with its five children", () => {
+    expect(FUNCTIONS.map((f) => f.id)).toEqual(["analyzer", "best-ai", "flow", "agent-ready", "mcps", "daily", "benchmarks", "resources"]);
     expect(functionById("resources")?.children?.map((f) => f.id)).toEqual(["prompts", "guides", "models", "glossary", "library"]);
   });
 
@@ -36,7 +36,7 @@ describe("the functions registry", () => {
     const fns = all();
     expect(new Set(fns.map((f) => f.id)).size).toBe(fns.length);
     const links = linkFunctions();
-    expect(links).toHaveLength(11);
+    expect(links).toHaveLength(12);
     expect(new Set(links.map((f) => f.path)).size).toBe(links.length);
     for (const f of links) expect(f.path, f.id).toMatch(/^\/[a-z-]+$/);
     for (const f of fns.filter((x) => x.children)) {
@@ -49,8 +49,8 @@ describe("the functions registry", () => {
     expect(all().filter((f) => f.primary).map((f) => f.id)).toEqual(["analyzer"]);
   });
 
-  test("navbar tiers: four tools in the Tools menu, two direct links, five resources", () => {
-    expect(functionsInTier("tools").map((f) => f.navKey)).toEqual(["analyzer", "bestAi", "flow", "agentReady"]);
+  test("navbar tiers: five tools in the Tools menu, two direct links, five resources", () => {
+    expect(functionsInTier("tools").map((f) => f.navKey)).toEqual(["analyzer", "bestAi", "flow", "agentReady", "mcps"]);
     expect(functionsInTier("bar").map((f) => f.navKey)).toEqual(["daily", "benchmarks"]);
     expect(functionsInTier("resources").map((f) => f.navKey)).toEqual(["prompts", "guides", "models", "glossary", "library"]);
   });

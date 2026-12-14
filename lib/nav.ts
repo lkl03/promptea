@@ -21,6 +21,8 @@ export type NavDict = {
   flow: string;
   /** v1.9.0: Agent-Ready. */
   agentReady: string;
+  /** v2.1.0: the MCP Hub. */
+  mcps: string;
   daily: string;
   benchmarks: string;
   prompts: string;

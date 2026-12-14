@@ -236,7 +236,10 @@ const DEV_FIXTURE_ROW: NewSubmission & { status: McpStatus; verified: boolean } 
   verified: false,
 };
 
-let store: McpStore | null = null;
+// On globalThis, not in a module variable: Next bundles route handlers and pages
+// separately, so a module variable would give the review API and the pages two
+// different memory stores (Firestore does not care; the local memory store does).
+const holder = globalThis as unknown as { __PROMPTEA_MCP_STORE__?: McpStore | null };
 
 function shouldUseMemoryStore(): boolean {
   if (process.env.MCP_STORE === "memory") {
@@ -248,18 +251,21 @@ function shouldUseMemoryStore(): boolean {
 
 /** The store this process uses (Firestore in production). */
 export function getMcpStore(): McpStore {
-  if (store) return store;
+  const current = holder.__PROMPTEA_MCP_STORE__;
+  if (current) return current;
+  let next: McpStore;
   if (shouldUseMemoryStore()) {
     const fixture = process.env.NODE_ENV === "development" && process.env.MCP_DEV_FIXTURE === "1";
-    store = createMemoryMcpStore(fixture ? [{ ...DEV_FIXTURE_ROW, id: "dev-fixture" }] : []);
+    next = createMemoryMcpStore(fixture ? [{ ...DEV_FIXTURE_ROW, id: "dev-fixture" }] : []);
   } else {
-    store = createFirestoreMcpStore();
+    next = createFirestoreMcpStore();
   }
-  return store;
+  holder.__PROMPTEA_MCP_STORE__ = next;
+  return next;
 }
 
 /** Tests only. */
 export function setMcpStoreForTests(next: McpStore | null): void {
-  store = next;
+  holder.__PROMPTEA_MCP_STORE__ = next;
 }
 

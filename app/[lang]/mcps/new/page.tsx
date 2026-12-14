@@ -12,7 +12,7 @@ import McpCreator from "@/components/mcps/McpCreator";
 import { MC } from "@/components/mcps/copy";
 import { MCC } from "@/components/mcps/creatorCopy";
 import { pick, toLang } from "@/lib/domain";
-import { pageMetadata } from "@/lib/seo/metadata";
+import { clampTitle, pageMetadata } from "@/lib/seo/metadata";
 import { hasLocale } from "../../dictionaries";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     lang: l,
     path: `/${l}/mcps/new`,
     title: pick(l, MCC.title),
-    description: pick(l, MCC.metaDescription).slice(0, 160),
+    description: clampTitle(pick(l, MCC.metaDescription), 160),
   });
 }
 

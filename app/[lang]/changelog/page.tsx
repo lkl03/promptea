@@ -54,6 +54,20 @@ export default async function ChangelogPage({ params }: { params: Promise<{ lang
           release copies the newest entry, class string included, onto the top. */}
       <div className="changelog-list">
 
+      {/* v2.1.0 */}
+      <div className="changelog-entry" id="v2-1-0" data-reveal="">
+        <div className="changelog-entry-head">
+          <h2 className="changelog-version text-lg font-medium">v2.1.0</h2>
+          <div className="changelog-entry-date">{dict.changelog.v210.released}</div>
+        </div>
+
+        <ul className="changelog-entry-list">
+          {dict.changelog.v210.items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </div>
+
       {/* v2.0.0 */}
       <div className="changelog-entry" id="v2-0-0" data-reveal="">
         <div className="changelog-entry-head">

@@ -4,6 +4,48 @@ All notable changes to Promptea are documented here.
 
 ---
 
+## v2.1.0 — 2026-12-14
+
+**MCP Hub: a directory of MCP servers, a creator that writes your own, a local Promptea MCP package, and the hosted Agent-Ready MCP no longer hangs.** One PR in six parts; the report is [`docs/release/v2.1.0/release-report.md`](./docs/release/v2.1.0/release-report.md) and the costs are in [`docs/release/v2.1.0/costs.md`](./docs/release/v2.1.0/costs.md). Nothing is published to npm.
+
+### The hosted MCP no longer hangs
+- **Cause:** when Firestore accepted the connection and never answered, no call had a deadline. A `tools/call` waited forever locally and got a 504 at 60 s on Vercel, after the SSE stream had already opened with a 200, so the agent never got an answer.
+- `lib/async/deadline.ts` (`withDeadline`, `streamWithDeadline`). The Firestore store gives every read, write and transaction 8 s, and `reserveScan`'s queue no longer sticks behind a hung transaction.
+- `runTool()` has a deadline per tool (20 s; `recheck` 50 s, a scan 40 s) and a typed error for the agent. A write that times out says it may have been saved. The raw error never leaks.
+- `/api/mcp/[session]` has a 55 s backstop on the response and its stream, and answers a JSON-RPC error for every open id.
+- `agentReady.mcp.hang.spec.ts` reproduces the hang with the real firebase-admin against a socket that never answers.
+
+### `promptea-mcp`, a local MCP package (not published)
+- `packages/promptea-mcp`: a stdio MCP server with `analyze_prompt`, `list_templates` / `get_template` (the 36 templates of the prompt packs) and the Agent-Ready audit (`audit_site`, `get_audit`, `list_fixes`, `get_fix`, `mark_fix_done`, `recheck`), audits kept in memory.
+- It reuses the site's modules (`lib/engine`, `lib/prompts/packs`, `lib/agentReady`) bundled with esbuild: no copy of the logic. The pack templates moved out of the 6 pack pages into `lib/prompts/packs/`, byte for byte, with stable ids; the 24 prerendered pages are unchanged.
+- The build fails if code from `node_modules` gets in or the bundle reads environment variables. MIT licence for the package only; README in English for Claude Code, Claude Desktop, Cursor and Codex. Ready for npm, not published.
+
+### MCP directory
+- **`/[lang]/mcps`:** search and filters by category, transport and client, 12 per page, with the state in the URL. An ISR page revalidated every hour. With no match it says so and offers to clear the filters or submit one; if the store cannot be read, it still lists the seeds. 8 seed servers, checkable at their source: Promptea, Filesystem, Fetch, Memory, Playwright, GitHub, Context7 and Chrome DevTools.
+- **`/[lang]/mcps/[slug]`:** the install config for Claude Code, Claude Desktop, Cursor, VS Code, Codex and Windsurf, with a copy button. Only placeholders, never values. Community entries say they are not verified until they are.
+- **`/[lang]/mcps/submit`** (noindex): paste a public GitHub URL and the browser reads its README, package.json and LICENSE to fill the form. The server never downloads or runs anything from the repository.
+- **`POST /api/mcps/submit`:** zod validation of the URL and payload, a bot filter, a honeypot, per-minute and 10-minute limits, and daily caps per client and overall in a Firestore transaction. Everything lands as pending.
+- **Manual review:** `GET/POST /api/internal/mcps/review` with `MCP_REVIEW_SECRET`. Nothing is listed until a person approves it; without the secret the route is closed.
+
+### MCP creator
+- **`/[lang]/mcps/new`** builds an MCP server in three steps: describe it, define its tools, download it. The project is TypeScript on the official SDK (`@modelcontextprotocol/server` v2) with zod over stdio, a README with the config for each client and a CLAUDE.md with the rules for finishing it, plus a prompt to finish it in Claude Code in 4 languages.
+- **The zip is built in the browser** by a dependency-free writer: nothing is uploaded. Free text reaches the generated code only through `JSON.stringify`.
+- **Optional "Suggest tools with AI"** (`POST /api/mcps/suggest`): Claude Haiku within the existing spend cap, a quota of its own (`mcp_tools`, 5 per visitor per day), a global cap of 300 per day (`AI_MCP_TOOLS_DAILY_LIMIT`), 4 per minute, same origin, no AI for bots. Without AI, you write the tools yourself.
+- A test builds the generated project for real and talks to it over stdio.
+
+### Costs and usage
+- Public pages open no realtime listeners and load no Firestore SDK in the browser. The listing and the detail are ISR, 1 hour, through the data cache; the creator and the form read nothing on the server; queries are bounded. `lib/__tests__/mcps.costs.test.ts` pins these rules.
+- Per visit, the directory, the detail and the creator cost 0 Firestore reads and 0 AI calls. A submission costs 2 reads and 2 writes; one AI suggestion, 3 reads, 5 writes and one Haiku call (≈ US$0.0005, worst case US$0.0017). The full table and the worst case per day are in `costs.md`.
+
+### Site, SEO and GEO
+- **MCPs is a function** in `lib/functions.ts` (a plug icon, the "New" badge, moved from Flow): it shows up in the home hub, the sidebar, the footer, How It Works, About, `llms.txt` and the JSON-LD.
+- **How It Works** gains an MCPs part (when to use it, what you get, four steps) and its FAQ counts five AI uses.
+- **Sitemap and `llms.txt`:** the directory, the creator and each seed server in the 4 languages, with titles and descriptions; `/mcps/submit` stays out. Page descriptions are clamped to 160 characters.
+- **Polish from the screenshots:** shell commands no longer break inside a token on phones (`ShellText`); copy buttons say when the clipboard fails; the form moves focus to its confirmation. The form and the creator show what they are doing (reading the repo, sending, suggesting) and say what failed.
+- **Checks:** `scripts/release/mcp-e2e.mjs` drives the listing, detail, form (with moderation) and creator in real Chrome against `next start`, without Firestore or AI keys, and takes the EN/ES desktop and mobile screenshots in `docs/release/v2.1.0/shots/`.
+
+---
+
 ## v2.0.0 — 2026-12-09
 
 **Promptea grew past "analyze a prompt": a new home, a new navbar, one "Pure Glass" theme and Flow v2.** One PR; the report is [`docs/release/v2.0.0/release-report.md`](./docs/release/v2.0.0/release-report.md). The npm package is still pending.

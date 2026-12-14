@@ -123,6 +123,7 @@ export const MC = {
   },
   copy: { es: "Copiar", en: "Copy", pt: "Copiar", zh: "复制" },
   copied: { es: "Copiado", en: "Copied", pt: "Copiado", zh: "已复制" },
+  copyFailed: { es: "No se pudo copiar", en: "Couldn't copy", pt: "Não deu para copiar", zh: "复制失败" },
   toolsTitle: { es: "Herramientas", en: "Tools", pt: "Ferramentas", zh: "工具" },
   toolsMore: {
     es: "Muestra las {shown} principales de {total}. La lista completa está en el repositorio.",

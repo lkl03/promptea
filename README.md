@@ -1,17 +1,30 @@
 # Promptea
 
-A set of prompt and AI tools with an AI news desk. Since v2.0 the homepage (`/[lang]`) is a hub: the logo (the page's only `<h1>`) with lines to one bubble per function (Analyzer, Find the best AI, Flow, Agent-Ready, AI Daily, Benchmarks, and Resources with Prompts, Guides, Models, Glossary and Library), with a strip of AI Daily headlines above it and, below, a prompt bar that hands off to the analyzer and the newsletter sign-up. The list of functions lives in one place, `lib/functions.ts`, read by the hub, the sidebar, the footer sitemap, How It Works, About, `llms.txt` and the JSON-LD. An icon sidebar (`components/SideNav.tsx`; a drawer on phones) carries the navigation on every page, with Promptea's latest posts on X, the version and the copyright at its foot. The top row holds the language pill and **Customize** (`components/customize/CustomizePanel.tsx`, `lib/prefs.ts`): animated background on or off and its motif (bubbles, ripples, gradients), five typefaces and the hover colour, stored in `localStorage` only. A page for AI agents (`/[lang]/agents`) is linked from a floating pill.
+A set of prompt and AI tools with an AI news desk. Since v2.0 the homepage (`/[lang]`) is a hub: the logo (the page's only `<h1>`) with lines to one bubble per function (Analyzer, Find the best AI, Flow, Agent-Ready, MCPs, AI Daily, Benchmarks, and Resources with Prompts, Guides, Models, Glossary and Library), with a strip of AI Daily headlines above it and, below, a prompt bar that hands off to the analyzer and the newsletter sign-up. The list of functions lives in one place, `lib/functions.ts`, read by the hub, the sidebar, the footer sitemap, How It Works, About, `llms.txt` and the JSON-LD. An icon sidebar (`components/SideNav.tsx`; a drawer on phones) carries the navigation on every page, with Promptea's latest posts on X, the version and the copyright at its foot. The top row holds the language pill and **Customize** (`components/customize/CustomizePanel.tsx`, `lib/prefs.ts`): animated background on or off and its motif (bubbles, ripples, gradients), five typefaces and the hover colour, stored in `localStorage` only. A page for AI agents (`/[lang]/agents`) is linked from a floating pill.
 
 - **Improve Prompt** (`/[lang]/analyzer`, the homepage until v1.7.0 — old `/[lang]?prompt=…` links are redirected with their parameters) — analyze your prompt, detect issues, score it, and generate a genuinely personalized improved version tailored to each AI (GPT, Claude, Gemini, Grok, Kimi, DeepSeek, Perplexity) and your goal (text, study, code, data/JSON, image, marketing, translation, summarization).
 - **Find the Best AI** (`/[lang]/best-ai`) — paste a prompt and get a deterministic, explainable recommendation of which AI, model, or working environment (e.g. Claude Code vs. plain chat) fits it best, with ranked alternatives and concrete adaptation advice.
 - **Prompt flow** (`/[lang]/flow`, v1.8.9; Flow v2 in v2.0) — write a big task and get it split into a tree of ready-to-paste prompts: the main task on top, steps below in the order to run them, parallel branches on the same row, and the best AI for each step (routed by the deterministic matcher). Claude plans it within a hard spend cap; without AI the engine builds a basic plan. Since v2.0 every branch ends in a validation gate, steps can be reordered, edited, regenerated or split, 6 examples open ready-made, flows save to the Library, and a flow exports to Claude Code, Codex or Orca (experimental).
 - **Agent-Ready** (`/[lang]/agent-ready`, v1.9.0; redone in v1.9.1) — drop a site in and see how ready it is for AI agents: what an agent reads without JavaScript, markdown, structured data, API and MCP discovery, bot access. A score out of 100 from 21 deterministic checks, a fix plan the owner's coding agent implements through Promptea's MCP server, and an executive report saved as a PDF.
+- **MCPs** (`/[lang]/mcps`, v2.1.0) — a directory of MCP servers with the install config for Claude Code, Claude Desktop, Cursor, VS Code, Codex and Windsurf (placeholders only, never values); a form to submit one from its GitHub repository, listed only after a person approves it; and a creator (`/[lang]/mcps/new`) that downloads a TypeScript MCP server on the official SDK, built in the browser.
 - **How Promptea works** (`/[lang]/how-it-works`, v1.8.1) — what it is, how a prompt is scored, supported AIs and prompt types, the FAQ and the product tour (hidden until it is recorded again on the v2 interface). The long explanation that used to sit at the bottom of the home page, with its `HowTo` + `FAQPage` JSON-LD, a markdown twin and a place in `llms.txt`.
 - **Benchmarks** (`/[lang]/benchmarks`) — leaders per benchmark, frontier models, an explorable ranking table and what each benchmark measures, from OpenRouter's benchmarks API (server-side, cached, honest fallbacks).
 
 Available in English, Spanish, Brazilian Portuguese and Simplified Chinese (`/en`, `/es`, `/pt` since v1.8.2, `/zh` since v1.8.7). AI Daily and the newsletter are written in English and Spanish. Voice dictation in both modes.
 
-## Latest update — v2.0.0 (2026-12-09)
+## Latest update — v2.1.0 (2026-12-14)
+
+**MCP Hub: a directory of MCP servers, a creator for your own, a local Promptea MCP package, and the hosted Agent-Ready MCP no longer hangs.** One PR in six parts.
+
+- **The hosted MCP no longer hangs:** every Firestore call and every tool has a deadline, and `/api/mcp/[session]` answers a JSON-RPC error instead of a 504 with no answer.
+- **`promptea-mcp`** (`packages/promptea-mcp`, not published to npm): the analyzer, the 36 pack templates and the Agent-Ready audit as a local stdio MCP server, bundled from the site's own modules.
+- **MCP directory** (`/[lang]/mcps`): 8 seed servers, search and filters, the config per client with a copy button, and a submit form that reads a public GitHub repo in the browser. Nothing is listed without manual approval.
+- **MCP creator** (`/[lang]/mcps/new`): three steps to a downloadable TypeScript project; the zip is built in the browser and the AI suggestions have their own daily caps.
+- **Costs:** 0 Firestore reads and 0 AI calls per visit to the directory, a detail page or the creator. See [`docs/release/v2.1.0/costs.md`](./docs/release/v2.1.0/costs.md).
+
+Report: [`docs/release/v2.1.0/release-report.md`](./docs/release/v2.1.0/release-report.md). Details in [CHANGELOG.md](./CHANGELOG.md).
+
+## v2.0.0 (2026-12-09)
 
 **Promptea grew past "analyze a prompt": a hub home, an icon sidebar, one "Pure Glass" theme, a Customize panel and Flow v2.** One PR.
 
@@ -236,6 +249,18 @@ Connect a coding agent: `claude mcp add --transport http promptea-audit https://
 
 Without Firestore a scan still runs but is not saved (no "connect your agent" step). Outside production without credentials, sessions live in memory.
 
+## MCP Hub (v2.1.0)
+
+`lib/mcps/` holds the directory and the creator; `packages/promptea-mcp/` the local MCP package.
+
+1. **Listing** (`seed.ts`, `cached.ts`, `filter.ts`): the 8 seed servers live in the code. Approved community entries come from Firestore `mcp_servers` through `unstable_cache` (1 hour, tag `mcp-directory`, at most 500, 11 fields). The pages are ISR; the browser filters and pages the cards, so a visit reads nothing. If the store fails, the seeds are still listed.
+2. **Install config** (`install.ts`): one snippet per client, built from the entry. Environment variables are always placeholders.
+3. **Submit** (`app/[lang]/mcps/submit`, `app/api/mcps/submit`): the visitor's browser reads README, package.json and LICENSE from GitHub (`github.ts`, `autofill.ts`); the server validates with zod (`schema.ts`), filters bots, rate-limits and counts daily caps in a transaction (`store.ts`, `mcp_submission_days`). It never fetches or runs the repository. Every submission is `pending`.
+4. **Review** (`app/api/internal/mcps/review`): `GET` lists pending submissions, `POST {"id", "action": "approve" | "reject"}` decides, with `Authorization: Bearer <MCP_REVIEW_SECRET>`. Without the secret it answers 503. Before approving, open the repository and check that the description, install command and tools match its README. An approval refreshes the listing at once.
+5. **Creator** (`creator/`): `spec.ts` (zod), `generate.ts` (the project files), `zip.ts` (a dependency-free zip writer, run in the browser) and `suggest.ts` (the optional Claude suggestions behind `POST /api/mcps/suggest`, quota `mcp_tools`).
+
+Local runs without Firestore keep submissions in memory (`MCP_STORE=memory`; refused on Vercel). `scripts/release/mcp-e2e.mjs` drives the listing, a detail page, the form with moderation and the creator in real Chrome against `next start`, without Firestore or AI keys, and `--shots=<dir>` takes the EN/ES desktop and mobile screenshots. `next start` keeps its data cache on disk: delete `.next/cache/fetch-cache` before a build whose screenshots must not show entries approved by an earlier run.
+
 ## Claude and the spend cap (v1.8.9)
 
 `lib/ai/claude.ts` is the only code that calls the Claude API. Every call:
@@ -321,6 +346,7 @@ npm run build      # production build (works offline — fonts are local)
 | `AI_MCP_TOOLS_USER_DAILY_LIMIT` | optional | v2.1.0. "Suggest tools with AI" in the MCP creator: Claude requests per visitor (hashed IP) per UTC day (default `5`), a quota of its own (`mcp_tools`). |
 | `AI_MCP_TOOLS_DAILY_LIMIT` | optional | v2.1.0. The same suggestions for **everyone together** per UTC day (default `300`, worst case ≈ US$0.002 each on Haiku). Past it the creator says to try tomorrow, and the day budget the other features share is untouched. |
 | `AI_MCP_MODEL` | optional | v2.1.0. Model for the MCP creator's tool suggestions (default `claude-haiku-5-5`). `AI_MCP_MAX_TOKENS` (default `1800`, at most `4000`) and `AI_MCP_TIMEOUT_MS` (default `20000`, at most `25000`, under the route's 30 s limit) bound each call. |
+| `MCP_REVIEW_SECRET` | to approve MCP submissions | v2.1.0. **Secret, server-only**, 16+ characters. Bearer token for `GET/POST /api/internal/mcps/review`. Without it the route answers 503 and nothing submitted can be listed. |
 | `AI_REPORT_USER_DAILY_LIMIT` / `AI_REPORT_MODEL` | optional | v1.9.1. Executive summaries of the Agent-Ready report: per visitor per UTC day (default `6`) and the model (default `claude-sonnet-5-5`, about USD 0.01 per report). `AI_REPORT_MAX_TOKENS` and `AI_REPORT_TIMEOUT_MS` also exist. |
 | `AI_FEATURES_ENABLED` | optional | v1.8.9. `0`/`off` turns every Claude call off without removing the key. |
 | `AI_FLOW_MODEL` / `AI_FLOW_MAX_TOKENS` / `AI_FLOW_EFFORT` / `AI_FLOW_TIMEOUT_MS` | optional | v1.8.9. Prompt flow planner: model (default `claude-haiku-5-5`), output cap (`3500`, clamped 1000–8000), effort (`low`), timeout (`25000` ms). |
@@ -369,6 +395,7 @@ AI Daily reuses the existing `FIREBASE_SERVICE_ACCOUNT_BASE64` and `FIREBASE_PRO
 - `lib/benchmarks/` — v1.7.0 benchmarks: `schema.ts` (per-row Zod validation of the OpenRouter contract), `catalog.ts` (what each benchmark measures, metric, limitations), `normalize.ts` (one ranking per benchmark, prices per 1M tokens, frontier definition), `load.ts` (fetch → validate → live / last snapshot / unavailable), `server.ts` (key + Firestore snapshot); `app/api/benchmarks/` is a public status endpoint.
 - `lib/blog/sources.ts` — v1.8.3: the curated source registry (tiers, feed URLs, usage rules); `lib/blog/feed.ts` + `feedRoute.ts` — the RSS feed of each section; `components/blog/BlogIndexView.tsx` — the index shared by `/blog` and `/blog/tech`; `lib/seo/content/sourcesPage.ts` — the `/sources` document.
 - `lib/rateLimit.ts` — v1.8.3: per-instance fixed-window limiter used by `/api/analyze` (30/min per client), `/api/analyze-llm` (6/min) and `/api/transcribe` (8/min, 60/day). The endpoints that reach a paid provider also require a same-origin, non-bot request.
+- `lib/mcps/` — v2.1.0 MCP Hub: the directory (seed, cached listing, filters, install snippets, submission store) and `creator/` (spec, project generator, browser zip, AI suggestions). `packages/promptea-mcp/` — the local MCP package, bundled from `lib/engine`, `lib/prompts/packs` and `lib/agentReady`.
 - `lib/blog/marquee.ts` — homepage news marquee eligibility (published in the last 72 h by `publishedAt`, never rejuvenated by edits).
 - `scripts/showcase/` — records and encodes the product tour video for `/how-it-works` from the real app (see its README). The v1.7.0 recording was removed in v2.0.0; `lib/showcase.ts` keeps the tour hidden until a new one is rendered.
 - `components/analyzer/`, `components/results/` — decomposed feature modules; `PromptBox`/`ResultsPanel` orchestrate.

@@ -11,7 +11,7 @@ import ResourceHero from "@/components/prompts/ResourceHero";
 import SubmitForm from "@/components/mcps/SubmitForm";
 import { MC } from "@/components/mcps/copy";
 import { pick, toLang } from "@/lib/domain";
-import { pageMetadata } from "@/lib/seo/metadata";
+import { clampTitle, pageMetadata } from "@/lib/seo/metadata";
 import { hasLocale } from "../../dictionaries";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     lang: l,
     path: `/${l}/mcps/submit`,
     title: pick(l, MC.submitTitle),
-    description: pick(l, MC.submitLede).slice(0, 160),
+    description: clampTitle(pick(l, MC.submitLede), 160),
     noindex: true,
   });
 }
