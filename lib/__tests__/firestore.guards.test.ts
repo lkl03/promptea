@@ -49,7 +49,7 @@ describe("full AI Daily documents are never read by a page", () => {
 });
 
 describe("every public API route that touches Firestore has something in front of it", () => {
-  const FIRESTORE = /getAdminFirestore|@\/lib\/telemetry\/server|@\/lib\/agentReady\/store|@\/lib\/newsletter\/server|@\/lib\/blog\/server|@\/lib\/ai\/budgetStore|@\/lib\/ops\/server|@\/lib\/benchmarks\/server/;
+  const FIRESTORE = /getAdminFirestore|@\/lib\/telemetry\/server|@\/lib\/agentReady\/store|@\/lib\/newsletter\/server|@\/lib\/blog\/server|@\/lib\/ai\/budgetStore|@\/lib\/ops\/server|@\/lib\/benchmarks\/server|@\/lib\/mcps\/(server|cached)/;
   // A limiter, a shared gate, a secret, a per-session cooldown, or a CDN/ISR-cached GET.
   const GUARD = /createRateLimiter|publicWriteLimiter|gatePublicWrite|hasBearer|timingSafeEqual|COOLDOWN_MS|rateBucket|export const revalidate/;
 
