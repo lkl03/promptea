@@ -22,6 +22,8 @@ import { guideLang, guideLocales, guides } from "@/lib/seo/content/guides";
 import { glossary } from "@/lib/seo/content/glossary";
 import { modelPages } from "@/lib/seo/content/models";
 import { landings } from "@/lib/seo/content/landings";
+import { SEED_MCPS } from "@/lib/mcps/seed";
+import { describe as describeMcp } from "@/lib/mcps/types";
 import { CONTENT_UPDATED, modelsVerifiedAt } from "./dates";
 import { pick, contentIsFallback, sectionOfEdition } from "@/lib/domain";
 import { LOCALES, type Locale } from "./site";
@@ -36,7 +38,8 @@ export type SeoSection =
   | "models"
   | "glossary"
   | "prompts"
-  | "landing";
+  | "landing"
+  | "mcps";
 
 export type SeoUrl = {
   lang: Locale;
@@ -167,6 +170,38 @@ export const CORE_PAGES: readonly CorePage[] = [
     changeFrequency: "weekly",
     priority: 0.8,
     markdown: true,
+  },
+  {
+    // v2.1.0: the MCP Hub. Community entries are not listed here: they stay out of
+    // the index until Promptea verifies them (see app/[lang]/mcps/[slug]/page.tsx).
+    id: "mcps",
+    slug: "mcps",
+    section: "tools",
+    title: { en: "MCP directory: servers for Claude Code, Cursor and more", es: "Directorio de MCPs: servidores para Claude Code, Cursor y más", pt: "Diretório de MCPs: servidores para Claude Code, Cursor e mais", zh: "MCP目录：适用于Claude Code、Cursor等的服务器" },
+    description: {
+      en: "Model Context Protocol servers checked by hand, with the config to copy for Claude Code, Claude Desktop, Cursor, VS Code, Codex and Windsurf. Community servers are listed after review.",
+      es: "Servidores del Model Context Protocol revisados a mano, con la configuración para copiar en Claude Code, Claude Desktop, Cursor, VS Code, Codex y Windsurf. Los de la comunidad se suman después de una revisión.",
+      pt: "Servidores do Model Context Protocol revisados à mão, com a configuração para copiar no Claude Code, Claude Desktop, Cursor, VS Code, Codex e Windsurf. Os da comunidade entram depois de uma revisão.",
+      zh: "经人工核对的Model Context Protocol服务器，附可直接复制到Claude Code、Claude Desktop、Cursor、VS Code、Codex和Windsurf的配置。社区提交的服务器经审核后才会列出。",
+    },
+    updated: CONTENT_UPDATED.mcps,
+    changeFrequency: "weekly",
+    priority: 0.8,
+  },
+  {
+    id: "mcps-new",
+    slug: "mcps/new",
+    section: "tools",
+    title: { en: "Create an MCP server: a TypeScript project to download", es: "Creá un servidor MCP: un proyecto TypeScript para descargar", pt: "Crie um servidor MCP: um projeto TypeScript para baixar", zh: "创建MCP服务器：可下载的TypeScript项目" },
+    description: {
+      en: "Describe the tools your agent needs and download a working MCP server in TypeScript, built in your browser, with a README, a CLAUDE.md and the prompt to finish it in Claude Code.",
+      es: "Describí las herramientas que necesita tu agente y descargá un servidor MCP en TypeScript que ya funciona, armado en tu navegador, con README, CLAUDE.md y el prompt para terminarlo en Claude Code.",
+      pt: "Descreva as ferramentas de que o seu agente precisa e baixe um servidor MCP em TypeScript que já funciona, montado no seu navegador, com README, CLAUDE.md e o prompt para terminá-lo no Claude Code.",
+      zh: "描述你的智能体需要的工具，即可下载一个可运行的TypeScript MCP服务器。项目在你的浏览器中生成，附README、CLAUDE.md，以及在Claude Code中完成它的提示词。",
+    },
+    updated: CONTENT_UPDATED.mcps,
+    changeFrequency: "monthly",
+    priority: 0.7,
   },
   {
     id: "benchmarks",
@@ -505,6 +540,20 @@ export function zhBlogIndexUrls(zhArticles: readonly { edition?: unknown }[]): S
 /** Every hand-written, always-present URL for one locale. */
 export function staticSeoUrls(lang: Locale): SeoUrl[] {
   const urls: SeoUrl[] = coreUrls(lang);
+
+  // v2.1.0: the hand-checked MCP servers (code, not Firestore).
+  for (const e of SEED_MCPS) {
+    urls.push({
+      lang,
+      path: `/${lang}/mcps/${e.slug}`,
+      section: "mcps",
+      title: { en: `${e.name} MCP server`, es: `Servidor MCP ${e.name}`, pt: `Servidor MCP ${e.name}`, zh: `${e.name} MCP服务器` }[lang],
+      description: describeMcp(e, lang),
+      updated: CONTENT_UPDATED.mcps,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    });
+  }
 
   for (const g of guides) {
     // An untranslated guide is not part of this locale's index (see guideLang()).

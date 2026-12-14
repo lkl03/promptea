@@ -28,7 +28,7 @@ export type IsoDay = string;
 export const CONTENT_UPDATED = {
   home: "2026-12-03",
   /** /how-it-works (v1.8.1): the long product explanation that used to sit under the home page. */
-  howItWorks: "2026-12-03",
+  howItWorks: "2026-12-14",
   about: "2026-12-03",
   methodology: "2026-12-03",
   /** v2.0.0: /agents, the entry page for AI agents. */
@@ -39,13 +39,15 @@ export const CONTENT_UPDATED = {
   flow: "2026-12-03",
   /** v1.9.0: /agent-ready, the Agent-Ready audit. */
   agentReady: "2026-11-27",
+  /** v2.1.0: /mcps (the MCP directory and its hand-checked entries) and /mcps/new (the creator). */
+  mcps: "2026-12-14",
   /** /prompts hub and the six purpose packs. */
   prompts: "2026-08-04",
   guides: "2026-11-14",
   glossary: "2026-11-09",
   models: "2026-11-14",
   landings: "2026-11-14",
-  changelog: "2026-12-09",
+  changelog: "2026-12-14",
   /** v1.8.3: /blog/tech (the Tech index; its sitemap date follows its newest story) and /sources. */
   blogTech: "2026-11-11",
   sources: "2026-11-11",

@@ -1,6 +1,6 @@
 {
   "name": "prompt-evaluator",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -15,7 +15,8 @@
     "test:firestore": "firebase emulators:exec --only firestore --project demo-promptea \"vitest run lib/__tests__/firestore.emulator.spec.ts\"",
     "showcase:record": "node scripts/showcase/record.mjs",
     "showcase:encode": "node scripts/showcase/encode.mjs",
-    "weekly:backfill": "node --env-file=.env.local scripts/weekly-backfill.mjs"
+    "weekly:backfill": "node --env-file=.env.local scripts/weekly-backfill.mjs",
+    "mcp:build": "node packages/promptea-mcp/build.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.6.0",

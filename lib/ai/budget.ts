@@ -23,6 +23,10 @@
 //   AI_REFINE_USER_DAILY_LIMIT 40  analyzer rewrites with Claude per client per UTC day
 //   AI_REPORT_USER_DAILY_LIMIT 6   Agent-Ready executive summaries per client per UTC day
 //   AI_FLOW_STEP_USER_DAILY_LIMIT 30  v2.0.0: regenerate/split one flow step, per client per UTC day
+//   AI_MCP_TOOLS_USER_DAILY_LIMIT 5   v2.1.0: MCP creator tool suggestions, per client per UTC day
+//   AI_MCP_TOOLS_DAILY_LIMIT  300  v2.1.0: MCP creator tool suggestions for EVERYONE per UTC day, so
+//                                  many clients together cannot spend the day's budget the other
+//                                  features share (worst case ≈ US$0.002 a call on Haiku)
 //   AI_FEATURES_ENABLED      on    "0"/"off"/"false" turns every Claude call off
 // Periods are UTC calendar months/days, like Anthropic's billing.
 //
@@ -34,7 +38,8 @@ import { usdToMicros } from "./pricing";
 // v1.9.1: "report" — the executive summary of an Agent-Ready audit (lib/agentReady/reportAi.ts).
 // v2.0.0: "flow_step" — regenerate or split one step of a prompt flow (lib/flow/stepPlan.ts);
 // its own quota, so step rewrites never eat the visitor's 12 flows a day.
-export const AI_FEATURES = ["flow", "refine", "report", "flow_step"] as const;
+// v2.1.0: "mcp_tools" — tool suggestions in the MCP creator (lib/mcps/creator/suggest.ts).
+export const AI_FEATURES = ["flow", "refine", "report", "flow_step", "mcp_tools"] as const;
 export type AiFeature = (typeof AI_FEATURES)[number];
 
 export type BudgetLimits = {
@@ -46,6 +51,8 @@ export type BudgetLimits = {
   dailyCapMicros: number;
   /** AI requests per client per UTC day, per feature. */
   userDailyRequests: Record<AiFeature, number>;
+  /** AI requests from everyone per UTC day, for the features that have such a cap. */
+  featureDailyRequests: Partial<Record<AiFeature, number>>;
   safetyRatio: number;
 };
 
@@ -78,6 +85,10 @@ export function budgetLimits(env: Env = process.env): BudgetLimits {
       refine: Math.floor(num(env, "AI_REFINE_USER_DAILY_LIMIT", 40, 0, 10_000)),
       report: Math.floor(num(env, "AI_REPORT_USER_DAILY_LIMIT", 6, 0, 10_000)),
       flow_step: Math.floor(num(env, "AI_FLOW_STEP_USER_DAILY_LIMIT", 30, 0, 10_000)),
+      mcp_tools: Math.floor(num(env, "AI_MCP_TOOLS_USER_DAILY_LIMIT", 5, 0, 10_000)),
+    },
+    featureDailyRequests: {
+      mcp_tools: Math.floor(num(env, "AI_MCP_TOOLS_DAILY_LIMIT", 300, 0, 100_000)),
     },
     safetyRatio,
   };
@@ -101,6 +112,8 @@ export type LedgerState = {
   daySpentMicros: number;
   /** AI requests this client already made today (0 when there is no client key). */
   userRequestsToday: number;
+  /** AI requests everyone made today for this feature (read only where the feature has a cap). */
+  featureRequestsToday?: number;
 };
 
 export type ReserveRequest = {
@@ -117,6 +130,10 @@ export function decide(state: LedgerState, req: Pick<ReserveRequest, "feature" |
   if (!limits.enabled) return { ok: false, reason: "disabled" };
   if (state.monthSpentMicros + req.worstMicros > limits.monthlyCapMicros) return { ok: false, reason: "budget_month" };
   if (state.daySpentMicros + req.worstMicros > limits.dailyCapMicros) return { ok: false, reason: "budget_day" };
+  // A feature's own daily cap reads as the day's budget running out: for the
+  // visitor it is the same ("try again tomorrow").
+  const featureCap = limits.featureDailyRequests[req.feature];
+  if (featureCap !== undefined && (state.featureRequestsToday ?? 0) >= featureCap) return { ok: false, reason: "budget_day" };
   if (req.userKey && state.userRequestsToday >= limits.userDailyRequests[req.feature]) return { ok: false, reason: "user_quota" };
   return { ok: true };
 }
@@ -167,6 +184,7 @@ export function createMemoryBudgetStore(): BudgetStore & { reset(): void } {
   let months = new Map<string, UsageSnapshot>();
   let days = new Map<string, number>();
   let quotas = new Map<string, number>();
+  let featureDays = new Map<string, number>();
 
   const emptyTokens = (): SettleUsage => ({ inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 });
   function monthOf(month: string, day: string): UsageSnapshot {
@@ -187,6 +205,7 @@ export function createMemoryBudgetStore(): BudgetStore & { reset(): void } {
         monthSpentMicros: m.monthSpentMicros,
         daySpentMicros: days.get(day) ?? 0,
         userRequestsToday: quotaKey ? quotas.get(quotaKey) ?? 0 : 0,
+        featureRequestsToday: featureDays.get(`${day}_${req.feature}`) ?? 0,
       };
       const verdict = decide(state, req, limits);
       if (!verdict.ok) return verdict;
@@ -194,6 +213,7 @@ export function createMemoryBudgetStore(): BudgetStore & { reset(): void } {
       m.monthRequests += 1;
       days.set(day, state.daySpentMicros + req.worstMicros);
       if (quotaKey) quotas.set(quotaKey, state.userRequestsToday + 1);
+      featureDays.set(`${day}_${req.feature}`, (state.featureRequestsToday ?? 0) + 1);
       const f = (m.byFeature[req.feature] ??= { spentMicros: 0, requests: 0 });
       f.requests += 1;
       return { ok: true, ticket: { feature: req.feature, model: req.model, month, day, reservedMicros: req.worstMicros } };
@@ -222,6 +242,7 @@ export function createMemoryBudgetStore(): BudgetStore & { reset(): void } {
       months = new Map();
       days = new Map();
       quotas = new Map();
+      featureDays = new Map();
     },
   };
 }

@@ -10,7 +10,7 @@ import { pick, PUNCT, toLang } from "@/lib/domain";
 import ResourceHero from "@/components/prompts/ResourceHero";
 import { Arrow, KeepExploring } from "@/components/prompts/ResourceLinks";
 import { RS } from "@/components/prompts/copy";
-import { PROMPT_PACKS } from "@/components/prompts/packs";
+import { PROMPT_PACKS } from "@/lib/prompts/packs/meta";
 
 export async function generateMetadata({
   params,

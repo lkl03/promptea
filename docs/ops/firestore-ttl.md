@@ -4,15 +4,16 @@ Estado al 28/11/2026: **sin aplicar**. Es configuración de producción y la apl
 
 ## Qué resuelve
 
-Tres colecciones guardan documentos con fecha de vencimiento. El código ya los trata como vencidos (una auditoría vencida responde "no existe"; un contador de otro día no se lee), pero **nadie los borra**: se acumulan para siempre. Una política TTL hace que Firestore los borre solo.
+Cuatro colecciones guardan documentos con fecha de vencimiento. El código ya los trata como vencidos (una auditoría vencida responde "no existe"; un contador de otro día no se lee), pero **nadie los borra**: se acumulan para siempre. Una política TTL hace que Firestore los borre solo.
 
 | Colección | Qué guarda | Campo | Vence |
 |---|---|---|---|
 | `agent_audits` | Una auditoría de Agent-Ready: resultado, plan y progreso | `expiresAt` | 14 días después de crearse (`SESSION_TTL_DAYS` en `lib/agentReady/session.ts`) |
 | `agent_audit_quota` | Contador diario de escaneos por visitante (hash del IP) y total del día | `expiresAt` | 2 días después del último escaneo contado (`lib/agentReady/store.ts`) |
 | `ai_quota` | Contador diario de pedidos a la IA por visitante y función | `expiresAt` | 2 días después del día del contador (`lib/ai/budgetStore.ts`) |
+| `mcp_submission_days` | Contador diario de envíos al directorio de MCPs, total y por visitante (v2.1.0) | `expiresAt` | 3 días después del último envío del día (`lib/mcps/server.ts`) |
 
-En las tres, `expiresAt` se escribe como **Timestamp** de Firestore, que es el tipo que la política TTL exige. No hace falta cambiar código.
+En las cuatro, `expiresAt` se escribe como **Timestamp** de Firestore, que es el tipo que la política TTL exige. No hace falta cambiar código.
 
 `telemetry_events` también escribe `expiresAt` (`lib/telemetry/server.ts`). Queda fuera de este cambio; conviene revisar en la consola si ya tiene política y, si no, sumarla con el mismo comando.
 
@@ -21,7 +22,7 @@ En las tres, `expiresAt` se escribe como **Timestamp** de Firestore, que es el t
 - Se define por **grupo de colección + campo**. Firestore borra cada documento cuyo campo ya pasó.
 - **No es inmediata**: el borrado ocurre normalmente dentro de las 24 horas posteriores al vencimiento. Por eso el código sigue verificando la fecha; la política es limpieza, no control de acceso.
 - Los borrados por TTL **se cobran como borrados comunes**. Con el volumen actual (cientos de documentos por día como mucho) entra en la capa gratuita.
-- No borra subcolecciones. Ninguna de estas tres las tiene.
+- No borra subcolecciones. Ninguna de estas cuatro las tiene.
 - Al activarla, la política pasa por el estado `CREATING` (minutos u horas) antes de `ACTIVE`, y ahí empieza a borrar también el atraso acumulado.
 - Se puede desactivar en cualquier momento. **Lo ya borrado no se recupera.**
 
@@ -35,7 +36,7 @@ Opción A, por consola (recomendada si es la primera vez):
 
 1. Consola de Google Cloud → Firestore → **Tiempo de vida (TTL)** → **Crear política**.
 2. Grupo de colección: `agent_audits`. Campo de marca de tiempo: `expiresAt`. Crear.
-3. Repetir con `agent_audit_quota` y con `ai_quota`.
+3. Repetir con `agent_audit_quota`, `ai_quota` y `mcp_submission_days`.
 
 Opción B, con `gcloud` (PowerShell). Reemplazar `PROYECTO` por el id del proyecto de Firebase (el `project_id` de la cuenta de servicio de Promptea):
 
@@ -49,6 +50,10 @@ gcloud firestore fields ttls update expiresAt --collection-group=agent_audit_quo
 
 ```powershell
 gcloud firestore fields ttls update expiresAt --collection-group=ai_quota --enable-ttl --project=PROYECTO --async
+```
+
+```powershell
+gcloud firestore fields ttls update expiresAt --collection-group=mcp_submission_days --enable-ttl --project=PROYECTO --async
 ```
 
 Hace falta el permiso `datastore.indexes.update` (rol *Cloud Datastore Index Admin* u *Owner*).

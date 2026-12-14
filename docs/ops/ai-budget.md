@@ -10,8 +10,9 @@ Cómo se usa la API de Anthropic sin pasar nunca de USD 100 por mes, qué cuesta
 | Reescribir el prompt optimizado (refinador) | `POST /api/analyze` | Claude Haiku 5.5, como respaldo de Groq | v1.8.0 |
 | Segunda opinión del puntaje (juez, opcional) | `POST /api/analyze` | el mismo de la cadena | v1.8.0, apagado salvo `PROMPT_JUDGE_ENABLED=1` |
 | Resumen ejecutivo del **informe de Agent-Ready** | `POST /api/agent-ready/report` | Claude Sonnet 5.5 (`claude-sonnet-5-5`) | v1.9.1 |
+| Sugerir las tools en el **creador de MCPs** | `POST /api/mcps/suggest` | Claude Haiku 5.5 (`AI_MCP_MODEL`) | v2.1.0 |
 
-Las cuatro pasan por `lib/ai/claude.ts`, que es el único código que llama a la API. El ruteo de cada paso del flujo a "la mejor IA" **no** usa Claude: lo hace el matcher determinístico de "Elegir la mejor IA".
+Todas pasan por `lib/ai/claude.ts`, que es el único código que llama a la API. El ruteo de cada paso del flujo a "la mejor IA" **no** usa Claude: lo hace el matcher determinístico de "Elegir la mejor IA".
 
 ## 2. Cómo funciona el tope
 
@@ -20,7 +21,8 @@ Las cuatro pasan por `lib/ai/claude.ts`, que es el único código que llama a la
 3. **Una transacción de Firestore** (`lib/ai/budgetStore.ts`) lee el mes, el día y el contador del visitante y solo reserva si nada se pasa:
    - mes: `AI_MONTHLY_BUDGET_USD` × `AI_BUDGET_SAFETY_RATIO` (por defecto 100 × 0,9 = **USD 90**);
    - día: `AI_DAILY_BUDGET_USD` (por defecto USD 90 ÷ 15 = **USD 6**), para que un día raro no se coma el mes;
-   - visitante (hash del IP, nunca el IP) por día UTC: **12 flujos** (`AI_USER_DAILY_LIMIT`), **40 reescrituras** (`AI_REFINE_USER_DAILY_LIMIT`) y **6 resúmenes de informe** (`AI_REPORT_USER_DAILY_LIMIT`).
+   - visitante (hash del IP, nunca el IP) por día UTC: **12 flujos** (`AI_USER_DAILY_LIMIT`), **40 reescrituras** (`AI_REFINE_USER_DAILY_LIMIT`) y **6 resúmenes de informe** (`AI_REPORT_USER_DAILY_LIMIT`). Desde v2.0.0 también **30 reescrituras de un paso del flujo** (`AI_FLOW_STEP_USER_DAILY_LIMIT`), y desde v2.1.0 **5 sugerencias de tools** (`AI_MCP_TOOLS_USER_DAILY_LIMIT`);
+   - función, para todos juntos por día UTC (v2.1.0): **300 sugerencias de tools** (`AI_MCP_TOOLS_DAILY_LIMIT`), así muchos visitantes juntos no gastan el día que comparten las demás funciones. El contador está en el documento del día, que la reserva ya lee.
 4. **Liquidación** después de la respuesta: se reemplaza la reserva por el costo real que informa `response.usage`. Si Anthropic contestó con error (4xx, 429, 5xx, 529) se devuelve todo, porque no se factura. Si fue un timeout o se cortó la conexión, **queda cobrada la reserva**, porque Anthropic pudo haberla procesado. El libro mayor solo puede contar de más.
 5. **Falla cerrado**: si Firestore no está configurado o la transacción falla, no se llama a Claude.
 6. **Sin IA para bots**: los crawlers y clientes automatizados (User-Agent) y los pedidos sin cabecera `Origin` reciben el plan básico. `/api/flow` además rechaza pedidos de otros sitios y limita a 6 por minuto por cliente.
@@ -58,6 +60,8 @@ Dos cosas acotan ese gasto además del tope general: el resumen escrito con IA *
 
 Con el tráfico real de noviembre (~400 visitantes por semana, ~25 análisis por semana) el gasto esperado es **menos de USD 1 por mes**. El tope existe para el caso raro (un pico, un bot que pasa los filtros), no para el uso normal.
 
+**Por sugerencia de tools en el creador de MCPs (Haiku 5.5, v2.1.0):** ~2.800 bytes de sistema (en caché), ~840 de esquema, la idea (1.200 caracteres como mucho) y ~900 tokens de salida. **≈ US$0,0005 por sugerencia**; el peor caso que se reserva es ≈ US$0,0017. Con el tope de 300 por día, el creador no pasa de ≈ US$0,50 por día. Detalle por visita en [`docs/release/v2.1.0/costs.md`](../release/v2.1.0/costs.md).
+
 **Por qué Haiku 5.5:** dividir una tarea en pasos y escribir prompts claros es trabajo de redacción estructurada, no de razonamiento difícil, y la salida va validada contra un esquema. Haiku cuesta 20 veces menos que Sonnet en salida. Sonnet 5.5 queda como opción (`AI_FLOW_MODEL=claude-sonnet-5-5`) si la calidad no alcanza; Opus no se justifica para esto.
 
 ## 4. Dónde más aporta la IA (propuesta)
@@ -76,7 +80,7 @@ Con el tráfico real de noviembre (~400 visitantes por semana, ~25 análisis por
 
 ## 6. Datos que se guardan
 
-- `ai_budget/{AAAA-MM}`: gasto en micro-dólares, pedidos, tokens (entrada, salida, caché) por función y por modelo. `ai_budget/{AAAA-MM}/days/{AAAA-MM-DD}`: gasto y pedidos del día.
+- `ai_budget/{AAAA-MM}`: gasto en micro-dólares, pedidos, tokens (entrada, salida, caché) por función y por modelo. `ai_budget/{AAAA-MM}/days/{AAAA-MM-DD}`: gasto y pedidos del día, y desde v2.1.0 los pedidos por función (`byFeature.{función}.requests`).
 - `agent_audits/{id}.reports.{idioma}` (v1.9.1): el resumen ejecutivo escrito con IA para el informe de esa auditoría, con el modelo y la fecha del escaneo que describe. Vence con la auditoría (14 días) y se borra si el sitio se re-escanea.
 - `ai_quota/{día}_{función}_{hash}`: un contador por visitante (hash SHA-256 truncado del IP, el mismo de los límites de `/api/analyze`), con `expiresAt` a los 2 días.
 - **No** se guarda la tarea, el prompt ni el plan. Anthropic procesa el texto según su política de la API.

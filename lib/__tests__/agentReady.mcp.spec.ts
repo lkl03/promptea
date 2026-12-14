@@ -1,6 +1,6 @@
 // v1.9.0 — Promptea's MCP server: the tools, the real route over JSON-RPC, and discovery.
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
@@ -56,11 +56,20 @@ async function seed(failing: Partial<Record<CheckId, CheckStatus>> = OPEN) {
   return session;
 }
 
+// v2.1.0 — the clock is pinned to T0. The sessions seeded here last 14 days, and the
+// route and the store read the real clock when no `now` is passed: from 2026-12-11 on,
+// five of these tests failed with session_not_found. Only Date is faked; timers stay real.
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(T0);
   store.reset();
   setAuditStore(store);
   engine.runAudit.mockReset();
   now = T0;
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe("tools", () => {

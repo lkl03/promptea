@@ -558,10 +558,21 @@
     "library": "Library",
     "flow": "Flow",
     "agentReady": "Agent-Ready",
+    "mcps": "MCPs",
     "tools": "Tools",
     "resources": "Resources"
   },
   "changelog": {
+    "v210": {
+      "released": "Released: 2026-12-14",
+      "items": [
+        "New MCP directory: servers for Claude Code, Claude Desktop, Cursor, VS Code, Codex and Windsurf, with search, filters and the config for each client ready to copy. It only ever shows placeholders for your keys, never values.",
+        "Submit an MCP server: paste a public GitHub repository and the form fills itself from its README and package.json. A person reviews every submission before it is listed, and Promptea never runs the submitted code.",
+        "New MCP creator: describe what the server should do, define its tools and download a TypeScript project on the official SDK, plus a prompt to finish it in Claude Code. The zip is built in your browser; AI tool suggestions are optional and have a daily limit.",
+        "Promptea's own MCP server for coding agents no longer hangs when the database is slow: every call has a time limit and returns a clear error.",
+        "MCPs is now one of Promptea's functions: it appears in the home hub, the sidebar, the footer and How It Works."
+      ]
+    },
     "v200": {
       "released": "Released: 2026-12-09",
       "items": [

@@ -114,7 +114,12 @@ describe("caps from env", () => {
     expect(l.monthlyCapMicros).toBe(90_000_000);
     expect(l.dailyCapMicros).toBe(6_000_000);
     // v2.0.0: flow_step (regenerate / split one flow step) has its own quota.
-    expect(l.userDailyRequests).toEqual({ flow: 12, refine: 40, report: 6, flow_step: 30 });
+    // v2.1.0: mcp_tools (MCP creator suggestions) has its own, small quota.
+    expect(l.userDailyRequests).toEqual({ flow: 12, refine: 40, report: 6, flow_step: 30, mcp_tools: 5 });
+    // …and a cap for everyone together, so it can never spend the day the other features share.
+    expect(l.featureDailyRequests).toEqual({ mcp_tools: 300 });
+    expect(budgetLimits({ AI_MCP_TOOLS_DAILY_LIMIT: "25" }).featureDailyRequests.mcp_tools).toBe(25);
+    expect(budgetLimits({ AI_MCP_TOOLS_DAILY_LIMIT: "lots" }).featureDailyRequests.mcp_tools).toBe(300);
   });
 
   test("overrides, garbage values fall back, the daily cap never exceeds the monthly one", () => {
@@ -154,6 +159,14 @@ describe("decide()", () => {
     expect(decide({ monthSpentMicros: 0, daySpentMicros: 0, userRequestsToday: 12 }, req, limits)).toEqual({ ok: false, reason: "user_quota" });
     expect(decide({ monthSpentMicros: 0, daySpentMicros: 0, userRequestsToday: 12 }, { ...req, userKey: null }, limits)).toEqual({ ok: true });
   });
+  test("…or a feature's own daily cap for everyone (read as the day running out), with or without a client key", () => {
+    const mcp = { feature: "mcp_tools" as const, worstMicros: 2000, userKey: "k" };
+    expect(decide({ monthSpentMicros: 0, daySpentMicros: 0, userRequestsToday: 0, featureRequestsToday: 299 }, mcp, limits)).toEqual({ ok: true });
+    expect(decide({ monthSpentMicros: 0, daySpentMicros: 0, userRequestsToday: 0, featureRequestsToday: 300 }, mcp, limits)).toEqual({ ok: false, reason: "budget_day" });
+    expect(decide({ monthSpentMicros: 0, daySpentMicros: 0, userRequestsToday: 0, featureRequestsToday: 300 }, { ...mcp, userKey: null }, limits)).toEqual({ ok: false, reason: "budget_day" });
+    // Features without such a cap ignore the counter.
+    expect(decide({ monthSpentMicros: 0, daySpentMicros: 0, userRequestsToday: 0, featureRequestsToday: 10_000 }, req, limits)).toEqual({ ok: true });
+  });
 });
 
 describe("in-memory ledger", () => {
@@ -190,6 +203,18 @@ describe("in-memory ledger", () => {
     expect((await ask("flow")).ok).toBe(true);
     expect(await ask("flow")).toEqual({ ok: false, reason: "user_quota" });
     expect((await ask("refine")).ok).toBe(true);
+  });
+
+  test("a feature's daily cap counts every client, and only that feature", async () => {
+    const store = createMemoryBudgetStore();
+    const limits = budgetLimits({ AI_MCP_TOOLS_DAILY_LIMIT: "2" });
+    const ask = (feature: "mcp_tools" | "flow", userKey: string, now = NOW) => store.reserve({ feature, model: "m", worstMicros: 1, userKey, now }, limits);
+    expect((await ask("mcp_tools", "a")).ok).toBe(true);
+    expect((await ask("mcp_tools", "b")).ok).toBe(true);
+    expect(await ask("mcp_tools", "c")).toEqual({ ok: false, reason: "budget_day" });
+    expect((await ask("flow", "c")).ok).toBe(true);
+    // A new UTC day starts from zero.
+    expect((await ask("mcp_tools", "c", new Date(NOW.getTime() + 86_400_000))).ok).toBe(true);
   });
 });
 

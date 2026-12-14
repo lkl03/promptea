@@ -32,6 +32,7 @@ export type FunctionId =
   | "best-ai"
   | "flow"
   | "agent-ready"
+  | "mcps"
   | "daily"
   | "benchmarks"
   | "resources"
@@ -47,6 +48,7 @@ export type NavKey =
   | "bestAi"
   | "flow"
   | "agentReady"
+  | "mcps"
   | "daily"
   | "benchmarks"
   | "prompts"
@@ -57,7 +59,7 @@ export type NavKey =
 
 /**
  * Where a function lives in the navbar:
- * - "tools"     inside the "Tools ▾" menu (Analyzer, Best AI, Flow, Agent-Ready);
+ * - "tools"     inside the "Tools ▾" menu (Analyzer, Best AI, Flow, Agent-Ready, MCPs);
  * - "bar"       directly on the bar (AI Daily, Benchmarks; also the Resources group itself);
  * - "resources" inside the "Resources ▾" menu.
  */
@@ -119,7 +121,6 @@ export const FUNCTIONS: readonly PrompteaFunction[] = [
     navKey: "flow",
     seoId: "flow",
     tier: "tools",
-    badge: "new",
     title: { es: "Flujo", en: "Flow", pt: "Fluxo", zh: "流程" },
     body: {
       es: "Convertí una tarea grande en un árbol de prompts, con la mejor IA por paso.",
@@ -140,6 +141,22 @@ export const FUNCTIONS: readonly PrompteaFunction[] = [
       en: "Can AI agents read your site? A score and the fixes.",
       pt: "Os agentes de IA conseguem ler seu site? Nota e correções.",
       zh: "AI智能体能读懂你的网站吗？评分与修复方案。",
+    },
+  },
+  {
+    // v2.1.0: the MCP Hub (directory, submissions and the creator at /mcps/new).
+    id: "mcps",
+    path: "/mcps",
+    navKey: "mcps",
+    seoId: "mcps",
+    tier: "tools",
+    badge: "new",
+    title: { es: "MCPs", en: "MCPs", pt: "MCPs", zh: "MCP" },
+    body: {
+      es: "Encontrá servidores MCP para tu agente o creá el tuyo en minutos.",
+      en: "Find MCP servers for your agent, or create your own in minutes.",
+      pt: "Encontre servidores MCP para o seu agente ou crie o seu em minutos.",
+      zh: "为你的智能体找到MCP服务器，或几分钟内自建一个。",
     },
   },
   {

@@ -14,6 +14,9 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // v1.9.2: agent worktrees under .claude/ are other checkouts of this repo (with their own .next).
     ".claude/**",
+    // v2.1.0: the promptea-mcp bundles (built from lib/, which is linted at the source).
+    "packages/*/dist/**",
+    "packages/*/.test-dist-*/**",
   ]),
 ]);
 

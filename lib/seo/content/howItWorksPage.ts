@@ -52,6 +52,7 @@ export const HOW_IT_WORKS_PARTS: ReadonlyArray<{ id: string; fn: FunctionId }> =
   { id: "best-ai", fn: "best-ai" },
   { id: "flow", fn: "flow" },
   { id: "agent-ready", fn: "agent-ready" },
+  { id: "mcps", fn: "mcps" },
   { id: "ai-daily", fn: "daily" },
   { id: "benchmarks", fn: "benchmarks" },
   { id: "resources", fn: "resources" },
@@ -435,17 +436,17 @@ export function howItWorksDoc(lang: Locale): PageDoc {
       "Promptea的工作原理：每个工具的用法与步骤",
     ),
     description: t(
-      "What each Promptea tool does and how to use it: the prompt analyzer, Best AI, Flow, Agent-Ready, AI Daily, benchmarks and resources. Free, no account.",
-      "Qué hace cada herramienta de Promptea y cómo usarla: el analizador de prompts, Elegir IA, Flujo, Agent-Ready, IA al Día, benchmarks y recursos. Gratis, sin cuenta.",
-      "O que cada ferramenta do Promptea faz e como usá-la: o analisador de prompts, Melhor IA, Fluxo, Agent-Ready, AI Daily, benchmarks e recursos. Gratuito, sem conta.",
-      "Promptea每个工具的作用和用法：提示词分析器、选择AI、流程、Agent-Ready、AI Daily、基准测试和资源。免费，无需注册。",
+      "What each Promptea tool does and how to use it: the prompt analyzer, Best AI, Flow, Agent-Ready, MCPs, AI Daily, benchmarks and resources. Free, no account.",
+      "Qué hace cada herramienta de Promptea y cómo usarla: el analizador de prompts, Elegir IA, Flujo, Agent-Ready, MCPs, IA al Día, benchmarks y recursos. Gratis, sin cuenta.",
+      "O que cada ferramenta do Promptea faz e como usá-la: o analisador de prompts, Melhor IA, Fluxo, Agent-Ready, MCPs, AI Daily, benchmarks e recursos. Gratuito, sem conta.",
+      "Promptea每个工具的作用和用法：提示词分析器、选择AI、流程、Agent-Ready、MCP、AI Daily、基准测试和资源。免费，无需注册。",
     ),
     h1: t("How Promptea works", "Cómo funciona Promptea", "Como o Promptea funciona", "Promptea的工作原理"),
     tldr: t(
-      `Promptea is a free web toolkit for working with AI, with no account needed. The Analyzer scores a prompt from 0 to 100 on six criteria and rewrites it for the AI you pick (${families} AI families, ${models.length} current models). Best AI tells you which model fits a task, Flow splits a big task into ${minSteps} to ${maxSteps} prompts, Agent-Ready checks whether AI agents can read a website, AI Daily publishes one verified AI story a day, Benchmarks ranks models with source and date, and Resources holds prompt packs, guides, model pages, a glossary and your library.`,
-      `Promptea es un conjunto gratuito de herramientas web para trabajar con IA, sin cuenta. El Analizador puntúa un prompt de 0 a 100 en seis criterios y lo reescribe para la IA que elijas (${families} familias de IA, ${models.length} modelos vigentes). Elegir IA te dice qué modelo conviene para una tarea, Flujo divide una tarea grande en ${minSteps} a ${maxSteps} prompts, Agent-Ready revisa si los agentes de IA pueden leer un sitio, IA al Día publica una noticia de IA verificada por día, Benchmarks ordena los modelos con fuente y fecha, y Recursos reúne packs de prompts, guías, páginas por modelo, un glosario y tu biblioteca.`,
-      `O Promptea é um conjunto gratuito de ferramentas web para trabalhar com IA, sem precisar de conta. O Analisador pontua um prompt de 0 a 100 em seis critérios e o reescreve para a IA que você escolher (${families} famílias de IA, ${models.length} modelos atuais). O Melhor IA diz qual modelo combina com uma tarefa, o Fluxo divide uma tarefa grande em ${minSteps} a ${maxSteps} prompts, o Agent-Ready verifica se os agentes de IA conseguem ler um site, o AI Daily publica uma notícia de IA verificada por dia, os Benchmarks classificam os modelos com fonte e data, e os Recursos reúnem pacotes de prompts, guias, páginas por modelo, um glossário e a sua biblioteca.`,
-      `Promptea是一套免费的AI网页工具，无需注册。分析器按六项标准为提示词打出0到100分，并为你选择的AI改写它（覆盖${families}个AI系列、${models.length}个当前模型）。“选择AI”告诉你哪个模型适合某项任务；“流程”把大任务拆成${minSteps}到${maxSteps}个提示词；Agent-Ready检查AI智能体能否读懂一个网站；AI Daily每天发布一条经过核实的AI新闻；基准测试按类别为模型排名，并注明来源和日期；“资源”汇集了提示词合集、指南、模型页面、术语表和你的提示词库。`,
+      `Promptea is a free web toolkit for working with AI, with no account needed. The Analyzer scores a prompt from 0 to 100 on six criteria and rewrites it for the AI you pick (${families} AI families, ${models.length} current models). Best AI tells you which model fits a task, Flow splits a big task into ${minSteps} to ${maxSteps} prompts, Agent-Ready checks whether AI agents can read a website, MCPs lists Model Context Protocol servers with the config for your client and builds a starter server for you, AI Daily publishes one verified AI story a day, Benchmarks ranks models with source and date, and Resources holds prompt packs, guides, model pages, a glossary and your library.`,
+      `Promptea es un conjunto gratuito de herramientas web para trabajar con IA, sin cuenta. El Analizador puntúa un prompt de 0 a 100 en seis criterios y lo reescribe para la IA que elijas (${families} familias de IA, ${models.length} modelos vigentes). Elegir IA te dice qué modelo conviene para una tarea, Flujo divide una tarea grande en ${minSteps} a ${maxSteps} prompts, Agent-Ready revisa si los agentes de IA pueden leer un sitio, MCPs reúne servidores del Model Context Protocol con la configuración para tu cliente y te arma uno base, IA al Día publica una noticia de IA verificada por día, Benchmarks ordena los modelos con fuente y fecha, y Recursos reúne packs de prompts, guías, páginas por modelo, un glosario y tu biblioteca.`,
+      `O Promptea é um conjunto gratuito de ferramentas web para trabalhar com IA, sem precisar de conta. O Analisador pontua um prompt de 0 a 100 em seis critérios e o reescreve para a IA que você escolher (${families} famílias de IA, ${models.length} modelos atuais). O Melhor IA diz qual modelo combina com uma tarefa, o Fluxo divide uma tarefa grande em ${minSteps} a ${maxSteps} prompts, o Agent-Ready verifica se os agentes de IA conseguem ler um site, o MCPs reúne servidores do Model Context Protocol com a configuração para o seu cliente e monta um servidor base para você, o AI Daily publica uma notícia de IA verificada por dia, os Benchmarks classificam os modelos com fonte e data, e os Recursos reúnem pacotes de prompts, guias, páginas por modelo, um glossário e a sua biblioteca.`,
+      `Promptea是一套免费的AI网页工具，无需注册。分析器按六项标准为提示词打出0到100分，并为你选择的AI改写它（覆盖${families}个AI系列、${models.length}个当前模型）。“选择AI”告诉你哪个模型适合某项任务；“流程”把大任务拆成${minSteps}到${maxSteps}个提示词；Agent-Ready检查AI智能体能否读懂一个网站；MCP目录列出Model Context Protocol服务器及各客户端的配置，还能为你生成一个基础服务器；AI Daily每天发布一条经过核实的AI新闻；基准测试按类别为模型排名，并注明来源和日期；“资源”汇集了提示词合集、指南、模型页面、术语表和你的提示词库。`,
     ),
     sections: [
       {
@@ -775,6 +776,93 @@ export function howItWorksDoc(lang: Locale): PageDoc {
         ],
       },
       {
+        // v2.1.0: the MCP Hub.
+        id: "mcps",
+        heading: t("MCPs: find a server for your agent, or create one", "MCPs: encontrá un servidor para tu agente o creá uno", "MCPs: encontre um servidor para o seu agente ou crie um", "MCP：为你的智能体找到服务器，或自己创建一个"),
+        blocks: [
+          {
+            type: "p",
+            text: t(
+              "MCP (Model Context Protocol) servers give an AI agent new tools: reading files, searching the web, driving a browser or calling an API. Promptea's MCP directory lists servers checked by hand with the exact config for each client, and its creator turns a description into a TypeScript server you can run.",
+              "Los servidores MCP (Model Context Protocol) le dan herramientas nuevas a un agente de IA: leer archivos, buscar en la web, manejar un navegador o llamar a una API. El directorio de MCPs de Promptea reúne servidores revisados a mano con la configuración exacta para cada cliente, y su creador convierte una descripción en un servidor TypeScript que podés correr.",
+              "Os servidores MCP (Model Context Protocol) dão novas ferramentas a um agente de IA: ler arquivos, buscar na web, controlar um navegador ou chamar uma API. O diretório de MCPs do Promptea reúne servidores revisados à mão com a configuração exata para cada cliente, e o criador transforma uma descrição em um servidor TypeScript que você pode rodar.",
+              "MCP（Model Context Protocol）服务器为AI智能体提供新工具：读取文件、搜索网页、操作浏览器或调用API。Promptea的MCP目录收录经人工核对的服务器，并为每个客户端给出准确配置；创建器则能把一段描述变成可运行的TypeScript服务器。",
+            ),
+          },
+          {
+            type: "dl",
+            items: [
+              {
+                term: whenTerm,
+                text: t(
+                  "When you want your coding agent to reach a tool it cannot use yet, or to expose your own API or data to Claude Code, Cursor or another client.",
+                  "Cuando querés que tu agente de código use una herramienta que todavía no tiene, o exponer tu propia API o tus datos a Claude Code, Cursor u otro cliente.",
+                  "Quando você quer que o seu agente de código use uma ferramenta que ainda não tem, ou expor a sua própria API ou os seus dados ao Claude Code, ao Cursor ou a outro cliente.",
+                  "当你想让编程智能体使用它还没有的工具，或想把自己的API或数据开放给Claude Code、Cursor等客户端时。",
+                ),
+              },
+              {
+                term: getTerm,
+                text: t(
+                  "The config to paste for Claude Code, Claude Desktop, Cursor, VS Code, Codex and Windsurf, what each server can do, and, from the creator, a zip with the project, a README, a CLAUDE.md and the prompt to finish it.",
+                  "La configuración para pegar en Claude Code, Claude Desktop, Cursor, VS Code, Codex y Windsurf, qué puede hacer cada servidor y, desde el creador, un zip con el proyecto, un README, un CLAUDE.md y el prompt para terminarlo.",
+                  "A configuração para colar no Claude Code, Claude Desktop, Cursor, VS Code, Codex e Windsurf, o que cada servidor pode fazer e, pelo criador, um zip com o projeto, um README, um CLAUDE.md e o prompt para terminá-lo.",
+                  "可直接粘贴到Claude Code、Claude Desktop、Cursor、VS Code、Codex和Windsurf的配置，每个服务器能做什么；创建器还会给你一个zip，内含项目、README、CLAUDE.md和完成它的提示词。",
+                ),
+              },
+            ],
+          },
+          {
+            type: "steps",
+            items: [
+              {
+                name: t("Find a server", "Buscá un servidor", "Encontre um servidor", "查找服务器"),
+                text: t(
+                  "Search the directory by name or filter it by client and category. Servers checked by Promptea carry a mark.",
+                  "Buscá en el directorio por nombre o filtrá por cliente y categoría. Los que revisó Promptea llevan una marca.",
+                  "Busque no diretório pelo nome ou filtre por cliente e categoria. Os que o Promptea revisou levam uma marca.",
+                  "在目录中按名称搜索，或按客户端和类别筛选。经Promptea核对的服务器带有标记。",
+                ),
+              },
+              {
+                name: t("Copy the config", "Copiá la configuración", "Copie a configuração", "复制配置"),
+                text: t(
+                  "Pick your client and copy the command or the JSON into its settings. Promptea runs nothing on your machine.",
+                  "Elegí tu cliente y copiá el comando o el JSON en su configuración. Promptea no ejecuta nada en tu equipo.",
+                  "Escolha o seu cliente e copie o comando ou o JSON nas configurações dele. O Promptea não executa nada no seu computador.",
+                  "选择你的客户端，把命令或JSON复制到它的设置里。Promptea不会在你的电脑上运行任何东西。",
+                ),
+              },
+              {
+                name: t("Send yours for review", "Mandá el tuyo a revisión", "Envie o seu para revisão", "提交你的服务器供审核"),
+                text: t(
+                  "Paste the address of a public GitHub repository. It appears in the directory only after a person approves it.",
+                  "Pegá la dirección de un repositorio público de GitHub. Aparece en el directorio solo después de que una persona lo apruebe.",
+                  "Cole o endereço de um repositório público do GitHub. Ele só aparece no diretório depois que uma pessoa o aprovar.",
+                  "粘贴一个公开GitHub仓库的地址。只有经人工批准后，它才会出现在目录中。",
+                ),
+              },
+              {
+                name: t("Or create your own", "O creá el tuyo", "Ou crie o seu", "或者自己创建"),
+                text: t(
+                  "Describe the server and its tools, let the AI suggest them if you want, and download the project. It is built in your browser.",
+                  "Describí el servidor y sus herramientas, dejá que la IA te las sugiera si querés y descargá el proyecto. Se arma en tu navegador.",
+                  "Descreva o servidor e as ferramentas dele, deixe a IA sugeri-las se quiser e baixe o projeto. Ele é montado no seu navegador.",
+                  "描述服务器及其工具，愿意的话可以让AI给出建议，然后下载项目。项目在你的浏览器中生成。",
+                ),
+              },
+            ],
+          },
+          {
+            type: "links",
+            items: [
+              { href: hrefOf(lang, "mcps"), label: t("Browse the directory", "Ver el directorio", "Ver o diretório", "浏览目录") },
+              { href: `/${lang}/mcps/new`, label: t("Create an MCP server", "Crear un servidor MCP", "Criar um servidor MCP", "创建MCP服务器") },
+            ],
+          },
+        ],
+      },
+      {
         id: "ai-daily",
         heading: t("AI Daily: one verified AI story a day", "IA al Día: una noticia de IA verificada por día", "AI Daily: uma notícia de IA verificada por dia", "AI Daily：每天一条经过核实的AI新闻"),
         blocks: [
@@ -1059,10 +1147,10 @@ export function howItWorksDoc(lang: Locale): PageDoc {
       {
         q: t("Is Promptea free? Do I need an account?", "¿Promptea es gratis? ¿Necesito una cuenta?", "O Promptea é gratuito? Preciso de uma conta?", "Promptea免费吗？需要注册账号吗？"),
         a: t(
-          "Yes, every tool is free and none needs an account. Four steps call an AI, each with its own daily limit: the flow planner, regenerating or splitting one flow step, the optional rewrite in the analyzer, and the summary of the Agent-Ready report. When a limit is reached, the flow uses a template plan, a split becomes a simple two-step split, the analyzer keeps the engine's own optimized prompt and the report keeps its rule-written summary; regenerating a step is not available until the next day. The weekly newsletter is optional and only asks for an email address if you subscribe.",
-          "Sí, todas las herramientas son gratis y ninguna pide cuenta. Cuatro pasos usan una IA, cada uno con su propio límite diario: el planificador del flujo, regenerar o dividir un paso del flujo, la reescritura opcional del analizador y el resumen del informe de Agent-Ready. Cuando se llega al límite, el flujo usa un plan de plantilla, dividir un paso lo parte en dos de forma simple, el analizador se queda con el prompt optimizado por su propio motor y el informe, con su resumen escrito por reglas; regenerar un paso no está disponible hasta el día siguiente. El newsletter semanal es opcional y solo pide un email si te suscribís.",
-          "Sim, todas as ferramentas são gratuitas e nenhuma exige conta. Quatro etapas usam uma IA, cada uma com seu próprio limite diário: o planejador do fluxo, regenerar ou dividir uma etapa do fluxo, a reescrita opcional do analisador e o resumo do relatório do Agent-Ready. Quando o limite é atingido, o fluxo usa um plano de modelo, dividir uma etapa a separa em duas de forma simples, o analisador fica com o prompt otimizado pelo próprio motor e o relatório, com o resumo escrito por regras; regenerar uma etapa não fica disponível até o dia seguinte. A newsletter semanal é opcional e só pede um e-mail se você assinar.",
-          "是的，所有工具都免费，也都不需要账号。有四个步骤会调用AI，各有自己的每日上限：流程规划、重新生成或拆分流程中的某一步、分析器中可选的提示词改写，以及Agent-Ready报告的摘要。达到上限后，流程改用模板方案，拆分改为简单地一分为二，分析器保留引擎自己优化后的提示词，报告保留按规则写成的摘要；重新生成某一步则要等到第二天才能使用。每周邮件通讯是可选的，只有订阅时才需要填写电子邮箱地址。",
+          "Yes, every tool is free and none needs an account. Five steps call an AI, each with its own daily limit: the flow planner, regenerating or splitting one flow step, the optional rewrite in the analyzer, the summary of the Agent-Ready report and the tool suggestions of the MCP creator. When a limit is reached, the flow uses a template plan, a split becomes a simple two-step split, the analyzer keeps the engine's own optimized prompt, the report keeps its rule-written summary and the MCP creator lets you write the tools yourself; regenerating a step is not available until the next day. The weekly newsletter is optional and only asks for an email address if you subscribe.",
+          "Sí, todas las herramientas son gratis y ninguna pide cuenta. Cinco pasos usan una IA, cada uno con su propio límite diario: el planificador del flujo, regenerar o dividir un paso del flujo, la reescritura opcional del analizador, el resumen del informe de Agent-Ready y las herramientas que sugiere el creador de MCPs. Cuando se llega al límite, el flujo usa un plan de plantilla, dividir un paso lo parte en dos de forma simple, el analizador se queda con el prompt optimizado por su propio motor, el informe, con su resumen escrito por reglas, y en el creador de MCPs escribís las herramientas vos; regenerar un paso no está disponible hasta el día siguiente. El newsletter semanal es opcional y solo pide un email si te suscribís.",
+          "Sim, todas as ferramentas são gratuitas e nenhuma exige conta. Cinco etapas usam uma IA, cada uma com seu próprio limite diário: o planejador do fluxo, regenerar ou dividir uma etapa do fluxo, a reescrita opcional do analisador, o resumo do relatório do Agent-Ready e as ferramentas sugeridas pelo criador de MCPs. Quando o limite é atingido, o fluxo usa um plano de modelo, dividir uma etapa a separa em duas de forma simples, o analisador fica com o prompt otimizado pelo próprio motor, o relatório, com o resumo escrito por regras, e no criador de MCPs você escreve as ferramentas; regenerar uma etapa não fica disponível até o dia seguinte. A newsletter semanal é opcional e só pede um e-mail se você assinar.",
+          "是的，所有工具都免费，也都不需要账号。有五个步骤会调用AI，各有自己的每日上限：流程规划、重新生成或拆分流程中的某一步、分析器中可选的提示词改写、Agent-Ready报告的摘要，以及MCP创建器的工具建议。达到上限后，流程改用模板方案，拆分改为简单地一分为二，分析器保留引擎自己优化后的提示词，报告保留按规则写成的摘要，MCP创建器则由你自己填写工具；重新生成某一步则要等到第二天才能使用。每周邮件通讯是可选的，只有订阅时才需要填写电子邮箱地址。",
         ),
       },
       {

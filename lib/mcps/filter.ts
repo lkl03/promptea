@@ -1,0 +1,100 @@
+// lib/mcps/filter.ts
+//
+// v2.1.0 — search, filters and pages of the MCP listing. Pure: the listing
+// gets every approved card once (cached server-side) and filters in the
+// browser, so typing in the search box costs no request at all.
+
+import { isCategory, isClient, isTransport, type McpCard, type McpCategory, type McpClient, type McpTransport } from "./types";
+
+export const PAGE_SIZE = 12;
+
+export type McpQuery = {
+  q: string;
+  category: McpCategory | null;
+  transport: McpTransport | null;
+  client: McpClient | null;
+  page: number;
+};
+
+export const EMPTY_QUERY: McpQuery = { q: "", category: null, transport: null, client: null, page: 1 };
+
+/** Lower case, no accents, single spaces: "Café-MCP" → "cafe mcp". */
+export function fold(s: string): string {
+  return s
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9㐀-鿿]+/g, " ")
+    .trim();
+}
+
+function haystack(c: McpCard): string {
+  return fold([c.name, c.description, c.author, c.slug, ...c.toolNames].join(" "));
+}
+
+/** Every word of the query must appear somewhere in the card. */
+export function matches(c: McpCard, q: string): boolean {
+  const words = fold(q).split(" ").filter(Boolean);
+  if (!words.length) return true;
+  const hay = haystack(c);
+  return words.every((w) => hay.includes(w));
+}
+
+export function filterCards(cards: readonly McpCard[], query: McpQuery): McpCard[] {
+  return cards.filter(
+    (c) =>
+      (!query.category || c.category === query.category) &&
+      (!query.transport || c.transport === query.transport) &&
+      (!query.client || c.clients.includes(query.client)) &&
+      matches(c, query.q),
+  );
+}
+
+/** Verified first, then by name. */
+export function sortCards(cards: readonly McpCard[]): McpCard[] {
+  return [...cards].sort((a, b) => Number(b.verified) - Number(a.verified) || a.name.localeCompare(b.name, "en"));
+}
+
+export type Page<T> = { items: T[]; page: number; pages: number; total: number };
+
+export function paginate<T>(items: readonly T[], page: number, size = PAGE_SIZE): Page<T> {
+  const pages = Math.max(1, Math.ceil(items.length / size));
+  const p = Math.min(Math.max(1, Math.floor(page) || 1), pages);
+  return { items: items.slice((p - 1) * size, p * size), page: p, pages, total: items.length };
+}
+
+/** The query from the URL (?q=&category=&transport=&client=&page=); unknown values are dropped. */
+export function queryFromParams(params: URLSearchParams | Record<string, string | string[] | undefined>): McpQuery {
+  const get = (k: string): string | undefined => {
+    if (params instanceof URLSearchParams) return params.get(k) ?? undefined;
+    const v = params[k];
+    return Array.isArray(v) ? v[0] : v;
+  };
+  const category = get("category");
+  const transport = get("transport");
+  const client = get("client");
+  const page = Number(get("page"));
+  return {
+    q: (get("q") ?? "").slice(0, 100),
+    category: isCategory(category) ? category : null,
+    transport: isTransport(transport) ? transport : null,
+    client: isClient(client) ? client : null,
+    page: Number.isInteger(page) && page > 1 ? Math.min(page, 1000) : 1,
+  };
+}
+
+/** The URL search string of a query ("" when it is the default). */
+export function queryToSearch(query: McpQuery): string {
+  const p = new URLSearchParams();
+  if (query.q.trim()) p.set("q", query.q.trim());
+  if (query.category) p.set("category", query.category);
+  if (query.transport) p.set("transport", query.transport);
+  if (query.client) p.set("client", query.client);
+  if (query.page > 1) p.set("page", String(query.page));
+  const s = p.toString();
+  return s ? `?${s}` : "";
+}
+
+export function isFiltered(query: McpQuery): boolean {
+  return Boolean(query.q.trim() || query.category || query.transport || query.client);
+}

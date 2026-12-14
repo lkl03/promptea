@@ -52,6 +52,9 @@ IA: **conviene una revisión por una persona nativa** antes de promocionar `/pt`
 | settings | configurações | |
 | home | início / página inicial | |
 | breadcrumb | trilha de navegação | |
+| MCP server / MCPs | servidor MCP / MCPs | v2.1.0. "MCP" no se traduce; masculino: "o servidor MCP". |
+| tool (de un servidor MCP) | ferramenta | |
+| submit (un MCP al directorio) | enviar | "Enviar para revisão". |
 
 ## Criterios del puntaje
 
