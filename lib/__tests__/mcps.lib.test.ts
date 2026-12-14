@@ -212,6 +212,36 @@ describe("README autofill (parsing only)", () => {
     expect(readmeTools(README).map((t) => t.name)).toEqual(["get_forecast", "get_alerts", "list_cities"]);
   });
 
+  it("v2.1.1: a # comment in a code block is not the title; an H2-first README uses its H2", () => {
+    // microsoft/playwright-mcp: no H1, "## Playwright MCP" first, "# For VS Code" inside a bash block.
+    const pw = "## Playwright MCP\n\nA server.\n\n```bash\n# For VS Code\ncode --add-mcp '{}'\n```\n\n### Tools\n";
+    expect(readmeTitle(pw)).toBe("Playwright MCP");
+    expect(readmeTitle("Intro text\n\n## Install\n\n```sh\n# Not a title\n```\n")).toBeUndefined();
+    expect(readmeTitle("# Real Title\n\n## Other\n")).toBe("Real Title");
+  });
+
+  it("v2.1.1: nested list items under a tool are its parameters, not more tools", () => {
+    // upstash/context7 and github/github-mcp-server list parameters as indented items.
+    const md = [
+      "## Available Tools",
+      "",
+      "- `resolve-library-id`: Resolves a library name into a Context7 ID.",
+      "  - `query` (required): The user's question",
+      "  - `libraryName` (required): Library name to search for",
+      "- `query-docs`: Retrieves documentation for a library.",
+      "  - `library_id` (required): Exact Context7 ID",
+      "",
+      "### Actions",
+      "",
+      "- **actions_get** - Get details of GitHub Actions resources",
+      "  - `method`: The method to execute (string, required)",
+      "  - `owner`: Repository owner (string, required)",
+      "- **actions_list** - List GitHub Actions workflows",
+      "  - `page`: Page number (number, optional)",
+    ].join("\n");
+    expect(readmeTools(md).map((t) => t.name)).toEqual(["resolve-library-id", "query-docs", "actions_get", "actions_list"]);
+  });
+
   it("falls back to a claude mcp add line, and reads remote servers", () => {
     expect(readmeInstall("```bash\nclaude mcp add --transport http docs https://mcp.example.com/mcp --header \"Authorization: Bearer x\"\n```")).toEqual({
       transport: "http",
