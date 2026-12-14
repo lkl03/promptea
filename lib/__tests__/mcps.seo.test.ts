@@ -17,7 +17,8 @@ import { FUNCTIONS, functionById, functionHref } from "@/lib/functions";
 import { SEED_MCPS } from "@/lib/mcps/seed";
 import { describe as describeMcp } from "@/lib/mcps/types";
 import { buildLlmsTxt } from "@/lib/seo/llms";
-import { CORE_PAGES, staticSeoUrls } from "@/lib/seo/registry";
+import { CORE_PAGES, communityMcpUrls, staticSeoUrls } from "@/lib/seo/registry";
+import type { McpCard } from "@/lib/mcps/types";
 import { LOCALES } from "@/lib/seo/site";
 
 describe("MCP Hub: navigation", () => {
@@ -88,5 +89,19 @@ describe("MCP store: one per process", () => {
     const b = await import("@/lib/mcps/server");
     expect(b.getMcpStore()).toBe(first);
     b.setMcpStoreForTests(null);
+  });
+});
+
+describe("v2.1.1: community MCPs in the sitemap", () => {
+  const card = (over: Partial<McpCard>): McpCard => ({
+    slug: "weather-mcp", name: "Weather", description: "Forecasts.", author: "acme", license: "MIT", transport: "stdio",
+    category: "web", clients: [], verified: true, source: "submission", toolCount: 2, toolNames: [], approvedAt: "2026-12-20T10:00:00.000Z", ...over,
+  });
+  it("lists a verified, approved entry dated by its approval", () => {
+    const [u] = communityMcpUrls("es", [card({})]);
+    expect(u).toMatchObject({ path: "/es/mcps/weather-mcp", section: "mcps", updated: "2026-12-20T10:00:00.000Z" });
+  });
+  it("leaves out unverified (noindex) entries, undated ones and seeds", () => {
+    expect(communityMcpUrls("en", [card({ verified: false }), card({ approvedAt: undefined }), card({ source: "seed" })])).toEqual([]);
   });
 });

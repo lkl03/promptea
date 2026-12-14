@@ -19,9 +19,10 @@
 import type { MetadataRoute } from "next";
 
 import { loadArticles, loadBenchmarksAsOf, loadEditions } from "@/lib/seo/dynamic";
+import { loadCommunityCards } from "@/lib/mcps/cached";
 import { articleUrl, editionUrl, latestUpdated } from "@/lib/seo/dynamicUrls";
 import { newest, toDate } from "@/lib/seo/dates";
-import { staticSeoUrls, withoutEmptySectionIndexes, zhBlogIndexUrls, type SeoUrl } from "@/lib/seo/registry";
+import { communityMcpUrls, staticSeoUrls, withoutEmptySectionIndexes, zhBlogIndexUrls, type SeoUrl } from "@/lib/seo/registry";
 import { CONTENT_LANGS, isContentLang, sectionOfEdition } from "@/lib/domain";
 import { HREFLANG, LOCALES, X_DEFAULT_LOCALE, absUrl, swapLocale, type Locale } from "@/lib/seo/site";
 
@@ -56,7 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Only used if a date is somehow unparseable; never the source of a real value.
   const fallbackDate = new Date(0);
 
-  const [articlesByLang, editions, benchmarksAsOf] = await Promise.all([
+  const [articlesByLang, editions, benchmarksAsOf, communityMcps] = await Promise.all([
     // v1.8.8: zh lists the stories that have their own Chinese text (the others
     // are views of the English original and stay out, as under /pt).
     Promise.all(
@@ -64,6 +65,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ),
     loadEditions(),
     loadBenchmarksAsOf(),
+    // v2.1.1: the directory's own cached listing (1 query an hour, shared with /mcps); [] without Firestore.
+    loadCommunityCards(),
   ]);
 
   const entries: MetadataRoute.Sitemap = [];
@@ -94,7 +97,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       return u;
     });
 
-    for (const u of [...urls, ...articleUrls, ...editionUrls]) entries.push(toEntry(u, fallbackDate));
+    for (const u of [...urls, ...communityMcpUrls(lang, communityMcps), ...articleUrls, ...editionUrls]) entries.push(toEntry(u, fallbackDate));
   }
 
   return entries;

@@ -41,7 +41,7 @@ export const MCP_COLLECTION = "mcp_servers";
 export const MCP_DAYS_COLLECTION = "mcp_submission_days";
 
 /** The fields a listing card needs: the field mask of the listing query. */
-export const CARD_FIELDS = ["slug", "name", "description", "author", "license", "transport", "category", "clients", "verified", "toolCount", "toolNames"] as const;
+export const CARD_FIELDS = ["slug", "name", "description", "author", "license", "transport", "category", "clients", "verified", "toolCount", "toolNames", "approvedAt"] as const;
 
 /** One document per server, whatever the URL's spelling: the id is a hash of the repo key. */
 export function mcpDocId(repoKey: string): string {
@@ -93,6 +93,7 @@ export function cardFromDoc(d: DocumentData): McpCard | null {
     source: "submission",
     toolCount: typeof d.toolCount === "number" ? d.toolCount : toolNames.length,
     toolNames,
+    ...(iso(d.approvedAt) ? { approvedAt: iso(d.approvedAt) } : {}),
   };
 }
 

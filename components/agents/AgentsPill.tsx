@@ -86,6 +86,15 @@ export default function AgentsPill({ lang, dict }: { lang: Lang; dict: AgentsPil
     };
   }, [pathname]);
 
+  // v2.1.1: folded to its icon once the reader has scrolled (CSS, wide desktops only).
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const on = () => setCompact(window.scrollY > 240);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, [pathname]);
+
   const href = `/${lang}/agents`;
   if (hidden || pathname === href || pathname.startsWith(`${href}/`)) return null;
 
@@ -103,6 +112,7 @@ export default function AgentsPill({ lang, dict }: { lang: Lang; dict: AgentsPil
       className="agents-pill-wrap"
       data-nudge-root
       data-away={atFooter || crowded || undefined}
+      data-compact={compact || undefined}
       inert={atFooter || crowded || undefined}
       style={{ "--agents-lift": `${lift}px` } as React.CSSProperties}
     >
