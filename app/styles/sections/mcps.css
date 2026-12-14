@@ -1,7 +1,8 @@
 /* app/styles/sections/mcps.css — v2.1.0, the MCP directory (/mcps, /mcps/[slug],
-   /mcps/submit). Builds on the Resources layout (docs.css: .rs-page, .rs-hero,
-   .rs-grid, .rs-card, .rs-prompt): this file only adds the filters, the
-   chips, the install tabs, the detail layout and the submission form.
+   /mcps/submit) and the MCP creator (/mcps/new, the .mcc-* rules). Builds on
+   the Resources layout (docs.css: .rs-page, .rs-hero, .rs-grid, .rs-card,
+   .rs-prompt): this file only adds the filters, the chips, the install tabs,
+   the detail layout, the submission form and the creator's steps.
 
    Token-only except for effect values. Layered in `components` like docs.css,
    so a Tailwind utility on the element still wins. Motion: colour and
@@ -196,7 +197,7 @@
   }
   @media (min-width: 860px) {
     .mcp-explain {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
   .mcp-explain-card {
@@ -546,10 +547,457 @@
   .mcp-error:empty {
     display: none;
   }
+  /* ── Creator (/mcps/new) ───────────────────────────────────────────────── */
+  .mcc-layout {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 1024px) {
+    .mcc-layout {
+      grid-template-columns: minmax(0, 1fr) 17rem;
+      align-items: start;
+    }
+    .mcc-aside {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+  .mcc {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .mcc-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mcc-step-inner {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-faint);
+    background: transparent;
+    text-align: left;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  button.mcc-step-inner {
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: color 180ms ease, border-color 180ms ease;
+  }
+  button.mcc-step-inner:hover {
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+  button.mcc-step-inner:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .mcc-step[data-state="current"] .mcc-step-inner {
+    color: var(--ink);
+    border-color: var(--line-strong);
+    background: var(--surface-raised);
+  }
+  /* On a phone only the current step keeps its name on screen; the others
+     show their number and keep the name for screen readers. */
+  @media (max-width: 479px) {
+    .mcc-steps {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+    .mcc-step:not([data-state="current"]) .mcc-step-inner {
+      justify-content: center;
+      padding-inline: 0.6rem;
+    }
+    .mcc-step:not([data-state="current"]) .mcc-step-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .mcc-steps:has(.mcc-step:nth-child(1)[data-state="current"]) {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+    .mcc-steps:has(.mcc-step:nth-child(3)[data-state="current"]) {
+      grid-template-columns: auto auto minmax(0, 1fr);
+    }
+  }
+  .mcc-step-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mcc-step-n {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .mcc-step[data-state="current"] .mcc-step-n {
+    color: var(--on-accent);
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  .mcc-step[data-state="done"] .mcc-step-n {
+    color: var(--success);
+    border-color: currentColor;
+  }
+  .mcc-kicker {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--ink-faint);
+  }
+  .mcc-h {
+    margin: 0;
+    font-size: 1.3rem;
+  }
+  .mcc-h:focus {
+    outline: none;
+  }
+  .mcc-idea {
+    min-height: 7.5rem;
+    font-size: 15px;
+  }
+  .mcc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 0.75rem;
+  }
+  .mcc-actions .btn {
+    gap: 0.5rem;
+  }
+  .mcc-end {
+    justify-content: flex-end;
+  }
+  .mcc-spinner {
+    width: 0.9rem;
+    height: 0.9rem;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 999px;
+    animation: mcc-spin 0.8s linear infinite;
+  }
+  @keyframes mcc-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .mcc-headrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+  .mcc-notice {
+    margin: 0;
+    padding: 0.85rem 1.1rem;
+    border-radius: 14px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink);
+    border-left: 3px solid var(--success);
+  }
+  .mcc-notice[data-tone="warn"] {
+    border-left-color: var(--warning);
+  }
+  .mcc-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+  .mcc-tools-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding-inline: 0.25rem;
+  }
+  .mcc-tools-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .mcc-count {
+    margin-left: 0.35rem;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+  }
+  .mcc-tool-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mcc-tool {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1.15rem 1.25rem 1.25rem;
+    border-radius: 18px;
+    min-width: 0;
+  }
+  .mcc-tool-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 2.25rem;
+  }
+  .mcc-tool-n {
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ink-muted);
+  }
+  .mcc-readonly {
+    align-self: end;
+    min-height: 2.75rem;
+  }
+  .mcc-params {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0.9rem 0 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+    min-width: 0;
+  }
+  .mcc-params .mcp-legend {
+    float: left;
+    width: 100%;
+    margin-bottom: 0.25rem;
+  }
+  .mcc-param-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    clear: both;
+  }
+  .mcc-param {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .mcc-param[data-invalid] {
+    border-color: var(--danger);
+  }
+  .mcc-param-row,
+  .mcc-param-row2 {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .mcc-param-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "name type"
+      "req remove";
+    align-items: end;
+  }
+  .mcc-p-name {
+    grid-area: name;
+  }
+  .mcc-p-type {
+    grid-area: type;
+  }
+  .mcc-required {
+    grid-area: req;
+  }
+  .mcc-param-remove {
+    grid-area: remove;
+    justify-self: end;
+  }
+  @media (min-width: 640px) {
+    .mcc-param-row {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+      grid-template-areas: "name type req remove";
+    }
+    .mcc-param-row2:has(> :nth-child(2)) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+  .mcc-required {
+    min-height: 2.75rem;
+  }
+  .mcc-add {
+    align-self: flex-start;
+  }
+  .mcc-result {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .mcc-dl-icon {
+    flex: none;
+  }
+  .mcc-result-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .mcc-sub {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .mcc-files {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.25rem;
+    border-radius: 18px;
+    min-width: 0;
+  }
+  @media (min-width: 720px) {
+    .mcc-files {
+      grid-template-columns: 11.5rem minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+    }
+    .mcc-files .mcc-sub {
+      grid-column: 1 / -1;
+    }
+  }
+  .mcc-file-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    align-content: start;
+  }
+  @media (min-width: 720px) {
+    .mcc-file-list {
+      flex-direction: column;
+      flex-wrap: nowrap;
+    }
+  }
+  .mcc-file {
+    width: 100%;
+    min-height: 2.25rem;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+    transition: color 180ms ease, border-color 180ms ease;
+  }
+  .mcc-file:hover {
+    color: var(--ink);
+  }
+  .mcc-file[aria-current="true"] {
+    color: var(--ink);
+    background: var(--surface-raised);
+    border-color: var(--line-strong);
+  }
+  .mcc-file:focus-visible,
+  .mcc-preview:focus-visible,
+  .mcc-prompt:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .mcc-preview {
+    margin: 0;
+    max-height: 32rem;
+    overflow: auto;
+    font-size: 12.5px;
+    min-width: 0;
+  }
+  .mcc-side {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+  }
+  @media (min-width: 1280px) {
+    .mcc-side {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      align-items: start;
+    }
+  }
+  .mcc-prompt {
+    margin: 0;
+    max-height: 22rem;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 12.5px;
+  }
+  .mcc-next {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin: 0;
+    padding-left: 1.2rem;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink-muted);
+  }
+  .mcc-next li::marker {
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+  }
+  .mcc-cmd {
+    margin: 0.45rem 0 0;
+    font-size: 12.5px;
+  }
+  .mcp-explain-cta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mcp-tab {
+  .mcp-tab,
+  .mcc-file,
+  button.mcc-step-inner {
     transition: none;
+  }
+  .mcc-spinner {
+    animation-duration: 2.4s;
   }
 }

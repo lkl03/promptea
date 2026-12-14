@@ -114,7 +114,8 @@ describe("caps from env", () => {
     expect(l.monthlyCapMicros).toBe(90_000_000);
     expect(l.dailyCapMicros).toBe(6_000_000);
     // v2.0.0: flow_step (regenerate / split one flow step) has its own quota.
-    expect(l.userDailyRequests).toEqual({ flow: 12, refine: 40, report: 6, flow_step: 30 });
+    // v2.1.0: mcp_tools (MCP creator suggestions) has its own, small quota.
+    expect(l.userDailyRequests).toEqual({ flow: 12, refine: 40, report: 6, flow_step: 30, mcp_tools: 5 });
   });
 
   test("overrides, garbage values fall back, the daily cap never exceeds the monthly one", () => {

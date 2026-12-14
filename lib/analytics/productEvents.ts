@@ -20,6 +20,8 @@
 //   Flow Example Opened { lang, from } — v2.0.0: a prearmed example opened, from a guide link or an example chip
 //   MCP Config Copied   { lang, client } — v2.1.0: an MCP server's install config was copied, for one client
 //   MCP Submitted       { lang }         — v2.1.0: an MCP server was sent to the directory (pending review)
+//   MCP Tools Suggested { lang, source } — v2.1.0: the MCP creator asked for tool suggestions (ai, or none: the notice)
+//   MCP Creator Downloaded { lang, tools } — v2.1.0: the MCP creator's zip was downloaded (tool count)
 // "Flow Created" stays ai/basic only: examples fire "Flow Example Opened", so the AI/basic ratio stays clean.
 //
 // Dashboard: Project → Analytics → Events panel → pick the event name to split
@@ -52,7 +54,9 @@ export type ProductEvent =
   | { name: "Flow Saved"; lang: Lang; source: "ai" | "basic" | "example" }
   | { name: "Flow Example Opened"; lang: Lang; from: "guide" | "chip" }
   | { name: "MCP Config Copied"; lang: Lang; client: McpClient }
-  | { name: "MCP Submitted"; lang: Lang };
+  | { name: "MCP Submitted"; lang: Lang }
+  | { name: "MCP Tools Suggested"; lang: Lang; source: "ai" | "none" }
+  | { name: "MCP Creator Downloaded"; lang: Lang; tools: number };
 
 export type ProductEventName = ProductEvent["name"];
 

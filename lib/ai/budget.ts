@@ -23,6 +23,7 @@
 //   AI_REFINE_USER_DAILY_LIMIT 40  analyzer rewrites with Claude per client per UTC day
 //   AI_REPORT_USER_DAILY_LIMIT 6   Agent-Ready executive summaries per client per UTC day
 //   AI_FLOW_STEP_USER_DAILY_LIMIT 30  v2.0.0: regenerate/split one flow step, per client per UTC day
+//   AI_MCP_TOOLS_USER_DAILY_LIMIT 5   v2.1.0: MCP creator tool suggestions, per client per UTC day
 //   AI_FEATURES_ENABLED      on    "0"/"off"/"false" turns every Claude call off
 // Periods are UTC calendar months/days, like Anthropic's billing.
 //
@@ -34,7 +35,8 @@ import { usdToMicros } from "./pricing";
 // v1.9.1: "report" — the executive summary of an Agent-Ready audit (lib/agentReady/reportAi.ts).
 // v2.0.0: "flow_step" — regenerate or split one step of a prompt flow (lib/flow/stepPlan.ts);
 // its own quota, so step rewrites never eat the visitor's 12 flows a day.
-export const AI_FEATURES = ["flow", "refine", "report", "flow_step"] as const;
+// v2.1.0: "mcp_tools" — tool suggestions in the MCP creator (lib/mcps/creator/suggest.ts).
+export const AI_FEATURES = ["flow", "refine", "report", "flow_step", "mcp_tools"] as const;
 export type AiFeature = (typeof AI_FEATURES)[number];
 
 export type BudgetLimits = {
@@ -78,6 +80,7 @@ export function budgetLimits(env: Env = process.env): BudgetLimits {
       refine: Math.floor(num(env, "AI_REFINE_USER_DAILY_LIMIT", 40, 0, 10_000)),
       report: Math.floor(num(env, "AI_REPORT_USER_DAILY_LIMIT", 6, 0, 10_000)),
       flow_step: Math.floor(num(env, "AI_FLOW_STEP_USER_DAILY_LIMIT", 30, 0, 10_000)),
+      mcp_tools: Math.floor(num(env, "AI_MCP_TOOLS_USER_DAILY_LIMIT", 5, 0, 10_000)),
     },
     safetyRatio,
   };

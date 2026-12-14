@@ -14,6 +14,7 @@ import JsonLd from "@/components/seo/JsonLd";
 import ResourceHero from "@/components/prompts/ResourceHero";
 import McpDirectory from "@/components/mcps/McpDirectory";
 import { MC } from "@/components/mcps/copy";
+import { MCC } from "@/components/mcps/creatorCopy";
 import { pick, PUNCT, toLang } from "@/lib/domain";
 import { loadDirectoryCards } from "@/lib/mcps/cached";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -63,6 +64,9 @@ export default async function McpsPage({ params }: { params: Promise<{ lang: str
           </li>
         </ul>
         <div className="rs-actions">
+          <Link href={`/${l}/mcps/new`} className="btn btn-primary h-10 px-4">
+            {pick(l, MCC.short)}
+          </Link>
           <Link href={`/${l}/mcps/submit`} className="btn btn-secondary h-10 px-4">
             {pick(l, MC.submit)}
           </Link>
@@ -83,6 +87,15 @@ export default async function McpsPage({ params }: { params: Promise<{ lang: str
         <div className="surface mcp-explain-card">
           <h2 className="rs-h2">{pick(l, MC.safetyTitle)}</h2>
           <p className="mcp-explain-body">{pick(l, MC.safetyBody)}</p>
+        </div>
+        <div className="surface mcp-explain-card mcp-explain-cta">
+          <div>
+            <h2 className="rs-h2">{pick(l, MCC.ctaTitle)}</h2>
+            <p className="mcp-explain-body">{pick(l, MCC.ctaBody)}</p>
+          </div>
+          <Link href={`/${l}/mcps/new`} className="btn btn-secondary h-10 px-4">
+            {pick(l, MCC.short)}
+          </Link>
         </div>
       </section>
     </main>
