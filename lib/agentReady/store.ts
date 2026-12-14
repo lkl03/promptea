@@ -30,78 +30,16 @@ import "server-only";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { withDeadline } from "@/lib/async/deadline";
 import { getAdminFirestore } from "@/lib/firebase/admin";
-import { PEEK_FIELDS, isCheckId, isExpired, peekOf, type AuditSession, type FixProgress, type SessionPeek } from "./session";
+import { PEEK_FIELDS, isCheckId, isExpired, type AuditSession, type FixProgress, type SessionPeek } from "./session";
 
 const SESSIONS = "agent_audits";
 const QUOTAS = "agent_audit_quota";
 
-export const SCAN_QUOTA = { perClientPerDay: 25, globalPerDay: 4000 } as const;
-
 /** v2.1.0 — the longest one Firestore call (a read, a write or a whole transaction) may take. */
 export const STORE_DEADLINE_MS = 8_000;
 
-export type QuotaVerdict = { ok: true } | { ok: false; reason: "client_quota" | "global_quota" };
-
-export type AuditStore = {
-  /** False when sessions cannot be persisted at all (no database configured). */
-  available(): boolean;
-  /** Counts one scan for the client and for the day; refuses past either cap. */
-  reserveScan(clientKey: string, now: Date): Promise<QuotaVerdict>;
-  save(session: AuditSession): Promise<void>;
-  get(id: string, now?: Date): Promise<AuditSession | null>;
-  /** v1.9.2 — a few fields of the session (see SessionPeek), read with a field mask. */
-  peek(id: string, now?: Date): Promise<SessionPeek | null>;
-  /** Read-modify-write under a transaction. Returns the stored result, or null when the session is gone. */
-  update(id: string, fn: (s: AuditSession) => AuditSession, now?: Date): Promise<AuditSession | null>;
-};
-
-export const dayKey = (now: Date) => now.toISOString().slice(0, 10);
-
-export function createMemoryAuditStore(): AuditStore & { reset(): void; size(): number } {
-  const sessions = new Map<string, AuditSession>();
-  const quotas = new Map<string, number>();
-  return {
-    available: () => true,
-    async reserveScan(clientKey, now) {
-      const day = dayKey(now);
-      const mine = quotas.get(`${day}_${clientKey}`) ?? 0;
-      const all = quotas.get(`${day}_all`) ?? 0;
-      if (mine >= SCAN_QUOTA.perClientPerDay) return { ok: false, reason: "client_quota" };
-      if (all >= SCAN_QUOTA.globalPerDay) return { ok: false, reason: "global_quota" };
-      quotas.set(`${day}_${clientKey}`, mine + 1);
-      quotas.set(`${day}_all`, all + 1);
-      return { ok: true };
-    },
-    async save(session) {
-      sessions.set(session.id, structuredClone(session));
-    },
-    async get(id, now = new Date()) {
-      const s = sessions.get(id);
-      if (!s) return null;
-      if (isExpired(s, now)) {
-        sessions.delete(id);
-        return null;
-      }
-      return structuredClone(s);
-    },
-    async peek(id, now = new Date()) {
-      const s = sessions.get(id);
-      return s && !isExpired(s, now) ? peekOf(structuredClone(s)) : null;
-    },
-    async update(id, fn, now = new Date()) {
-      const s = sessions.get(id);
-      if (!s || isExpired(s, now)) return null;
-      const next = fn(structuredClone(s));
-      sessions.set(id, structuredClone(next));
-      return next;
-    },
-    reset() {
-      sessions.clear();
-      quotas.clear();
-    },
-    size: () => sessions.size,
-  };
-}
+export { SCAN_QUOTA, createMemoryAuditStore, dayKey, type AuditStore, type QuotaVerdict } from "./memoryStore";
+import { createMemoryAuditStore, dayKey, SCAN_QUOTA, type AuditStore, type QuotaVerdict } from "./memoryStore";
 
 function firestoreConfigured(): boolean {
   return Boolean(process.env.FIREBASE_SERVICE_ACCOUNT_BASE64);

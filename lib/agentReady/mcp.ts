@@ -26,12 +26,12 @@
 
 import { isDeadlineError, withDeadline } from "@/lib/async/deadline";
 import { getFix, fixStackFor, FIX_STACKS, type FixStack } from "./fixes";
-import { RECHECK_LIMITS, applyRecheck, auditForAgents, canRecheck, isCheckId, orderedFixIds, type AuditSession } from "./session";
-import type { AuditStore } from "./store";
+import { RECHECK_LIMITS, applyRecheck, auditForAgents, canRecheck, createSession, isCheckId, orderedFixIds, type AuditSession } from "./session";
+import type { AuditStore } from "./memoryStore";
 import { tierScores } from "./score";
 import type { Audit, CheckId, CheckResult } from "./types";
 import { CHECK_TIER } from "./weights";
-import { SafeFetchError } from "./net/safeFetch";
+import { SafeFetchError, parsePublicUrl } from "./net/safeFetch";
 
 export const MCP_SERVER_NAME = "promptea-agent-ready";
 
@@ -50,9 +50,9 @@ export const MCP_INSTRUCTIONS = [
 export const MCP_DEADLINES = {
   /** get_audit, list_fixes, get_fix, mark_fix_done: one or two store calls (each also capped by the store). */
   tool: 20_000,
-  /** recheck, the whole tool: the re-scan plus the write. */
+  /** recheck and audit_site, the whole tool: the scan plus the write. */
   recheck: 50_000,
-  /** The re-scan of the live site inside recheck. */
+  /** The scan of the live site inside recheck and audit_site. */
   scan: 40_000,
   /** Any request to the route, whatever it carries: the backstop. */
   request: 55_000,
@@ -77,7 +77,11 @@ export const MCP_TOOL_NAMES = ["get_audit", "list_fixes", "get_fix", "mark_fix_d
 export type McpToolName = (typeof MCP_TOOL_NAMES)[number];
 
 /** Tools that write to the session: a timeout there may still have saved the change. */
-const WRITING_TOOLS: ReadonlySet<McpToolName> = new Set(["mark_fix_done", "recheck"]);
+const WRITING_TOOLS: ReadonlySet<string> = new Set(["mark_fix_done", "recheck"]);
+/** The tools that read the audit store; a timeout there means the store did not answer. */
+const STORE_TOOLS: ReadonlySet<string> = new Set(["get_audit", "list_fixes", "get_fix"]);
+/** v2.1.0 — tools that scan a site get the long deadline (audit_site is the promptea-mcp package's). */
+const SCAN_TOOLS: ReadonlySet<string> = new Set(["recheck", "audit_site"]);
 
 export class ToolError extends Error {
   code: string;
@@ -211,11 +215,32 @@ export async function recheck(deps: ToolDeps, sessionId: string) {
   };
 }
 
+/**
+ * v2.1.0 — a new audit of `url`, kept as a session in `deps.store`, so the
+ * other tools can work on it. The promptea-mcp package (audit_site) keeps it in
+ * memory; the URL is vetted with the same rules as the site's scan route.
+ */
+export async function auditSite(deps: ToolDeps, url: string) {
+  const now = deps.now?.() ?? new Date();
+  const target = parsePublicUrl(url);
+  const scanMs = mcpDeadlines(deps.deadlines).scan;
+  let audit: Audit;
+  try {
+    audit = await withDeadline(() => deps.runAudit(target.toString()), scanMs, "audit scan");
+  } catch (err) {
+    if (isDeadlineError(err)) throw new ToolError("scan_timeout", `The site took more than ${Math.round(scanMs / 1000)} seconds to answer. Try again in a minute.`);
+    throw err;
+  }
+  const session = createSession(audit, now);
+  await deps.store.save(session);
+  return { session: session.id, ...(await getAudit(deps, session.id)) };
+}
+
 export type ToolErrorBody = { error: string; message: string; code?: string };
 export type ToolOutcome = { ok: true; data: unknown } | { ok: false; error: ToolErrorBody };
 
 /** One failure, as the agent sees it. Never the raw error: it may carry internals. */
-export function toolErrorBody(tool: McpToolName, err: unknown): ToolErrorBody {
+export function toolErrorBody(tool: string, err: unknown): ToolErrorBody {
   if (err instanceof ToolError) return { error: err.code, message: err.message };
   if (err instanceof SafeFetchError) return { error: "scan_failed", code: err.code, message: "The site could not be fetched right now." };
   if (isDeadlineError(err)) {
@@ -223,7 +248,9 @@ export function toolErrorBody(tool: McpToolName, err: unknown): ToolErrorBody {
       error: "timeout",
       message: WRITING_TOOLS.has(tool)
         ? "Promptea did not finish in time. The change may still have been saved: call list_fixes to see the current state before retrying."
-        : "Promptea's storage did not answer in time. Try again in a few seconds.",
+        : STORE_TOOLS.has(tool)
+          ? "Promptea's storage did not answer in time. Try again in a few seconds."
+          : "Promptea did not answer in time. Try again in a few seconds.",
     };
   }
   console.error("[agent-ready] mcp_tool_failed", { tool, message: err instanceof Error ? err.message : String(err) });
@@ -234,10 +261,10 @@ export function toolErrorBody(tool: McpToolName, err: unknown): ToolErrorBody {
  * v2.1.0 — runs one tool under its deadline and always settles: with the data,
  * or with a typed error. It never throws and never waits past the deadline.
  */
-export async function runTool(deps: ToolDeps, tool: McpToolName, work: () => Promise<unknown>): Promise<ToolOutcome> {
+export async function runTool(deps: Pick<ToolDeps, "deadlines">, tool: McpToolName | (string & {}), work: () => Promise<unknown>): Promise<ToolOutcome> {
   const d = mcpDeadlines(deps.deadlines);
   try {
-    return { ok: true, data: await withDeadline(work, tool === "recheck" ? d.recheck : d.tool, `tool ${tool}`) };
+    return { ok: true, data: await withDeadline(work, SCAN_TOOLS.has(tool) ? d.recheck : d.tool, `tool ${tool}`) };
   } catch (err) {
     return { ok: false, error: toolErrorBody(tool, err) };
   }

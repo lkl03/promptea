@@ -1,10 +1,14 @@
-// components/prompts/packs.ts — v2.0.0. The six prompt packs as data: the
+// lib/prompts/packs/meta.ts — v2.0.0. The six prompt packs as data: the
 // /prompts index lists them and every pack page shows the others as a switcher.
-// The pack pages themselves (app/[lang]/prompts/<id>/page.tsx) hold the prompts.
+// v2.1.0: moved here from components/prompts/packs.ts; the prompts themselves
+// are in lib/prompts/packs/<id>.ts.
 
 import type { Lang } from "@/lib/domain";
 
-export type PackId = "study" | "code" | "marketing" | "image" | "text" | "data";
+/** v2.1.0 — the pack ids as a tuple (schemas need one), in the order of PROMPT_PACKS. */
+export const PACK_IDS = ["study", "code", "marketing", "image", "text", "data"] as const;
+
+export type PackId = (typeof PACK_IDS)[number];
 
 export type PromptPack = {
   id: PackId;

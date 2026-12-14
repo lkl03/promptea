@@ -1,0 +1,57 @@
+{
+  "name": "promptea-mcp",
+  "version": "0.1.0",
+  "description": "Promptea's prompt analyzer, prompt templates and Agent-Ready website audit as a local MCP server.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "prompt",
+    "prompt-engineering",
+    "agent-ready",
+    "llms-txt",
+    "claude",
+    "cursor",
+    "codex"
+  ],
+  "homepage": "https://www.promptea.me",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lkl03/promptea.git",
+    "directory": "packages/promptea-mcp"
+  },
+  "bugs": "https://github.com/lkl03/promptea/issues",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "promptea-mcp": "dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "types",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "prepublishOnly": "node build.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12"
+  }
+}

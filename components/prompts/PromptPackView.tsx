@@ -16,7 +16,7 @@ import { modelLabel } from "@/lib/promptTemplates";
 import FaqList from "./FaqList";
 import ResourceHero from "./ResourceHero";
 import { RS } from "./copy";
-import { PROMPT_PACKS, type PackId } from "./packs";
+import { PROMPT_PACKS, type PackId } from "@/lib/prompts/packs/meta";
 
 export type PackExample = { title: string; target: string; purpose: string; prompt: string };
 export type PackFaq = { q: string; a: string };
