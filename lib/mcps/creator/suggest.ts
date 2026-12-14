@@ -35,7 +35,9 @@ export function suggestCallConfig(env: Record<string, string | undefined> = proc
   return {
     model: (env.AI_MCP_MODEL ?? "").trim() || MCP_SUGGEST_DEFAULT_MODEL,
     maxTokens: n("AI_MCP_MAX_TOKENS", 1800, 600, 4000),
-    timeoutMs: n("AI_MCP_TIMEOUT_MS", 20_000, 5_000, 55_000),
+    // At most 25 s: the route's function stops at 30 s (maxDuration), and a
+    // call must end, and settle its reservation, before that.
+    timeoutMs: n("AI_MCP_TIMEOUT_MS", 20_000, 5_000, 25_000),
   };
 }
 

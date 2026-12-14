@@ -157,6 +157,23 @@ describe.skipIf(!EMULATOR)("Firestore through firebase-admin (emulator)", () => 
     for (const r of results) if (!r.ok) expect(["budget_month", "budget_day", "store_unavailable"]).toContain(r.reason);
     expect((await store.snapshot(now)).monthSpentMicros).toBe(granted * 3000);
   }, 60_000);
+
+  // v2.1.0 — a feature's own daily cap for everyone (mcp_tools), counted on the day document.
+  test("AI ledger: the mcp_tools cap counts every client on the day document", async () => {
+    const { createFirestoreBudgetStore } = await import("@/lib/ai/budgetStore");
+    const { budgetLimits } = await import("@/lib/ai/budget");
+    const store = createFirestoreBudgetStore();
+    const now = new Date("2026-12-09T12:00:00Z"); // a fresh day
+    const limits = budgetLimits({ AI_MCP_TOOLS_DAILY_LIMIT: "2" });
+    const ask = (feature: "mcp_tools" | "flow", userKey: string) => store.reserve({ feature, model: "claude-haiku-5-5", worstMicros: 10, userKey, now }, limits);
+    expect((await ask("mcp_tools", "a")).ok).toBe(true);
+    expect((await ask("mcp_tools", "b")).ok).toBe(true);
+    expect(await ask("mcp_tools", "c")).toEqual({ ok: false, reason: "budget_day" });
+    expect((await ask("flow", "c")).ok).toBe(true);
+    const day = await admin.getAdminFirestore().collection("ai_budget").doc("2026-12").collection("days").doc("2026-12-09").get();
+    expect(day.get("byFeature.mcp_tools.requests")).toBe(2);
+    expect(day.get("byFeature.flow.requests")).toBe(1);
+  });
   test("v1.9.0 Agent-Ready: sessions (create-once, Timestamp expiry, transactional update) and the scan quota", async () => {
     const { createFirestoreAuditStore, SCAN_QUOTA } = await import("@/lib/agentReady/store");
     const { createSession } = await import("@/lib/agentReady/session");

@@ -69,6 +69,8 @@ export function createFirestoreBudgetStore(): BudgetStore {
             monthSpentMicros: num(m?.get("spentMicros")),
             daySpentMicros: num(d?.get("spentMicros")),
             userRequestsToday: q ? num(q.get("count")) : 0,
+            // v2.1.0: the day document also counts requests per feature (no extra read).
+            featureRequestsToday: num(d?.get(`byFeature.${req.feature}.requests`)),
           };
           const verdict = decide(state, req, limits);
           if (!verdict.ok) return verdict;
@@ -86,7 +88,17 @@ export function createFirestoreBudgetStore(): BudgetStore {
             },
             { merge: true }
           );
-          tx.set(dayRef, { day, spentMicros: FieldValue.increment(req.worstMicros), requests: FieldValue.increment(1), updatedAt: now }, { merge: true });
+          tx.set(
+            dayRef,
+            {
+              day,
+              spentMicros: FieldValue.increment(req.worstMicros),
+              requests: FieldValue.increment(1),
+              byFeature: { [req.feature]: { requests: FieldValue.increment(1) } },
+              updatedAt: now,
+            },
+            { merge: true }
+          );
           if (quotaRef) {
             const expires = new Date(`${day}T00:00:00Z`);
             expires.setUTCDate(expires.getUTCDate() + 2);
