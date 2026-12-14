@@ -99,11 +99,18 @@ export function detectLicense(text: string | null | undefined): string | undefin
   return undefined;
 }
 
-/** The README's first H1 (`# Name` or a setext title), without badges. */
+/**
+ * The README's first H1 (`# Name` or a setext title), without badges. Code
+ * blocks are skipped: a `# comment` in a shell example is not a title. A README
+ * with no H1 that opens with an H2 (`## Playwright MCP`) uses that.
+ */
 export function readmeTitle(md: string): string | undefined {
-  const atx = md.match(/^#[ \t]+(.+?)[ \t#]*$/m);
-  const setext = md.match(/^([^\n#>].{0,120})\n=+[ \t]*$/m);
-  const raw = atx?.[1] ?? setext?.[1];
+  const text = md.replace(/```[\s\S]*?```/g, "\n").replace(/~~~[\s\S]*?~~~/g, "\n");
+  const atx = text.match(/^#[ \t]+(.+?)[ \t#]*$/m);
+  const setext = text.match(/^([^\n#>].{0,120})\n=+[ \t]*$/m);
+  // Only when the README opens with it: a "## Install" after an intro is a section, not a name.
+  const h2First = text.trimStart().match(/^##[ \t]+([^\n]+?)[ \t#]*(?:\r?\n|$)/)?.[1];
+  const raw = atx?.[1] ?? setext?.[1] ?? h2First;
   const title = raw ? stripMarkdown(raw) : "";
   return title || undefined;
 }
@@ -255,10 +262,14 @@ export function readmeTools(md: string): McpTool[] {
   const lines = md.replace(/```[\s\S]*?```/g, "").split(/\r?\n/);
   let inTools = false;
   let toolsLevel = 0;
+  // Indent of the first tool item under the current heading. A deeper item is a
+  // tool's parameter (`  - \`query\` (required): …`), not another tool.
+  let itemIndent: number | null = null;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const heading = line.match(/^(#{1,6})[ \t]+(.+)$/);
     if (heading) {
+      itemIndent = null;
       const level = heading[1].length;
       const title = heading[2];
       if (/\btools?\b|herramientas|capabilit/i.test(stripMarkdown(title))) {
@@ -281,6 +292,9 @@ export function readmeTools(md: string): McpTool[] {
       line.match(/^\s*[-*+]\s+\*\*`?([A-Za-z0-9_.-]+)`?\*\*\s*(?:[-–—:]\s*)?(.*)$/) ??
       line.match(/^\s*[-*+]\s+`([A-Za-z0-9_.-]+)`\s*(?:\([^)]*\))?\s*(?:[-–—:]\s*)?(.*)$/);
     if (item) {
+      const indent = (line.match(/^[ \t]*/)?.[0] ?? "").replace(/\t/g, "    ").length;
+      if (itemIndent === null) itemIndent = indent;
+      if (indent > itemIndent) continue;
       let description = item[2];
       if (!description.trim()) description = (lines[i + 1] ?? "").replace(/^\s*[-*+]\s+/, "");
       add(item[1], description);
