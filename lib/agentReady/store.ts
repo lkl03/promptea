@@ -18,10 +18,17 @@
 //
 // AGENT_AUDIT_STORE=memory swaps in the in-memory store, for local development
 // and tests only (refused when NODE_ENV is production).
+//
+// v2.1.0 — every Firestore call has a deadline (STORE_DEADLINE_MS). Without one,
+// a Firestore that accepted the connection and never answered held the MCP
+// server, the scan stream and the session routes past the function's limit. A
+// call that misses it throws a DeadlineError, which every caller already treats
+// as "store unavailable". A write that misses it may still land: callers say so.
 
 import "server-only";
 
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
+import { withDeadline } from "@/lib/async/deadline";
 import { getAdminFirestore } from "@/lib/firebase/admin";
 import { PEEK_FIELDS, isCheckId, isExpired, peekOf, type AuditSession, type FixProgress, type SessionPeek } from "./session";
 
@@ -29,6 +36,9 @@ const SESSIONS = "agent_audits";
 const QUOTAS = "agent_audit_quota";
 
 export const SCAN_QUOTA = { perClientPerDay: 25, globalPerDay: 4000 } as const;
+
+/** v2.1.0 — the longest one Firestore call (a read, a write or a whole transaction) may take. */
+export const STORE_DEADLINE_MS = 8_000;
 
 export type QuotaVerdict = { ok: true } | { ok: false; reason: "client_quota" | "global_quota" };
 
@@ -130,8 +140,15 @@ function fromStored(data: FirebaseFirestore.DocumentData | undefined): AuditSess
   return { ...(rest as Omit<AuditSession, "expiresAt">), expiresAt: typeof expiresAtIso === "string" ? expiresAtIso : expiresAt.toDate().toISOString() };
 }
 
-export function createFirestoreAuditStore(): AuditStore {
+export type FirestoreAuditStoreOptions = {
+  /** Deadline for each Firestore call, in ms (default STORE_DEADLINE_MS). Tests use a short one. */
+  deadlineMs?: number;
+};
+
+export function createFirestoreAuditStore(options: FirestoreAuditStoreOptions = {}): AuditStore {
   const db = () => getAdminFirestore();
+  const deadlineMs = options.deadlineMs ?? STORE_DEADLINE_MS;
+  const timed = <T>(label: string, work: () => Promise<T>) => withDeadline(work, deadlineMs, `firestore ${label}`);
   const quotaExpiry = (now: Date) => Timestamp.fromDate(new Date(now.getTime() + 2 * 86_400_000));
 
   // v1.9.1 — reservations made by this instance run one after another. Every reservation
@@ -141,9 +158,13 @@ export function createFirestoreAuditStore(): AuditStore {
   // A burst could therefore cross the daily cap. In a queue they do not contend with each
   // other, and each one sees the count the previous one left. Other instances still contend
   // through Firestore, which is what its transactions are for.
+  //
+  // v2.1.0 — each turn has the store's deadline. Before, one transaction that never settled
+  // held the queue, and every later scan on the instance waited behind it for good.
   let queue: Promise<unknown> = Promise.resolve();
   const inTurn = <T>(fn: () => Promise<T>): Promise<T> => {
-    const run = queue.then(fn, fn);
+    const turn = () => timed("reserveScan", fn);
+    const run = queue.then(turn, turn);
     queue = run.catch(() => undefined);
     return run;
   };
@@ -175,25 +196,25 @@ export function createFirestoreAuditStore(): AuditStore {
       }
     },
     async save(session) {
-      await db().collection(SESSIONS).doc(session.id).create(toStored(session));
+      await timed("save", () => db().collection(SESSIONS).doc(session.id).create(toStored(session)));
     },
     async get(id, now = new Date()) {
       if (!firestoreConfigured()) return null;
-      const snap = await db().collection(SESSIONS).doc(id).get();
+      const snap = await timed("get", () => db().collection(SESSIONS).doc(id).get());
       const s = snap.exists ? fromStored(snap.data()) : null;
       return s && !isExpired(s, now) ? s : null;
     },
     async peek(id, now = new Date()) {
       if (!firestoreConfigured()) return null;
       const store = db();
-      const [snap] = await store.getAll(store.collection(SESSIONS).doc(id), { fieldMask: [...PEEK_FIELDS] });
+      const [snap] = await timed("peek", () => store.getAll(store.collection(SESSIONS).doc(id), { fieldMask: [...PEEK_FIELDS] }));
       return snap?.exists ? peekFromStored(snap.data(), now) : null;
     },
     async update(id, fn, now = new Date()) {
       if (!firestoreConfigured()) return null;
       const store = db();
       const ref = store.collection(SESSIONS).doc(id);
-      return store.runTransaction(async (tx) => {
+      return timed("update", () => store.runTransaction(async (tx) => {
         const snap = await tx.get(ref);
         const current = snap.exists ? fromStored(snap.data()) : null;
         if (!current || isExpired(current, now)) return null;
@@ -202,7 +223,7 @@ export function createFirestoreAuditStore(): AuditStore {
         const safe: AuditSession = { ...next, id: current.id, createdAt: current.createdAt, expiresAt: current.expiresAt };
         tx.set(ref, toStored(safe));
         return safe;
-      });
+      }));
     },
   };
 }
