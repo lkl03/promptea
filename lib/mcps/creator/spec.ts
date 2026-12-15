@@ -17,6 +17,13 @@ import { cleanText, ENV_NAME_RE } from "@/lib/mcps/schema";
 export const PARAM_TYPES = ["string", "number", "integer", "boolean", "enum", "string[]"] as const;
 export type ParamType = (typeof PARAM_TYPES)[number];
 
+/**
+ * v2.1.1 — the MCP Lab's block kinds (lib/mcps/creator/blocks.ts has what each
+ * one is). Listed here because the tool schema below accepts them.
+ */
+export const BLOCK_KINDS = ["read_file", "write_file", "call_api", "search", "fetch_page", "transform", "database", "notify", "custom"] as const;
+export type BlockKind = (typeof BLOCK_KINDS)[number];
+
 export const CREATOR_LIMITS = {
   idea: 1200,
   minIdea: 12,
@@ -55,6 +62,8 @@ export type CreatorTool = {
   /** Only reads (no changes anywhere): clients may run it without asking. */
   readOnly: boolean;
   params: CreatorParam[];
+  /** v2.1.1: the Lab block the tool started from; carries its implementation note into the project. */
+  kind?: BlockKind;
 };
 
 export type CreatorSpec = {
@@ -92,6 +101,7 @@ export const CreatorToolSchema = z
     description: text(L.toolDescription, 1),
     readOnly: z.boolean(),
     params: z.array(ParamSchema).max(L.params),
+    kind: z.enum(BLOCK_KINDS).optional(),
   })
   .superRefine((t, ctx) => {
     const names = t.params.map((p) => p.name);
