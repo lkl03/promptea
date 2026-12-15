@@ -78,9 +78,9 @@ const issues = (payload: unknown) => {
 
 // ---------------------------------------------------------------------------
 describe("domain: the tech-daily edition", () => {
-  test("tech-daily is appended; the four editions that existed keep their order and prefixes", () => {
-    expect([...BLOG_EDITIONS]).toEqual(["daily", "daily-morning", "weekly-recap", "week-ahead", "tech-daily"]);
-    expect(EDITION_KEY_PREFIX).toMatchObject({ daily: "ai-daily", "daily-morning": "ai-morning", "weekly-recap": "ai-weekly", "week-ahead": "ai-ahead", "tech-daily": "ai-tech" });
+  test("new editions are appended; the ones that existed keep their order and prefixes", () => {
+    expect([...BLOG_EDITIONS]).toEqual(["daily", "daily-morning", "weekly-recap", "week-ahead", "tech-daily", "extra"]);
+    expect(EDITION_KEY_PREFIX).toMatchObject({ daily: "ai-daily", "daily-morning": "ai-morning", "weekly-recap": "ai-weekly", "week-ahead": "ai-ahead", "tech-daily": "ai-tech", extra: "ai-extra" });
   });
 
   test("every edition has its own prefix (two editions can never share a document id)", () => {
@@ -90,7 +90,7 @@ describe("domain: the tech-daily edition", () => {
   });
 
   test("story and weekly editions partition the list", () => {
-    expect([...STORY_EDITIONS].sort()).toEqual(["daily", "daily-morning", "tech-daily"]);
+    expect([...STORY_EDITIONS].sort()).toEqual(["daily", "daily-morning", "extra", "tech-daily"]);
     expect([...WEEKLY_EDITIONS].sort()).toEqual(["week-ahead", "weekly-recap"]);
     for (const e of BLOG_EDITIONS) expect(isStoryEdition(e) !== isWeeklyEdition(e), e).toBe(true);
     expect(isStoryEdition("nope")).toBe(false);
@@ -100,7 +100,7 @@ describe("domain: the tech-daily edition", () => {
     expect([...BLOG_SECTIONS]).toEqual(["ai", "tech"]);
     expect(Object.keys(SECTION_OF_EDITION).sort()).toEqual([...BLOG_EDITIONS].sort());
     expect(editionsOfSection("tech")).toEqual(["tech-daily"]);
-    expect(editionsOfSection("ai")).toEqual(["daily", "daily-morning", "weekly-recap", "week-ahead"]);
+    expect(editionsOfSection("ai")).toEqual(["daily", "daily-morning", "weekly-recap", "week-ahead", "extra"]);
   });
 
   test("an unknown or missing edition reads as the AI section (documents written by another build)", () => {

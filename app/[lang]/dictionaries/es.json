@@ -256,7 +256,8 @@
       "daily-morning": "Mañana",
       "weekly-recap": "Resumen de la semana",
       "week-ahead": "La semana que viene",
-      "tech-daily": "Tech"
+      "tech-daily": "Tech",
+      "extra": "Extra"
     },
     "coveredRange": "Cubre del {from} al {to}",
     "backdateNotice": "Esta nota cubre un hecho del {event}, publicada el {published}.",
