@@ -54,7 +54,8 @@ describe("registry — 2026-09-24 provider sweep", () => {
     expect(opus?.status).toBe("stable");
     expect(opus?.selectable).toBe(true);
     expect(opus?.defaultForTarget).toBe(true);
-    expect(opus?.verifiedAt).toBe("2026-09-24");
+    // Re-confirmed on Anthropic's models overview in the 2026-12-15 pass (v2.1.1).
+    expect(opus?.verifiedAt).toBe("2026-12-15");
     expect(opus?.sourceUrl).toBe("https://platform.claude.com/docs/en/models/opus-5-5/overview");
     expect(opus?.capabilities?.contextWindowTokens).toBe(1000000);
     expect(opus?.capabilities?.maxOutputTokens).toBe(128000);
@@ -100,19 +101,33 @@ describe("registry — 2026-09-24 provider sweep", () => {
     expect(resolveModelId("claude-sonnet-5")?.id).toBe("claude-sonnet-5.5");
     expect(resolveModelId("claude-haiku-4.5")?.id).toBe("claude-haiku-5.5");
     expect(defaultModelIdForTarget("gemini")).toBe("gemini-3.8-flash");
-    // 2026-11-13: Gemini 4 Argon and Gemini 4 Carbon (stable, first-party docs), not defaults.
+    // 2026-11-13: Gemini 4 Carbon (stable, first-party docs), not the default.
+    // 2026-12-15: Google deprecated Gemini 4 Argon (requests route to Carbon) and
+    // dropped Gemini 3.7 Flash from AI Studio (routes to 3.8 Flash).
     expect(getModelsForTarget("gemini").map((m) => m.id).slice(0, 3)).toEqual([
       "gemini-3.8-flash",
-      "gemini-4-argon",
       "gemini-4-carbon",
+      "gemini-3.6-flash",
     ]);
-    for (const id of ["gemini-4-argon", "gemini-4-carbon"]) {
-      const m = getModelById(id);
-      expect(m?.status).toBe("stable");
-      expect(m?.apiModelId).toBe(id);
-      expect(m?.capabilities?.contextWindowTokens).toBe(1048576);
-      expect(m?.capabilities?.maxOutputTokens).toBe(65536);
-      expect(m?.promptProfile).toBe("gemini-context-first");
+    const carbon = getModelById("gemini-4-carbon");
+    expect(carbon?.status).toBe("stable");
+    expect(carbon?.apiModelId).toBe("gemini-4-carbon");
+    expect(carbon?.capabilities?.contextWindowTokens).toBe(1048576);
+    expect(carbon?.capabilities?.maxOutputTokens).toBe(65536);
+    expect(carbon?.promptProfile).toBe("gemini-context-first");
+    expect(getModelById("gemini-4-argon")?.status).toBe("deprecated");
+    expect(resolveModelId("gemini-4-argon")?.id).toBe("gemini-4-carbon");
+    expect(getModelById("gemini-3.7-flash")?.status).toBe("legacy");
+    expect(resolveModelId("gemini-3.7-flash")?.id).toBe("gemini-3.8-flash");
+    // Moonshot's deprecated table (2026-12-15): K2.6 and K2.7 Code.
+    for (const id of ["kimi-k2.6", "kimi-k2.7-code"]) {
+      expect(getModelById(id)?.status).toBe("deprecated");
+      expect(resolveModelId(id)?.id).toBe("kimi-k3.1-pro");
+    }
+    // OpenAI's deprecations page: GPT-4.1 and GPT-4o shut down on 2027-01-14.
+    for (const id of ["gpt-4.1", "gpt-4o"]) {
+      expect(getModelById(id)?.status).toBe("deprecated");
+      expect(resolveModelId(id)?.id).toBe("gpt-6-luna");
     }
     // GPT-6 Astra Pro has no first-party OpenAI model page: not in the registry.
     expect(getModelById("gpt-6-astra-pro")).toBeNull();

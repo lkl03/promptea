@@ -22,11 +22,11 @@ describe("Chinese model families", () => {
     describe(f.target, () => {
       const entries = MODEL_REGISTRY.filter((m) => m.target === f.target);
 
-      it("every entry cites the provider's own docs and the 2026-11-14 verification", () => {
+      it("every entry cites the provider's own docs and a verification date from the 2026-11-14 pass on", () => {
         expect(entries.length).toBeGreaterThanOrEqual(2);
         for (const m of entries) {
           expect(m.sourceUrl, m.id).toMatch(f.host);
-          expect(m.verifiedAt, m.id).toBe("2026-11-14");
+          expect(m.verifiedAt >= "2026-11-14", m.id).toBe(true);
           expect(m.apiModelId, m.id).toBeTruthy();
         }
       });

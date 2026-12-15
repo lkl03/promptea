@@ -1,6 +1,7 @@
 import { LOCALES, type Locale } from "../site";
 import type { Purpose, TargetModel } from "../prefill";
 import { CHINESE_MODEL_GUIDES } from "./chineseModels";
+import { MCP_GUIDE } from "./mcpContent";
 
 export type Guide = {
   slug: string;
@@ -16839,6 +16840,7 @@ Do not rewrite the draft; only report.`,
   },
   // v1.8.6: Qwen, GLM, MiniMax, Doubao guides (lib/seo/content/chineseModels.ts).
   ...CHINESE_MODEL_GUIDES,
+  MCP_GUIDE,
 ];
 
 /**

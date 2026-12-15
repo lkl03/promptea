@@ -95,6 +95,11 @@ export const LLMS_FULL_ARTICLES_BYTES = 60 * 1024;
  * part past the test: guides now list their FAQ questions (answers in the twin),
  * model pages list their templates by title and the analyzer landing links its
  * before → after examples. Measured: ~275 KB (en) / ~302 KB (es) / ~297 KB (pt).
+ *
+ * v2.1.1 added the MCP guide and five MCP glossary terms, which pushed the
+ * Spanish part past the test again: glossary terms now link their example
+ * prompt and list their FAQ questions (prompt and answers live in each term's
+ * .md twin), like the guides.
  */
 export const LLMS_FULL_TOTAL_BYTES = 400 * 1024;
 
@@ -400,7 +405,7 @@ export function buildLlmsFullTxt(i: LlmsInput): string {
   for (const m of modelPages) out.push(demote(modelMarkdown(m, lang, absUrl(`/${lang}/models/${m.slug}`), modelPageUpdated(m.slug), "titles")), "---", "");
 
   out.push(sectionTitle(t("Glossary", "Glosario", "Glossário", "术语表")));
-  for (const g of glossary) out.push(demote(glossaryMarkdown(g, lang, absUrl(`/${lang}/glossary/${g.slug}`), g.updated ?? CONTENT_UPDATED.glossary, "prompts")), "---", "");
+  for (const g of glossary) out.push(demote(glossaryMarkdown(g, lang, absUrl(`/${lang}/glossary/${g.slug}`), g.updated ?? CONTENT_UPDATED.glossary, "titles")), "---", "");
 
   out.push(sectionTitle(t("Prompting guides", "Guías de prompting", "Guias de prompting", "提示词指南")));
   for (const g of guides.filter((x) => guideLang(x, lang) === lang)) out.push(demote(guideMarkdown(g, lang, absUrl(`/${lang}/guides/${g.slug}`), g.updated ?? CONTENT_UPDATED.guides, "titles")), "---", "");

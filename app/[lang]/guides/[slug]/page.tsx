@@ -201,6 +201,30 @@ export default async function GuidePage({
             </section>
           ) : null}
 
+          {guide.slug === "mcp-servers-explained" ? (
+            <section className="surface rs-flow-card" aria-labelledby="mcp-card-title" data-reveal="">
+              <div className="rs-flow-card-text">
+                <h2 id="mcp-card-title" className="rs-flow-card-title">
+                  {pick(l, { es: "Probalo en Promptea", en: "Try it in Promptea", pt: "Experimente no Promptea", zh: "在Promptea中试用" })}
+                </h2>
+                <p>
+                  {pick(l, {
+                    es: "El directorio tiene servidores revisados a mano, con la config lista para cada cliente. El MCP Lab arma el tuyo con bloques.",
+                    en: "The directory lists hand-checked servers with the config ready for each client. The MCP Lab builds your own from blocks.",
+                    pt: "O diretório tem servidores revisados à mão, com a config pronta para cada cliente. O MCP Lab monta o seu com blocos.",
+                    zh: "目录收录了人工核查过的服务器，并为每个客户端准备好配置。MCP Lab可以用积木搭建你自己的服务器。",
+                  })}
+                </p>
+              </div>
+              <Link href={`/${l}/mcps`} className="btn btn-secondary h-10 px-4">
+                {pick(l, { es: "Ver el directorio de MCPs", en: "Browse the MCP directory", pt: "Ver o diretório de MCPs", zh: "浏览MCP目录" })}
+              </Link>
+              <Link href={`/${l}/mcps/new`} className="btn btn-primary h-10 px-4">
+                {pick(l, { es: "Abrir el MCP Lab", en: "Open the MCP Lab", pt: "Abrir o MCP Lab", zh: "打开MCP Lab" })}
+              </Link>
+            </section>
+          ) : null}
+
           {/* FAQ visible */}
           <FaqList lang={l} items={faq} contentLang={other} />
         </div>
