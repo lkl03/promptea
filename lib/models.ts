@@ -139,8 +139,9 @@ const VERIFIED_OCT = "2026-10-09";
  * 2026-11-13 pass (v1.8.4) against first-party docs: Claude Fable 5.2 (Fable 5.1
  * becomes legacy), Gemini 4 Argon and Gemini 4 Carbon. GPT-6 Astra Pro was NOT
  * added: OpenAI's docs have no model page for it (only third-party catalogs).
+ *
+ * No entry carries this date any more: all three were re-checked on 2026-12-15.
  */
-const VERIFIED_NOV = "2026-11-13";
 
 const SRC = {
   openai: "https://developers.openai.com/api/docs/models",

@@ -36,7 +36,7 @@ from the provider's model page and prompting guide, which is a pass of its own
 | `gpt-4.1` | legacy | deprecated → `gpt-6-luna` | Shutdown 2027-01-14, replacement gpt-6-luna (notice of 2026-10-14). |
 | `gpt-4o` | legacy | deprecated → `gpt-6-luna` | Shutdown 2027-01-14, replacement gpt-6-luna. |
 
-Selectable models go from 39 to 35.
+Selectable models go from 38 to 34.
 
 ## Confirmed without changes (`verifiedAt` 2026-12-15)
 
