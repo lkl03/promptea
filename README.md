@@ -17,7 +17,7 @@ Available in English, Spanish, Brazilian Portuguese and Simplified Chinese (`/en
 **MCP Hub: a directory of MCP servers, a creator for your own, a local Promptea MCP package, and the hosted Agent-Ready MCP no longer hangs.** One PR in six parts.
 
 - **The hosted MCP no longer hangs:** every Firestore call and every tool has a deadline, and `/api/mcp/[session]` answers a JSON-RPC error instead of a 504 with no answer.
-- **`promptea-mcp`** (`packages/promptea-mcp`, not published to npm): the analyzer, the 36 pack templates and the Agent-Ready audit as a local stdio MCP server, bundled from the site's own modules.
+- **`promptea-mcp`** (`packages/promptea-mcp`, on npm: `npx -y promptea-mcp`): the analyzer, the 36 pack templates and the Agent-Ready audit as a local stdio MCP server, bundled from the site's own modules.
 - **MCP directory** (`/[lang]/mcps`): 8 seed servers, search and filters, the config per client with a copy button, and a submit form that reads a public GitHub repo in the browser. Nothing is listed without manual approval.
 - **MCP creator** (`/[lang]/mcps/new`): three steps to a downloadable TypeScript project; the zip is built in the browser and the AI suggestions have their own daily caps.
 - **Costs:** 0 Firestore reads and 0 AI calls per visit to the directory, a detail page or the creator. See [`docs/release/v2.1.0/costs.md`](./docs/release/v2.1.0/costs.md).
