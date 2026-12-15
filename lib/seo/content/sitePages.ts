@@ -52,10 +52,10 @@ export function aboutDoc(lang: Locale): PageDoc {
     ),
     h1: t("About Promptea", "Acerca de Promptea", "Sobre o Promptea", "关于Promptea"),
     tldr: t(
-      "Promptea is a free prompt analyzer and AI toolkit, designed and developed by eterlab. It scores prompts with public, deterministic rules, publishes one verified AI story a day with its sources, and states the source and date of every dataset it shows.",
-      "Promptea es un analizador de prompts gratuito y un conjunto de herramientas de IA, diseñado y desarrollado por eterlab. Puntúa prompts con reglas públicas y determinísticas, publica una noticia de IA verificada por día con sus fuentes y declara la fuente y la fecha de cada conjunto de datos que muestra.",
-      "O Promptea é um analisador de prompts e um conjunto de ferramentas de IA gratuito, projetado e desenvolvido pela eterlab. Ele pontua prompts com regras públicas e determinísticas, publica uma notícia de IA verificada por dia com as fontes e informa a fonte e a data de cada conjunto de dados que mostra.",
-      "Promptea是一款免费的提示词分析器和AI工具集，由eterlab设计和开发。它用公开、确定性的规则为提示词评分，每天发布一条经过核实并附带来源的AI新闻，并为展示的每一组数据注明来源和日期。",
+      "Promptea is a daily hub of free AI tools, prompt analyzer included, designed and developed by eterlab. It scores prompts with public, deterministic rules, publishes one verified AI story a day with its sources, and states the source and date of every dataset it shows.",
+      "Promptea es un hub diario de herramientas de IA gratuitas, con su analizador de prompts, diseñado y desarrollado por eterlab. Puntúa prompts con reglas públicas y determinísticas, publica una noticia de IA verificada por día con sus fuentes y declara la fuente y la fecha de cada conjunto de datos que muestra.",
+      "O Promptea é um hub diário de ferramentas de IA gratuitas, com o seu analisador de prompts, projetado e desenvolvido pela eterlab. Ele pontua prompts com regras públicas e determinísticas, publica uma notícia de IA verificada por dia com as fontes e informa a fonte e a data de cada conjunto de dados que mostra.",
+      "Promptea是一个每日更新的免费AI工具中心（含提示词分析器），由eterlab设计和开发。它用公开、确定性的规则为提示词评分，每天发布一条经过核实并附带来源的AI新闻，并为展示的每一组数据注明来源和日期。",
     ),
     sections: [
       {

@@ -17,7 +17,10 @@ import { MC } from "@/components/mcps/copy";
 import { MCC } from "@/components/mcps/creatorCopy";
 import { pick, PUNCT, toLang } from "@/lib/domain";
 import { loadDirectoryCards } from "@/lib/mcps/cached";
+import { mcpShareUrl } from "@/lib/mcps/shareHost";
+import ShareSection from "@/components/mcps/ShareSection";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { getSiteUrl } from "@/lib/seo/site";
 import { registryPageGraph } from "@/lib/seo/pageGraphs";
 import { hasLocale } from "../dictionaries";
 
@@ -70,6 +73,7 @@ export default async function McpsPage({ params }: { params: Promise<{ lang: str
           <Link href={`/${l}/mcps/submit`} className="btn btn-secondary h-10 px-4">
             {pick(l, MC.submit)}
           </Link>
+          <ShareSection lang={l} url={mcpShareUrl(l, { shareUrl: process.env.NEXT_PUBLIC_MCP_SHARE_URL, siteUrl: getSiteUrl() })} />
         </div>
       </ResourceHero>
 

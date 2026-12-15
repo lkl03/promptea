@@ -22,6 +22,7 @@
 //   - Serialize with `serializeLd`, which stays valid JSON and cannot close the
 //     surrounding <script> tag.
 
+import { SITE_DESCRIPTION, SLOGAN } from "@/lib/brand/slogan";
 import { BLOG_AUTHOR } from "@/lib/domain";
 import { FUNCTIONS } from "@/lib/functions";
 import { getXLinks } from "@/lib/social";
@@ -211,10 +212,10 @@ export function softwareApplicationNode(lang: Locale, description: string, siteU
 /** What the layout emits on every page. */
 export function siteGraph(lang: Locale, description: string, siteUrl?: string): JsonLdNode {
   return graph(
-    organizationNode(siteUrl),
+    { ...organizationNode(siteUrl), slogan: SLOGAN[lang] },
     studioNode(),
     logoNode(siteUrl),
-    websiteNode(siteUrl),
+    { ...websiteNode(siteUrl), description: SITE_DESCRIPTION[lang] },
     softwareApplicationNode(lang, description, siteUrl),
   );
 }

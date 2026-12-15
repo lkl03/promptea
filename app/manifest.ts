@@ -3,11 +3,13 @@
 
 import type { MetadataRoute } from "next";
 
+import { MANIFEST_DESCRIPTION } from "@/lib/brand/slogan";
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Promptea",
     short_name: "Promptea",
-    description: "Prompt analyzer & optimizer — Analizador y optimizador de prompts.",
+    description: MANIFEST_DESCRIPTION,
     start_url: "/",
     scope: "/",
     display: "standalone",
