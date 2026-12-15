@@ -23,7 +23,7 @@ import { glossary } from "@/lib/seo/content/glossary";
 import { modelPages } from "@/lib/seo/content/models";
 import { landings } from "@/lib/seo/content/landings";
 import { SEED_MCPS } from "@/lib/mcps/seed";
-import { describe as describeMcp } from "@/lib/mcps/types";
+import { describe as describeMcp, type McpCard } from "@/lib/mcps/types";
 import { CONTENT_UPDATED, modelsVerifiedAt } from "./dates";
 import { pick, contentIsFallback, sectionOfEdition } from "@/lib/domain";
 import { LOCALES, type Locale } from "./site";
@@ -535,6 +535,27 @@ export function zhBlogIndexUrls(zhArticles: readonly { edition?: unknown }[]): S
     changeFrequency: p.changeFrequency,
     priority: p.priority,
   }));
+}
+
+/**
+ * v2.1.1: approved community MCPs that Promptea marked verified. An unverified
+ * one carries noindex (app/[lang]/mcps/[slug]/page.tsx), so listing it would
+ * contradict the page. Dated by its approval; without one it stays out rather
+ * than claim a date.
+ */
+export function communityMcpUrls(lang: Locale, cards: readonly McpCard[]): SeoUrl[] {
+  return cards
+    .filter((c) => c.source === "submission" && c.verified && c.approvedAt)
+    .map((c) => ({
+      lang,
+      path: `/${lang}/mcps/${c.slug}`,
+      section: "mcps" as const,
+      title: { en: `${c.name} MCP server`, es: `Servidor MCP ${c.name}`, pt: `Servidor MCP ${c.name}`, zh: `${c.name} MCP服务器` }[lang],
+      description: c.description,
+      updated: c.approvedAt!,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
+    }));
 }
 
 /** Every hand-written, always-present URL for one locale. */

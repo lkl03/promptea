@@ -1,6 +1,6 @@
 # Política TTL de Firestore: que los documentos vencidos se borren solos
 
-Estado al 28/11/2026: **sin aplicar**. Es configuración de producción y la aplica el dueño (o se aplica con su confirmación). Este documento tiene los pasos exactos.
+Estado al 14/12/2026: **aplicada** en las cinco colecciones de abajo (`agent_audits`, `agent_audit_quota`, `ai_quota` y `telemetry_events` ACTIVE; `mcp_submission_days` creada el 14/12 con el OK del dueño, en CREATING hasta pasar a ACTIVE). Los pasos quedan para un proyecto nuevo o para deshacerla.
 
 ## Qué resuelve
 

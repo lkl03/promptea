@@ -124,6 +124,21 @@
   }
 }
 
+/* v2.1.1: below lg the row stays on screen while the page scrolls under it, and
+   the gaps between its pills let the text show through (the QA of 14/12 caught
+   a detail page's paragraph read between the logo and the language pill). A
+   band of the canvas, fading out at its foot, sits behind the pills. */
+@media (max-width: 1023.98px) {
+  .site-top::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -20px;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(180deg, var(--canvas) 0%, var(--canvas) 55%, color-mix(in srgb, var(--canvas) 85%, transparent) 75%, transparent 100%);
+  }
+}
+
 .sn {
   --sn-w: 68px;
   --sn-w-open: 264px;
@@ -574,6 +589,17 @@
 .agents-pill-hide svg {
   width: 14px;
   height: 14px;
+}
+/* v2.1.1: on a wide desktop the full pill covered the corner of a card while
+   reading; once the page has scrolled it folds to its icon, and opens again on
+   hover or keyboard focus (data-compact, set by AgentsPill). */
+@media (min-width: 1280px) {
+  .agents-pill-wrap[data-compact] .agents-pill:not(:hover, :focus-within) :is(.agents-pill-text, .agents-pill-hide) {
+    display: none;
+  }
+  .agents-pill-wrap[data-compact] .agents-pill:not(:hover, :focus-within) .agents-pill-open {
+    padding: 0 6px;
+  }
 }
 @media (max-width: 1279.98px) {
   /* Below a wide desktop the corner is busy (the prompt bar, the newsletter):

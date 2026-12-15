@@ -84,7 +84,7 @@ export type McpEntry = {
 export type McpCard = Pick<
   McpEntry,
   "slug" | "name" | "description" | "author" | "license" | "transport" | "category" | "clients" | "verified" | "source"
-> & { toolCount: number; toolNames: string[] };
+> & { toolCount: number; toolNames: string[]; approvedAt?: string };
 
 /** The entry's description in `lang` when it has one (seeds), else as written. */
 export function describe(e: Pick<McpEntry, "description" | "descriptions">, lang: Lang): string {
@@ -105,6 +105,7 @@ export function toCard(e: McpEntry, lang: Lang): McpCard {
     source: e.source,
     toolCount: e.toolCount ?? e.tools.length,
     toolNames: e.tools.slice(0, 12).map((t) => t.name),
+    ...(e.approvedAt ? { approvedAt: e.approvedAt } : {}),
   };
 }
 

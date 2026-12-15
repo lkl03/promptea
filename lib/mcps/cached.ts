@@ -25,7 +25,7 @@ import { toCard, type McpCard, type McpEntry } from "./types";
 export const MCP_DIRECTORY_TAG = "mcp-directory";
 export const MCP_REVALIDATE_SECONDS = 60 * 60;
 
-const cachedCommunityCards = unstable_cache(() => getMcpStore().listApprovedCards(), ["mcp-community-cards-v1"], {
+const cachedCommunityCards = unstable_cache(() => getMcpStore().listApprovedCards(), ["mcp-community-cards-v2"], {
   revalidate: MCP_REVALIDATE_SECONDS,
   tags: [MCP_DIRECTORY_TAG],
 });
