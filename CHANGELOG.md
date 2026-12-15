@@ -4,6 +4,39 @@ All notable changes to Promptea are documented here.
 
 ---
 
+## v2.1.1 — 2026-12-15
+
+**MCP Lab, a deeper MCP directory, an easier home, MCP in Resources and a model lifecycle pass.** One PR in seven parts; the report is [`docs/release/v2.1.1/release-report.md`](./docs/release/v2.1.1/release-report.md) and the costs are in [`docs/release/v2.1.1/costs.md`](./docs/release/v2.1.1/costs.md). Nothing new reads or writes Firestore.
+
+### MCP Lab (`/[lang]/mcps/new`)
+- The three-step creator becomes a canvas: a palette of blocks (`lib/mcps/creator/blocks.ts`), drag and drop with dnd-kit (pointer, touch and keyboard), one card per tool with inline editing, and a side panel with the generated code, the install config and a sample run.
+- A guide of four steps tracks what is left; the draft is checked live and the zip is still built in the browser. "Suggest blocks with AI" keeps its v2.1.0 caps.
+- `McpCreator.tsx` is removed. 23 new tests (`mcps.lab.test.ts`); the e2e script drives the Lab.
+
+### MCP directory
+- "What is an MCP?": a native `<dialog>` with a four-step animated walkthrough, pause and step controls, reduced-motion aware, and a slot for a video (`MCP_EXPLAINER_VIDEO`, empty).
+- Two more clients, Gemini CLI and ChatGPT (remote servers only). Clients that cannot run a transport are no longer offered for it.
+- Compatibility per client in three levels (config available, documented by the author, tested by Promptea). With a client selected, results are ordered by level. No entry is marked as tested yet.
+- 12 more seed servers (20): Git, Sequential Thinking, Time, Microsoft Learn, Exa, Firecrawl, Brave Search, MongoDB, Neon, Desktop Commander, Tavily and MarkItDown, each checked at its repository on 2026-12-15.
+- `mcp.promptea.me` as a share link (needs the domain in Vercel and `NEXT_PUBLIC_MCP_SHARE_URL`) and a "Share this section" button.
+
+### Home and tagline
+- "Want an easy start?": the prompt box is a larger card with a lead line and voice dictation (the existing `/api/transcribe`, with its limits).
+- Tagline "Your daily hub of AI tools" across the site. The home `<title>` is unchanged.
+
+### Resources and SEO
+- Guide `mcp-servers-explained` and glossary terms `mcp`, `mcp-server`, `mcp-client`, `mcp-tools` and `mcp-transport`, in four languages, with sitemap, hreflang, `.md` twins and llms entries.
+- `llms-full.txt`: glossary terms link their example prompt and list their FAQ questions, to stay inside the size budget.
+
+### Models (2026-12-15 pass)
+- Against each provider's own pages: Gemini 4 Argon deprecated (to Gemini 4 Carbon), Gemini 3.7 Flash legacy (to 3.8 Flash), Kimi K2.6 and K2.7 Code deprecated (to K3.1 Pro), GPT-4.1 and GPT-4o deprecated (shutdown 2027-01-14). 47 entries re-confirmed; selectable models go from 38 to 34.
+- Not verifiable entries and the new models found but not added are in [`docs/release/v2.1.1/models-verification.md`](./docs/release/v2.1.1/models-verification.md).
+
+### Blog → X through Buffer (off)
+- `lib/social/announce.ts`: after a new story is stored, the publish route can queue one English post (title, tagged link, up to two hashtags) on the X channel. It runs only with `BLOG_X_AUTOPOST=on`, `BUFFER_API_KEY` and `BUFFER_X_CHANNEL_ID`. No new secret. Never run against the live API.
+
+---
+
 ## v2.1.0 — 2026-12-14
 
 **MCP Hub: a directory of MCP servers, a creator that writes your own, a local Promptea MCP package, and the hosted Agent-Ready MCP no longer hangs.** One PR in six parts; the report is [`docs/release/v2.1.0/release-report.md`](./docs/release/v2.1.0/release-report.md) and the costs are in [`docs/release/v2.1.0/costs.md`](./docs/release/v2.1.0/costs.md). Nothing is published to npm.

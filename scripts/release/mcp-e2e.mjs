@@ -15,7 +15,7 @@
 // tested with an intercepted response, never a real call.
 //
 //   npm run build
-//   node scripts/release/mcp-e2e.mjs [--port=3124] [--json=out.json] [--shots=docs/release/v2.1.0/shots]
+//   node scripts/release/mcp-e2e.mjs [--port=3124] [--json=out.json] [--shots=docs/release/v2.1.1/shots]
 //
 // --shots also saves desktop (1440) and mobile (375) screenshots in EN and ES.
 
@@ -334,7 +334,8 @@ let approvedSlug = null;
   if (approvedSlug) {
     let listed = false;
     for (let i = 0; i < 4 && !listed; i++) {
-      listed = (await (await fetch(`${BASE}/es/mcps`)).text()).includes(`/es/mcps/${approvedSlug}`);
+      // With 20 seeds the new entry is on page 2: its card is in the page data, not among the first 12 links.
+      listed = (await (await fetch(`${BASE}/es/mcps`)).text()).includes(approvedSlug);
       if (!listed) await sleep(800);
     }
     ok("moderation", "after approval it is listed", listed);
@@ -515,10 +516,10 @@ const IDEA = "Un servidor que consulta el clima de una ciudad y avisa si hay ale
   ok("a11y", "Escape closes it and focus returns to the button", !(await p.$eval(".mcx-dialog", (d) => d.open)) && (await activeMatches(p, ".mcx-open")));
 
   const total = (await text(p, ".mcp-count")) ?? "";
-  const selects = await p.$("select.mcp-select");
+  const selects = await p.$$("select.mcp-select");
   await selects[2].select("chatgpt");
   await sleep(300);
-  const remote = await p.$eval(".mcp-card .mcp-chip[data-kind=transport]", (els) => els.map((e) => (e.textContent ?? "").trim()));
+  const remote = await p.$$eval(".mcp-card .mcp-chip[data-kind=transport]", (els) => els.map((e) => (e.textContent ?? "").trim()));
   ok("filter", "ChatGPT lists only remote servers", remote.length > 0 && remote.every((t) => t === "HTTP"), `${remote.length} cards`);
   ok("filter", "each card says how sure the directory is for that client", (await count(p, ".mcp-card .mcp-compat")) === remote.length && (await count(p, ".mcp-compat-legend .mcp-compat")) === 3);
   ok("filter", "the choice is in the URL", (await p.evaluate(() => window.location.search)).includes("client=chatgpt"));
@@ -528,10 +529,10 @@ const IDEA = "Un servidor que consulta el clima de una ciudad y avisa si hay ale
   ok("explainer", "the dialog and the filter send nothing to the server", writes === 0, `${writes} requests`);
 
   await open(p, "/es/mcps/microsoft-learn");
-  const tabs = await p.$eval(".mcp-tab", (els) => els.map((e) => (e.textContent ?? "").trim()));
+  const tabs = await p.$$eval(".mcp-tab", (els) => els.map((e) => (e.textContent ?? "").trim()));
   ok("detail", "a remote server has a tab for Gemini CLI and ChatGPT", tabs.includes("Gemini CLI") && tabs.includes("ChatGPT"), tabs.join(", "));
   await open(p, "/es/mcps/git");
-  const local = await p.$eval(".mcp-tab", (els) => els.map((e) => (e.textContent ?? "").trim()));
+  const local = await p.$$eval(".mcp-tab", (els) => els.map((e) => (e.textContent ?? "").trim()));
   ok("detail", "a local server has no ChatGPT tab", local.includes("Gemini CLI") && !local.includes("ChatGPT"), local.join(", "));
   await p.close();
 }

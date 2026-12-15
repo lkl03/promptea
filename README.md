@@ -12,17 +12,19 @@ A set of prompt and AI tools with an AI news desk. Since v2.0 the homepage (`/[l
 
 Available in English, Spanish, Brazilian Portuguese and Simplified Chinese (`/en`, `/es`, `/pt` since v1.8.2, `/zh` since v1.8.7). AI Daily and the newsletter are written in English and Spanish. Voice dictation in both modes.
 
-## Latest update — v2.1.0 (2026-12-14)
+## Latest update — v2.1.1 (2026-12-15)
 
-**MCP Hub: a directory of MCP servers, a creator for your own, a local Promptea MCP package, and the hosted Agent-Ready MCP no longer hangs.** One PR in six parts.
+**MCP Lab, a deeper MCP directory, an easier home, MCP in Resources and a model lifecycle pass.** One PR in seven parts.
 
-- **The hosted MCP no longer hangs:** every Firestore call and every tool has a deadline, and `/api/mcp/[session]` answers a JSON-RPC error instead of a 504 with no answer.
-- **`promptea-mcp`** (`packages/promptea-mcp`, on npm: `npx -y promptea-mcp`): the analyzer, the 36 pack templates and the Agent-Ready audit as a local stdio MCP server, bundled from the site's own modules.
-- **MCP directory** (`/[lang]/mcps`): 8 seed servers, search and filters, the config per client with a copy button, and a submit form that reads a public GitHub repo in the browser. Nothing is listed without manual approval.
-- **MCP creator** (`/[lang]/mcps/new`): three steps to a downloadable TypeScript project; the zip is built in the browser and the AI suggestions have their own daily caps.
-- **Costs:** 0 Firestore reads and 0 AI calls per visit to the directory, a detail page or the creator. See [`docs/release/v2.1.0/costs.md`](./docs/release/v2.1.0/costs.md).
+- **MCP Lab** (`/[lang]/mcps/new`): the creator is now a canvas of blocks with drag and drop, a card per tool and a live panel with the code, the config and a sample run.
+- **MCP directory:** a "What is an MCP?" walkthrough, 20 seed servers, Gemini CLI and ChatGPT as clients, and compatibility per client in three levels.
+- **Home:** "Want an easy start?" with voice dictation. New tagline: "Your daily hub of AI tools".
+- **Resources:** the guide "MCP explained" and five MCP glossary terms, in four languages.
+- **Models:** a lifecycle pass against official pages on 2026-12-15 ([`models-verification.md`](./docs/release/v2.1.1/models-verification.md)).
+- **Blog → X through Buffer:** implemented and off (`BLOG_X_AUTOPOST`).
+- **Costs:** nothing new reads or writes Firestore. See [`docs/release/v2.1.1/costs.md`](./docs/release/v2.1.1/costs.md).
 
-Report: [`docs/release/v2.1.0/release-report.md`](./docs/release/v2.1.0/release-report.md). Details in [CHANGELOG.md](./CHANGELOG.md).
+Report: [`docs/release/v2.1.1/release-report.md`](./docs/release/v2.1.1/release-report.md). Details in [CHANGELOG.md](./CHANGELOG.md).
 
 ## v2.0.0 (2026-12-09)
 
