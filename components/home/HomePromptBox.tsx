@@ -24,13 +24,22 @@
 // quick entry: one line that grows as you type (up to ~6 lines), the light
 // primary pill at its end, the explanation in small print underneath. Same
 // form, same hand-off, same WebMCP declarative attributes.
+//
+// v2.1.1 — the easy way in: a real heading ("Want an easy start?"), one line
+// that says what to do, and the analyzer's voice dictation under the bar
+// (components/voice/VoiceRecorderButton.tsx, the same /api/transcribe route
+// with the same per-visitor limits). A transcript is shown for review first
+// and only fills the bar when the visitor chooses to; nothing is analyzed
+// until they press the button.
 
 import { useRouter } from "next/navigation";
-import { useId, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { HANDOFF_KEY } from "@/lib/matcher/handoff";
 import { type Lang, INTL_LOCALE } from "@/lib/domain";
+import type { VoiceDict } from "@/lib/uiDict";
+import VoiceRecorderButton from "@/components/voice/VoiceRecorderButton";
 
-type Dict = { title: string; explain: string; label: string; placeholder: string; submit: string; hint: string; tooLong: string };
+type Dict = { title: string; lead: string; explain: string; label: string; placeholder: string; submit: string; hint: string; tooLong: string };
 
 /** Characters carried in the URL by the fallbacks. Percent-encoding can triple this, which still fits every browser and CDN. */
 export const HOME_PROMPT_MAX = 1500;
@@ -65,9 +74,10 @@ const WEBMCP_PROMPT_PARAM = { toolparamdescription: WEBMCP_TOOL.param } as Recor
 /** The bar grows with its text up to this height (px), then scrolls. */
 const MAX_INPUT_PX = 168;
 
-export default function HomePromptBox({ lang, dict }: { lang: Lang; dict: Dict }) {
+export default function HomePromptBox({ lang, dict, voice }: { lang: Lang; dict: Dict; voice: VoiceDict }) {
   const router = useRouter();
   const id = useId();
+  const input = useRef<HTMLTextAreaElement>(null);
   const [value, setValue] = useState("");
   const tooLong = value.length > HANDOFF_PROMPT_MAX;
 
@@ -91,12 +101,22 @@ export default function HomePromptBox({ lang, dict }: { lang: Lang; dict: Dict }
     el.style.height = `${Math.min(el.scrollHeight, MAX_INPUT_PX)}px`;
   }
 
+  /** A reviewed transcript lands in the bar; the visitor still presses the button. */
+  function fillFromVoice(text: string) {
+    setValue(text);
+    requestAnimationFrame(() => {
+      if (!input.current) return;
+      fit(input.current);
+      input.current.focus();
+    });
+  }
+
   return (
     <form
       action={`/${lang}/analyzer`}
       method="get"
       onSubmit={onSubmit}
-      className="prompt-bar"
+      className="prompt-bar surface"
       aria-labelledby={`${id}-title`}
       // v1.9.1 — WebMCP, declarative: a browser agent can call this form as a tool.
       // The attributes are not in React's types yet; they reach the HTML as written.
@@ -105,12 +125,14 @@ export default function HomePromptBox({ lang, dict }: { lang: Lang; dict: Dict }
       <h2 id={`${id}-title`} className="prompt-bar-title">
         {dict.title}
       </h2>
+      <p className="prompt-bar-lead">{dict.lead}</p>
       <div className="prompt-bar-field">
         <label htmlFor={`${id}-prompt`} className="sr-only">
           {dict.label}
         </label>
         <textarea
           id={`${id}-prompt`}
+          ref={input}
           name="prompt"
           value={value}
           onChange={(e) => {
@@ -133,6 +155,9 @@ export default function HomePromptBox({ lang, dict }: { lang: Lang; dict: Dict }
         <button type="submit" className="btn btn-primary prompt-bar-submit">
           {dict.submit} <span aria-hidden="true">→</span>
         </button>
+      </div>
+      <div className="prompt-bar-voice">
+        <VoiceRecorderButton lang={lang} dict={voice} hasExistingText={value.trim().length > 0} onInsert={fillFromVoice} onAppend={(text) => fillFromVoice(`${value.trimEnd()}\n\n${text}`)} />
       </div>
       <div className="prompt-bar-notes">
         <p id={`${id}-explain`} className="prompt-bar-explain">

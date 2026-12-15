@@ -356,7 +356,8 @@
     "marqueeAll": "查看全部",
     "marqueeAllAria": "在 AI Daily 查看全部资讯",
     "promptBox": {
-      "title": "粘贴提示词，立即分析",
+      "title": "想轻松上手？",
+      "lead": "分析你的提示词：粘贴到这里，或用语音口述。",
       "label": "你的提示词",
       "placeholder": "在此粘贴你想改进的提示词…",
       "submit": "分析提示词",

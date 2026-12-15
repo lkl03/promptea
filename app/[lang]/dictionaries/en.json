@@ -356,7 +356,8 @@
     "marqueeAll": "Read all",
     "marqueeAllAria": "Read all the news in AI Daily",
     "promptBox": {
-      "title": "Paste your prompt and analyze it",
+      "title": "Want an easy start?",
+      "lead": "Analyze your prompt: paste it here or dictate it with your voice.",
       "label": "Your prompt",
       "placeholder": "Paste the prompt you want to improve here…",
       "submit": "Analyze prompt",

@@ -356,7 +356,8 @@
     "marqueeAll": "Ver todas",
     "marqueeAllAria": "Ver todas as notícias no AI Daily",
     "promptBox": {
-      "title": "Cole seu prompt e analise",
+      "title": "Quer começar fácil?",
+      "lead": "Analise seu prompt: cole aqui ou dite com a sua voz.",
       "label": "Seu prompt",
       "placeholder": "Cole aqui o prompt que você quer melhorar…",
       "submit": "Analisar prompt",

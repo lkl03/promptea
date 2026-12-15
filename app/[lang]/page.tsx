@@ -17,8 +17,9 @@
 //      fans out Prompts, Guides, Models, Glossary and Library. Every bubble is a
 //      real link with its one-line description in the HTML. On phones the
 //      same list hangs from a trunk line under the logo;
-//   2. the Analyzer's quick entry: a slim prompt bar (paste a prompt, land in
-//      the analyzer with it loaded; also the WebMCP tool `analyze_prompt`).
+//   2. the easy way in (v2.1.1: "Want an easy start?"): a card with the
+//      prompt bar (paste a prompt, land in the analyzer with it loaded; also
+//      the WebMCP tool `analyze_prompt`) and voice dictation under it.
 //      The invitation to How it works is one centred line between the news
 //      strip and the hub (fourth pass);
 //   3. the weekly newsletter sign-up;
@@ -143,7 +144,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
       {/* 2. The Analyzer's quick entry: paste a prompt, land in the analyzer with it loaded. */}
       <div className="home-quick" data-reveal data-bubbles-keepout="40">
-        <HomePromptBox lang={l} dict={t.promptBox} />
+        <HomePromptBox lang={l} dict={t.promptBox} voice={dict.voice} />
         {/* The same action as a WebMCP tool for in-browser agents (renders nothing). */}
         <WebMcpTools lang={l} />
       </div>
