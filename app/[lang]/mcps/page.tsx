@@ -19,6 +19,7 @@ import { pick, PUNCT, toLang } from "@/lib/domain";
 import { loadDirectoryCards } from "@/lib/mcps/cached";
 import { mcpShareUrl } from "@/lib/mcps/shareHost";
 import ShareSection from "@/components/mcps/ShareSection";
+import WhatIsMcp from "@/components/mcps/WhatIsMcp";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { getSiteUrl } from "@/lib/seo/site";
 import { registryPageGraph } from "@/lib/seo/pageGraphs";
@@ -34,10 +35,10 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     path: `/${l}/mcps`,
     title: pick(l, { es: "Directorio de MCPs", en: "MCP directory", pt: "Diretório de MCPs", zh: "MCP目录" }),
     description: pick(l, {
-      es: "Servidores MCP para Claude Code, Claude Desktop, Cursor, VS Code, Codex y Windsurf: qué hacen, sus herramientas y la configuración lista para copiar.",
-      en: "MCP servers for Claude Code, Claude Desktop, Cursor, VS Code, Codex and Windsurf: what they do, their tools and a config ready to copy.",
-      pt: "Servidores MCP para Claude Code, Claude Desktop, Cursor, VS Code, Codex e Windsurf: o que fazem, suas ferramentas e a configuração pronta para copiar.",
-      zh: "适用于Claude Code、Claude Desktop、Cursor、VS Code、Codex和Windsurf的MCP服务器：功能、工具以及可直接复制的配置。",
+      es: "Servidores MCP para Claude Code, Cursor, VS Code, Codex, Gemini CLI, ChatGPT y más: qué hacen, sus herramientas y la configuración lista para copiar.",
+      en: "MCP servers for Claude Code, Cursor, VS Code, Codex, Gemini CLI, ChatGPT and more: what they do, their tools and a config ready to copy.",
+      pt: "Servidores MCP para Claude Code, Cursor, VS Code, Codex, Gemini CLI, ChatGPT e mais: o que fazem, suas ferramentas e a configuração pronta para copiar.",
+      zh: "适用于Claude Code、Cursor、VS Code、Codex、Gemini CLI、ChatGPT等的MCP服务器：功能、工具以及可直接复制的配置。",
     }),
   });
 }
@@ -67,6 +68,7 @@ export default async function McpsPage({ params }: { params: Promise<{ lang: str
           </li>
         </ul>
         <div className="rs-actions">
+          <WhatIsMcp lang={l} />
           <Link href={`/${l}/mcps/new`} className="btn btn-primary h-10 px-4">
             {pick(l, MCC.short)}
           </Link>

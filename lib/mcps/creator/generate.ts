@@ -22,7 +22,7 @@
 
 import type { Lang } from "@/lib/domain";
 import { installSnippets } from "@/lib/mcps/install";
-import { MCP_CLIENT_NAMES, MCP_CLIENTS } from "@/lib/mcps/types";
+import { clientsFor, MCP_CLIENT_NAMES } from "@/lib/mcps/types";
 import { blockNote } from "./blocks";
 import type { CreatorParam, CreatorSpec, CreatorTool } from "./spec";
 
@@ -325,7 +325,7 @@ function readmeMd(spec: CreatorSpec): string {
   const rows = spec.tools.map((t) => `| \`${t.name}\` | ${md(t.description)}${t.readOnly ? " (read-only)" : ""} | ${t.params.length ? md(t.params.map(paramLabel).join(", ")) : "none"} |`);
   const snippets = installSnippets({
     slug: spec.name,
-    clients: [...MCP_CLIENTS],
+    clients: clientsFor("stdio"),
     install: { transport: "stdio", command: "node", args: [`${PATH_PLACEHOLDER}/${spec.name}/dist/index.js`], ...(spec.env.length ? { env: [...spec.env] } : {}) },
   });
   const fence = { shell: "bash", json: "json", toml: "toml", steps: "text" } as const;

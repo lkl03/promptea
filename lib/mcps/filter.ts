@@ -4,7 +4,7 @@
 // gets every approved card once (cached server-side) and filters in the
 // browser, so typing in the search box costs no request at all.
 
-import { isCategory, isClient, isTransport, type McpCard, type McpCategory, type McpClient, type McpTransport } from "./types";
+import { compatLevel, isCategory, isClient, isTransport, MCP_COMPAT_LEVELS, type McpCard, type McpCategory, type McpClient, type McpTransport } from "./types";
 
 export const PAGE_SIZE = 12;
 
@@ -41,13 +41,21 @@ export function matches(c: McpCard, q: string): boolean {
 }
 
 export function filterCards(cards: readonly McpCard[], query: McpQuery): McpCard[] {
-  return cards.filter(
+  const out = cards.filter(
     (c) =>
       (!query.category || c.category === query.category) &&
       (!query.transport || c.transport === query.transport) &&
       (!query.client || c.clients.includes(query.client)) &&
       matches(c, query.q),
   );
+  // With a client chosen, the best-supported servers come first (tested, documented, config); ties keep their order.
+  const client = query.client;
+  if (!client) return out;
+  const rank = (c: McpCard) => MCP_COMPAT_LEVELS.indexOf(compatLevel(c, client) ?? "config");
+  return out
+    .map((c, i) => ({ c, i }))
+    .sort((a, b) => rank(b.c) - rank(a.c) || a.i - b.i)
+    .map((x) => x.c);
 }
 
 /** Verified first, then by name. */

@@ -110,7 +110,7 @@ export default async function McpPage({ params }: Params) {
               {pick(l, MC.install)}
             </h2>
             <p className="mcp-block-lede">{pick(l, MC.installLede)}</p>
-            <InstallTabs lang={l} name={entry.name} snippets={snippets} />
+            <InstallTabs lang={l} name={entry.name} snippets={snippets} compat={entry.compat} />
             {env.length ? <p className="mcp-hint">{fill(pick(l, MC.envNote), { vars: env.map(placeholder).join(", ") })}</p> : null}
             {usesNpx ? <p className="mcp-hint">{pick(l, MC.windowsNote)}</p> : null}
           </section>

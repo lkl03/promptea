@@ -23,6 +23,7 @@
 //   MCP Tools Suggested { lang, source } — v2.1.0: the MCP creator asked for tool suggestions (ai, or none: the notice)
 //   MCP Creator Downloaded { lang, tools } — v2.1.0: the MCP creator's zip was downloaded (tool count)
 //   MCP Section Shared  { lang, via }    — v2.1.1: the MCP section's share button was used (sheet, copy)
+//   MCP Explainer Opened { lang }        — v2.1.1: the "What is an MCP?" dialog was opened
 // "Flow Created" stays ai/basic only: examples fire "Flow Example Opened", so the AI/basic ratio stays clean.
 //
 // Dashboard: Project → Analytics → Events panel → pick the event name to split
@@ -58,7 +59,8 @@ export type ProductEvent =
   | { name: "MCP Submitted"; lang: Lang }
   | { name: "MCP Tools Suggested"; lang: Lang; source: "ai" | "none" }
   | { name: "MCP Creator Downloaded"; lang: Lang; tools: number }
-  | { name: "MCP Section Shared"; lang: Lang; via: "sheet" | "copy" };
+  | { name: "MCP Section Shared"; lang: Lang; via: "sheet" | "copy" }
+  | { name: "MCP Explainer Opened"; lang: Lang };
 
 export type ProductEventName = ProductEvent["name"];
 

@@ -7,7 +7,7 @@
 // Secrets never appear: an environment variable or a header is shown with a
 // placeholder (YOUR_…) that the reader replaces in their own config.
 
-import type { McpClient, McpEntry, McpInstall } from "./types";
+import { clientFits, type McpClient, type McpEntry, type McpInstall } from "./types";
 
 export type SnippetFormat = "shell" | "json" | "toml" | "steps";
 
@@ -68,6 +68,11 @@ function stdioSnippet(client: McpClient, key: string, i: Extract<McpInstall, { t
       if (env) lines.push(`env = ${tomlTable(Object.entries(env))}`);
       return { client, format: "toml", file: "~/.codex/config.toml", code: lines.join("\n") };
     }
+    case "gemini-cli":
+      return { client, format: "json", file: "~/.gemini/settings.json", code: json({ mcpServers: { [key]: base } }) };
+    case "chatgpt":
+      // Never reached: installSnippets drops remote-only clients for a local server.
+      return { client, format: "steps", code: "" };
   }
 }
 
@@ -92,11 +97,17 @@ function httpSnippet(client: McpClient, key: string, i: Extract<McpInstall, { tr
       if (headers) lines.push(`http_headers = ${tomlTable(Object.entries(headers))}`);
       return { client, format: "toml", file: "~/.codex/config.toml", code: lines.join("\n") };
     }
+    case "gemini-cli":
+      // Gemini CLI: `httpUrl` is the streamable HTTP endpoint (`url` would mean SSE).
+      return { client, format: "json", file: "~/.gemini/settings.json", code: json({ mcpServers: { [key]: { httpUrl: i.url, ...(headers ? { headers } : {}) } } }) };
+    case "chatgpt":
+      // Added in the ChatGPT interface, not in a file: the panel shows the steps and this URL.
+      return { client, format: "steps", code: i.url };
   }
 }
 
-/** One snippet per client the entry supports, in the entry's client order. */
+/** One snippet per client the entry supports, in the entry's client order (a remote-only client is skipped for a local server). */
 export function installSnippets(e: Pick<McpEntry, "slug" | "install" | "clients">): InstallSnippet[] {
   const key = serverKey(e.slug);
-  return e.clients.map((c) => (e.install.transport === "stdio" ? stdioSnippet(c, key, e.install) : httpSnippet(c, key, e.install)));
+  return e.clients.filter((c) => clientFits(c, e.install.transport)).map((c) => (e.install.transport === "stdio" ? stdioSnippet(c, key, e.install) : httpSnippet(c, key, e.install)));
 }

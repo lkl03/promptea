@@ -492,6 +492,50 @@ const IDEA = "Un servidor que consulta el clima de una ciudad y avisa si hay ale
   await en.close();
 }
 
+// ── 5b. v2.1.1: "What is an MCP?" dialog and the client filter ─────────────
+{
+  const p = await newPage();
+  let writes = 0;
+  p.on("request", (req) => {
+    if (req.method() !== "GET" && req.url().startsWith(BASE) && !req.url().includes("/_vercel/")) writes++;
+  });
+  await open(p, "/es/mcps");
+  await p.focus(".mcx-open");
+  await p.keyboard.press("Enter");
+  await sleep(500);
+  ok("explainer", "the what-is-mcp dialog opens from the keyboard", await p.$eval(".mcx-dialog", (d) => d.open));
+  ok("a11y", "focus moves inside the dialog", await p.evaluate(() => Boolean(document.activeElement?.closest(".mcx-dialog"))));
+  const before = (await text(p, ".mcx-step-title")) ?? "";
+  await clickText(p, ".mcx-controls button", "Siguiente");
+  await sleep(300);
+  const after = (await text(p, ".mcx-step-title")) ?? "";
+  ok("explainer", "Next shows the following step", before !== after && after.length > 0, `${before} → ${after}`);
+  await p.keyboard.press("Escape");
+  await sleep(300);
+  ok("a11y", "Escape closes it and focus returns to the button", !(await p.$eval(".mcx-dialog", (d) => d.open)) && (await activeMatches(p, ".mcx-open")));
+
+  const total = (await text(p, ".mcp-count")) ?? "";
+  const selects = await p.$("select.mcp-select");
+  await selects[2].select("chatgpt");
+  await sleep(300);
+  const remote = await p.$eval(".mcp-card .mcp-chip[data-kind=transport]", (els) => els.map((e) => (e.textContent ?? "").trim()));
+  ok("filter", "ChatGPT lists only remote servers", remote.length > 0 && remote.every((t) => t === "HTTP"), `${remote.length} cards`);
+  ok("filter", "each card says how sure the directory is for that client", (await count(p, ".mcp-card .mcp-compat")) === remote.length && (await count(p, ".mcp-compat-legend .mcp-compat")) === 3);
+  ok("filter", "the choice is in the URL", (await p.evaluate(() => window.location.search)).includes("client=chatgpt"));
+  await selects[2].select("");
+  await sleep(300);
+  ok("filter", "clearing the client brings every server back", ((await text(p, ".mcp-count")) ?? "") === total && (await count(p, ".mcp-compat-legend")) === 0, total);
+  ok("explainer", "the dialog and the filter send nothing to the server", writes === 0, `${writes} requests`);
+
+  await open(p, "/es/mcps/microsoft-learn");
+  const tabs = await p.$eval(".mcp-tab", (els) => els.map((e) => (e.textContent ?? "").trim()));
+  ok("detail", "a remote server has a tab for Gemini CLI and ChatGPT", tabs.includes("Gemini CLI") && tabs.includes("ChatGPT"), tabs.join(", "));
+  await open(p, "/es/mcps/git");
+  const local = await p.$eval(".mcp-tab", (els) => els.map((e) => (e.textContent ?? "").trim()));
+  ok("detail", "a local server has no ChatGPT tab", local.includes("Gemini CLI") && !local.includes("ChatGPT"), local.join(", "));
+  await p.close();
+}
+
 // ── 6. mobile (375) ───────────────────────────────────────────────────────
 {
   const p = await newPage({ w: 375, h: 812 });
