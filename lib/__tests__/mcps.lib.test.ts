@@ -442,8 +442,8 @@ describe("seed entries", () => {
     const names = [...block![1].matchAll(/"([a-z_]+)"/g)].map((m) => m[1]);
     const promptea = SEED_MCPS.find((e) => e.slug === "promptea")!;
     expect(promptea.tools.map((t) => t.name).sort()).toEqual(names.sort());
-    // The package is not on npm yet (not published in this release): the page says so.
-    expect(PROMPTEA_MCP_ON_NPM).toBe(false);
+    // Published on 2026-12-15 (0.1.0): the page no longer shows the "not on npm" notice.
+    expect(PROMPTEA_MCP_ON_NPM).toBe(true);
   });
 });
 

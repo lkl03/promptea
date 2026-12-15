@@ -19,11 +19,10 @@ import { MCP_CLIENTS, type McpEntry } from "./types";
 const CHECKED = "2026-12-14";
 
 /**
- * promptea-mcp (packages/promptea-mcp) is not on npm yet: until the owner
- * publishes it, the detail page says to install it from the repository.
- * Flip this to true in the same change that publishes the package.
+ * promptea-mcp (packages/promptea-mcp) is on npm since 2026-12-15 (0.1.0).
+ * While this is false, the detail page says to install it from the repository.
  */
-export const PROMPTEA_MCP_ON_NPM = false;
+export const PROMPTEA_MCP_ON_NPM = true;
 const ALL_CLIENTS = [...MCP_CLIENTS];
 
 type Seed = Omit<McpEntry, "id" | "status" | "source" | "verified" | "checkedAt" | "clients"> & { clients?: McpEntry["clients"] };
