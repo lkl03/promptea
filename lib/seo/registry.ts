@@ -660,6 +660,8 @@ export const EDITION_HEADINGS: ReadonlyArray<{ edition: string; title: L }> = [
   { edition: "week-ahead", title: { en: "AI Daily — week ahead", es: "IA al Día — la semana que viene", pt: "AI Daily — a semana que vem", zh: "AI Daily：下周展望" } },
   // v1.8.3 — the Tech edition (one technology story a day, tied to AI and software development).
   { edition: "tech-daily", title: { en: "AI Daily Tech — latest stories", es: "IA al Día Tech — últimas notas", pt: "AI Daily Tech — últimas notícias", zh: "AI Daily Tech：最新新闻" } },
+  // The manual slot: a story published by hand on a day whose routine slots were taken.
+  { edition: "extra", title: { en: "AI Daily — extra edition", es: "IA al Día — edición extra", pt: "AI Daily — edição extra", zh: "AI Daily：特别版" } },
 ];
 
 export function editionHeading(edition: string, lang: Locale): string {

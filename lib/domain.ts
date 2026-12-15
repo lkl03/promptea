@@ -437,8 +437,12 @@ export function isPubliclyVisible(status: unknown): status is PublicBlogStatus {
  * applies to. The two weekly editions are published ON their date but describe
  * a range or a forward view, so "event date" for them simply means the day the
  * edition ran — they are not claiming a past event happened today.
+ *
+ * `extra` is the manual slot: one story a person publishes by hand on a day whose
+ * routine slots are already taken. No routine uses it, so lib/ops/routineHealth.ts
+ * does not watch it. Like every edition, it holds one story per date.
  */
-export const BLOG_EDITIONS = ["daily", "daily-morning", "weekly-recap", "week-ahead", "tech-daily"] as const;
+export const BLOG_EDITIONS = ["daily", "daily-morning", "weekly-recap", "week-ahead", "tech-daily", "extra"] as const;
 export type BlogEdition = (typeof BLOG_EDITIONS)[number];
 
 export function isBlogEdition(v: unknown): v is BlogEdition {
@@ -455,6 +459,7 @@ export const EDITION_KEY_PREFIX: Record<BlogEdition, string> = {
   // in its own document next to that day's AI story (ai-tech_2026-11-12 beside
   // ai-daily_2026-11-12) and neither can overwrite the other.
   "tech-daily": "ai-tech",
+  extra: "ai-extra",
 };
 
 /**
@@ -464,7 +469,7 @@ export const EDITION_KEY_PREFIX: Record<BlogEdition, string> = {
  * covers one event, declares no coverage window, must be dated today, and is the
  * only kind a human may backdate. Everything else is a weekly edition.
  */
-export const STORY_EDITIONS = ["daily", "daily-morning", "tech-daily"] as const satisfies readonly BlogEdition[];
+export const STORY_EDITIONS = ["daily", "daily-morning", "tech-daily", "extra"] as const satisfies readonly BlogEdition[];
 export type StoryEdition = (typeof STORY_EDITIONS)[number];
 
 export function isStoryEdition(v: unknown): v is StoryEdition {
@@ -481,8 +486,8 @@ export function isWeeklyEdition(v: unknown): v is WeeklyEdition {
 
 /**
  * The two reader-facing sections of AI Daily (v1.8.3), each with its own index
- * URL: `ai` at /{lang}/blog (the AI news desk: both daily slots and the two
- * weekly editions) and `tech` at /{lang}/blog/tech (one tech story a day, always
+ * URL: `ai` at /{lang}/blog (the AI news desk: both daily slots, the manual
+ * extra and the two weekly editions) and `tech` at /{lang}/blog/tech (one tech story a day, always
  * tied to AI or software development). Every edition belongs to exactly one.
  */
 export const BLOG_SECTIONS = ["ai", "tech"] as const;
@@ -498,6 +503,7 @@ export const SECTION_OF_EDITION: Record<BlogEdition, BlogSection> = {
   "weekly-recap": "ai",
   "week-ahead": "ai",
   "tech-daily": "tech",
+  extra: "ai",
 };
 
 /**

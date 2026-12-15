@@ -256,7 +256,8 @@
       "daily-morning": "早间",
       "weekly-recap": "一周回顾",
       "week-ahead": "下周前瞻",
-      "tech-daily": "科技"
+      "tech-daily": "科技",
+      "extra": "特别版"
     },
     "coveredRange": "涵盖{from}至{to}",
     "backdateNotice": "本文报道的是{event}发生的事件，发布于{published}。",
