@@ -86,9 +86,23 @@ describe("registry — 2026-09-24 provider sweep", () => {
   });
 
   test("current lineups and defaults per provider", () => {
-    expect(defaultModelIdForTarget("gpt")).toBe("gpt-6-astra");
+    // 2026-12-15: GPT-6.3 Astra is OpenAI's flagship; the earlier GPT-6 models stay selectable.
+    expect(defaultModelIdForTarget("gpt")).toBe("gpt-6.3-astra");
     // 2026-10-09: GPT-6.1 Sol replaced GPT-6 Sol in OpenAI's lineup (gpt-6-sol kept as legacy).
-    expect(getModelsForTarget("gpt").map((m) => m.id)).toEqual(["gpt-6-astra", "gpt-6.1-sol", "gpt-6-luna"]);
+    expect(getModelsForTarget("gpt").map((m) => m.id)).toEqual([
+      "gpt-6.3-astra",
+      "gpt-6.2-sol",
+      "gpt-6-astra",
+      "gpt-6.1-sol",
+      "gpt-6-luna",
+    ]);
+    for (const id of ["gpt-6.3-astra", "gpt-6.2-sol"]) {
+      const c = getModelById(id)?.capabilities;
+      expect(c?.contextWindowTokens, id).toBe(1050000);
+      expect(c?.maxOutputTokens, id).toBe(128000);
+    }
+    expect(getModelById("gpt-6.3-astra")?.capabilities?.inputModalities).toContain("audio");
+    expect(getModelById("gpt-6.2-sol")?.capabilities?.inputModalities).toEqual(["text", "image"]);
     expect(getModelById("gpt-5.6")?.replacementId).toBe("gpt-6.1-sol");
     expect(resolveModelId("gpt-6-sol")?.id).toBe("gpt-6.1-sol");
     // 2026-10-09: Claude Sonnet 5.5 / Haiku 5.5 replaced Sonnet 5 / Haiku 4.5 (ids kept as legacy).
@@ -106,9 +120,16 @@ describe("registry — 2026-09-24 provider sweep", () => {
     // dropped Gemini 3.7 Flash from AI Studio (routes to 3.8 Flash).
     expect(getModelsForTarget("gemini").map((m) => m.id).slice(0, 3)).toEqual([
       "gemini-3.8-flash",
+      "gemini-4-neon",
       "gemini-4-carbon",
-      "gemini-3.6-flash",
     ]);
+    const neon = getModelById("gemini-4-neon");
+    expect(neon?.capabilities?.contextWindowTokens).toBe(1048576);
+    expect(neon?.capabilities?.maxOutputTokens).toBe(65536);
+    expect(neon?.promptProfile).toBe("gemini-context-first");
+    // xAI stopped serving Grok Build 0.1 on 2026-11-19.
+    expect(getModelById("grok-build-0.1")?.status).toBe("deprecated");
+    expect(resolveModelId("grok-build-0.1")?.id).toBe("grok-4.7");
     const carbon = getModelById("gemini-4-carbon");
     expect(carbon?.status).toBe("stable");
     expect(carbon?.apiModelId).toBe("gemini-4-carbon");
@@ -201,12 +222,12 @@ describe("prompting profiles are documented and bilingual", () => {
 });
 
 describe("same input, materially different prompts per model guidance", () => {
-  test("a repo task is shaped differently for Opus 5.5, Sonnet 5, GPT-6 Astra, GPT-6 Sol and Grok Build", () => {
+  test("a repo task is shaped differently for Opus 5.5, Sonnet 5, GPT-6.3 Astra, GPT-6 Sol and Grok", () => {
     const shapes = new Map<string, string>();
     for (const [target, modelId] of [
       ["claude", "claude-opus-5.5"],
       ["claude", "claude-sonnet-5"],
-      ["gpt", "gpt-6-astra"],
+      ["gpt", "gpt-6.3-astra"],
       ["gpt", "gpt-6-sol"],
       ["grok", "grok-build-0.1"],
     ] as const) {
@@ -216,9 +237,10 @@ describe("same input, materially different prompts per model guidance", () => {
     }
     expect(shapes.get("claude-opus-5.5")).toBe("OBJECTIVE:|SCOPE:|DONE WHEN:");
     expect(shapes.get("claude-sonnet-5")).toBe("OBJECTIVE:|STEPS & VALIDATION:");
-    expect(shapes.get("gpt-6-astra")).toBe("OBJECTIVE:|PERMISSIONS & AUTONOMY:|DONE WHEN:");
+    expect(shapes.get("gpt-6.3-astra")).toBe("OBJECTIVE:|PERMISSIONS & AUTONOMY:|DONE WHEN:");
     expect(shapes.get("gpt-6-sol")).toBe("OBJECTIVE:|STEPS & VALIDATION:");
-    expect(shapes.get("grok-build-0.1")).toBe("OBJECTIVE:|FOCUS:|STEPS & VALIDATION:");
+    // Grok Build is retired: the id now gets Grok 4.7's general shape.
+    expect(shapes.get("grok-build-0.1")).toBe("OBJECTIVE:|STEPS & VALIDATION:");
   });
 
   test("short natural prompts get the clarifier each provider's guidance calls for", () => {

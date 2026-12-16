@@ -30,6 +30,12 @@ const CHECKED = "2026-12-14";
  * Hugging Face, Elasticsearch, Serena.
  */
 const CHECKED_2 = "2026-12-15";
+/**
+ * `compat: "tested"` — nine servers were connected in Claude Code on 2026-12-15
+ * with the command this directory writes, and one read-only tool was called in
+ * each. The dated record is docs/release/v2.1.1/mcp-tests.md; a unit test fails
+ * if an entry says "tested" without a row there.
+ */
 
 /**
  * promptea-mcp (packages/promptea-mcp) is on npm since 2026-12-15 (0.1.0).
@@ -120,6 +126,7 @@ export const SEED_MCPS: readonly McpEntry[] = [
       },
     ],
     category: "ai",
+    compat: { "claude-code": "tested" },
   }),
   seed({
     slug: "filesystem",
@@ -198,8 +205,9 @@ export const SEED_MCPS: readonly McpEntry[] = [
         description: "List all directories the server is allowed to access.",
       },
     ],
-    toolCount: 15,
+    toolCount: 14,
     category: "files",
+    compat: { "claude-code": "tested" },
   }),
   seed({
     slug: "fetch",
@@ -279,6 +287,7 @@ export const SEED_MCPS: readonly McpEntry[] = [
       { name: "open_nodes", description: "Retrieve specific nodes by name." },
     ],
     category: "memory",
+    compat: { "claude-code": "tested" },
   }),
   seed({
     slug: "playwright",
@@ -328,6 +337,7 @@ export const SEED_MCPS: readonly McpEntry[] = [
     // Tools on by default; more (vision, PDF, testing…) are opt-in with --caps.
     toolCount: 25,
     category: "browser",
+    compat: { "claude-code": "tested" },
   }),
   seed({
     slug: "github",
@@ -410,6 +420,7 @@ export const SEED_MCPS: readonly McpEntry[] = [
       },
     ],
     category: "docs",
+    compat: { "claude-code": "tested" },
   }),
   seed({
     slug: "chrome-devtools",
@@ -476,8 +487,10 @@ export const SEED_MCPS: readonly McpEntry[] = [
           "Get Lighthouse scores and failing audits (accessibility, SEO, best practices).",
       },
     ],
-    toolCount: 68,
+    // Tools on by default; the README documents 68 with the opt-in categories.
+    toolCount: 37,
     category: "browser",
+    compat: { "claude-code": "tested" },
   }),
 
   // ── v2.1.1: checked against each README on 2026-12-15 (see the header) ──
@@ -580,6 +593,7 @@ export const SEED_MCPS: readonly McpEntry[] = [
     ],
     category: "ai",
     compat: {
+      "claude-code": "tested",
       "claude-desktop": "documented",
       vscode: "documented",
       codex: "documented",
@@ -654,7 +668,7 @@ export const SEED_MCPS: readonly McpEntry[] = [
     ],
     category: "docs",
     compat: {
-      "claude-code": "documented",
+      "claude-code": "tested",
       "claude-desktop": "documented",
       cursor: "documented",
       vscode: "documented",
@@ -704,7 +718,7 @@ export const SEED_MCPS: readonly McpEntry[] = [
     ],
     category: "web",
     compat: {
-      "claude-code": "documented",
+      "claude-code": "tested",
       cursor: "documented",
       vscode: "documented",
       codex: "documented",

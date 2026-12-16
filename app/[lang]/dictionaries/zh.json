@@ -569,10 +569,11 @@
       "released": "发布日期：2026-12-15",
       "items": [
         "全新MCP Lab：MCP创建器现在是一块画布，你可以拖入积木（读取文件、调用API、查询数据库等），在卡片上编辑每个工具，并在旁边看到代码和示例运行结果。向导会提示下一步。",
-        "MCP目录：“什么是MCP？”按钮用四个动画步骤进行讲解；新增12个服务器（共20个）和两个客户端（Gemini CLI和ChatGPT）；按客户端筛选时，每个服务器都会标明兼容性的确认程度。",
+        "MCP目录：“什么是MCP？”按钮用四个动画步骤进行讲解；新增12个服务器（共20个）和两个客户端（Gemini CLI和ChatGPT）；按客户端筛选时，每个服务器都会标明兼容性的确认程度。其中九个已由Promptea在Claude Code中测试。",
         "首页：“想轻松上手？”区域更醒目。粘贴你的提示词，或用语音口述后进行分析。",
         "资源：新增指南“MCP详解”，术语表新增五个MCP术语（MCP、服务器、客户端、工具和传输方式）。",
-        "模型已于12月15日对照官方文档核查：Gemini 4 Argon、Gemini 3.7 Flash、Kimi K2.6和Kimi K2.7 Code不再提供，并指向各自的替代模型。",
+        "新增六款模型：GPT-6.3 Astra、GPT-6.2 Sol、Gemini 4 Neon、Qwen4 Max、GLM-5.4和MiniMax-M4。其中GPT-6.3 Astra、Qwen4 Max、GLM-5.4和MiniMax-M4成为各自系列的默认模型。",
+        "模型已于12月15日对照官方文档核查：Gemini 4 Argon、Gemini 3.7 Flash、Kimi K2.6、Kimi K2.7 Code、MiniMax-M3和Grok Build 0.1不再提供，并指向各自的替代模型。",
         "新标语：“你的每日AI工具中心”。MCP目录新增分享本栏目的按钮。"
       ]
     },

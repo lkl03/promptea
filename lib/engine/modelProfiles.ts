@@ -352,28 +352,28 @@ export const PROMPT_PROFILE_SPECS: Record<PromptProfileId, PromptProfile> = {
     frontendAvoid: null,
     refinerRules: {
       es: [
-        "GPT-6 Astra tiene mejor criterio: preferí objetivo y restricciones antes que listas de pasos detalladas; la guía demasiado específica ahora empeora los resultados.",
+        "GPT-6.3 Astra y GPT-6 Astra tienen mejor criterio: preferí objetivo y restricciones antes que listas de pasos detalladas; la guía demasiado específica ahora empeora los resultados.",
         "Indicale que tienda a la acción y lleve la tarea hasta el final, preguntando solo si está realmente bloqueado o antes de acciones irreversibles.",
         "Cambiá prohibiciones rígidas por permisos explícitos para ciclos seguros (por ejemplo, correr tests y arreglar fallas sin preguntar).",
         "No agregues recordatorios de 'corré los tests' que ya sigue solo; si querés prosa en vez de listas, pedila explícitamente.",
         "Escribí cada instrucción una sola vez; nunca repitas restricciones.",
       ],
       en: [
-        "GPT-6 Astra has better judgment: prefer the goal and constraints over detailed step lists; overly specific guidance now hurts results.",
+        "GPT-6.3 Astra and GPT-6 Astra have better judgment: prefer the goal and constraints over detailed step lists; overly specific guidance now hurts results.",
         "Tell it to bias toward action and carry the task to completion, asking only when truly blocked or before irreversible actions.",
         "Replace hard prohibitions with explicit permissions for safe loops (e.g. run the tests and fix failures without asking).",
         "Don't add 'run the tests' reminders it already follows; if you want prose instead of lists, ask for it explicitly.",
         "State each instruction once; never repeat constraints.",
       ],
       pt: [
-        "O GPT-6 Astra tem mais discernimento: prefira o objetivo e as restrições a listas detalhadas de passos; orientação específica demais agora piora os resultados.",
+        "O GPT-6.3 Astra e o GPT-6 Astra têm mais discernimento: prefira o objetivo e as restrições a listas detalhadas de passos; orientação específica demais agora piora os resultados.",
         "Diga para ele tender à ação e levar a tarefa até o fim, perguntando só quando estiver realmente bloqueado ou antes de ações irreversíveis.",
         "Troque proibições rígidas por permissões explícitas para loops seguros (ex.: rodar os testes e corrigir as falhas sem perguntar).",
         "Não adicione lembretes de 'rode os testes' que ele já segue; se quiser prosa em vez de listas, peça de forma explícita.",
         "Declare cada instrução uma única vez; nunca repita restrições.",
       ],
       zh: [
-        "GPT-6 Astra的判断力更强：优先给出目标和约束，而不是详细的步骤清单；过于具体的指导现在反而会让结果变差。",
+        "GPT-6.3 Astra和GPT-6 Astra的判断力更强：优先给出目标和约束，而不是详细的步骤清单；过于具体的指导现在反而会让结果变差。",
         "告诉它倾向于直接行动、把任务做到完成，只有在真正受阻或执行不可逆操作之前才提问。",
         "把硬性禁令换成对安全循环的明确授权（例如：无需询问即可运行测试并修复失败）。",
         "不要添加它本来就会遵守的“运行测试”提醒；如果想要连贯的段落而不是列表，要明确提出。",
@@ -723,25 +723,25 @@ export const PROMPT_PROFILE_SPECS: Record<PromptProfileId, PromptProfile> = {
       es: [
         "Poné las restricciones importantes que ya se conocen lo antes posible en el prompt, no al final.",
         "Si usás un rol, que sirva a la tarea (sin títulos inflados como 'experto de nivel mundial'): no reemplaza la descripción de la tarea, el material fuente ni los criterios de verificación.",
-        "GLM-5.3 siempre razona: guialo con instrucciones y criterios explícitos, no pidiéndole que piense paso a paso.",
+        "GLM-5.4 y GLM-5.3 siempre razonan: guialos con instrucciones y criterios explícitos, no pidiéndoles que piensen paso a paso.",
         "Para JSON, definí la estructura, qué significa cada campo y qué valores admite; no alcanza con pedir 'JSON'.",
       ],
       en: [
         "Put the important constraints you already know as early in the prompt as possible, not at the end.",
         "If you use a role, make it serve the task (no inflated titles like 'world-class expert'): it does not replace the task description, the source material or the validation criteria.",
-        "GLM-5.3 always reasons: steer it with explicit instructions and criteria, not by asking it to think step by step.",
+        "GLM-5.4 and GLM-5.3 always reason: steer them with explicit instructions and criteria, not by asking them to think step by step.",
         "For JSON, define the structure, what each field means and which values it allows; asking for 'JSON' is not enough.",
       ],
       pt: [
         "Coloque as restrições importantes que você já conhece o mais cedo possível no prompt, não no final.",
         "Se usar um papel, que ele sirva à tarefa (sem títulos inflados como 'especialista de nível mundial'): ele não substitui a descrição da tarefa, o material-fonte nem os critérios de validação.",
-        "O GLM-5.3 sempre raciocina: conduza com instruções e critérios explícitos, não pedindo que pense passo a passo.",
+        "O GLM-5.4 e o GLM-5.3 sempre raciocinam: conduza com instruções e critérios explícitos, não pedindo que pensem passo a passo.",
         "Para JSON, defina a estrutura, o que cada campo significa e quais valores aceita; pedir 'JSON' não basta.",
       ],
       zh: [
         "把已经知道的重要约束尽量放在提示词靠前的位置，而不是放在最后。",
         "如果使用角色，要让它服务于任务（不要用“世界级专家”这类夸大的头衔）：角色不能代替任务描述、源材料或验证标准。",
-        "GLM-5.3始终会推理：用明确的指令和标准来引导它，而不是要求它一步一步思考。",
+        "GLM-5.4和GLM-5.3始终会推理：用明确的指令和标准来引导，而不是要求一步一步思考。",
         "对于JSON，定义结构、每个字段的含义及其允许的取值；只要求“JSON”是不够的。",
       ],
     },
@@ -749,7 +749,7 @@ export const PROMPT_PROFILE_SPECS: Record<PromptProfileId, PromptProfile> = {
 
   "minimax-agent": {
     id: "minimax-agent",
-    source: "https://platform.minimax.io/docs/guides/text-m3-function-call",
+    source: "https://platform.minimax.io/docs/guides/models-intro",
     clarifier: "ask",
     agentStyle: "stepwise",
     contextFirst: false,
@@ -764,22 +764,22 @@ export const PROMPT_PROFILE_SPECS: Record<PromptProfileId, PromptProfile> = {
     frontendAvoid: null,
     refinerRules: {
       es: [
-        "MiniMax M3 apunta a código y agentes: dale el contexto del repositorio, criterios de aceptación concretos y cómo verificar.",
+        "MiniMax M4 apunta a código y agentes: dale el contexto del repositorio, criterios de aceptación concretos y cómo verificar.",
         "La temperatura y top_p están fijos: guialo con instrucciones, no con parámetros de muestreo.",
         "No hay modo JSON documentado: si se pide JSON, describí la forma exacta con un ejemplo y pedí solo el JSON.",
       ],
       en: [
-        "MiniMax M3 is built for coding and agents: give it the repository context, concrete acceptance criteria and how to verify.",
+        "MiniMax M4 is built for coding and agents: give it the repository context, concrete acceptance criteria and how to verify.",
         "Temperature and top_p are fixed: steer it with instructions, not sampling parameters.",
         "No JSON mode is documented: when JSON is requested, describe the exact shape with an example and ask for the JSON only.",
       ],
       pt: [
-        "O MiniMax M3 é feito para código e agentes: dê o contexto do repositório, critérios de aceitação concretos e como verificar.",
+        "O MiniMax M4 é feito para código e agentes: dê o contexto do repositório, critérios de aceitação concretos e como verificar.",
         "A temperatura e o top_p são fixos: conduza com instruções, não com parâmetros de amostragem.",
         "Não há modo JSON documentado: quando o pedido for JSON, descreva o formato exato com um exemplo e peça só o JSON.",
       ],
       zh: [
-        "MiniMax M3专为编程和智能体设计：提供代码库上下文、具体的验收标准以及验证方法。",
+        "MiniMax M4专为编程和智能体设计：提供代码库上下文、具体的验收标准以及验证方法。",
         "temperature和top_p是固定的：用指令来引导它，而不是采样参数。",
         "官方文档中没有JSON模式：要求输出JSON时，用示例描述确切的结构，并要求只输出JSON。",
       ],

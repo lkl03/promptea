@@ -17,10 +17,10 @@ Available in English, Spanish, Brazilian Portuguese and Simplified Chinese (`/en
 **MCP Lab, a deeper MCP directory, an easier home, MCP in Resources and a model lifecycle pass.** One PR in seven parts.
 
 - **MCP Lab** (`/[lang]/mcps/new`): the creator is now a canvas of blocks with drag and drop, a card per tool and a live panel with the code, the config and a sample run.
-- **MCP directory:** a "What is an MCP?" walkthrough, 20 seed servers, Gemini CLI and ChatGPT as clients, and compatibility per client in three levels.
+- **MCP directory:** a "What is an MCP?" walkthrough, 20 seed servers, Gemini CLI and ChatGPT as clients, and compatibility per client in three levels, with nine servers tested in Claude Code ([`mcp-tests.md`](./docs/release/v2.1.1/mcp-tests.md)).
 - **Home:** "Want an easy start?" with voice dictation. New tagline: "Your daily hub of AI tools".
 - **Resources:** the guide "MCP explained" and five MCP glossary terms, in four languages.
-- **Models:** a lifecycle pass against official pages on 2026-12-15 ([`models-verification.md`](./docs/release/v2.1.1/models-verification.md)).
+- **Models:** GPT-6.3 Astra, GPT-6.2 Sol, Gemini 4 Neon, Qwen4 Max, GLM-5.4 and MiniMax-M4, plus a lifecycle pass against official pages on 2026-12-15 ([`models-verification.md`](./docs/release/v2.1.1/models-verification.md)).
 - **Blog → X through Buffer:** implemented and off (`BLOG_X_AUTOPOST`).
 - **Costs:** nothing new reads or writes Firestore. See [`docs/release/v2.1.1/costs.md`](./docs/release/v2.1.1/costs.md).
 

@@ -99,7 +99,8 @@ export const LLMS_FULL_ARTICLES_BYTES = 60 * 1024;
  * v2.1.1 added the MCP guide and five MCP glossary terms, which pushed the
  * Spanish part past the test again: glossary terms now link their example
  * prompt and list their FAQ questions (prompt and answers live in each term's
- * .md twin), like the guides.
+ * .md twin), like the guides. The six models added on 2026-12-15 did it once
+ * more, so model pages also list only their FAQ questions.
  */
 export const LLMS_FULL_TOTAL_BYTES = 400 * 1024;
 

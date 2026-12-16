@@ -229,10 +229,10 @@ export function targetTip(target: TargetAI, lang: Lang) {
       });
     case "minimax":
       return pick(lang, {
-        es: "MiniMax M3 apunta a código y agentes: dale contexto del repo, criterios de aceptación y cómo verificar el resultado.",
-        en: "MiniMax M3 is built for coding and agents: give repo context, acceptance criteria and how to verify the result.",
-        pt: "O MiniMax M3 é feito para código e agentes: dê o contexto do repositório, critérios de aceitação e como verificar o resultado.",
-        zh: "MiniMax M3专为编程和智能体打造：提供代码仓库的背景、验收标准，以及验证结果的方法。",
+        es: "MiniMax M4 apunta a código y agentes: dale contexto del repo, criterios de aceptación y cómo verificar el resultado.",
+        en: "MiniMax M4 is built for coding and agents: give repo context, acceptance criteria and how to verify the result.",
+        pt: "O MiniMax M4 é feito para código e agentes: dê o contexto do repositório, critérios de aceitação e como verificar o resultado.",
+        zh: "MiniMax M4专为编程和智能体打造：提供代码仓库的背景、验收标准，以及验证结果的方法。",
       });
     case "doubao":
       return pick(lang, {

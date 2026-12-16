@@ -503,8 +503,11 @@ describe("clients and compatibility (v2.1.1)", () => {
   });
 
   it("no seed claims a test Promptea has not recorded", () => {
-    // "tested" needs a dated record in docs/release; until one exists no entry may use it.
-    for (const e of SEED_MCPS) expect(Object.values(e.compat ?? {}), e.slug).not.toContain("tested");
+    // "tested" needs a dated row ("| slug | client | date |") in the release record, and the other way round.
+    const record = readFileSync(join(process.cwd(), "docs/release/v2.1.1/mcp-tests.md"), "utf8");
+    const rows = [...record.matchAll(/^\| ([a-z0-9-]+) \| ([a-z-]+) \| \d{4}-\d{2}-\d{2} \|/gm)].map((m) => `${m[1]}:${m[2]}`);
+    const claimed = SEED_MCPS.flatMap((e) => Object.entries(e.compat ?? {}).filter(([, v]) => v === "tested").map(([c]) => `${e.slug}:${c}`));
+    expect([...claimed].sort()).toEqual([...rows].sort());
   });
 
   it("gives a level per client: config by default, more when the entry says so", () => {

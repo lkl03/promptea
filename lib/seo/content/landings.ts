@@ -322,10 +322,10 @@ export const landings: LandingPage[] = [
   {
     slug: "prompt-generator-for-chatgpt",
     title: {
-      en: "Prompt generator for ChatGPT — GPT-6 Astra, Sol, Luna",
-      es: "Generador de prompts para ChatGPT — GPT-6 Astra, Sol, Luna",
-      pt: "Gerador de prompts para ChatGPT — GPT-6 Astra, Sol, Luna",
-      zh: "ChatGPT提示词生成器：GPT-6 Astra、Sol、Luna",
+      en: "Prompt generator for ChatGPT — GPT-6.3 Astra, GPT-6.2 Sol, GPT-6 Luna",
+      es: "Generador de prompts para ChatGPT — GPT-6.3 Astra, GPT-6.2 Sol, GPT-6 Luna",
+      pt: "Gerador de prompts para ChatGPT — GPT-6.3 Astra, GPT-6.2 Sol, GPT-6 Luna",
+      zh: "ChatGPT提示词生成器：GPT-6.3 Astra、GPT-6.2 Sol、GPT-6 Luna",
     },
     description: {
       en: "Generate ChatGPT-ready prompts with role, decomposed task, constraints, examples, and explicit evaluation criteria.",
@@ -336,22 +336,22 @@ export const landings: LandingPage[] = [
     h1: { en: "Prompt generator for ChatGPT", es: "Generador de prompts para ChatGPT", pt: "Gerador de prompts para ChatGPT", zh: "ChatGPT提示词生成器" },
     intro: {
       en: [
-        "ChatGPT (GPT-6 Astra, Sol, Luna) benefits from instruction-first prompts with delimiters and clear acceptance criteria. Astra does best with the goal and constraints; Sol and Luna do best with explicit steps and an exact format.",
+        "ChatGPT (GPT-6.3 Astra, GPT-6.2 Sol, GPT-6 Luna) benefits from instruction-first prompts with delimiters and clear acceptance criteria. Astra does best with the goal and constraints; Sol and Luna do best with explicit steps and an exact format.",
         "Promptea structures prompts the way GPT expects them and adapts the depth to the use case you pick.",
         "Open the analyzer with GPT selected, paste your draft and choose the GPT model you will use. Promptea optimizes the prompt for it; it does not run it. The GPT page lists the current models with their verified capabilities and the date of that verification.",
       ],
       es: [
-        "ChatGPT (GPT-6 Astra, Sol, Luna) rinde mejor con prompts que ponen la instrucción primero, usan delimitadores y tienen criterios de aceptación claros. Astra rinde mejor con objetivo y restricciones; Sol y Luna, con pasos explícitos y formato exacto.",
+        "ChatGPT (GPT-6.3 Astra, GPT-6.2 Sol, GPT-6 Luna) rinde mejor con prompts que ponen la instrucción primero, usan delimitadores y tienen criterios de aceptación claros. Astra rinde mejor con objetivo y restricciones; Sol y Luna, con pasos explícitos y formato exacto.",
         "Promptea estructura los prompts como GPT los espera y adapta la profundidad al caso de uso que elijas.",
         "Abrí el analizador con GPT seleccionado, pegá tu borrador y elegí el modelo GPT que vas a usar. Promptea optimiza el prompt para ese modelo; no lo ejecuta. La página de GPT lista los modelos vigentes con sus capacidades verificadas y la fecha de esa verificación.",
       ],
       pt: [
-        "O ChatGPT (GPT-6 Astra, Sol, Luna) se beneficia de prompts que começam pela instrução, com delimitadores e critérios de aceitação claros. O Astra rende mais com o objetivo e as restrições; o Sol e o Luna rendem mais com passos explícitos e um formato exato.",
+        "O ChatGPT (GPT-6.3 Astra, GPT-6.2 Sol, GPT-6 Luna) se beneficia de prompts que começam pela instrução, com delimitadores e critérios de aceitação claros. O Astra rende mais com o objetivo e as restrições; o Sol e o Luna rendem mais com passos explícitos e um formato exato.",
         "O Promptea estrutura os prompts do jeito que o GPT espera e adapta a profundidade ao caso de uso que você escolher.",
         "Abra o analisador com o GPT selecionado, cole o seu rascunho e escolha o modelo GPT que você vai usar. O Promptea otimiza o prompt para ele; não o executa. A página do GPT lista os modelos atuais, com suas capacidades verificadas e a data dessa verificação.",
       ],
       zh: [
-        "ChatGPT（GPT-6 Astra、Sol、Luna）更适合指令在前、使用分隔符并带有清晰验收标准的提示词。Astra在给出目标和约束条件时表现最好；Sol和Luna在给出明确步骤和确切格式时表现最好。",
+        "ChatGPT（GPT-6.3 Astra、GPT-6.2 Sol、GPT-6 Luna）更适合指令在前、使用分隔符并带有清晰验收标准的提示词。Astra在给出目标和约束条件时表现最好；Sol和Luna在给出明确步骤和确切格式时表现最好。",
         "Promptea会按GPT期望的方式组织提示词，并根据你选择的使用场景调整详细程度。",
         "打开分析器并选中GPT，粘贴你的草稿，再选择你要使用的GPT模型。Promptea为该模型优化提示词，但不运行它。GPT页面列出了当前模型、经过核实的能力以及核实日期。",
       ],

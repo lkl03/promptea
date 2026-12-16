@@ -16,7 +16,8 @@ Qué lee, escribe y llama cada parte nueva. Los números salen del código de es
 | Portada: «¿Querés empezar fácil?» | 0 | 0 | 0 |
 | Dictado por voz en la portada | lo mismo que el dictado del analizador | 1 función por grabación (`/api/transcribe`, ya existente) | 1 transcripción; topes actuales: 8 por minuto y 60 por día por cliente |
 | Guía y glosario de MCP (6 páginas × 4 idiomas) | 0 | 0 funciones: páginas estáticas | 0 |
-| Pase de modelos | 0 | 0 | 0 |
+| Pase de modelos y seis modelos nuevos | 0: el registro vive en el código | 0 | 0: Promptea escribe el prompt para el modelo elegido, no lo llama |
+| Nueve servidores marcados «Probado por Promptea» | 0 | 0 | 0 en producción: la prueba se corrió una sola vez en la PC |
 | Blog → X (apagado) | 0 | 0 mientras `BLOG_X_AUTOPOST` no sea `on` | 0 |
 
 Ninguna parte nueva abre listeners ni carga el SDK de Firestore en el navegador.

@@ -242,7 +242,14 @@ export function modelMarkdown(m: ModelPage, lang: Locale, url: string, updated: 
 
   // v1.8.6: "titles" (llms-full.txt) lists the templates by title and points at the twin, like guides.
   out.push(...templatesMarkdown(lang, m.templates, m.slug, templates, `${url}.md`));
-  out.push(...faqMarkdown(lang, m.faq));
+  if (templates === "titles" && m.faq.length > 0) {
+    // v2.1.1 (llms-full.txt): the questions only, like guides and glossary; answers in the twin.
+    out.push(`## ${t("Frequently asked questions", "Preguntas frecuentes", "Perguntas frequentes", "常见问题")}`, "");
+    out.push(...m.faq.map((f) => `- ${oneLine(f.q[lang])}`), "");
+    out.push(t(`The answers: ${url}.md`, `Las respuestas: ${url}.md`, `As respostas: ${url}.md`, `答案：${url}.md`), "");
+  } else {
+    out.push(...faqMarkdown(lang, m.faq));
+  }
   return out.join("\n").trimEnd() + "\n";
 }
 

@@ -569,10 +569,11 @@
       "released": "Publicado: 2026-12-15",
       "items": [
         "Nuevo MCP Lab: el creador de MCPs ahora es un lienzo donde arrastrás bloques (leer archivos, llamar a una API, consultar una base y más), editás cada herramienta en su tarjeta y ves el código y una prueba de ejemplo al lado. Una guía te marca el paso siguiente.",
-        "Directorio de MCPs: un botón «¿Qué es un MCP?» lo explica en cuatro pasos animados, 12 servidores más (20 en total), dos clientes nuevos (Gemini CLI y ChatGPT) y, al filtrar por cliente, cada servidor dice qué tan confirmada está la compatibilidad.",
+        "Directorio de MCPs: un botón «¿Qué es un MCP?» lo explica en cuatro pasos animados, 12 servidores más (20 en total), dos clientes nuevos (Gemini CLI y ChatGPT) y, al filtrar por cliente, cada servidor dice qué tan confirmada está la compatibilidad. Nueve ya están probados por Promptea en Claude Code.",
         "Portada: «¿Querés empezar fácil?» con más lugar. Pegá tu prompt o dictalo con tu voz para analizarlo.",
         "Recursos: guía nueva «MCP explicado» y cinco términos de MCP en el glosario (MCP, servidor, cliente, herramientas y transporte).",
-        "Modelos revisados contra la documentación oficial el 15/12: Gemini 4 Argon, Gemini 3.7 Flash, Kimi K2.6 y Kimi K2.7 Code dejan de ofrecerse y apuntan a su reemplazo.",
+        "Seis modelos nuevos: GPT-6.3 Astra, GPT-6.2 Sol, Gemini 4 Neon, Qwen4 Max, GLM-5.4 y MiniMax-M4. GPT-6.3 Astra, Qwen4 Max, GLM-5.4 y MiniMax-M4 pasan a ser los que vienen por defecto en su familia.",
+        "Modelos revisados contra la documentación oficial el 15/12: Gemini 4 Argon, Gemini 3.7 Flash, Kimi K2.6, Kimi K2.7 Code, MiniMax-M3 y Grok Build 0.1 dejan de ofrecerse y apuntan a su reemplazo.",
         "Nuevo lema: «Tu hub diario de herramientas de IA». El directorio de MCPs suma un botón para compartir la sección."
       ]
     },
