@@ -313,10 +313,10 @@ Pronto quando: [como conferir a resposta]`,
       zh: "MiniMax提示词：编程与智能体任务，检验标准要明确",
     },
     description: {
-      en: "How to prompt MiniMax-M4 and MiniMax-M3.1 Flash: frontier coding models with 1M context, fixed sampling, and tool loops that must send the full response back.",
-      es: "Cómo promptear MiniMax-M4 y MiniMax-M3.1 Flash: modelos de código de frontera con contexto de 1M, muestreo fijo y loops de herramientas que deben devolver la respuesta completa.",
-      pt: "Como escrever prompts para MiniMax-M4 e MiniMax-M3.1 Flash: modelos de código de ponta com contexto de 1M, amostragem fixa e loops de ferramentas que devem devolver a resposta completa.",
-      zh: "如何为MiniMax-M4和MiniMax-M3.1 Flash编写提示词：它们是拥有1M上下文的前沿编程模型，采样参数固定，工具调用循环中必须回传完整响应。",
+      en: "How to prompt MiniMax-M4 and MiniMax-M3.1 Flash: models for coding and agents with 1M context, fixed sampling, and tool loops that must send the full response back.",
+      es: "Cómo promptear MiniMax-M4 y MiniMax-M3.1 Flash: modelos para código y agentes con contexto de 1M, muestreo fijo y loops de herramientas que deben devolver la respuesta completa.",
+      pt: "Como escrever prompts para MiniMax-M4 e MiniMax-M3.1 Flash: modelos para código e agentes com contexto de 1M, amostragem fixa e loops de ferramentas que devem devolver a resposta completa.",
+      zh: "如何为MiniMax-M4和MiniMax-M3.1 Flash编写提示词：它们面向编程和智能体，拥有1M上下文，采样参数固定，工具调用循环中必须回传完整响应。",
     },
     bullets: {
       en: [
