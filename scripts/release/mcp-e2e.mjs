@@ -15,7 +15,7 @@
 // tested with an intercepted response, never a real call.
 //
 //   npm run build
-//   node scripts/release/mcp-e2e.mjs [--port=3124] [--json=out.json] [--shots=docs/release/v2.1.0/shots]
+//   node scripts/release/mcp-e2e.mjs [--port=3124] [--json=out.json] [--shots=docs/release/v2.1.1/shots]
 //
 // --shots also saves desktop (1440) and mobile (375) screenshots in EN and ES.
 
@@ -139,7 +139,7 @@ const noOverflow = (p) => p.evaluate(() => document.documentElement.scrollWidth 
 
 // The copy the checks look for (same text the components render).
 const COPY = {
-  es: { emptyTitle: "Ningún MCP coincide", errValidation: "Revisá los campos marcados.", errDuplicate: "Ese repositorio ya fue enviado o ya está en el directorio.", errRate: "Llegaste al límite de envíos por ahora. Probá más tarde.", sentTitle: "¡Gracias! Lo recibimos", example: "Ver un ejemplo", manual: "Las escribo yo", suggest: "Sugerir herramientas con IA", generate: "Generar el proyecto", download: "Descargar .zip", noAi: "Las sugerencias con IA no están disponibles ahora.", rate: "Demasiados pedidos seguidos.", suggested: "2 herramientas sugeridas", readRepo: "Leer el repositorio", send: "Enviar para revisión", sendAnother: "Enviar otro" },
+  es: { emptyTitle: "Ningún MCP coincide", errValidation: "Revisá los campos marcados.", errDuplicate: "Ese repositorio ya fue enviado o ya está en el directorio.", errRate: "Llegaste al límite de envíos por ahora. Probá más tarde.", sentTitle: "¡Gracias! Lo recibimos", example: "Ver un ejemplo", manual: "Las escribo yo", suggest: "Sugerir bloques con IA", generate: "Generar el proyecto", download: "Descargar .zip", noAi: "Las sugerencias con IA no están disponibles ahora.", rate: "Demasiados pedidos seguidos.", suggested: "La IA sumó 2 bloques", readRepo: "Leer el repositorio", send: "Enviar para revisión", sendAnother: "Enviar otro" },
   en: { emptyTitle: "No MCP matches", example: "See an example", generate: "Generate the project", download: "Download .zip" },
 };
 
@@ -334,7 +334,8 @@ let approvedSlug = null;
   if (approvedSlug) {
     let listed = false;
     for (let i = 0; i < 4 && !listed; i++) {
-      listed = (await (await fetch(`${BASE}/es/mcps`)).text()).includes(`/es/mcps/${approvedSlug}`);
+      // With 20 seeds the new entry is on page 2: its card is in the page data, not among the first 12 links.
+      listed = (await (await fetch(`${BASE}/es/mcps`)).text()).includes(approvedSlug);
       if (!listed) await sleep(800);
     }
     ok("moderation", "after approval it is listed", listed);
@@ -358,7 +359,9 @@ const AI_FIXTURE = {
     { name: "read_note", description: "Read one note.", readOnly: true, params: [{ name: "path", type: "string", required: true, description: "The note's path." }] },
   ],
 };
-const currentStep = (p) => p.$$eval(".mcc-step", (els) => els.findIndex((e) => e.getAttribute("data-state") === "current") + 1);
+const cards = (p) => p.$$eval(".lab-card-name", (els) => els.map((e) => (e.textContent ?? "").trim()));
+const openIdea = (p) => p.$eval("details.lab-idea", (d) => { d.open = true; });
+const labTab = async (p, label) => { await clickText(p, ".lab-tab", label); await sleep(250); };
 const IDEA = "Un servidor que consulta el clima de una ciudad y avisa si hay alertas.";
 {
   const p = await newPage();
@@ -376,58 +379,85 @@ const IDEA = "Un servidor que consulta el clima de una ciudad y avisa si hay ale
     return req.continue();
   });
 
+  // Blocks: click, keyboard reorder, blocked download
   await open(p, "/es/mcps/new");
-  ok("creator", "starts at step 1", (await currentStep(p)) === 1);
-  await p.type("textarea.mcc-idea", "corto");
+  ok("lab", "starts with an empty canvas and nine blocks", (await cards(p)).length === 0 && (await count(p, ".lab-tile")) === 9);
+  await p.click(".lab-download");
+  await sleep(400);
+  ok("lab", "downloading an empty canvas lists what is missing", (await count(p, ".lab-issues li")) === 3, `${await count(p, ".lab-issues li")} issues`);
+  ok("a11y", "…and moves focus to the first missing field", await activeMatches(p, "#lab-name"));
+  await p.$eval('.lab-tile[data-kind="read_file"]', (e) => e.click());
+  await p.$eval('.lab-tile[data-kind="call_api"]', (e) => e.click());
+  await sleep(300);
+  ok("lab", "clicking a block adds it to the canvas", (await cards(p)).join(",") === "read_file,call_api", (await cards(p)).join(","));
+  await p.focus(".lab-card .lab-grip");
+  await p.keyboard.press("Space");
+  await sleep(200);
+  await p.keyboard.press("ArrowDown");
+  await sleep(300);
+  await p.keyboard.press("Space");
+  await sleep(500);
+  ok("a11y", "blocks reorder with the keyboard", (await cards(p)).join(",") === "call_api,read_file", (await cards(p)).join(","));
+  ok("lab", "adding and moving blocks sends nothing to the server", writes === 0, `${writes} requests`);
+
+  // AI suggestions
+  await open(p, "/es/mcps/new");
+  await openIdea(p);
+  await p.type("#lab-idea", "corto");
   await clickText(p, "button", COPY.es.suggest);
   await sleep(300);
-  ok("creator", "too short an idea is marked and sends nothing", (await attr(p, "textarea.mcc-idea", "aria-invalid")) === "true" && suggestCalls === 0);
+  ok("creator", "too short an idea is marked and sends nothing", (await attr(p, "#lab-idea", "aria-invalid")) === "true" && suggestCalls === 0);
 
-  await setValue(p, "textarea.mcc-idea", IDEA);
+  await setValue(p, "#lab-idea", IDEA);
   await clickText(p, "button", COPY.es.suggest);
-  const manual = await waitFor(async () => (await currentStep(p)) === 2);
-  ok("creator", "without an AI key it falls back to writing the tools by hand", manual && ((await text(p, ".mcc-notice")) ?? "").startsWith(COPY.es.noAi), (await text(p, ".mcc-notice")) ?? "");
-  ok("creator", "…with one empty tool to start", (await count(p, ".mcc-tool-list > li")) === 1);
+  const manual = await waitFor(async () => ((await text(p, ".lab-notice")) ?? "").length > 0);
+  ok("creator", "without an AI key it says so and the canvas stays yours", manual && ((await text(p, ".lab-notice")) ?? "").startsWith(COPY.es.noAi) && (await cards(p)).length === 0, (await text(p, ".lab-notice")) ?? "");
 
   mode = "ai";
   await open(p, "/es/mcps/new");
-  await p.type("textarea.mcc-idea", IDEA);
+  await openIdea(p);
+  await p.type("#lab-idea", IDEA);
   await clickText(p, "button", COPY.es.suggest);
-  await waitFor(async () => (await currentStep(p)) === 2);
-  const names = await p.$$eval(".mcc-tool-list > li", (lis) => lis.map((li) => li.querySelector("input")?.value));
-  ok("creator", "AI suggestions fill the tools (intercepted response)", names.join(",") === "search_notes,read_note" && ((await text(p, ".mcc-notice")) ?? "").startsWith(COPY.es.suggested), names.join(","));
-  ok("a11y", "moving to step 2 focuses its heading", await activeMatches(p, "h2"));
+  await waitFor(async () => (await cards(p)).length === 2);
+  ok("creator", "AI suggestions land as blocks (intercepted response)", (await cards(p)).join(",") === "search_notes,read_note" && ((await text(p, ".lab-notice")) ?? "").startsWith(COPY.es.suggested), (await cards(p)).join(","));
 
   mode = "rate";
   await open(p, "/es/mcps/new");
-  await p.type("textarea.mcc-idea", IDEA);
+  await openIdea(p);
+  await p.type("#lab-idea", IDEA);
   await clickText(p, "button", COPY.es.suggest);
   await sleep(600);
-  ok("creator", "a 429 keeps you on step 1 and says why", (await currentStep(p)) === 1 && ((await text(p, ".mcp-note")) ?? "").startsWith(COPY.es.rate), (await text(p, ".mcp-note")) ?? "");
+  ok("creator", "a 429 adds nothing and says why", (await cards(p)).length === 0 && ((await text(p, ".lab-notice")) ?? "").startsWith(COPY.es.rate), (await text(p, ".lab-notice")) ?? "");
 
+  // Example → validation → preview → zip
   await open(p, "/es/mcps/new");
   writes = 0;
+  await openIdea(p);
   await clickText(p, "button", COPY.es.example);
-  await waitFor(async () => (await currentStep(p)) === 2);
-  const firstTool = ".mcc-tool-list > li:first-child input";
+  await waitFor(async () => (await cards(p)).length === 2);
+  ok("creator", "the example loads two blocks", (await cards(p)).join(",") === "get_forecast,get_alerts", (await cards(p)).join(","));
+  await p.$eval(".lab-card .lab-edit", (e) => e.click());
+  await sleep(300);
+  const firstTool = '.lab-card input[id$="-name"]';
   const original = await p.$eval(firstTool, (el) => el.value);
   await setValue(p, firstTool, "");
-  await clickText(p, "button", COPY.es.generate);
+  await p.click(".lab-download");
   await sleep(400);
-  ok("creator", "an empty tool name stops the generation", (await currentStep(p)) === 2 && (await attr(p, firstTool, "aria-invalid")) === "true");
-  ok("a11y", "the creator's error summary takes focus", await activeMatches(p, ".mcp-error"));
+  ok("creator", "an empty tool name stops the download", (await attr(p, firstTool, "aria-invalid")) === "true" && (await count(p, ".lab-issues li")) === 1);
+  ok("a11y", "the field to fix takes focus", await activeMatches(p, firstTool));
   await p.type(firstTool, original);
-  await clickText(p, "button", COPY.es.generate);
-  await waitFor(async () => (await currentStep(p)) === 3);
+  await sleep(300);
+  await labTab(p, "Código");
   const files = await count(p, ".mcc-file");
+  await labTab(p, "Prompt");
   const prompt = (await text(p, ".mcc-prompt")) ?? "";
-  ok("creator", "step 3 lists the generated files", files === 11, `${files} files`);
-  ok("creator", "and the prompt to finish it in Claude Code", prompt.includes("get_forecast") && prompt.includes("get_alerts") && prompt.length > 300, `${prompt.length} chars`);
+  ok("creator", "the Code tab lists the generated files", files === 11, `${files} files`);
+  ok("creator", "and the Prompt tab has the prompt to finish it in Claude Code", prompt.includes("get_forecast") && prompt.includes("get_alerts") && prompt.length > 300, `${prompt.length} chars`);
 
   const dir = await mkdtemp(join(tmpdir(), "mcp-e2e-"));
   const cdp = await browser.target().createCDPSession();
   await cdp.send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: dir, eventsEnabled: true });
-  await clickText(p, "button", COPY.es.download);
+  await p.click(".lab-download");
   let zip = null;
   await waitFor(async () => {
     const names = await readdir(dir);
@@ -448,18 +478,63 @@ const IDEA = "Un servidor que consulta el clima de una ciudad y avisa si hay ale
   await rm(dir, { recursive: true, force: true });
   ok("creator", "the example, generating and downloading send nothing to the server", writes === 0, `${writes} requests`);
   ok("creator", "only the three suggest clicks reached the suggest route", suggestCalls === 3, `${suggestCalls} calls`);
+  ok("lab", "after the download it shows the next steps", (await count(p, ".lab-next li")) >= 3, `${await count(p, ".lab-next li")} steps`);
   await p.close();
 
   // English
   const en = await newPage();
   await open(en, "/en/mcps/new");
+  await openIdea(en);
   await clickText(en, "button", COPY.en.example);
-  await waitFor(async () => (await currentStep(en)) === 2);
-  await clickText(en, "button", COPY.en.generate);
-  await waitFor(async () => (await currentStep(en)) === 3);
+  await waitFor(async () => (await cards(en)).length === 2);
+  await labTab(en, "Prompt");
   const enPrompt = (await text(en, ".mcc-prompt")) ?? "";
-  ok("creator", "English: the flow ends with an English prompt", (await currentStep(en)) === 3 && /^Finish/.test(enPrompt), enPrompt.slice(0, 50));
+  ok("creator", "English: the example ends with an English prompt", /^Finish/.test(enPrompt), enPrompt.slice(0, 50));
   await en.close();
+}
+
+// ── 5b. v2.1.1: "What is an MCP?" dialog and the client filter ─────────────
+{
+  const p = await newPage();
+  let writes = 0;
+  p.on("request", (req) => {
+    if (req.method() !== "GET" && req.url().startsWith(BASE) && !req.url().includes("/_vercel/")) writes++;
+  });
+  await open(p, "/es/mcps");
+  await p.focus(".mcx-open");
+  await p.keyboard.press("Enter");
+  await sleep(500);
+  ok("explainer", "the what-is-mcp dialog opens from the keyboard", await p.$eval(".mcx-dialog", (d) => d.open));
+  ok("a11y", "focus moves inside the dialog", await p.evaluate(() => Boolean(document.activeElement?.closest(".mcx-dialog"))));
+  const before = (await text(p, ".mcx-step-title")) ?? "";
+  await clickText(p, ".mcx-controls button", "Siguiente");
+  await sleep(300);
+  const after = (await text(p, ".mcx-step-title")) ?? "";
+  ok("explainer", "Next shows the following step", before !== after && after.length > 0, `${before} → ${after}`);
+  await p.keyboard.press("Escape");
+  await sleep(300);
+  ok("a11y", "Escape closes it and focus returns to the button", !(await p.$eval(".mcx-dialog", (d) => d.open)) && (await activeMatches(p, ".mcx-open")));
+
+  const total = (await text(p, ".mcp-count")) ?? "";
+  const selects = await p.$$("select.mcp-select");
+  await selects[2].select("chatgpt");
+  await sleep(300);
+  const remote = await p.$$eval(".mcp-card .mcp-chip[data-kind=transport]", (els) => els.map((e) => (e.textContent ?? "").trim()));
+  ok("filter", "ChatGPT lists only remote servers", remote.length > 0 && remote.every((t) => t === "HTTP"), `${remote.length} cards`);
+  ok("filter", "each card says how sure the directory is for that client", (await count(p, ".mcp-card .mcp-compat")) === remote.length && (await count(p, ".mcp-compat-legend .mcp-compat")) === 3);
+  ok("filter", "the choice is in the URL", (await p.evaluate(() => window.location.search)).includes("client=chatgpt"));
+  await selects[2].select("");
+  await sleep(300);
+  ok("filter", "clearing the client brings every server back", ((await text(p, ".mcp-count")) ?? "") === total && (await count(p, ".mcp-compat-legend")) === 0, total);
+  ok("explainer", "the dialog and the filter send nothing to the server", writes === 0, `${writes} requests`);
+
+  await open(p, "/es/mcps/microsoft-learn");
+  const tabs = await p.$$eval(".mcp-tab", (els) => els.map((e) => (e.textContent ?? "").trim()));
+  ok("detail", "a remote server has a tab for Gemini CLI and ChatGPT", tabs.includes("Gemini CLI") && tabs.includes("ChatGPT"), tabs.join(", "));
+  await open(p, "/es/mcps/git");
+  const local = await p.$$eval(".mcp-tab", (els) => els.map((e) => (e.textContent ?? "").trim()));
+  ok("detail", "a local server has no ChatGPT tab", local.includes("Gemini CLI") && !local.includes("ChatGPT"), local.join(", "));
+  await p.close();
 }
 
 // ── 6. mobile (375) ───────────────────────────────────────────────────────
@@ -470,12 +545,17 @@ const IDEA = "Un servidor que consulta el clima de una ciudad y avisa si hay ale
     ok("mobile", `${path} has no sideways scroll`, await noOverflow(p));
   }
   await open(p, "/es/mcps/new");
+  await p.$eval('.lab-tile[data-kind="search"]', (e) => e.click());
+  await sleep(300);
+  ok("mobile", "a tapped block lands on the canvas", (await cards(p)).length === 1);
+  await openIdea(p);
   await clickText(p, "button", COPY.es.example);
-  await waitFor(async () => (await currentStep(p)) === 2);
-  ok("mobile", "creator step 2 has no sideways scroll", await noOverflow(p));
-  await clickText(p, "button", COPY.es.generate);
-  await waitFor(async () => (await currentStep(p)) === 3);
-  ok("mobile", "creator step 3 has no sideways scroll", await noOverflow(p));
+  await waitFor(async () => (await cards(p)).length === 3);
+  await p.$eval(".lab-card .lab-edit", (e) => e.click());
+  await sleep(300);
+  ok("mobile", "the lab with blocks and an open editor has no sideways scroll", await noOverflow(p));
+  await labTab(p, "Código");
+  ok("mobile", "the Code tab has no sideways scroll", await noOverflow(p));
   const small = await p.$$eval("main button, main a.btn, main [role=tab]", (els) =>
     els
       .filter((e) => e.offsetParent !== null)
@@ -516,17 +596,19 @@ if (args.shots) {
       await sleep(150);
       await shot("submit-errors");
       await open(p, `/${lang}/mcps/new`);
-      await shot("creator-1");
+      await shot("lab-1-empty");
+      await openIdea(p);
       await clickText(p, "button", COPY[lang].example);
-      await waitFor(async () => (await currentStep(p)) === 2);
+      await waitFor(async () => (await cards(p)).length === 2);
+      await p.$eval(".lab-card .lab-edit", (e) => e.click());
+      await sleep(300);
       await p.evaluate(() => window.scrollTo(0, 0));
       await sleep(150);
-      await shot("creator-2");
-      await clickText(p, "button", COPY[lang].generate);
-      await waitFor(async () => (await currentStep(p)) === 3);
-      await p.evaluate(() => window.scrollTo(0, 0));
-      await sleep(150);
-      await shot("creator-3");
+      await shot("lab-2-blocks", true);
+      await labTab(p, lang === "es" ? "Código" : "Code");
+      await p.evaluate(() => document.querySelector("#lab-preview")?.scrollIntoView({ block: "start" }));
+      await sleep(200);
+      await shot("lab-3-code");
       await p.close();
     }
   }

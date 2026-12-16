@@ -348,18 +348,18 @@ export const PROMPT_PROFILES = [
   "fable-autonomous", // Claude Fable 5.1 — intent + boundaries, long autonomous runs
   "claude-literal", // Claude Sonnet 5 — literal instruction following, XML structure
   "claude-compact", // Claude Haiku 4.5 — short, explicit, exact format
-  "gpt-autonomous", // GPT-6 Astra — judgment + permissions, bias to action
-  "gpt-guided", // GPT-6 Sol / Luna — tighter, explicit prompts
+  "gpt-autonomous", // GPT-6.3 Astra / GPT-6 Astra — judgment + permissions, bias to action
+  "gpt-guided", // GPT-6.x Sol / Luna — tighter, explicit prompts
   "gemini-context-first", // Gemini — context first, question last, terse by default
   "grok-general", // Grok 4.x — stable content first, tone, live search for recency
-  "grok-code", // Grok Build — focused files, correctness criteria, small diffs
+  "grok-code", // Grok Build (retired by xAI 2026-11-19): no selectable model uses it today
   "deepseek-reasoner", // DeepSeek — acceptance criteria, JSON-mode requirements
   "kimi-general", // Kimi — source vs instruction separation, JSON objects
   "kimi-code", // Kimi Code — agent-loop coding
   "perplexity-search", // Perplexity Agent API — the prompt seeds the search
   "qwen-general", // Qwen (Alibaba Cloud Model Studio) — framework sections, ### delimiters, examples
   "glm-reasoner", // GLM (Z.ai / Zhipu) — always reasons; key constraints early, duty-only roles
-  "minimax-agent", // MiniMax M3 — agentic coding; sampling fixed, no documented JSON mode
+  "minimax-agent", // MiniMax M4 — agentic coding; sampling fixed, no documented JSON mode
   "doubao-seed", // Doubao Seed (Volcengine Ark) — goal + scenario, no step-by-step over-constraint
 ] as const;
 export type PromptProfileId = (typeof PROMPT_PROFILES)[number];

@@ -34,6 +34,7 @@ import { siteGraph } from "@/lib/seo/jsonld";
 import { LOCALES, LOCALE_TAG, OG_LOCALE, getSiteUrl } from "@/lib/seo/site";
 import { LANGS, toLang, type Lang } from "@/lib/domain";
 import { ACTIVE_THEME } from "@/lib/themes";
+import { SITE_DESCRIPTION } from "@/lib/brand/slogan";
 
 /**
  * v1.8.3 — the locales are known at build time. Without this, every page under
@@ -122,8 +123,7 @@ const legibleFont = localFont({
 const SEO: Record<Lang, { title: string; description: string; keywords: string[] }> = {
   en: {
     title: "Promptea — Prompt analyzer & optimizer for GPT, Claude, Gemini, Grok",
-    description:
-      "Free prompt analyzer and optimizer for ChatGPT, Claude, Gemini, Grok, DeepSeek, Kimi, Qwen, GLM, MiniMax, Doubao and Perplexity: score, fix and rewrite prompts. Plus the best AI for each task, Flow, Agent-Ready site audits, AI Daily news and model benchmarks.",
+    description: SITE_DESCRIPTION.en,
     keywords: [
       "prompt analyzer",
       "prompt optimizer",
@@ -138,8 +138,7 @@ const SEO: Record<Lang, { title: string; description: string; keywords: string[]
   },
   es: {
     title: "Promptea — Analizá y optimizá prompts para GPT, Claude, Gemini, Grok",
-    description:
-      "Analizador y optimizador de prompts gratis para ChatGPT, Claude, Gemini, Grok, DeepSeek, Kimi, Qwen, GLM, MiniMax, Doubao y Perplexity: puntuá, mejorá y reescribí tus prompts. Y además: la mejor IA para cada tarea, Flujo, auditorías Agent-Ready, IA al Día y benchmarks de modelos.",
+    description: SITE_DESCRIPTION.es,
     keywords: [
       "analizador de prompts",
       "optimizador de prompts",
@@ -153,8 +152,7 @@ const SEO: Record<Lang, { title: string; description: string; keywords: string[]
   },
   pt: {
     title: "Promptea — Analise e otimize prompts para GPT, Claude, Gemini, Grok",
-    description:
-      "Analisador e otimizador de prompts gratuito para ChatGPT, Claude, Gemini, Grok, DeepSeek, Kimi, Qwen, GLM, MiniMax, Doubao e Perplexity: pontue, corrija e reescreva prompts. E ainda: a melhor IA para cada tarefa, Fluxo, auditorias Agent-Ready, AI Daily e benchmarks de modelos.",
+    description: SITE_DESCRIPTION.pt,
     keywords: [
       "analisador de prompts",
       "otimizador de prompts",
@@ -169,8 +167,7 @@ const SEO: Record<Lang, { title: string; description: string; keywords: string[]
   },
   zh: {
     title: "Promptea — 适用于GPT、Claude、Gemini、Grok的提示词分析器与优化器",
-    description:
-      "免费的提示词分析器与优化器，支持ChatGPT、Claude、Gemini、Grok、DeepSeek、Kimi、Qwen、GLM、MiniMax、Doubao和Perplexity：为提示词评分、修正并改写。另有：为任务选择最佳AI、流程、Agent-Ready网站审核、AI Daily资讯和模型基准测试。",
+    description: SITE_DESCRIPTION.zh,
     keywords: [
       "提示词分析器",
       "提示词优化器",

@@ -15,7 +15,7 @@ import { cleanText, SubmissionSchema } from "@/lib/mcps/schema";
 import { PROMPTEA_MCP_ON_NPM, SEED_MCPS, SEED_SLUGS } from "@/lib/mcps/seed";
 import { isReservedSlug, ROUTE_SLUGS, SLUG_RE, slugify, submissionSlug } from "@/lib/mcps/slug";
 import { createMemoryMcpStore, SUBMISSION_CLIENT_DAILY_CAP, SUBMISSION_DAILY_CAP, type NewSubmission } from "@/lib/mcps/store";
-import { describe as describeEntry, MCP_CLIENTS, toCard, type McpCard } from "@/lib/mcps/types";
+import { clientFits, clientsFor, compatLevel, describe as describeEntry, MCP_CLIENTS, toCard, type McpCard } from "@/lib/mcps/types";
 import { LANGS } from "@/lib/domain";
 
 const ROOT = join(__dirname, "..", "..");
@@ -90,7 +90,9 @@ describe("install snippets", () => {
 
   it("writes one snippet per client, each in its client's format", () => {
     const s = installSnippets(stdio);
-    expect(s.map((x) => x.client)).toEqual([...MCP_CLIENTS]);
+    // ChatGPT only connects to remote servers: a local one gets no ChatGPT snippet.
+    expect(s.map((x) => x.client)).toEqual(MCP_CLIENTS.filter((c) => c !== "chatgpt"));
+    expect(installSnippets(http).map((x) => x.client)).toEqual([...MCP_CLIENTS]);
     const by = Object.fromEntries(s.map((x) => [x.client, x]));
     expect(by["claude-code"].code).toBe("claude mcp add weather -e WEATHER_API_KEY=YOUR_WEATHER_API_KEY -- npx -y @acme/weather '/path with space'");
     expect(JSON.parse(by["claude-desktop"].code)).toEqual({ mcpServers: { weather: { command: "npx", args: ["-y", "@acme/weather", "/path with space"], env: { WEATHER_API_KEY: "YOUR_WEATHER_API_KEY" } } } });
@@ -100,6 +102,8 @@ describe("install snippets", () => {
     expect(by.codex.format).toBe("toml");
     expect(by.codex.code).toContain("[mcp_servers.weather]");
     expect(by.codex.code).toContain('env = { "WEATHER_API_KEY" = "YOUR_WEATHER_API_KEY" }');
+    expect(by["gemini-cli"].file).toBe("~/.gemini/settings.json");
+    expect(JSON.parse(by["gemini-cli"].code).mcpServers.weather).toEqual({ command: "npx", args: ["-y", "@acme/weather", "/path with space"], env: { WEATHER_API_KEY: "YOUR_WEATHER_API_KEY" } });
   });
 
   it("writes remote servers as URLs, and Claude Desktop as connector steps", () => {
@@ -109,6 +113,9 @@ describe("install snippets", () => {
     expect(JSON.parse(by.windsurf.code).mcpServers.docs.serverUrl).toBe("https://mcp.example.com/mcp");
     expect(JSON.parse(by.vscode.code).servers.docs).toEqual({ type: "http", url: "https://mcp.example.com/mcp", headers: { Authorization: "Bearer YOUR_API_KEY" } });
     expect(by.codex.code).toContain('url = "https://mcp.example.com/mcp"');
+    // Gemini CLI: httpUrl is streamable HTTP (url would mean SSE).
+    expect(JSON.parse(by["gemini-cli"].code).mcpServers.docs).toEqual({ httpUrl: "https://mcp.example.com/mcp", headers: { Authorization: "Bearer YOUR_API_KEY" } });
+    expect(by.chatgpt).toMatchObject({ format: "steps", code: "https://mcp.example.com/mcp" });
   });
 
   it("never prints a secret, only placeholders, and quotes shell arguments safely", () => {
@@ -477,5 +484,69 @@ describe("nothing in the directory runs submitted code", () => {
       expect(readFileSync(join(ROOT, "lib", "mcps", f), "utf8"), f).not.toMatch(/\bfetch\s*\(/);
     }
     expect(readFileSync(join(ROOT, "app", "api", "mcps", "submit", "route.ts"), "utf8")).not.toMatch(/\bfetch\s*\(|fetchRepo/);
+  });
+});
+
+describe("clients and compatibility (v2.1.1)", () => {
+  it("offers ChatGPT only for remote servers", () => {
+    expect(clientsFor("stdio")).not.toContain("chatgpt");
+    expect(clientsFor("http")).toEqual([...MCP_CLIENTS]);
+    expect(clientFits("chatgpt", "stdio")).toBe(false);
+    expect(clientFits("gemini-cli", "stdio")).toBe(true);
+  });
+
+  it("no seed lists a client its transport cannot use, and compat only names listed clients", () => {
+    for (const e of SEED_MCPS) {
+      for (const c of e.clients) expect(clientFits(c, e.transport), `${e.slug} ${c}`).toBe(true);
+      for (const c of Object.keys(e.compat ?? {})) expect(e.clients, `${e.slug} compat ${c}`).toContain(c);
+    }
+  });
+
+  it("no seed claims a test Promptea has not recorded", () => {
+    // "tested" needs a dated row ("| slug | client | date |") in the release record, and the other way round.
+    const record = readFileSync(join(process.cwd(), "docs/release/v2.1.1/mcp-tests.md"), "utf8");
+    const rows = [...record.matchAll(/^\| ([a-z0-9-]+) \| ([a-z-]+) \| \d{4}-\d{2}-\d{2} \|/gm)].map((m) => `${m[1]}:${m[2]}`);
+    const claimed = SEED_MCPS.flatMap((e) => Object.entries(e.compat ?? {}).filter(([, v]) => v === "tested").map(([c]) => `${e.slug}:${c}`));
+    expect([...claimed].sort()).toEqual([...rows].sort());
+  });
+
+  it("gives a level per client: config by default, more when the entry says so", () => {
+    const e = { clients: clientsFor("stdio"), compat: { cursor: "documented" as const } };
+    expect(compatLevel(e, "cursor")).toBe("documented");
+    expect(compatLevel(e, "codex")).toBe("config");
+    expect(compatLevel(e, "chatgpt")).toBeNull();
+  });
+
+  it("with a client chosen, better-supported servers come first", () => {
+    const cards = SEED_MCPS.map((e) => toCard(e, "en"));
+    const out = filterCards(cards, { ...EMPTY_QUERY, client: "codex" });
+    const levels = out.map((c) => compatLevel(c, "codex"));
+    expect(levels.indexOf("config")).toBeGreaterThan(levels.lastIndexOf("documented"));
+    expect(filterCards(cards, { ...EMPTY_QUERY, client: "chatgpt" }).every((c) => c.transport === "http")).toBe(true);
+  });
+
+  it("drops ChatGPT from a local server's submission instead of rejecting it", () => {
+    const base = {
+      repoUrl: "https://github.com/acme/weather-mcp",
+      name: "Weather",
+      description: "Weather for any city, from a public API.",
+      author: "Acme",
+      license: "MIT",
+      category: "data",
+      clients: ["claude-code", "chatgpt"],
+      transport: "stdio",
+      install: { transport: "stdio", command: "npx", args: ["-y", "@acme/weather"] },
+      tools: [],
+      lang: "en",
+    };
+    const ok = SubmissionSchema.safeParse(base);
+    expect(ok.success && ok.data.clients).toEqual(["claude-code"]);
+    expect(SubmissionSchema.safeParse({ ...base, clients: ["chatgpt"] }).success).toBe(false);
+  });
+
+  it("the directory has twenty hand-checked servers, each with its check date", () => {
+    expect(SEED_MCPS).toHaveLength(20);
+    expect(new Set(SEED_MCPS.map((e) => e.slug)).size).toBe(20);
+    for (const e of SEED_MCPS) expect(e.checkedAt, e.slug).toMatch(/^2026-12-1[45]$/);
   });
 });

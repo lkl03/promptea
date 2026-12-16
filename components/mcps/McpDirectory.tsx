@@ -8,28 +8,79 @@
 // itself stays static.
 
 import Link from "next/link";
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import { pick, PUNCT, type Lang } from "@/lib/domain";
-import { EMPTY_QUERY, filterCards, isFiltered, paginate, queryFromParams, queryToSearch, type McpQuery } from "@/lib/mcps/filter";
-import { MCP_CATEGORIES, MCP_CLIENTS, MCP_CLIENT_NAMES, MCP_TRANSPORTS, type McpCard } from "@/lib/mcps/types";
+import {
+  EMPTY_QUERY,
+  filterCards,
+  isFiltered,
+  paginate,
+  queryFromParams,
+  queryToSearch,
+  type McpQuery,
+} from "@/lib/mcps/filter";
+import {
+  compatLevel,
+  MCP_CATEGORIES,
+  MCP_CLIENTS,
+  MCP_CLIENT_NAMES,
+  MCP_COMPAT_LEVELS,
+  MCP_TRANSPORTS,
+  type McpCard,
+  type McpClient,
+} from "@/lib/mcps/types";
 import { Arrow } from "@/components/prompts/ResourceLinks";
 import { fill, MC, MCP_CATEGORY_LABELS, MCP_TRANSPORT_LABELS } from "./copy";
+import { MCP_COMPAT_HINTS, MCP_COMPAT_LABELS, MCX } from "./explainCopy";
 
-function CardItem({ lang, card }: { lang: Lang; card: McpCard }) {
+function CardItem({
+  lang,
+  card,
+  client,
+}: {
+  lang: Lang;
+  card: McpCard;
+  client: McpClient | null;
+}) {
   const gap = PUNCT[lang].gap;
+  const level = client ? compatLevel(card, client) : null;
   return (
     <li>
-      <Link href={`/${lang}/mcps/${card.slug}`} className="surface rs-card mcp-card">
+      <Link
+        href={`/${lang}/mcps/${card.slug}`}
+        className="surface rs-card mcp-card"
+      >
         <span className="mcp-card-top">
-          <span className="mcp-chip">{pick(lang, MCP_CATEGORY_LABELS[card.category])}</span>
+          <span className="mcp-chip">
+            {pick(lang, MCP_CATEGORY_LABELS[card.category])}
+          </span>
           <span className="mcp-chip" data-kind="transport">
             {card.transport === "http" ? "HTTP" : "stdio"}
           </span>
           {card.verified ? (
             <span className="mcp-verified" title={pick(lang, MC.verifiedHint)}>
-              <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-                <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              <svg
+                viewBox="0 0 16 16"
+                width="12"
+                height="12"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3.5 8.5l3 3 6-7"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
               {pick(lang, MC.verified)}
             </span>
@@ -46,6 +97,19 @@ function CardItem({ lang, card }: { lang: Lang; card: McpCard }) {
           {card.author}
         </span>
         <span className="rs-card-desc mcp-card-desc">{card.description}</span>
+        {client && level ? (
+          <span className="mcp-compat-row">
+            <span
+              className="mcp-compat"
+              data-level={level}
+              title={pick(lang, MCP_COMPAT_HINTS[level])}
+            >
+              {MCP_CLIENT_NAMES[client]}
+              {PUNCT[lang].colon}
+              {pick(lang, MCP_COMPAT_LABELS[level])}
+            </span>
+          </span>
+        ) : null}
         <span className="rs-card-go">
           {card.toolCount}
           {gap}
@@ -59,11 +123,23 @@ function CardItem({ lang, card }: { lang: Lang; card: McpCard }) {
   );
 }
 
-export default function McpDirectory({ lang, cards }: { lang: Lang; cards: McpCard[] }) {
+export default function McpDirectory({
+  lang,
+  cards,
+}: {
+  lang: Lang;
+  cards: McpCard[];
+}) {
   const [query, setQuery] = useState<McpQuery>(EMPTY_QUERY);
   const restored = useRef(false);
   const listTop = useRef<HTMLDivElement>(null);
-  const ids = { search: useId(), category: useId(), transport: useId(), client: useId(), count: useId() };
+  const ids = {
+    search: useId(),
+    category: useId(),
+    transport: useId(),
+    client: useId(),
+    count: useId(),
+  };
 
   // The URL's query, once, after hydration (the server renders the full first page).
   useEffect(() => {
@@ -78,7 +154,10 @@ export default function McpDirectory({ lang, cards }: { lang: Lang; cards: McpCa
       return;
     }
     const next = `${window.location.pathname}${queryToSearch(query)}${window.location.hash}`;
-    if (next !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
+    if (
+      next !==
+      `${window.location.pathname}${window.location.search}${window.location.hash}`
+    ) {
       window.history.replaceState(window.history.state, "", next);
     }
   }, [query]);
@@ -86,7 +165,11 @@ export default function McpDirectory({ lang, cards }: { lang: Lang; cards: McpCa
   const filtered = useMemo(() => filterCards(cards, query), [cards, query]);
   const page = paginate(filtered, query.page);
 
-  const update = useCallback((patch: Partial<McpQuery>) => setQuery((q) => ({ ...q, ...patch, page: patch.page ?? 1 })), []);
+  const update = useCallback(
+    (patch: Partial<McpQuery>) =>
+      setQuery((q) => ({ ...q, ...patch, page: patch.page ?? 1 })),
+    [],
+  );
   const goTo = (p: number) => {
     update({ page: p });
     listTop.current?.scrollIntoView({ block: "start" });
@@ -97,7 +180,11 @@ export default function McpDirectory({ lang, cards }: { lang: Lang; cards: McpCa
 
   return (
     <section className="mcp-directory" aria-label={pick(lang, MC.title)}>
-      <form className="surface mcp-filters" role="search" onSubmit={(e) => e.preventDefault()}>
+      <form
+        className="surface mcp-filters"
+        role="search"
+        onSubmit={(e) => e.preventDefault()}
+      >
         <div className="mcp-field mcp-field-search">
           <label htmlFor={ids.search} className="mcp-label">
             {pick(lang, MC.search)}
@@ -123,7 +210,11 @@ export default function McpDirectory({ lang, cards }: { lang: Lang; cards: McpCa
             id={ids.category}
             className="field mcp-input mcp-select"
             value={query.category ?? ""}
-            onChange={(e) => update({ category: (e.target.value || null) as McpQuery["category"] })}
+            onChange={(e) =>
+              update({
+                category: (e.target.value || null) as McpQuery["category"],
+              })
+            }
           >
             <option value="">{pick(lang, MC.any)}</option>
             {MCP_CATEGORIES.map((c) => (
@@ -141,7 +232,11 @@ export default function McpDirectory({ lang, cards }: { lang: Lang; cards: McpCa
             id={ids.transport}
             className="field mcp-input mcp-select"
             value={query.transport ?? ""}
-            onChange={(e) => update({ transport: (e.target.value || null) as McpQuery["transport"] })}
+            onChange={(e) =>
+              update({
+                transport: (e.target.value || null) as McpQuery["transport"],
+              })
+            }
           >
             <option value="">{pick(lang, MC.any)}</option>
             {MCP_TRANSPORTS.map((t) => (
@@ -159,7 +254,9 @@ export default function McpDirectory({ lang, cards }: { lang: Lang; cards: McpCa
             id={ids.client}
             className="field mcp-input mcp-select"
             value={query.client ?? ""}
-            onChange={(e) => update({ client: (e.target.value || null) as McpQuery["client"] })}
+            onChange={(e) =>
+              update({ client: (e.target.value || null) as McpQuery["client"] })
+            }
           >
             <option value="">{pick(lang, MC.anyClient)}</option>
             {MCP_CLIENTS.map((c) => (
@@ -172,20 +269,49 @@ export default function McpDirectory({ lang, cards }: { lang: Lang; cards: McpCa
       </form>
 
       <div className="mcp-results-head" ref={listTop}>
-        <p id={ids.count} className="mcp-count" role="status" aria-live="polite">
+        <p
+          id={ids.count}
+          className="mcp-count"
+          role="status"
+          aria-live="polite"
+        >
           {countLabel}
         </p>
         {isFiltered(query) ? (
-          <button type="button" className="btn btn-ghost h-9 px-3" onClick={() => setQuery(EMPTY_QUERY)}>
+          <button
+            type="button"
+            className="btn btn-ghost h-9 px-3"
+            onClick={() => setQuery(EMPTY_QUERY)}
+          >
             {pick(lang, MC.clear)}
           </button>
         ) : null}
       </div>
 
+      {query.client ? (
+        <div className="surface mcp-compat-legend">
+          <p className="mcp-compat-legend-title">
+            {fill(pick(lang, MCX.compatFor), {
+              client: MCP_CLIENT_NAMES[query.client],
+            })}
+            {" · "}
+            {pick(lang, MCX.compatTitle)}
+          </p>
+          {[...MCP_COMPAT_LEVELS].reverse().map((lv) => (
+            <p key={lv} className="mcp-compat-legend-item">
+              <span className="mcp-compat" data-level={lv}>
+                {pick(lang, MCP_COMPAT_LABELS[lv])}
+              </span>
+              {pick(lang, MCP_COMPAT_HINTS[lv])}
+            </p>
+          ))}
+        </div>
+      ) : null}
+
       {page.items.length ? (
         <ul className="rs-grid mcp-grid" data-dense="">
           {page.items.map((c) => (
-            <CardItem key={c.slug} lang={lang} card={c} />
+            <CardItem key={c.slug} lang={lang} card={c} client={query.client} />
           ))}
         </ul>
       ) : (
@@ -193,10 +319,17 @@ export default function McpDirectory({ lang, cards }: { lang: Lang; cards: McpCa
           <p className="mcp-empty-title">{pick(lang, MC.emptyTitle)}</p>
           <p className="mcp-empty-body">{pick(lang, MC.emptyBody)}</p>
           <div className="rs-actions">
-            <button type="button" className="btn btn-secondary h-10 px-4" onClick={() => setQuery(EMPTY_QUERY)}>
+            <button
+              type="button"
+              className="btn btn-secondary h-10 px-4"
+              onClick={() => setQuery(EMPTY_QUERY)}
+            >
               {pick(lang, MC.clear)}
             </button>
-            <Link href={`/${lang}/mcps/submit`} className="btn btn-ghost h-10 px-4">
+            <Link
+              href={`/${lang}/mcps/submit`}
+              className="btn btn-ghost h-10 px-4"
+            >
               {pick(lang, MC.submit)}
             </Link>
           </div>
@@ -205,11 +338,23 @@ export default function McpDirectory({ lang, cards }: { lang: Lang; cards: McpCa
 
       {page.pages > 1 ? (
         <nav className="mcp-pages" aria-label={pick(lang, MC.pagination)}>
-          <button type="button" className="btn btn-ghost h-10 px-4" disabled={page.page <= 1} onClick={() => goTo(page.page - 1)}>
+          <button
+            type="button"
+            className="btn btn-ghost h-10 px-4"
+            disabled={page.page <= 1}
+            onClick={() => goTo(page.page - 1)}
+          >
             {pick(lang, MC.prev)}
           </button>
-          <span className="mcp-page-of">{fill(pick(lang, MC.pageOf), { p: page.page, n: page.pages })}</span>
-          <button type="button" className="btn btn-ghost h-10 px-4" disabled={page.page >= page.pages} onClick={() => goTo(page.page + 1)}>
+          <span className="mcp-page-of">
+            {fill(pick(lang, MC.pageOf), { p: page.page, n: page.pages })}
+          </span>
+          <button
+            type="button"
+            className="btn btn-ghost h-10 px-4"
+            disabled={page.page >= page.pages}
+            onClick={() => goTo(page.page + 1)}
+          >
             {pick(lang, MC.next)}
           </button>
         </nav>

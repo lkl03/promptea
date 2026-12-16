@@ -356,7 +356,8 @@
     "marqueeAll": "Ver todas",
     "marqueeAllAria": "Ver todas as notícias no AI Daily",
     "promptBox": {
-      "title": "Cole seu prompt e analise",
+      "title": "Quer começar fácil?",
+      "lead": "Analise seu prompt: cole aqui ou dite com a sua voz.",
       "label": "Seu prompt",
       "placeholder": "Cole aqui o prompt que você quer melhorar…",
       "submit": "Analisar prompt",
@@ -564,6 +565,18 @@
     "resources": "Recursos"
   },
   "changelog": {
+    "v211": {
+      "released": "Publicado: 2026-12-15",
+      "items": [
+        "Novo MCP Lab: o criador de MCPs agora é um canvas onde você arrasta blocos (ler arquivos, chamar uma API, consultar um banco e mais), edita cada ferramenta no seu cartão e vê o código e um teste de exemplo ao lado. Um guia indica o próximo passo.",
+        "Diretório de MCPs: um botão «O que é um MCP?» explica em quatro passos animados, mais 12 servidores (20 no total), dois clientes novos (Gemini CLI e ChatGPT) e, ao filtrar por cliente, cada servidor diz o quanto a compatibilidade está confirmada. Nove já foram testados pelo Promptea no Claude Code.",
+        "Página inicial: «Quer começar fácil?» com mais espaço. Cole o seu prompt ou dite com a sua voz para analisá-lo.",
+        "Recursos: novo guia «MCP explicado» e cinco termos de MCP no glossário (MCP, servidor, cliente, ferramentas e transporte).",
+        "Seis modelos novos: GPT-6.3 Astra, GPT-6.2 Sol, Gemini 4 Neon, Qwen4 Max, GLM-5.4 e MiniMax-M4. GPT-6.3 Astra, Qwen4 Max, GLM-5.4 e MiniMax-M4 passam a ser o padrão da sua família.",
+        "Modelos verificados na documentação oficial em 15/12: Gemini 4 Argon, Gemini 3.7 Flash, Kimi K2.6, Kimi K2.7 Code, MiniMax-M3 e Grok Build 0.1 deixam de ser oferecidos e apontam para o substituto.",
+        "Novo lema: «Seu hub diário de ferramentas de IA». O diretório de MCPs ganha um botão para compartilhar a seção."
+      ]
+    },
     "v210": {
       "released": "Publicado: 2026-12-14",
       "items": [
@@ -1216,7 +1229,7 @@
   },
   "footer": {
     "aria": "Navegação do rodapé",
-    "tagline": "Prompts melhores, a IA certa e as notícias que importam.",
+    "tagline": "Seu hub diário de ferramentas de IA.",
     "tools": "Ferramentas",
     "news": "Notícias e dados",
     "resources": "Recursos",

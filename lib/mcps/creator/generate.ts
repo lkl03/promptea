@@ -22,7 +22,8 @@
 
 import type { Lang } from "@/lib/domain";
 import { installSnippets } from "@/lib/mcps/install";
-import { MCP_CLIENT_NAMES, MCP_CLIENTS } from "@/lib/mcps/types";
+import { clientsFor, MCP_CLIENT_NAMES } from "@/lib/mcps/types";
+import { blockNote } from "./blocks";
 import type { CreatorParam, CreatorSpec, CreatorTool } from "./spec";
 
 export type GeneratedFile = { path: string; content: string };
@@ -180,6 +181,11 @@ ${blocks.join("\n\n")}
 `;
 }
 
+/** What a generated tool answers until its logic is written (the same sentence as notImplemented() in the project). */
+export function stubAnswer(tool: string): string {
+  return `${tool} is not implemented yet. Write its logic in src/tools.ts.`;
+}
+
 function resultTs(): string {
   return `// What a tool answers. Clients pass the text to the model.
 
@@ -229,9 +235,12 @@ function toolsTs(spec: CreatorSpec, ids: Map<string, string>): string {
     const id = ids.get(t.name)!;
     const uses = t.params.length ? `  // input: ${t.params.map((p) => `${p.name}${p.required ? "" : "?"}`).join(", ")}\n` : "";
     const ro = t.readOnly ? "  // Read-only: this tool must not change anything.\n" : "";
+    // v2.1.1: the tool's Lab block says how to implement it safely. One comment line, so nothing in it can end the comment.
+    const note = blockNote(t.kind, "en").replace(/\s+/g, " ");
+    const how = note ? `  // How: ${note}\n` : "";
     return `// ${t.name}
 export async function ${id}(input: ${cap(id)}Input): Promise<ToolResult> {
-${uses}${ro}  // TODO: implement ${t.name}, then return textResult(...) or errorResult(...).
+${uses}${ro}${how}  // TODO: implement ${t.name}, then return textResult(...) or errorResult(...).
   void input;
   return notImplemented(${str(t.name)});
 }`;
@@ -316,7 +325,7 @@ function readmeMd(spec: CreatorSpec): string {
   const rows = spec.tools.map((t) => `| \`${t.name}\` | ${md(t.description)}${t.readOnly ? " (read-only)" : ""} | ${t.params.length ? md(t.params.map(paramLabel).join(", ")) : "none"} |`);
   const snippets = installSnippets({
     slug: spec.name,
-    clients: [...MCP_CLIENTS],
+    clients: clientsFor("stdio"),
     install: { transport: "stdio", command: "node", args: [`${PATH_PLACEHOLDER}/${spec.name}/dist/index.js`], ...(spec.env.length ? { env: [...spec.env] } : {}) },
   });
   const fence = { shell: "bash", json: "json", toml: "toml", steps: "text" } as const;
@@ -453,7 +462,8 @@ export function finishPrompt(spec: CreatorSpec, lang: Lang): string {
           })
           .join(", ")}.`
       : "";
-    return `- ${t.name}${t.readOnly ? ` (${P.readOnly[lang]})` : ""}${colon}${t.description}${params}`;
+    const note = blockNote(t.kind, lang);
+    return `- ${t.name}${t.readOnly ? ` (${P.readOnly[lang]})` : ""}${colon}${t.description}${params}${note ? ` ${note}` : ""}`;
   });
   const parts = [P.intro[lang], `${P.goal[lang]} ${spec.description}`, `${P.tools[lang]}\n${tools.join("\n")}`];
   if (spec.env.length) parts.push(`${P.env[lang]} ${spec.env.join(", ")}`);

@@ -19,7 +19,7 @@ import { autofill } from "@/lib/mcps/autofill";
 import { fetchRepoFiles } from "@/lib/mcps/fetchRepo";
 import { GithubUrlParseError, parseGithubRepoUrl } from "@/lib/mcps/github";
 import { SUBMISSION_LIMITS, SubmissionSchema } from "@/lib/mcps/schema";
-import { MCP_CATEGORIES, MCP_CLIENTS, MCP_CLIENT_NAMES, type McpCategory, type McpClient, type McpTransport } from "@/lib/mcps/types";
+import { clientFits, MCP_CATEGORIES, MCP_CLIENTS, MCP_CLIENT_NAMES, type McpCategory, type McpClient, type McpTransport } from "@/lib/mcps/types";
 import { trackProductEvent } from "@/lib/analytics/productEvents";
 import { fill, MC, MCP_CATEGORY_LABELS } from "./copy";
 
@@ -367,7 +367,7 @@ export default function SubmitForm({ lang }: { lang: Lang }) {
       <fieldset className="surface mcp-form-block" aria-invalid={bad("clients") || undefined}>
         <legend className="mcp-legend">{pick(lang, MC.supportedClients)}</legend>
         <div className="mcp-checks">
-          {MCP_CLIENTS.map((c) => (
+          {MCP_CLIENTS.filter((c) => clientFits(c, f.transport)).map((c) => (
             <label key={c} className="mcp-check">
               <input
                 type="checkbox"

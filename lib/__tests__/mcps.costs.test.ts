@@ -55,7 +55,8 @@ describe("MCP Hub costs", () => {
   });
 
   it("the creator's only server call is the optional AI suggestion; the zip is built in the browser", () => {
-    const src = read("components/mcps/McpCreator.tsx");
+    // v2.1.1: the creator is the MCP Lab, in three files.
+    const src = ["McpLab.tsx", "LabPreview.tsx", "LabIcons.tsx"].map((f) => read(`components/mcps/lab/${f}`)).join("\n");
     const fetches = src.match(/\bfetch\(/g) ?? [];
     expect(fetches).toHaveLength(1);
     expect(src).toMatch(/fetch\("\/api\/mcps\/suggest"/);

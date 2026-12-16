@@ -29,6 +29,7 @@ import { revalidateBlogListings } from "@/lib/blog/cached";
 import { APP_VERSION } from "@/lib/version";
 import { indexNowKey, submitIndexNow } from "@/lib/seo/indexnow";
 import { sectionOfEdition } from "@/lib/domain";
+import { announceConfig, announceOnX } from "@/lib/social/announce";
 
 export const runtime = "nodejs";
 
@@ -227,6 +228,28 @@ export async function POST(req: NextRequest) {
       after(ping);
     } catch {
       void ping();
+    }
+  }
+
+  // v2.1.1: Blog → X through Buffer, after the response. OFF unless
+  // BLOG_X_AUTOPOST=on (lib/social/announce.ts). Only a new, published story:
+  // a retry of the same story returns "already_published" and posts nothing.
+  // A failed post never affects the publication; only a short code is logged.
+  const xConfig = announceConfig(process.env);
+  if (result.outcome === "published" && payload.status === "published" && xConfig.enabled) {
+    const announce = () =>
+      announceOnX(xConfig, {
+        title: payload.locales.en.title,
+        slug: payload.locales.en.slug,
+        section: sectionOfEdition(payload.edition),
+        tags: payload.tags,
+        companies: payload.companies,
+        day: freshness.today,
+      }).then((r) => console.log("[blog/x] announce", r.ok ? { ok: true } : { ok: false, reason: r.reason }));
+    try {
+      after(announce);
+    } catch {
+      void announce();
     }
   }
 

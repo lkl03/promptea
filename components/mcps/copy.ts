@@ -37,6 +37,16 @@ export const MC = {
   },
   serversCount: { es: "servidores", en: "servers", pt: "servidores", zh: "个服务器" },
   verifiedCount: { es: "verificados", en: "verified", pt: "verificados", zh: "个已验证" },
+  share: { es: "Compartir esta sección", en: "Share this section", pt: "Compartilhar esta seção", zh: "分享本栏目" },
+  shareTitle: { es: "Directorio de MCPs de Promptea", en: "Promptea MCP directory", pt: "Diretório de MCPs do Promptea", zh: "Promptea MCP目录" },
+  shareText: {
+    es: "Servidores MCP verificados, con la configuración lista para tu cliente, y un lab para crear el tuyo.",
+    en: "Hand-checked MCP servers with a config ready for your client, and a lab to build your own.",
+    pt: "Servidores MCP verificados, com a configuração pronta para o seu cliente, e um lab para criar o seu.",
+    zh: "经人工核对的MCP服务器，附可直接用于客户端的配置，还有一个用来创建自己服务器的实验室。",
+  },
+  shareCopied: { es: "Enlace copiado:", en: "Link copied:", pt: "Link copiado:", zh: "链接已复制：" },
+  shareFailed: { es: "No se pudo copiar. El enlace es", en: "Could not copy. The link is", pt: "Não foi possível copiar. O link é", zh: "无法复制。链接是" },
   submit: { es: "Sumar un MCP", en: "Submit an MCP", pt: "Enviar um MCP", zh: "提交MCP" },
   search: { es: "Buscar", en: "Search", pt: "Buscar", zh: "搜索" },
   searchPlaceholder: {

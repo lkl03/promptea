@@ -15,6 +15,7 @@ import { FUNCTIONS, functionHref, type PrompteaFunction } from "@/lib/functions"
 import { CONTENT_UPDATED } from "../dates";
 import { type Locale } from "../site";
 import { tr, type PageDoc } from "./docShared";
+import { SITE_DESCRIPTION } from "@/lib/brand/slogan";
 
 /** "What is Promptea?" as a hub of functions, in one paragraph. */
 export function homeHubTldr(lang: Locale): string {
@@ -72,12 +73,7 @@ export function homeAboutDoc(lang: Locale): PageDoc {
       "Promptea——免费的提示词分析与优化工具，支持ChatGPT、Claude、Gemini",
     ),
     absoluteTitle: true,
-    description: t(
-      "Score any prompt 0–100 and get it optimized for ChatGPT, Claude or Gemini. Plus the best AI for a task, prompt flows, Agent-Ready site audits, AI news and benchmarks. Free.",
-      "Puntuá tu prompt de 0 a 100 y optimizalo para ChatGPT, Claude o Gemini. Y además: la mejor IA para cada tarea, flujos de prompts, auditorías Agent-Ready, noticias y benchmarks.",
-      "Pontue qualquer prompt de 0 a 100 e otimize-o para ChatGPT, Claude ou Gemini. E mais: a melhor IA para cada tarefa, fluxos de prompts, auditorias Agent-Ready, notícias e benchmarks.",
-      "为任意提示词打0–100分，并针对ChatGPT、Claude或Gemini优化。另有：为任务挑选最合适的AI、提示词流程、Agent-Ready网站评估、AI新闻和基准测试。免费使用。",
-    ),
+    description: SITE_DESCRIPTION[lang],
     h1: t(
       "Promptea — analyze, score and optimize your AI prompts",
       "Promptea — analizá, puntuá y optimizá tus prompts de IA",

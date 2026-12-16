@@ -1,0 +1,436 @@
+/* v2.1.1 — the "What is an MCP?" dialog of /mcps (components/mcps/WhatIsMcp.tsx)
+   and the compatibility chips of the directory. */
+
+@layer components {
+  .mcx-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .mcx-dialog {
+    width: min(46rem, calc(100vw - 1.5rem));
+    max-width: none;
+    max-height: min(46rem, calc(100dvh - 1.5rem));
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 22px;
+    background: var(--surface-raised);
+    color: var(--ink);
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgb(0 0 0 / 0.45);
+  }
+  .mcx-dialog[open] {
+    display: flex;
+    animation: mcx-in 0.22s var(--ease-out-strong, ease-out);
+  }
+  .mcx-dialog::backdrop {
+    background: rgb(0 0 0 / 0.6);
+    backdrop-filter: blur(3px);
+  }
+  @keyframes mcx-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+  }
+  .mcx-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    width: 100%;
+    padding: 1.25rem 1.25rem 1.4rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  @media (min-width: 640px) {
+    .mcx-body {
+      padding: 1.6rem 1.75rem 1.75rem;
+    }
+  }
+  .mcx-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .mcx-title {
+    font-family: var(--font-title), system-ui, sans-serif;
+    font-size: clamp(1.35rem, 1.1rem + 1.2vw, 1.75rem);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  .mcx-lede {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+  .mcx-h {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* ── walkthrough ─────────────────────────────────────────────────────────── */
+  .mcx-walk {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface-soft);
+  }
+  .mcx-walk-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .mcx-views {
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 9999px;
+  }
+  .mcx-view {
+    min-height: 2rem;
+    padding: 0 0.85rem;
+    border-radius: 9999px;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+  .mcx-view[aria-pressed="true"] {
+    background: var(--mint-soft);
+    color: var(--ink);
+  }
+  .mcx-video {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+    background: #000;
+  }
+
+  .mcx-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  .mcx-track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-top: 0.25rem;
+  }
+  /* The line runs between the centres of the first and the last node. */
+  .mcx-line {
+    position: absolute;
+    top: calc(0.25rem + 1.375rem);
+    left: 12.5%;
+    right: 12.5%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--line-strong), var(--mint-edge), var(--line-strong));
+    border-radius: 2px;
+  }
+  .mcx-packet {
+    position: absolute;
+    top: calc(0.25rem + 1.375rem - 5px);
+    left: 12.5%;
+    width: 12px;
+    height: 12px;
+    margin-left: -6px;
+    border-radius: 9999px;
+    background: var(--mint);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--mint) 22%, transparent);
+    transition: left 0.9s var(--ease-out-strong, ease-in-out);
+    z-index: 1;
+  }
+  .mcx-stage[data-step="1"] .mcx-packet {
+    left: 25%;
+  }
+  .mcx-stage[data-step="2"] .mcx-packet {
+    left: 50%;
+  }
+  .mcx-stage[data-step="3"] .mcx-packet {
+    left: 75%;
+  }
+  .mcx-stage[data-step="4"] .mcx-packet {
+    left: 25%;
+    transition-duration: 1.6s;
+  }
+  .mcx-node {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+    color: var(--ink-faint);
+    transition: color 0.3s;
+  }
+  .mcx-node-icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    background: var(--surface-raised);
+    transition:
+      border-color 0.3s,
+      color 0.3s,
+      transform 0.3s var(--ease-out-strong, ease-out);
+  }
+  .mcx-node[data-on] {
+    color: var(--ink);
+  }
+  .mcx-node[data-on] .mcx-node-icon {
+    border-color: var(--mint-edge);
+    color: var(--mint-ink, var(--mint));
+    transform: translateY(-2px);
+  }
+  .mcx-node-label {
+    max-width: 100%;
+    font-size: 12px;
+    font-weight: 500;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .mcx-scene {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 4.75rem;
+  }
+  .mcx-scene > * {
+    animation: mcx-pop 0.35s var(--ease-out-strong, ease-out);
+  }
+  @keyframes mcx-pop {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  .mcx-bubble {
+    max-width: 26rem;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 16px 16px 16px 4px;
+    background: var(--surface-raised);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .mcx-bubble[data-from="ai"] {
+    border-radius: 16px 16px 4px 16px;
+    border-color: var(--mint-edge);
+    background: var(--mint-soft);
+  }
+  .mcx-tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+  .mcx-tools li,
+  .mcx-call {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 12.5px;
+  }
+  .mcx-tools li {
+    padding: 0.3rem 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: 9999px;
+    color: var(--ink-muted);
+  }
+  .mcx-tools li[data-picked] {
+    border-color: var(--mint-edge);
+    background: var(--mint-soft);
+    color: var(--ink);
+  }
+  .mcx-call {
+    padding: 0.6rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-raised);
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .mcx-caption {
+    min-height: 6.5rem;
+  }
+  .mcx-step-n {
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .mcx-step-title {
+    margin-top: 0.2rem;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .mcx-step-body {
+    margin-top: 0.25rem;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink-muted);
+  }
+  .mcx-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .mcx-dots {
+    display: inline-flex;
+    gap: 0.35rem;
+    margin-left: auto;
+  }
+  .mcx-dots span {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: var(--line-strong);
+    transition: background-color 0.3s, width 0.3s;
+  }
+  .mcx-dots span[data-on] {
+    width: 18px;
+    background: var(--mint);
+  }
+
+  /* ── the two lists ───────────────────────────────────────────────────────── */
+  .mcx-cols {
+    display: grid;
+    gap: 1.1rem;
+  }
+  @media (min-width: 640px) {
+    .mcx-cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+  }
+  .mcx-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.55rem;
+    padding-left: 1.1rem;
+    list-style: disc;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+  .mcx-ol {
+    list-style: decimal;
+  }
+  .mcx-list li::marker {
+    color: var(--mint);
+  }
+  .mcx-safety {
+    padding: 0.7rem 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
+    border-radius: 12px;
+    background: var(--warning-soft);
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .mcx-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  /* ── compatibility ───────────────────────────────────────────────────────── */
+  .mcp-compat {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 1.5rem;
+    padding: 0 0.6rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: 9999px;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+  .mcp-compat::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--ink-faint);
+  }
+  .mcp-compat[data-level="documented"] {
+    border-style: solid;
+    border-color: color-mix(in srgb, var(--mint) 40%, transparent);
+    color: var(--ink);
+  }
+  .mcp-compat[data-level="documented"]::before {
+    background: var(--mint);
+  }
+  .mcp-compat[data-level="tested"] {
+    border-style: solid;
+    border-color: color-mix(in srgb, var(--success) 40%, transparent);
+    background: var(--success-soft);
+    color: var(--success);
+  }
+  .mcp-compat[data-level="tested"]::before {
+    background: var(--success);
+  }
+  .mcp-compat-row {
+    display: flex;
+    margin-top: 0.1rem;
+  }
+  .mcp-compat-legend {
+    display: grid;
+    gap: 0.6rem;
+    padding: 0.9rem 1.1rem;
+    border-radius: 16px;
+  }
+  @media (min-width: 860px) {
+    .mcp-compat-legend {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+  }
+  .mcp-compat-legend-title {
+    grid-column: 1 / -1;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .mcp-compat-legend-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink-muted);
+  }
+  .mcp-panel-compat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mcx-dialog[open],
+  .mcx-scene > * {
+    animation: none;
+  }
+  .mcx-packet,
+  .mcx-node,
+  .mcx-node-icon,
+  .mcx-dots span {
+    transition: none;
+  }
+}

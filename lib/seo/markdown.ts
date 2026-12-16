@@ -157,14 +157,23 @@ export function glossaryMarkdown(term: GlossaryTerm, lang: Locale, url: string, 
   const t = tr(lang);
   const out = [header({ title: term.title[lang], description: term.description[lang], url, lang, updated })];
   out.push(`## ${t("What it means", "Qué significa", "O que significa", "含义")}`, "", ...term.body[lang].map((b) => `- ${oneLine(b)}`), "");
-  out.push(`## ${t("Example", "Ejemplo", "Exemplo", "示例")}`, "", fence(term.example.prompt[lang]), "");
+  // "titles" (llms-full.txt since v2.1.1): the example prompt lives in the .md twin.
+  if (templates === "titles") out.push(t(`Example prompt: ${url}.md`, `Prompt de ejemplo: ${url}.md`, `Prompt de exemplo: ${url}.md`, `示例提示词：${url}.md`), "");
+  else out.push(`## ${t("Example", "Ejemplo", "Exemplo", "示例")}`, "", fence(term.example.prompt[lang]), "");
   if (templates === "full") {
     out.push(
       `[${t("Open in Promptea", "Abrir en Promptea", "Abrir no Promptea", "在Promptea中打开")}](${absUrl(buildPrefillHref({ lang, prompt: term.example.prompt[lang], purpose: term.example.purpose, target: term.example.target }))})`,
       "",
     );
   }
-  out.push(...faqMarkdown(lang, term.faq));
+  if (templates === "titles" && term.faq.length > 0) {
+    // v2.1.1 (llms-full.txt): the questions only, like the guides; answers in the twin.
+    out.push(`## ${t("Frequently asked questions", "Preguntas frecuentes", "Perguntas frequentes", "常见问题")}`, "");
+    out.push(...term.faq.map((f) => `- ${oneLine(f.q[lang])}`), "");
+    out.push(t(`The answers: ${url}.md`, `Las respuestas: ${url}.md`, `As respostas: ${url}.md`, `答案：${url}.md`), "");
+  } else {
+    out.push(...faqMarkdown(lang, term.faq));
+  }
   const guideLinks = (term.relatedGuides ?? []).flatMap((slug) =>
     guides.filter((g) => g.slug === slug).map((g) => `- [${oneLine(g.title[lang])}](${absUrl(`/${lang}/guides/${g.slug}`)})`),
   );
@@ -233,7 +242,14 @@ export function modelMarkdown(m: ModelPage, lang: Locale, url: string, updated: 
 
   // v1.8.6: "titles" (llms-full.txt) lists the templates by title and points at the twin, like guides.
   out.push(...templatesMarkdown(lang, m.templates, m.slug, templates, `${url}.md`));
-  out.push(...faqMarkdown(lang, m.faq));
+  if (templates === "titles" && m.faq.length > 0) {
+    // v2.1.1 (llms-full.txt): the questions only, like guides and glossary; answers in the twin.
+    out.push(`## ${t("Frequently asked questions", "Preguntas frecuentes", "Perguntas frequentes", "常见问题")}`, "");
+    out.push(...m.faq.map((f) => `- ${oneLine(f.q[lang])}`), "");
+    out.push(t(`The answers: ${url}.md`, `Las respuestas: ${url}.md`, `As respostas: ${url}.md`, `答案：${url}.md`), "");
+  } else {
+    out.push(...faqMarkdown(lang, m.faq));
+  }
   return out.join("\n").trimEnd() + "\n";
 }
 

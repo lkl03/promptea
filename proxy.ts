@@ -3,7 +3,8 @@ import { match } from "@formatjs/intl-localematcher";
 import Negotiator from "negotiator";
 
 import { negotiatedTwinPath, prefersMarkdown } from "./lib/seo/negotiate";
-import { DEFAULT_LOCALE, LOCALES } from "./lib/seo/site";
+import { isMcpShareHost, mcpShareTarget } from "./lib/mcps/shareHost";
+import { DEFAULT_LOCALE, LOCALES, getSiteUrl } from "./lib/seo/site";
 
 // lib/domain.ts LANGS: es, en, pt, zh. The matcher resolves regional tags to their
 // language, so pt-BR and pt-PT both land on /pt (and es-AR, es-MX on /es).
@@ -80,6 +81,14 @@ function getLocale(request: NextRequest): Locale {
 
 export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
+
+  // v2.1.1 — mcp.promptea.me is a short address for sharing: it serves no page,
+  // every path redirects to the directory on the main site (lib/mcps/shareHost.ts).
+  // 307, not 308: the language is negotiated, so the target differs by visitor.
+  if (isMcpShareHost(request.headers.get("host"))) {
+    const target = mcpShareTarget({ pathname, search: request.nextUrl.search, negotiated: getLocale(request), siteUrl: getSiteUrl() });
+    return NextResponse.redirect(target, 307);
+  }
 
   // ✅ No interferir con API routes ni assets internos/estáticos
   if (

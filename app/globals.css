@@ -32,6 +32,8 @@
 @import "./styles/sections/daily.css";
 @import "./styles/sections/docs.css";
 @import "./styles/sections/mcps.css";
+@import "./styles/sections/mcp-lab.css";
+@import "./styles/sections/mcp-explain.css";
 @import "./styles/sections/howitworks.css";
 @import "./styles/accent.css";
 @import "./styles/customize.css";

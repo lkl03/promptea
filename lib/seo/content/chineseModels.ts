@@ -28,6 +28,8 @@ const enEsZh = (en: string, es: string, zh: string): L => ({ en, es, pt: en, zh 
 const enEsZhList = (en: string[], es: string[], zh: string[]): Record<Locale, string[]> => ({ en, es, pt: en, zh });
 
 const UPDATED = "2026-11-14";
+/** 2026-12-15: Qwen4 Max, GLM-5.4 and MiniMax-M4 replaced the previous flagships in the copy. */
+const UPDATED_DEC = "2026-12-15";
 
 // ---------------------------------------------------------------------------
 // Model pages (/models/<slug>), all four languages
@@ -43,10 +45,10 @@ export const CHINESE_MODEL_PAGES: ModelPage[] = [
       zh: "通义千问（Qwen）提示词：分段清晰、用好分隔符、附一个示例",
     },
     description: {
-      en: "How to prompt Qwen3.8 Max, Qwen3.7 Plus and Qwen3.8 Flash on Alibaba Cloud Model Studio: the section framework Alibaba recommends, ### delimiters, examples and JSON mode.",
-      es: "Cómo promptear Qwen3.8 Max, Qwen3.7 Plus y Qwen3.8 Flash en Alibaba Cloud Model Studio: el esquema de secciones que recomienda Alibaba, delimitadores ###, ejemplos y modo JSON.",
-      pt: "Como escrever prompts para Qwen3.8 Max, Qwen3.7 Plus e Qwen3.8 Flash no Alibaba Cloud Model Studio: o esquema de seções que a Alibaba recomenda, delimitadores ###, exemplos e modo JSON.",
-      zh: "如何在阿里云百炼（Model Studio）上为Qwen3.8 Max、Qwen3.7 Plus和Qwen3.8 Flash编写提示词：Alibaba推荐的分段框架、###分隔符、示例和JSON模式。",
+      en: "How to prompt Qwen4 Max, Qwen3.7 Plus and Qwen3.8 Flash on Alibaba Cloud Model Studio: the section framework Alibaba recommends, ### delimiters, examples and JSON mode.",
+      es: "Cómo promptear Qwen4 Max, Qwen3.7 Plus y Qwen3.8 Flash en Alibaba Cloud Model Studio: el esquema de secciones que recomienda Alibaba, delimitadores ###, ejemplos y modo JSON.",
+      pt: "Como escrever prompts para Qwen4 Max, Qwen3.7 Plus e Qwen3.8 Flash no Alibaba Cloud Model Studio: o esquema de seções que a Alibaba recomenda, delimitadores ###, exemplos e modo JSON.",
+      zh: "如何在阿里云百炼（Model Studio）上为Qwen4 Max、Qwen3.7 Plus和Qwen3.8 Flash编写提示词：Alibaba推荐的分段框架、###分隔符、示例和JSON模式。",
     },
     bullets: {
       en: [
@@ -168,10 +170,10 @@ Exemplo: {"name": "Ana Ruiz", "company": "Tasklight", "email": null}
       {
         q: { en: "Which Qwen model should I pick?", es: "¿Qué modelo de Qwen elijo?", pt: "Qual modelo do Qwen eu escolho?", zh: "该选哪个Qwen模型？" },
         a: {
-          en: "Alibaba calls Qwen3.7 Plus the recommended starting point (capability and cost in balance). Use Qwen3.8 Max for the hardest reasoning and long multimodal inputs, and Qwen3.8 Flash for short, high-volume tasks.",
-          es: "Alibaba presenta a Qwen3.7 Plus como el punto de partida recomendado (equilibra capacidad y costo). Usá Qwen3.8 Max para el razonamiento más difícil y entradas multimodales largas, y Qwen3.8 Flash para tareas cortas de alto volumen.",
-          pt: "A Alibaba apresenta o Qwen3.7 Plus como o ponto de partida recomendado (equilibra capacidade e custo). Use o Qwen3.8 Max para o raciocínio mais difícil e entradas multimodais longas, e o Qwen3.8 Flash para tarefas curtas e de alto volume.",
-          zh: "Alibaba把Qwen3.7 Plus列为推荐的入门选择（能力与成本兼顾）。最难的推理和较长的多模态输入用Qwen3.8 Max，简短且调用量大的任务用Qwen3.8 Flash。",
+          en: "Alibaba calls Qwen3.7 Plus the recommended starting point (capability and cost in balance). Use Qwen4 Max for the hardest reasoning and long multimodal inputs, and Qwen3.8 Flash for short, high-volume tasks.",
+          es: "Alibaba presenta a Qwen3.7 Plus como el punto de partida recomendado (equilibra capacidad y costo). Usá Qwen4 Max para el razonamiento más difícil y entradas multimodales largas, y Qwen3.8 Flash para tareas cortas de alto volumen.",
+          pt: "A Alibaba apresenta o Qwen3.7 Plus como o ponto de partida recomendado (equilibra capacidade e custo). Use o Qwen4 Max para o raciocínio mais difícil e entradas multimodais longas, e o Qwen3.8 Flash para tarefas curtas e de alto volume.",
+          zh: "Alibaba把Qwen3.7 Plus列为推荐的入门选择（能力与成本兼顾）。最难的推理和较长的多模态输入用Qwen4 Max，简短且调用量大的任务用Qwen3.8 Flash。",
         },
       },
       {
@@ -194,35 +196,35 @@ Exemplo: {"name": "Ana Ruiz", "company": "Tasklight", "email": null}
       zh: "智谱GLM提示词：约束先行，不要夸大角色",
     },
     description: {
-      en: "How to prompt GLM-5.3 and GLM-5.3 Flash from Z.ai (Zhipu AI): always-on reasoning, key constraints early, roles that serve the task and JSON with explicit fields.",
-      es: "Cómo promptear GLM-5.3 y GLM-5.3 Flash de Z.ai (Zhipu AI): razonamiento siempre activo, restricciones clave al principio, roles al servicio de la tarea y JSON con campos explícitos.",
-      pt: "Como escrever prompts para GLM-5.3 e GLM-5.3 Flash da Z.ai (Zhipu AI): raciocínio sempre ligado, restrições-chave no começo, papéis a serviço da tarefa e JSON com campos explícitos.",
-      zh: "如何为Z.ai（智谱AI）的GLM-5.3和GLM-5.3 Flash编写提示词：推理始终开启，关键约束尽早给出，角色要服务于任务，JSON要写明字段。",
+      en: "How to prompt GLM-5.4 and GLM-5.3 Flash from Z.ai (Zhipu AI): always-on reasoning, key constraints early, roles that serve the task and JSON with explicit fields.",
+      es: "Cómo promptear GLM-5.4 y GLM-5.3 Flash de Z.ai (Zhipu AI): razonamiento siempre activo, restricciones clave al principio, roles al servicio de la tarea y JSON con campos explícitos.",
+      pt: "Como escrever prompts para GLM-5.4 e GLM-5.3 Flash da Z.ai (Zhipu AI): raciocínio sempre ligado, restrições-chave no começo, papéis a serviço da tarefa e JSON com campos explícitos.",
+      zh: "如何为Z.ai（智谱AI）的GLM-5.4和GLM-5.3 Flash编写提示词：推理始终开启，关键约束尽早给出，角色要服务于任务，JSON要写明字段。",
     },
     bullets: {
       en: [
         "Zhipu's prompt guide says to give the important constraints you already know as early as possible, not as an afterthought at the end.",
         "A role should serve the task: skip titles like 'world-class expert'. A role does not replace the task description, the source material or the criteria to check the answer.",
         "Use tags or delimiters named after what they contain, consistently, so the model separates the rules it must follow from the material it must process.",
-        "GLM-5.3 always reasons and takes text only; choose reasoning_effort (low, high or max). GLM-5.3 Flash also reads images and video.",
+        "GLM-5.4 always reasons and reads text, images, video and files; choose reasoning_effort (low, high or max), and lower it if it overthinks a simple task.",
       ],
       es: [
         "La guía de prompts de Zhipu dice que des las restricciones importantes que ya conocés lo antes posible, no como un agregado al final.",
         "Un rol tiene que servir a la tarea: evitá títulos como 'experto de nivel mundial'. El rol no reemplaza la descripción de la tarea, el material fuente ni los criterios para verificar la respuesta.",
         "Usá etiquetas o delimitadores con el nombre de lo que contienen, siempre iguales, para que el modelo separe las reglas que debe seguir del material que debe procesar.",
-        "GLM-5.3 siempre razona y acepta solo texto; elegí reasoning_effort (low, high o max). GLM-5.3 Flash además lee imágenes y video.",
+        "GLM-5.4 siempre razona y lee texto, imágenes, video y archivos; elegí reasoning_effort (low, high o max) y bajalo si piensa de más en una tarea simple.",
       ],
       pt: [
         "O guia de prompts da Zhipu diz para dar as restrições importantes que você já conhece o mais cedo possível, e não como um acréscimo no final.",
         "Um papel deve servir à tarefa: evite títulos como 'especialista de nível mundial'. O papel não substitui a descrição da tarefa, o material-fonte nem os critérios para conferir a resposta.",
         "Use tags ou delimitadores com o nome do que contêm, sempre iguais, para o modelo separar as regras que deve seguir do material que deve processar.",
-        "O GLM-5.3 sempre raciocina e aceita só texto; escolha reasoning_effort (low, high ou max). O GLM-5.3 Flash também lê imagens e vídeo.",
+        "O GLM-5.4 sempre raciocina e lê texto, imagens, vídeo e arquivos; escolha reasoning_effort (low, high ou max) e reduza-o se ele pensar demais em uma tarefa simples.",
       ],
       zh: [
         "智谱的提示词指南建议，把你已知的重要约束尽早写出来，而不是在结尾顺带补充。",
         "角色要服务于任务：别用“世界级专家”这类头衔。角色代替不了任务描述、原始材料和检验答案的标准。",
         "用按内容命名的标签或分隔符，并保持前后一致，让模型把必须遵守的规则和需要处理的材料区分开。",
-        "GLM-5.3始终进行推理，只接受文本输入；可以选择reasoning_effort（low、high或max）。GLM-5.3 Flash还能读取图片和视频。",
+        "GLM-5.4始终进行推理，可读取文本、图片、视频和文件；可以选择reasoning_effort（low、high或max），如果它在简单任务上想得太多，就调低。",
       ],
     },
     templates: [
@@ -283,7 +285,7 @@ Pronto quando: [como conferir a resposta]`,
     ],
     faq: [
       {
-        q: { en: "Can I turn GLM-5.3's reasoning off?", es: "¿Se puede apagar el razonamiento de GLM-5.3?", pt: "Dá para desligar o raciocínio do GLM-5.3?", zh: "可以关闭GLM-5.3的推理吗？" },
+        q: { en: "Can I turn GLM-5.4's reasoning off?", es: "¿Se puede apagar el razonamiento de GLM-5.4?", pt: "Dá para desligar o raciocínio do GLM-5.4?", zh: "可以关闭GLM-5.4的推理吗？" },
         a: {
           en: "No. Z.ai's docs say disabling reasoning is no longer supported; set reasoning_effort to low for quick tasks instead (the default is max).",
           es: "No. La documentación de Z.ai dice que ya no se puede desactivar; para tareas rápidas poné reasoning_effort en low (el valor por defecto es max).",
@@ -311,32 +313,32 @@ Pronto quando: [como conferir a resposta]`,
       zh: "MiniMax提示词：编程与智能体任务，检验标准要明确",
     },
     description: {
-      en: "How to prompt MiniMax-M3 and MiniMax-M3.1 Flash: frontier coding models with 1M context, fixed sampling, and tool loops that must send the full response back.",
-      es: "Cómo promptear MiniMax-M3 y MiniMax-M3.1 Flash: modelos de código de frontera con contexto de 1M, muestreo fijo y loops de herramientas que deben devolver la respuesta completa.",
-      pt: "Como escrever prompts para MiniMax-M3 e MiniMax-M3.1 Flash: modelos de código de ponta com contexto de 1M, amostragem fixa e loops de ferramentas que devem devolver a resposta completa.",
-      zh: "如何为MiniMax-M3和MiniMax-M3.1 Flash编写提示词：它们是拥有1M上下文的前沿编程模型，采样参数固定，工具调用循环中必须回传完整响应。",
+      en: "How to prompt MiniMax-M4 and MiniMax-M3.1 Flash: models for coding and agents with 1M context, fixed sampling, and tool loops that must send the full response back.",
+      es: "Cómo promptear MiniMax-M4 y MiniMax-M3.1 Flash: modelos para código y agentes con contexto de 1M, muestreo fijo y loops de herramientas que deben devolver la respuesta completa.",
+      pt: "Como escrever prompts para MiniMax-M4 e MiniMax-M3.1 Flash: modelos para código e agentes com contexto de 1M, amostragem fixa e loops de ferramentas que devem devolver a resposta completa.",
+      zh: "如何为MiniMax-M4和MiniMax-M3.1 Flash编写提示词：它们面向编程和智能体，拥有1M上下文，采样参数固定，工具调用循环中必须回传完整响应。",
     },
     bullets: {
       en: [
-        "MiniMax presents both models as frontier coding models: give repository context, concrete acceptance criteria and the command that proves the change works.",
+        "MiniMax aims both models at coding and agents: give repository context, concrete acceptance criteria and the command that proves the change works.",
         "Temperature and top_p are fixed (MiniMax always uses 1 and 0.95), so steer the output with instructions, not sampling settings.",
         "MiniMax documents no JSON mode: when you need JSON, describe the exact shape with an example and ask for the JSON only.",
         "In tool-calling loops, send the model's full response back on every turn, reasoning_content included.",
       ],
       es: [
-        "MiniMax presenta los dos modelos como modelos de código de frontera: dales contexto del repositorio, criterios de aceptación concretos y el comando que prueba que el cambio funciona.",
+        "MiniMax orienta los dos modelos a código y agentes: dales contexto del repositorio, criterios de aceptación concretos y el comando que prueba que el cambio funciona.",
         "La temperatura y top_p están fijos (MiniMax siempre usa 1 y 0.95), así que guiá la salida con instrucciones, no con parámetros de muestreo.",
         "MiniMax no documenta un modo JSON: si necesitás JSON, describí la forma exacta con un ejemplo y pedí solo el JSON.",
         "En loops con herramientas, devolvé la respuesta completa del modelo en cada turno, reasoning_content incluido.",
       ],
       pt: [
-        "A MiniMax apresenta os dois modelos como modelos de código de ponta: dê o contexto do repositório, critérios de aceitação concretos e o comando que prova que a mudança funciona.",
+        "A MiniMax orienta os dois modelos para código e agentes: dê o contexto do repositório, critérios de aceitação concretos e o comando que prova que a mudança funciona.",
         "A temperatura e o top_p são fixos (a MiniMax sempre usa 1 e 0.95), então conduza a saída com instruções, não com parâmetros de amostragem.",
         "A MiniMax não documenta um modo JSON: se você precisar de JSON, descreva o formato exato com um exemplo e peça só o JSON.",
         "Em loops com ferramentas, devolva a resposta completa do modelo a cada turno, incluindo o reasoning_content.",
       ],
       zh: [
-        "MiniMax把这两个模型定位为前沿编程模型：请提供代码仓库的上下文、具体的验收标准，以及能证明改动有效的命令。",
+        "MiniMax把这两个模型定位于编程和智能体：请提供代码仓库的上下文、具体的验收标准，以及能证明改动有效的命令。",
         "temperature（温度）和top_p是固定的（MiniMax始终使用1和0.95），所以要靠指令而不是采样参数来引导输出。",
         "MiniMax的文档中没有JSON模式：需要JSON时，用一个示例说明确切的结构，并要求只返回JSON。",
         "在工具调用循环中，每一轮都要回传模型的完整响应，包括reasoning_content。",
@@ -386,10 +388,10 @@ Ao terminar: resuma o diff e diga o que ficou sem verificar.`,
       {
         q: { en: "Which MiniMax model should I use?", es: "¿Qué modelo de MiniMax uso?", pt: "Qual modelo da MiniMax eu uso?", zh: "该用哪个MiniMax模型？" },
         a: {
-          en: "MiniMax-M3 is the flagship and can turn thinking off; MiniMax-M3.1 Flash is the faster option, always reasons and lets you tune the depth with reasoning_effort. MiniMax-M2.5 and M2.7 retire on 2026-11-18.",
-          es: "MiniMax-M3 es el modelo insignia y permite apagar el razonamiento; MiniMax-M3.1 Flash es la opción más rápida, siempre razona y deja ajustar la profundidad con reasoning_effort. MiniMax-M2.5 y M2.7 se retiran el 2026-11-18.",
-          pt: "O MiniMax-M3 é o modelo principal e permite desligar o raciocínio; o MiniMax-M3.1 Flash é a opção mais rápida, sempre raciocina e deixa ajustar a profundidade com reasoning_effort. O MiniMax-M2.5 e o M2.7 serão aposentados em 18/11/2026.",
-          zh: "MiniMax-M3是旗舰模型，可以关闭思考；MiniMax-M3.1 Flash速度更快，始终进行推理，可用reasoning_effort调整推理深度。MiniMax-M2.5和M2.7将于2026年11月18日下线。",
+          en: "MiniMax-M4 is the flagship, for long coding and agent work; MiniMax-M3.1 Flash is the faster option. Both always reason and let you tune the depth. MiniMax-M3 is now a legacy model, and M2.5 and M2.7 were retired on 2026-11-18.",
+          es: "MiniMax-M4 es el modelo insignia, para trabajo largo de código y agentes; MiniMax-M3.1 Flash es la opción más rápida. Los dos siempre razonan y dejan ajustar la profundidad. MiniMax-M3 ahora es un modelo legacy, y M2.5 y M2.7 se retiraron el 2026-11-18.",
+          pt: "O MiniMax-M4 é o modelo principal, para trabalhos longos de código e agentes; o MiniMax-M3.1 Flash é a opção mais rápida. Os dois sempre raciocinam e deixam ajustar a profundidade. O MiniMax-M3 agora é um modelo legacy, e o M2.5 e o M2.7 foram aposentados em 18/11/2026.",
+          zh: "MiniMax-M4是旗舰模型，适合长时间的编程和智能体任务；MiniMax-M3.1 Flash速度更快。两者始终进行推理，并可调整推理深度。MiniMax-M3现为legacy模型，M2.5和M2.7已于2026年11月18日下线。",
         },
       },
     ],
@@ -496,16 +498,16 @@ Formato de saída: [formato exato]`,
 export const CHINESE_MODEL_GUIDES: Guide[] = [
   {
     slug: "qwen-prompt-guide",
-    updated: UPDATED,
+    updated: UPDATED_DEC,
     title: enEsZh(
       "Qwen prompt guide: Alibaba's six-part framework, delimiters and JSON mode",
       "Guía de prompts para Qwen: el esquema de seis partes de Alibaba, delimitadores y modo JSON",
       "通义千问（Qwen）提示词指南：Alibaba的六段式框架、分隔符与JSON模式",
     ),
     description: enEsZh(
-      "How to write prompts for Qwen3.8 Max, Qwen3.7 Plus and Qwen3.8 Flash, following Alibaba Cloud Model Studio's own prompt guide and API docs.",
-      "Cómo escribir prompts para Qwen3.8 Max, Qwen3.7 Plus y Qwen3.8 Flash siguiendo la guía de prompts y la documentación de la API de Alibaba Cloud Model Studio.",
-      "依据阿里云百炼（Model Studio）官方的提示词指南和API文档，介绍如何为Qwen3.8 Max、Qwen3.7 Plus和Qwen3.8 Flash编写提示词。",
+      "How to write prompts for Qwen4 Max, Qwen3.7 Plus and Qwen3.8 Flash, following Alibaba Cloud Model Studio's own prompt guide and API docs.",
+      "Cómo escribir prompts para Qwen4 Max, Qwen3.7 Plus y Qwen3.8 Flash siguiendo la guía de prompts y la documentación de la API de Alibaba Cloud Model Studio.",
+      "依据阿里云百炼（Model Studio）官方的提示词指南和API文档，介绍如何为Qwen4 Max、Qwen3.7 Plus和Qwen3.8 Flash编写提示词。",
     ),
     sections: [
       {
@@ -535,21 +537,21 @@ export const CHINESE_MODEL_GUIDES: Guide[] = [
         heading: enEsZh("Settings that change the prompt", "Ajustes que cambian el prompt", "会影响提示词的设置"),
         bullets: enEsZhList(
           [
-            "Thinking is on by default on Qwen3.8 Max, Qwen3.7 Plus and Qwen3.8 Flash. Turn it off with enable_thinking for quick answers, or cap it with thinking_budget.",
+            "Thinking is on by default on Qwen4 Max, Qwen3.7 Plus and Qwen3.8 Flash. Turn it off with enable_thinking for quick answers, or cap it with thinking_budget.",
             "JSON mode: with response_format json_object, the word 'JSON' must appear in the prompt or the request fails. json_schema with strict enforces a schema.",
-            "Web search is a parameter (enable_search), not something to ask for in prose. On Qwen3.8 Max it is available in the Beijing and Singapore regions.",
+            "Web search is a parameter (enable_search), not something to ask for in prose. Which regions offer it depends on the model, so check its page.",
             "All three take text, image and video input with a 1M-token context, so long documents fit — but say which part of them matters.",
           ],
           [
-            "El razonamiento viene activado en Qwen3.8 Max, Qwen3.7 Plus y Qwen3.8 Flash. Apagalo con enable_thinking para respuestas rápidas, o limitalo con thinking_budget.",
+            "El razonamiento viene activado en Qwen4 Max, Qwen3.7 Plus y Qwen3.8 Flash. Apagalo con enable_thinking para respuestas rápidas, o limitalo con thinking_budget.",
             "Modo JSON: con response_format json_object, la palabra 'JSON' tiene que aparecer en el prompt o el pedido falla. json_schema con strict obliga a respetar un esquema.",
-            "La búsqueda web es un parámetro (enable_search), no algo que se pide en el texto. En Qwen3.8 Max está disponible en las regiones de Pekín y Singapur.",
+            "La búsqueda web es un parámetro (enable_search), no algo que se pide en el texto. Las regiones donde está disponible dependen del modelo: mirá su página.",
             "Los tres aceptan texto, imagen y video con un contexto de 1M de tokens, así que entran documentos largos, pero decí qué parte importa.",
           ],
           [
-            "Qwen3.8 Max、Qwen3.7 Plus和Qwen3.8 Flash默认开启思考模式。需要快速回答时可用enable_thinking关闭，或用thinking_budget设定上限。",
+            "Qwen4 Max、Qwen3.7 Plus和Qwen3.8 Flash默认开启思考模式。需要快速回答时可用enable_thinking关闭，或用thinking_budget设定上限。",
             "JSON模式：使用response_format json_object时，提示词中必须出现“JSON”一词，否则请求会失败。json_schema配合strict会强制遵循schema。",
-            "联网搜索是一个参数（enable_search），不是在正文里提出的要求。在Qwen3.8 Max上，该功能在北京和新加坡地域可用。",
+            "联网搜索是一个参数（enable_search），不是在正文里提出的要求。支持的地域因模型而异，请查看该模型的页面。",
             "三个模型都支持文本、图片和视频输入，上下文窗口为1M token，长文档也放得下，但要说明其中哪一部分最重要。",
           ],
         ),
@@ -649,25 +651,25 @@ Ejemplos:
       {
         q: enEsZh("Is there a Qwen coder model?", "¿Hay un modelo de Qwen para código?", "Qwen有专门的代码模型吗？"),
         a: enEsZh(
-          "Alibaba's docs now point coding work to the latest general-purpose model, so use Qwen3.8 Max or Qwen3.7 Plus with clear acceptance criteria.",
-          "La documentación de Alibaba ahora recomienda el modelo general más reciente para código, así que usá Qwen3.8 Max o Qwen3.7 Plus con criterios de aceptación claros.",
-          "Alibaba的文档现在建议用最新的通用模型处理编程任务，所以请使用Qwen3.8 Max或Qwen3.7 Plus，并给出清晰的验收标准。",
+          "Alibaba's docs now point coding work to the latest general-purpose model, so use Qwen4 Max or Qwen3.7 Plus with clear acceptance criteria.",
+          "La documentación de Alibaba ahora recomienda el modelo general más reciente para código, así que usá Qwen4 Max o Qwen3.7 Plus con criterios de aceptación claros.",
+          "Alibaba的文档现在建议用最新的通用模型处理编程任务，所以请使用Qwen4 Max或Qwen3.7 Plus，并给出清晰的验收标准。",
         ),
       },
     ],
   },
   {
     slug: "glm-prompt-guide",
-    updated: UPDATED,
+    updated: UPDATED_DEC,
     title: enEsZh(
       "GLM prompt guide: constraints early, useful roles and explicit JSON",
       "Guía de prompts para GLM: restricciones al principio, roles útiles y JSON explícito",
       "智谱GLM提示词指南：约束尽早给出，角色要有用，JSON要明确",
     ),
     description: enEsZh(
-      "How to write prompts for GLM-5.3 and GLM-5.3 Flash from Z.ai (Zhipu AI), following Zhipu's general prompt-engineering guide and the GLM-5.3 docs.",
-      "Cómo escribir prompts para GLM-5.3 y GLM-5.3 Flash de Z.ai (Zhipu AI), siguiendo la guía general de prompt engineering de Zhipu y la documentación de GLM-5.3.",
-      "依据智谱的通用提示词工程指南和GLM-5.3文档，介绍如何为Z.ai（智谱AI）的GLM-5.3和GLM-5.3 Flash编写提示词。",
+      "How to write prompts for GLM-5.4 and GLM-5.3 Flash from Z.ai (Zhipu AI), following Zhipu's general prompt-engineering guide and the GLM-5.4 docs.",
+      "Cómo escribir prompts para GLM-5.4 y GLM-5.3 Flash de Z.ai (Zhipu AI), siguiendo la guía general de prompt engineering de Zhipu y la documentación de GLM-5.4.",
+      "依据智谱的通用提示词工程指南和GLM-5.4文档，介绍如何为Z.ai（智谱AI）的GLM-5.4和GLM-5.3 Flash编写提示词。",
     ),
     sections: [
       {
@@ -697,21 +699,21 @@ Ejemplos:
         ),
       },
       {
-        heading: enEsZh("What is different about GLM-5.3", "Qué cambia con GLM-5.3", "GLM-5.3有哪些不同"),
+        heading: enEsZh("What is different about GLM-5.4", "Qué cambia con GLM-5.4", "GLM-5.4有哪些不同"),
         bullets: enEsZhList(
           [
             "Reasoning is always on: disabling it is no longer supported. Pick reasoning_effort low, high or max (default max); low is the setting for quick tasks.",
-            "GLM-5.3 takes text only, with a 1M-token context and up to 128K tokens of output. Use GLM-5.3 Flash for images, video and files.",
+            "GLM-5.4 takes text, images, video and files, with a 1M-token context and up to 128K tokens of output. The previous GLM-5.3 is text only.",
             "Because it already reasons, you do not need 'think step by step'. Spend the words on constraints and on how to check the answer.",
           ],
           [
             "El razonamiento está siempre activo: ya no se puede desactivar. Elegí reasoning_effort low, high o max (por defecto max); low es el ajuste para tareas rápidas.",
-            "GLM-5.3 acepta solo texto, con un contexto de 1M de tokens y hasta 128K de salida. Para imágenes, video y archivos usá GLM-5.3 Flash.",
+            "GLM-5.4 acepta texto, imágenes, video y archivos, con un contexto de 1M de tokens y hasta 128K de salida. El GLM-5.3 anterior es solo texto.",
             "Como ya razona, no hace falta 'pensá paso a paso'. Usá esas palabras para las restricciones y para cómo verificar la respuesta.",
           ],
           [
             "推理始终开启，已不再支持关闭。reasoning_effort可选low、high或max（默认max）；快速任务用low。",
-            "GLM-5.3只接受文本输入，上下文为1M token，输出最多128K token。处理图片、视频和文件请用GLM-5.3 Flash。",
+            "GLM-5.4接受文本、图片、视频和文件输入，上下文为1M token，输出最多128K token。上一代的GLM-5.3仅支持文本。",
             "它本身就会推理，所以不需要写“一步一步思考”。把笔墨花在约束和答案的检验方式上。",
           ],
         ),
@@ -798,7 +800,7 @@ Listo cuando: cada corrección nombra la oración a la que aplica y el motivo.`,
     ],
     faq: [
       {
-        q: enEsZh("Should I ask GLM-5.3 to think step by step?", "¿Le pido a GLM-5.3 que piense paso a paso?", "要让GLM-5.3一步一步思考吗？"),
+        q: enEsZh("Should I ask GLM-5.4 to think step by step?", "¿Le pido a GLM-5.4 que piense paso a paso?", "要让GLM-5.4一步一步思考吗？"),
         a: enEsZh(
           "No need: it always reasons. Adjust depth with reasoning_effort and use the prompt for constraints, material and success criteria.",
           "No hace falta: siempre razona. Ajustá la profundidad con reasoning_effort y usá el prompt para restricciones, material y criterios de éxito.",
@@ -817,39 +819,39 @@ Listo cuando: cada corrección nombra la oración a la que aplica y el motivo.`,
   },
   {
     slug: "minimax-prompt-guide",
-    updated: UPDATED,
+    updated: UPDATED_DEC,
     title: enEsZh(
-      "MiniMax prompt guide: coding and agent prompts for MiniMax-M3",
-      "Guía de prompts para MiniMax: prompts de código y agentes para MiniMax-M3",
-      "MiniMax提示词指南：MiniMax-M3的编程与智能体提示词",
+      "MiniMax prompt guide: coding and agent prompts for MiniMax-M4",
+      "Guía de prompts para MiniMax: prompts de código y agentes para MiniMax-M4",
+      "MiniMax提示词指南：MiniMax-M4的编程与智能体提示词",
     ),
     description: enEsZh(
-      "How to write prompts for MiniMax-M3 and MiniMax-M3.1 Flash: acceptance criteria, fixed sampling, JSON without a JSON mode and tool loops, from MiniMax's API docs.",
-      "Cómo escribir prompts para MiniMax-M3 y MiniMax-M3.1 Flash: criterios de aceptación, muestreo fijo, JSON sin modo JSON y loops de herramientas, según la documentación de la API de MiniMax.",
-      "根据MiniMax的API文档，介绍如何为MiniMax-M3和MiniMax-M3.1 Flash编写提示词：验收标准、固定采样、没有JSON模式时如何拿到JSON，以及工具调用循环。",
+      "How to write prompts for MiniMax-M4 and MiniMax-M3.1 Flash: acceptance criteria, fixed sampling, JSON without a JSON mode and tool loops, from MiniMax's API docs.",
+      "Cómo escribir prompts para MiniMax-M4 y MiniMax-M3.1 Flash: criterios de aceptación, muestreo fijo, JSON sin modo JSON y loops de herramientas, según la documentación de la API de MiniMax.",
+      "根据MiniMax的API文档，介绍如何为MiniMax-M4和MiniMax-M3.1 Flash编写提示词：验收标准、固定采样、没有JSON模式时如何拿到JSON，以及工具调用循环。",
     ),
     sections: [
       {
         heading: enEsZh("What the docs tell you", "Qué dice la documentación", "文档怎么说"),
         bullets: enEsZhList(
           [
-            "MiniMax lists both models as frontier coding models with a 1M-token context and text, image and video input.",
+            "MiniMax aims both models at coding and agents, with a 1M-token context and text, image and video input.",
             "Temperature and top_p are ignored: the models always run at 1 and 0.95. Precision has to come from the prompt.",
-            "MiniMax-M3 reasons by default and can turn it off (thinking: disabled). MiniMax-M3.1 Flash always reasons; tune it with reasoning_effort (default max).",
+            "Both models always reason: it cannot be turned off. Tune the effort (default max) and count the reasoning tokens inside the output limit.",
             "In tool calling, send the model's full response back on every turn, including reasoning_content, or the loop loses its reasoning.",
             "MiniMax publishes no general prompting guide, so the advice below is about what makes a coding prompt checkable.",
           ],
           [
-            "MiniMax presenta los dos modelos como modelos de código de frontera, con contexto de 1M de tokens y entrada de texto, imagen y video.",
+            "MiniMax orienta los dos modelos a código y agentes, con contexto de 1M de tokens y entrada de texto, imagen y video.",
             "La temperatura y top_p se ignoran: los modelos siempre corren en 1 y 0.95. La precisión tiene que salir del prompt.",
-            "MiniMax-M3 razona por defecto y se puede apagar (thinking: disabled). MiniMax-M3.1 Flash siempre razona; se ajusta con reasoning_effort (por defecto max).",
+            "Los dos modelos siempre razonan: no se puede apagar. Ajustá el effort (por defecto max) y contá los tokens de razonamiento dentro del límite de salida.",
             "Con herramientas, devolvé la respuesta completa del modelo en cada turno, reasoning_content incluido, o el loop pierde su razonamiento.",
             "MiniMax no publica una guía general de prompts, así que los consejos de abajo apuntan a que un prompt de código se pueda verificar.",
           ],
           [
-            "MiniMax把这两个模型列为前沿编程模型，上下文为1M token，支持文本、图片和视频输入。",
+            "MiniMax把这两个模型定位于编程和智能体，上下文为1M token，支持文本、图片和视频输入。",
             "temperature（温度）和top_p会被忽略：模型始终以1和0.95运行。精确度只能靠提示词来保证。",
-            "MiniMax-M3默认进行推理，也可以关闭（thinking: disabled）。MiniMax-M3.1 Flash始终进行推理，可用reasoning_effort调节（默认max）。",
+            "两个模型都始终进行推理，无法关闭。可调节effort（默认max），并把推理token计入输出上限。",
             "在工具调用中，每一轮都要回传模型的完整响应，包括reasoning_content，否则循环会丢失推理内容。",
             "MiniMax没有发布通用的提示词指南，所以下面的建议着眼于如何让编程提示词的结果可以检验。",
           ],
@@ -927,9 +929,9 @@ Reporte: la causa, el resumen del diff y lo que quedó sin verificar.`,
       {
         q: enEsZh("What happens to MiniMax-M2.7?", "¿Qué pasa con MiniMax-M2.7?", "MiniMax-M2.7会怎样？"),
         a: enEsZh(
-          "MiniMax-M2.5 and M2.7 take no new users since 2026-10-19 and retire on 2026-11-18. Move to MiniMax-M3.",
-          "MiniMax-M2.5 y M2.7 no aceptan usuarios nuevos desde el 2026-10-19 y se retiran el 2026-11-18. Pasá a MiniMax-M3.",
-          "MiniMax-M2.5和M2.7自2026年10月19日起不再接受新用户，并将于2026年11月18日下线。请迁移到MiniMax-M3。",
+          "MiniMax retired M2.5 and M2.7 on 2026-11-18. Move to MiniMax-M4.",
+          "MiniMax retiró M2.5 y M2.7 el 2026-11-18. Pasá a MiniMax-M4.",
+          "MiniMax已于2026年11月18日下线M2.5和M2.7。请迁移到MiniMax-M4。",
         ),
       },
     ],

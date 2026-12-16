@@ -11,9 +11,9 @@ import { getGuide, guideLang } from "@/lib/seo/content/guides";
 import { allStaticSeoUrls } from "@/lib/seo/registry";
 
 const FAMILIES = [
-  { target: "qwen", host: /^https:\/\/www\.alibabacloud\.com\//, def: "qwen3.8-max", profile: "qwen-general" },
-  { target: "glm", host: /^https:\/\/docs\.z\.ai\//, def: "glm-5.3", profile: "glm-reasoner" },
-  { target: "minimax", host: /^https:\/\/platform\.minimax\.io\//, def: "minimax-m3", profile: "minimax-agent" },
+  { target: "qwen", host: /^https:\/\/www\.alibabacloud\.com\//, def: "qwen4-max", profile: "qwen-general" },
+  { target: "glm", host: /^https:\/\/docs\.z\.ai\//, def: "glm-5.4", profile: "glm-reasoner" },
+  { target: "minimax", host: /^https:\/\/platform\.minimax\.io\//, def: "minimax-m4", profile: "minimax-agent" },
   { target: "doubao", host: /^https:\/\/docs\.volcengine\.com\//, def: "doubao-seed-2.1-pro", profile: "doubao-seed" },
 ] as const;
 
@@ -22,11 +22,11 @@ describe("Chinese model families", () => {
     describe(f.target, () => {
       const entries = MODEL_REGISTRY.filter((m) => m.target === f.target);
 
-      it("every entry cites the provider's own docs and the 2026-11-14 verification", () => {
+      it("every entry cites the provider's own docs and a verification date from the 2026-11-14 pass on", () => {
         expect(entries.length).toBeGreaterThanOrEqual(2);
         for (const m of entries) {
           expect(m.sourceUrl, m.id).toMatch(f.host);
-          expect(m.verifiedAt, m.id).toBe("2026-11-14");
+          expect(m.verifiedAt >= "2026-11-14", m.id).toBe(true);
           expect(m.apiModelId, m.id).toBeTruthy();
         }
       });
@@ -56,7 +56,7 @@ describe("Chinese model families", () => {
   }
 
   it("retired ids resolve to their current replacement", () => {
-    for (const [legacy, current] of [["qwen3-max", "qwen3.8-max"], ["minimax-m2.7", "minimax-m3"], ["doubao-seed-1.6", "doubao-seed-2.1-pro"]] as const) {
+    for (const [legacy, current] of [["qwen3-max", "qwen4-max"], ["minimax-m2.7", "minimax-m4"], ["minimax-m3", "minimax-m4"], ["doubao-seed-1.6", "doubao-seed-2.1-pro"]] as const) {
       const m = MODEL_REGISTRY.find((x) => x.id === legacy)!;
       expect(m.selectable).toBe(false);
       expect(m.replacementId).toBe(current);

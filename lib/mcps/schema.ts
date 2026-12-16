@@ -12,7 +12,7 @@ import { z } from "zod";
 
 import { LANGS } from "@/lib/domain";
 import { parseGithubRepoUrl, githubRepoUrl } from "./github";
-import { MCP_CATEGORIES, MCP_CLIENTS, MCP_TRANSPORTS } from "./types";
+import { clientFits, MCP_CATEGORIES, MCP_CLIENTS, MCP_TRANSPORTS } from "./types";
 
 export const SUBMISSION_LIMITS = {
   name: 80,
@@ -114,6 +114,8 @@ export const SubmissionSchema = z
   })
   .refine((s) => s.install.transport === s.transport, { path: ["install"], message: "transport mismatch" })
   .refine((s) => new Set(s.tools.map((t) => t.name)).size === s.tools.length, { path: ["tools"], message: "duplicate tool" })
-  .transform((s) => ({ ...s, clients: [...new Set(s.clients)] }));
+  // A remote-only client (ChatGPT) cannot start a local server: it is dropped, not rejected.
+  .transform((s) => ({ ...s, clients: [...new Set(s.clients)].filter((c) => clientFits(c, s.transport)) }))
+  .refine((s) => s.clients.length > 0, { path: ["clients"], message: "no client fits the transport" });
 
 export type Submission = z.infer<typeof SubmissionSchema>;

@@ -839,29 +839,55 @@
   /* ═════════════════════════════════════════════════════════════════════════
      Under the hub: the Analyzer's prompt bar and "How it works"
      ═════════════════════════════════════════════════════════════════════════ */
+  /* v2.1.1 — the easy way in: its own card, clear of the hub above it. */
   .home-quick {
     position: relative;
     width: 100%;
-    max-width: 46rem;
-    margin: 2.25rem auto 0;
+    max-width: 50rem;
+    margin: 3.5rem auto 0;
   }
   @media (min-width: 900px) {
     .home-quick {
-      margin-top: 1.75rem;
+      margin-top: 4.5rem;
     }
   }
 
   .prompt-bar {
     position: relative;
+    padding: 1.5rem 1.1rem 1.25rem;
+    border-radius: 1.75rem;
+  }
+  @media (min-width: 560px) {
+    .prompt-bar {
+      padding: 2.25rem 2.25rem 1.75rem;
+      border-radius: 2rem;
+    }
   }
   .prompt-bar-title {
-    margin: 0 0 0.6rem;
+    margin: 0;
     font-family: var(--font-title);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    letter-spacing: 0.01em;
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--ink);
+    text-align: center;
+    text-wrap: balance;
+  }
+  .prompt-bar-lead {
+    margin: 0.5rem 0 1.25rem;
+    font-size: 1rem;
+    line-height: 1.5;
     color: var(--ink-muted);
     text-align: center;
+    text-wrap: balance;
+  }
+  .prompt-bar-voice {
+    margin-top: 0.9rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 1.1rem;
+    background: rgba(255, 255, 255, 0.025);
   }
   .prompt-bar-field {
     position: relative;
@@ -916,7 +942,7 @@
     padding-inline: 1.15rem;
   }
   .prompt-bar-notes {
-    margin-top: 0.75rem;
+    margin-top: 1rem;
     padding-inline: 1.25rem;
     text-align: center;
   }
@@ -934,7 +960,8 @@
   }
   /* Phones: the field on top, the button under it on the right. */
   @media (max-width: 559px) {
-    .prompt-bar-title {
+    .prompt-bar-title,
+    .prompt-bar-lead {
       text-align: left;
       padding-left: 0.25rem;
     }
