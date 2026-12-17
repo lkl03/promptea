@@ -31,6 +31,7 @@ import { editionDocId, editorialDate } from "@/lib/blog/dates";
 import { readingMinutes } from "@/lib/blog/render";
 import type {
   ArticleCard,
+  ArticleListing,
   BlogPost,
   PublicArticle,
   PublishPayload,
@@ -358,6 +359,65 @@ export async function listPublishedCards(lang: ArticleLang, max = 400): Promise<
     if (!post) continue;
     const article = toPublicArticleFor(post, lang);
     if (article) out.push(toListItem(article));
+  }
+  return out;
+}
+
+/** Story-level and text fields of a listing row (sitemap, llms.txt, markdown index): no long texts. */
+const LISTING_TEXT_FIELDS = ["slug", "title", "deck", "summary", "seoTitle", "metaDescription"] as const;
+
+function listingFieldMask(lang: ArticleLang): string[] {
+  const text = (l: ArticleLang) => LISTING_TEXT_FIELDS.map((f) => `locales.${l}.${f}`);
+  return Array.from(
+    new Set([
+      ...CARD_FIELDS,
+      "updatedAt",
+      "coveredFrom",
+      "coveredTo",
+      "backdateReason",
+      "author",
+      "singleSourceJustification",
+      "correction",
+      ...text(lang),
+      ...(lang === "zh" ? text("en") : []),
+      ...ARTICLE_LANGS.map((l) => `locales.${l}.slug`),
+    ])
+  );
+}
+
+/**
+ * v2.1.2 — the newest published stories without their long texts, through a
+ * field mask. Read via lib/blog/cached.ts (loadArticleListing), never directly
+ * from a route. Throws on a Firestore failure.
+ */
+export async function listArticleListings(lang: ArticleLang, max = 500): Promise<ArticleListing[]> {
+  const strip = (a: PublicArticle): ArticleListing => {
+    const row: Partial<PublicArticle> = { ...a };
+    for (const k of ["body", "whyItMatters", "keyTakeaways", "sources", "digestItems", "readingMinutes"] as const) delete row[k];
+    return row as ArticleListing;
+  };
+  if (blogDevFixtureEnabled()) return blogDevFixture(lang).slice(0, max).map(strip);
+
+  const snap = await getAdminFirestore()
+    .collection(COLLECTION)
+    .where("status", "in", publicStatuses)
+    .orderBy("publishedAt", "desc")
+    .limit(max)
+    .select(...listingFieldMask(lang))
+    .get();
+
+  const out: ArticleListing[] = [];
+  for (const doc of snap.docs) {
+    const post = normalizePost(doc.id, doc.data());
+    if (!post) continue;
+    // The mask leaves the bodies out; the projection computes a reading time from them.
+    for (const l of ARTICLE_LANGS) {
+      const content = post.locales[l];
+      if (content) content.body ??= [];
+    }
+    // A story without Chinese text still comes back as English under zh.
+    const article = toPublicArticleFor(post, lang);
+    if (article) out.push(strip(article));
   }
   return out;
 }

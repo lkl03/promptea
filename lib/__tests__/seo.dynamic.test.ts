@@ -2,9 +2,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-const listAllPublishedArticles = vi.fn();
+const listArticleListings = vi.fn();
 const listPublicEditions = vi.fn();
-vi.mock("@/lib/blog/server", () => ({ listAllPublishedArticles: (...a: unknown[]) => listAllPublishedArticles(...a) }));
+vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn, revalidateTag: () => {} }));
+vi.mock("@/lib/blog/server", () => ({
+  listArticleListings: (...a: unknown[]) => listArticleListings(...a),
+  listPublishedCards: vi.fn(),
+}));
 vi.mock("@/lib/newsletter/server", () => ({ listPublicEditions: (...a: unknown[]) => listPublicEditions(...a) }));
 vi.mock("@/lib/benchmarks/server", () => ({ getBenchmarks: vi.fn(async () => ({ status: "unavailable" })) }));
 vi.mock("@/lib/firebase/admin", () => ({
@@ -26,13 +30,13 @@ import {
 describe("SEO dynamic loaders", () => {
   beforeEach(() => {
     clearSeoMemo();
-    listAllPublishedArticles.mockReset();
+    listArticleListings.mockReset();
     listPublicEditions.mockReset();
     vi.useRealTimers();
   });
 
   it("degrades to empty when the database is down, never throws", async () => {
-    listAllPublishedArticles.mockRejectedValue(new Error("down"));
+    listArticleListings.mockRejectedValue(new Error("down"));
     listPublicEditions.mockRejectedValue(new Error("down"));
     expect(await loadArticles("en")).toEqual([]);
     expect(await loadEditions()).toEqual([]);
@@ -41,13 +45,20 @@ describe("SEO dynamic loaders", () => {
   });
 
   it("issues one query for concurrent callers (sitemap + llms + md share it)", async () => {
-    listAllPublishedArticles.mockResolvedValue([{ slug: "a" }]);
+    listArticleListings.mockResolvedValue([{ slug: "a" }]);
     const [a, b, c] = await Promise.all([loadArticles("es"), loadArticles("es"), loadArticles("es")]);
     expect(a).toEqual(b);
     expect(c).toHaveLength(1);
-    expect(listAllPublishedArticles).toHaveBeenCalledTimes(1);
+    expect(listArticleListings).toHaveBeenCalledTimes(1);
     await loadArticles("en");
-    expect(listAllPublishedArticles).toHaveBeenCalledTimes(2);
+    expect(listArticleListings).toHaveBeenCalledTimes(2);
+  });
+
+  it("different sizes share one read", async () => {
+    listArticleListings.mockResolvedValue([{ slug: "a" }, { slug: "b" }]);
+    expect(await loadArticles("en", 1)).toEqual([{ slug: "a" }]);
+    expect(await loadArticles("en")).toEqual([{ slug: "a" }, { slug: "b" }]);
+    expect(listArticleListings).toHaveBeenCalledTimes(1);
   });
 
   it("re-queries after the TTL and retries a failure much sooner", async () => {
@@ -62,8 +73,8 @@ describe("SEO dynamic loaders", () => {
     expect(listPublicEditions).toHaveBeenCalledTimes(2);
 
     clearSeoMemo();
-    listAllPublishedArticles.mockReset();
-    listAllPublishedArticles.mockRejectedValueOnce(new Error("x")).mockResolvedValue([{ slug: "ok" }]);
+    listArticleListings.mockReset();
+    listArticleListings.mockRejectedValueOnce(new Error("x")).mockResolvedValue([{ slug: "ok" }]);
     expect(await loadArticles("en")).toEqual([]);
     vi.advanceTimersByTime(SEO_MEMO_FAILURE_TTL_MS + 1);
     expect(await loadArticles("en")).toHaveLength(1);

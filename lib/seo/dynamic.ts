@@ -8,8 +8,8 @@
 
 import "server-only";
 
-import { listAllPublishedArticles } from "@/lib/blog/server";
-import type { PublicArticle } from "@/lib/blog/types";
+import { loadArticleListing, loadRecentArticles } from "@/lib/blog/cached";
+import type { ArticleListing, PublicArticle } from "@/lib/blog/types";
 import { getBenchmarks } from "@/lib/benchmarks/server";
 import type { BenchmarksSnapshot } from "@/lib/benchmarks/normalize";
 import { getAdminFirestore } from "@/lib/firebase/admin";
@@ -50,8 +50,14 @@ async function memoised<T>(key: string, fallback: T, load: () => Promise<T>): Pr
 }
 
 /** Most recent published articles of one content language (newest first). */
-export function loadArticles(lang: ArticleLang, max = 500): Promise<PublicArticle[]> {
-  return memoised(`articles:${lang}:${max}`, [] as PublicArticle[], () => listAllPublishedArticles(lang, max));
+export async function loadArticles(lang: ArticleLang, max = 500): Promise<ArticleListing[]> {
+  // One entry per language whatever `max` is: the data cache under it is shared by every instance.
+  return (await memoised(`articles:${lang}`, [] as ArticleListing[], () => loadArticleListing(lang))).slice(0, max);
+}
+
+/** The newest stories with their full text, for llms-full.txt. */
+export function loadRecentFullArticles(lang: ArticleLang): Promise<PublicArticle[]> {
+  return memoised(`recent:${lang}`, [] as PublicArticle[], () => loadRecentArticles(lang));
 }
 
 /** Published/sent weekly editions, newest first. */

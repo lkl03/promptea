@@ -23,7 +23,7 @@ import { buildLlmsFullTxt, buildLlmsTxt, summaryText, type LlmsInput } from "@/l
 import { loadLlmsInput } from "@/lib/seo/serve";
 import { absUrl, type Locale } from "@/lib/seo/site";
 
-const empty = (lang: Locale): LlmsInput => ({ lang, articles: [], editions: [], benchmarks: null });
+const empty = (lang: Locale): LlmsInput<PublicArticle> => ({ lang, articles: [], editions: [], benchmarks: null });
 
 /** A story the routine also wrote in Chinese, as the zh projection returns it. */
 const zhStory = (slug: string, eventDate: string, edition = "daily", title = `中文标题 ${slug}`) =>
