@@ -4,7 +4,7 @@
 // editions) to registry URLs. No I/O here, so they are unit-testable; the
 // loaders live in lib/seo/dynamic.ts.
 
-import type { PublicArticle } from "@/lib/blog/types";
+import type { ArticleListing, PublicArticle } from "@/lib/blog/types";
 import type { NewsletterEdition } from "@/lib/newsletter/types";
 import { weeklyEditionPath } from "@/lib/newsletter/paths";
 import { newest, toDay } from "./dates";
@@ -21,7 +21,7 @@ export function articleUpdated(a: Pick<PublicArticle, "updatedAt" | "publishedAt
   return newest(a.updatedAt, a.publishedAt) ?? a.eventDate;
 }
 
-export function articleUrl(a: PublicArticle): SeoUrl {
+export function articleUrl(a: ArticleListing): SeoUrl {
   // v1.8.8: a story the routines also wrote in Chinese exists in three languages.
   const zh = a.alternateSlugs.zh;
   return {

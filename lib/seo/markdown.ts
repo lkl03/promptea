@@ -15,7 +15,7 @@ import { guides, type Guide } from "@/lib/seo/content/guides";
 import type { ModelPage } from "@/lib/seo/content/models";
 import type { LandingPage } from "@/lib/seo/content/landings";
 import { ANALYZER_LINK_TEXT, GUIDE_ANALYZER_CTA } from "@/lib/seo/content/analyzerContent";
-import type { PublicArticle } from "@/lib/blog/types";
+import type { ArticleListing, PublicArticle } from "@/lib/blog/types";
 import type { BenchmarksSnapshot } from "@/lib/benchmarks/normalize";
 import { CATEGORY_LABELS, SOURCE_INFO } from "@/lib/benchmarks/catalog";
 import { buildPrefillHref } from "@/lib/seo/prefill";
@@ -394,10 +394,10 @@ export const BLOG_INDEX_MARKDOWN_MAX = 30;
  * database, or it did not answer) it says so instead of listing nothing.
  */
 export function blogIndexMarkdown(
-  articles: PublicArticle[],
+  articles: ArticleListing[],
   lang: Locale,
   url: string,
-  i: { title: string; description: string; fallbackUpdated: string; updatedOf: (a: PublicArticle) => string },
+  i: { title: string; description: string; fallbackUpdated: string; updatedOf: (a: ArticleListing) => string },
 ): string {
   const t = tr(lang);
   const shown = articles.slice(0, BLOG_INDEX_MARKDOWN_MAX);

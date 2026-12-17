@@ -2,10 +2,10 @@
 
 import { describe, expect, it } from "vitest";
 
-import type { PublicArticle } from "@/lib/blog/types";
+import type { ArticleListing } from "@/lib/blog/types";
 import { BLOG_INDEX_MARKDOWN_MAX, blogIndexMarkdown } from "@/lib/seo/markdown";
 
-const article = (i: number, lang: "es" | "en" | "zh" = "en"): PublicArticle =>
+const article = (i: number, lang: "es" | "en" | "zh" = "en"): ArticleListing =>
   ({
     slug: `story-${i}`,
     lang,
@@ -14,9 +14,9 @@ const article = (i: number, lang: "es" | "en" | "zh" = "en"): PublicArticle =>
     publishedAt: `2026-11-${String(10 + (i % 18)).padStart(2, "0")}T12:00:00.000Z`,
     updatedAt: null,
     eventDate: "2026-11-01",
-  }) as unknown as PublicArticle;
+  }) as unknown as ArticleListing;
 
-const opts = { title: "AI Daily", description: "One verified AI story every morning.", fallbackUpdated: "2026-11-08", updatedOf: (a: PublicArticle) => a.publishedAt ?? a.eventDate };
+const opts = { title: "AI Daily", description: "One verified AI story every morning.", fallbackUpdated: "2026-11-08", updatedOf: (a: ArticleListing) => a.publishedAt ?? a.eventDate };
 
 describe("blogIndexMarkdown", () => {
   it("lists the newest stories, one line each, linked to their own twins", () => {

@@ -35,9 +35,9 @@ describe("full AI Daily documents are never read by a page", () => {
   // listAllPublishedArticles downloads every story whole (~22 KB each, three bodies, sources).
   // Pages, layouts and components list stories through lib/blog/cached.ts (field-masked rows in
   // the shared data cache). Only these server modules may read them whole, and each is cached
-  // or runs rarely: the SEO loaders (ISR + per-instance memo), the feeds (CDN), the weekly
+  // or runs rarely: the 20 newest for llms-full.txt and the feeds (data cache), the weekly
   // newsletter (once a week, behind its HMAC secret).
-  const ALLOWED = new Set(["lib/blog/server.ts", "lib/seo/dynamic.ts", "lib/blog/feedRoute.ts", "app/api/internal/newsletter/run/route.ts", "lib/newsletter/generate.ts"]);
+  const ALLOWED = new Set(["lib/blog/server.ts", "lib/blog/cached.ts", "lib/blog/feedRoute.ts", "app/api/internal/newsletter/run/route.ts", "lib/newsletter/generate.ts"]);
 
   it("only the allow-listed modules import listAllPublishedArticles", () => {
     const users = [...walk(join(ROOT, "app")), ...walk(join(ROOT, "components")), ...walk(join(ROOT, "lib"))]

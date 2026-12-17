@@ -5,8 +5,9 @@
 
 import "server-only";
 
-import { loadArticles, loadBenchmarksSnapshot, loadEditions } from "./dynamic";
+import { loadArticles, loadBenchmarksSnapshot, loadEditions, loadRecentFullArticles } from "./dynamic";
 import type { LlmsInput } from "./llms";
+import type { PublicArticle } from "@/lib/blog/types";
 import { isArticleLang, isContentLang } from "@/lib/domain";
 import type { Locale } from "./site";
 
@@ -18,6 +19,16 @@ export async function loadLlmsInput(lang: Locale): Promise<LlmsInput> {
   // The weekly digest stays es/en.
   const [articles, editions, benchmarks] = await Promise.all([
     isArticleLang(lang) ? loadArticles(lang, 200).then((list) => list.filter((a) => a.lang === lang)) : Promise.resolve([]),
+    isContentLang(lang) ? loadEditions() : Promise.resolve([]),
+    loadBenchmarksSnapshot(),
+  ]);
+  return { lang, articles, editions, benchmarks };
+}
+
+/** The same for llms-full.txt, whose AI Daily part prints the newest stories whole. */
+export async function loadLlmsFullInput(lang: Locale): Promise<LlmsInput<PublicArticle>> {
+  const [articles, editions, benchmarks] = await Promise.all([
+    isArticleLang(lang) ? loadRecentFullArticles(lang).then((list) => list.filter((a) => a.lang === lang)) : Promise.resolve([]),
     isContentLang(lang) ? loadEditions() : Promise.resolve([]),
     loadBenchmarksSnapshot(),
   ]);

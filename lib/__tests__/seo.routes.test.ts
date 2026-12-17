@@ -16,6 +16,7 @@ const db = {
 };
 vi.mock("@/lib/seo/dynamic", () => ({
   loadArticles: (...a: unknown[]) => db.articles(...a),
+  loadRecentFullArticles: (...a: unknown[]) => db.articles(...a),
   loadEditions: (...a: unknown[]) => db.editions(...a),
   loadBenchmarksSnapshot: (...a: unknown[]) => db.snapshot(...a),
 }));

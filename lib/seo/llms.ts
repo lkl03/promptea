@@ -13,7 +13,7 @@
 // needed — articles are grouped by their `edition` and unknown editions get a
 // generic heading (see lib/seo/registry.ts EDITION_HEADINGS).
 
-import type { PublicArticle } from "@/lib/blog/types";
+import type { ArticleListing, PublicArticle } from "@/lib/blog/types";
 import type { NewsletterEdition } from "@/lib/newsletter/types";
 import type { BenchmarksSnapshot } from "@/lib/benchmarks/normalize";
 import { SOURCE_INFO } from "@/lib/benchmarks/catalog";
@@ -40,9 +40,10 @@ import { articleUpdated, articleUrl, editionUrl } from "./dynamicUrls";
 import { editionHeading, editionOrder, markdownPathOf, staticSeoUrls, modelPageUpdated, withoutEmptySectionIndexes, type SeoSection, type SeoUrl } from "./registry";
 import { LOCALES, absUrl, type Locale } from "./site";
 
-export type LlmsInput = {
+/** llms.txt lists stories; llms-full.txt also prints the newest ones whole. */
+export type LlmsInput<A extends ArticleListing = ArticleListing> = {
   lang: Locale;
-  articles: PublicArticle[];
+  articles: A[];
   editions: NewsletterEdition[];
   benchmarks: BenchmarksSnapshot | null;
 };
@@ -214,7 +215,7 @@ export function benchmarkSummary(snapshot: BenchmarksSnapshot | null, lang: Loca
 }
 
 /** AI Daily stories, newest first across editions and capped, then grouped by edition. */
-function articleSections(articles: PublicArticle[], lang: Locale): string[] {
+function articleSections(articles: ArticleListing[], lang: Locale): string[] {
   const out: string[] = [];
   const urls = [...articles]
     .sort((a, b) => (articleUpdated(b) > articleUpdated(a) ? 1 : -1))
@@ -364,7 +365,7 @@ function sectionTitle(title: string): string {
 }
 
 /** /llms-full.txt — the content itself, in one file. */
-export function buildLlmsFullTxt(i: LlmsInput): string {
+export function buildLlmsFullTxt(i: LlmsInput<PublicArticle>): string {
   const t = tr(i.lang);
   const lang = i.lang;
   const out: string[] = [];

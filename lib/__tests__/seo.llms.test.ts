@@ -20,8 +20,9 @@ import { modelPages } from "@/lib/seo/content/models";
 import { landings } from "@/lib/seo/content/landings";
 import { staticSeoUrls, withoutEmptySectionIndexes } from "@/lib/seo/registry";
 import { LOCALES, absUrl, type Locale } from "@/lib/seo/site";
+import type { PublicArticle } from "@/lib/blog/types";
 
-const empty = (lang: Locale): LlmsInput => ({ lang, articles: [], editions: [], benchmarks: null });
+const empty = (lang: Locale): LlmsInput<PublicArticle> => ({ lang, articles: [], editions: [], benchmarks: null });
 
 /** "null/undefined" is real prose in the code guides (plain or URL-encoded inside prefilled links). */
 const withoutKnownProse = (s: string) => s.replace(/null(\/|%2F)undefined/g, "");

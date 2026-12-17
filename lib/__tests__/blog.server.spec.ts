@@ -146,6 +146,8 @@ vi.mock("@/lib/firebase/admin", () => ({
 import {
   getArticleBySlug,
   listPublishedArticles,
+  listAllPublishedArticles,
+  listArticleListings,
   listPublishedCards,
   publishPost,
   toPublicArticle,
@@ -526,6 +528,16 @@ describe("lib/blog/server — field-masked listing rows (v1.9.1 hotfix)", () => 
     const rows = await listPublishedCards("zh", 10);
     expect(lastSelect).toContain("locales.en.body");
     expect(Object.fromEntries(rows.map((r) => [r.canonicalSlug, r.lang]))).toEqual({ p: "zh", c: "en" });
+  });
+
+  test("v2.1.2: listings are the full articles minus their long texts, with no body in the mask", async () => {
+    seed();
+    const LONG = ["body", "whyItMatters", "keyTakeaways", "sources", "digestItems", "readingMinutes"];
+    for (const lang of ["en", "es", "zh"] as const) {
+      const full = (await listAllPublishedArticles(lang)).map((a) => Object.fromEntries(Object.entries(a).filter(([k]) => !LONG.includes(k))));
+      expect(await listArticleListings(lang)).toEqual(full);
+      expect((lastSelect ?? []).some((p) => /body|sources|digestItems|whyItMatters|keyTakeaways/.test(p))).toBe(false);
+    }
   });
 
   test("a Firestore failure throws (the data cache must not keep it)", async () => {

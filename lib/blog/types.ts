@@ -492,6 +492,12 @@ export type PublicArticle = {
   alternateSlugs: Record<ContentLang, string> & { zh?: string };
 };
 
+/** A story without its long texts: what the sitemap, llms.txt and the markdown index need. */
+export type ArticleListing = Omit<
+  PublicArticle,
+  "body" | "whyItMatters" | "keyTakeaways" | "sources" | "digestItems" | "readingMinutes"
+>;
+
 /** Feed card projection — no body, so listing pages stay small. */
 export type ArticleCard = Pick<
   PublicArticle,

@@ -4,6 +4,13 @@ All notable changes to Promptea are documented here.
 
 ---
 
+## Unreleased
+
+**Fewer Firestore reads.** On 2026-12-14 and 12-15 the site read 86,583 and 50,254 documents, over the 50,000 free per day.
+
+- The listing behind `sitemap.xml`, `llms.txt` and the markdown index goes through the shared data cache, without the long texts, instead of a copy per function instance that every cold start and every deploy read again. `llms-full.txt` reads only the 20 newest stories whole.
+- The AI Daily lists and feeds keep their cache for a day instead of an hour. Publishing a story still refreshes them at once.
+
 ## v2.1.1 — 2026-12-15
 
 **MCP Lab, a deeper MCP directory, an easier home, MCP in Resources and a model lifecycle pass.** One PR in seven parts; the report is [`docs/release/v2.1.1/release-report.md`](./docs/release/v2.1.1/release-report.md) and the costs are in [`docs/release/v2.1.1/costs.md`](./docs/release/v2.1.1/costs.md). Nothing new reads or writes Firestore.
