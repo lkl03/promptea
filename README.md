@@ -20,7 +20,6 @@ Available in English, Spanish, Brazilian Portuguese and Simplified Chinese (`/en
 - **Models:** Claude Opus 5.6, Claude Sonnet 5.6, Gemini Helium, GPT-6.1 Terra and Doubao Seed 2.2 Turbo ([`models-verification.md`](./docs/release/v2.1.2/models-verification.md)).
 - **Resources:** three guides and six glossary terms, in four languages, and `ItemList` structured data on the hubs.
 - **MCP Hub:** structured data, similar servers and learning links on every server page.
-- **Analysis, not code:** [`docs/monetization-2026-12.md`](./docs/monetization-2026-12.md), traffic and ways to monetize.
 
 Report: [`docs/release/v2.1.2/release-report.md`](./docs/release/v2.1.2/release-report.md). Details in [CHANGELOG.md](./CHANGELOG.md).
 

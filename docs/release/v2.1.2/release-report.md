@@ -33,7 +33,6 @@ El e2e daba verde con el error del Lab porque medía contra un ancho que crecía
 | Recursos | 3 guías y 6 términos de glosario, en 4 idiomas. |
 | SEO | Datos estructurados en las fichas de MCP y listas en los índices, títulos más claros, enlaces entre modelos, precios, guías y glosario, y todo en sitemap, `llms.txt` y markdown. |
 | MCP Hub | Servidores parecidos y enlaces para aprender en cada ficha. En mobile los filtros ocupan menos. |
-| Monetización | Solo análisis: [`docs/monetization-2026-12.md`](../../monetization-2026-12.md). |
 
 ## 3. Verificación
 
@@ -57,8 +56,6 @@ No se probó:
 
 ## 4. Pendientes del dueño
 
-- **Envíos de MCP:** Analytics registró 4 «MCP Submitted» desde EE. UU. Puede haber envíos esperando revisión; no se miró la cola.
 - **Precios:** revisar la tabla más o menos una vez por mes. El cambio de Gemini del 1/1/2027 se aplica solo.
 - **Modelos:** Kimi K3.2 Flash salió el 22/12 y todavía no está en la API.
 - **Traducciones:** falta que alguien nativo revise pt y zh, incluido lo nuevo.
-- **Monetización:** decidir si se avanza con la fase 1 y confirmar el plan de Vercel.
