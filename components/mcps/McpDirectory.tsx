@@ -164,6 +164,12 @@ export default function McpDirectory({
 
   const filtered = useMemo(() => filterCards(cards, query), [cards, query]);
   const page = paginate(filtered, query.page);
+  // Only categories with at least one server (a filter that always answers
+  // "no results" helps nobody), plus the one a shared URL already asks for.
+  const categories = useMemo(() => {
+    const used = new Set(cards.map((c) => c.category));
+    return MCP_CATEGORIES.filter((c) => used.has(c) || c === query.category);
+  }, [cards, query.category]);
 
   const update = useCallback(
     (patch: Partial<McpQuery>) =>
@@ -217,7 +223,7 @@ export default function McpDirectory({
             }
           >
             <option value="">{pick(lang, MC.any)}</option>
-            {MCP_CATEGORIES.map((c) => (
+            {categories.map((c) => (
               <option key={c} value={c}>
                 {pick(lang, MCP_CATEGORY_LABELS[c])}
               </option>
@@ -238,7 +244,7 @@ export default function McpDirectory({
               })
             }
           >
-            <option value="">{pick(lang, MC.any)}</option>
+            <option value="">{pick(lang, MC.anyTransport)}</option>
             {MCP_TRANSPORTS.map((t) => (
               <option key={t} value={t}>
                 {pick(lang, MCP_TRANSPORT_LABELS[t])}

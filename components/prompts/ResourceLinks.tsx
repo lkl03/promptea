@@ -16,7 +16,7 @@ export function Arrow({ className = "rs-arrow" }: { className?: string }) {
   );
 }
 
-type Key = "prompts" | "guides" | "glossary" | "models" | "library";
+type Key = "prompts" | "guides" | "glossary" | "models" | "pricing" | "library";
 
 const ITEMS: Array<{ key: Key; path: string; label: Record<Lang, string>; body: Record<Lang, string> }> = [
   {
@@ -39,6 +39,17 @@ const ITEMS: Array<{ key: Key; path: string; label: Record<Lang, string>; body: 
       en: "How to write prompts that work, with examples.",
       pt: "Como escrever prompts que funcionam, com exemplos.",
       zh: "如何写出有效的提示词，附示例。",
+    },
+  },
+  {
+    key: "pricing",
+    path: "models/pricing",
+    label: { es: "Precios de las APIs", en: "API pricing", pt: "Preços das APIs", zh: "API价格" },
+    body: {
+      es: "Cuánto cuesta cada modelo por millón de tokens.",
+      en: "What each model costs per million tokens.",
+      pt: "Quanto custa cada modelo por milhão de tokens.",
+      zh: "每个模型每百万token的价格。",
     },
   },
   {

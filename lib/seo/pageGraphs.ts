@@ -10,7 +10,7 @@ import type { Guide } from "@/lib/seo/content/guides";
 import type { GlossaryTerm } from "@/lib/seo/content/glossary";
 import type { ModelPage } from "@/lib/seo/content/models";
 import type { PageDoc } from "./content/sitePages";
-import { entityIds, articleNode, datasetNode, breadcrumbNode, definedTermNode, faqNode, graph, howToNode, itemListNode, pageId, ref, webPageNode, type JsonLdNode } from "./jsonld";
+import { entityIds, articleNode, datasetNode, breadcrumbNode, definedTermNode, faqNode, graph, howToNode, itemListNode, pageId, ref, sourceCodeNode, webPageNode, type JsonLdNode } from "./jsonld";
 import { FUNCTIONS, type PrompteaFunction } from "@/lib/functions";
 import { SOURCE_INFO, CATEGORY_LABELS } from "@/lib/benchmarks/catalog";
 import type { BenchmarksSnapshot } from "@/lib/benchmarks/normalize";
@@ -20,6 +20,7 @@ import type { NewsletterEdition } from "@/lib/newsletter/types";
 import { weeklyArchivePath, weeklyEditionPath } from "@/lib/newsletter/paths";
 import { absUrl, type Locale } from "./site";
 import { pick, type ContentLang } from "@/lib/domain";
+import { describe as describeMcp, type McpEntry } from "@/lib/mcps/types";
 
 const home = (lang: Locale) => (pick(lang, { es: "Inicio", en: "Home", pt: "Início", zh: "首页" }));
 
@@ -239,7 +240,14 @@ export function benchmarksGraph(i: { lang: Locale; title: string; description: s
 export function registryPageGraph(
   lang: Locale,
   path: string,
-  opts: { collection?: boolean; aboutSoftware?: boolean; parent?: Crumb; faq?: Array<{ q: string; a: string }> } = {},
+  opts: {
+    collection?: boolean;
+    aboutSoftware?: boolean;
+    parent?: Crumb;
+    faq?: Array<{ q: string; a: string }>;
+    /** v2.1.2: what a hub lists, in the order the page shows it (paths, not URLs). */
+    items?: Array<{ name: string; path: string; description?: string }>;
+  } = {},
 ): JsonLdNode | null {
   const entry = staticSeoUrls(lang).find((u) => u.path === path);
   if (!entry) return null;
@@ -254,12 +262,38 @@ export function registryPageGraph(
       dateModified: entry.updated,
       hasBreadcrumb: true,
       about: opts.aboutSoftware ? ref(entityIds().software) : undefined,
+      mainEntity: opts.items?.length ? ref(pageId(url, "list")) : undefined,
       markdownUrl: entry.markdown ? absUrl(markdownPathOf(path)) : undefined,
     }),
+    opts.items?.length
+      ? itemListNode(url, entry.title, opts.items.map((it) => ({ name: it.name, url: absUrl(it.path), description: it.description })), "list")
+      : null,
     breadcrumbNode(url, crumbs(lang, [...(opts.parent ? [opts.parent] : []), { name: entry.title, path }])),
     // v1.8.6: only for a page that prints these questions and answers (the check
     // in scripts/seo-check.mjs fails when a FAQ claim is not visible).
     opts.faq ? faqNode(url, lang, faqItems(opts.faq)) : null,
+  );
+}
+
+/**
+ * v2.1.2 — an MCP server's detail page: the page, its breadcrumb
+ * (Home › MCP directory › server) and the project it describes.
+ */
+export function mcpGraph(entry: McpEntry, lang: Locale, title: string): JsonLdNode {
+  const path = `/${lang}/mcps/${entry.slug}`;
+  const url = absUrl(path);
+  const updated = entry.checkedAt ?? entry.approvedAt;
+  const description = describeMcp(entry, lang);
+  return graph(
+    webPageNode({ lang, url, name: title, description, dateModified: updated, hasBreadcrumb: true, mainEntity: ref(pageId(url, "server")) }),
+    sourceCodeNode({ url, name: entry.name, description, author: entry.author, repoUrl: entry.repoUrl, license: entry.license, dateModified: updated }),
+    breadcrumbNode(
+      url,
+      crumbs(lang, [
+        { name: pick(lang, { es: "Directorio de MCPs", en: "MCP directory", pt: "Diretório de MCPs", zh: "MCP目录" }), path: `/${lang}/mcps` },
+        { name: entry.name, path },
+      ]),
+    ),
   );
 }
 

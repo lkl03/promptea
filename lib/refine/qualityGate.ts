@@ -45,7 +45,7 @@ const JSON_DEMAND = /\b(only\s+(valid\s+)?json|solo\s+json|devolv[eé]\s+solo\s+
 // version/model/purpose belong in result metadata, never in prompt content.
 const METADATA_HEADER = /^(PROMPTEA:|MODEL:\s|PURPOSE:\s|TASK_TYPE:\s)/im;
 
-// v1.6.0: Claude Opus 5.5 / Fable 5.1 always think (adaptive thinking; effort
+// v1.6.0: Claude Opus 5.6 / Fable 5.1 always think (adaptive thinking; effort
 // is the control) and Anthropic's guide says to drop reasoning-inducing and
 // reasoning-extraction instructions — a rewrite must not ADD them.
 const REASONING_SCAFFOLD =
@@ -103,7 +103,7 @@ export function runQualityGate(input: QualityGateInput): QualityGateResult {
   }
 
   // 7c. v1.6.0 model guidance: never add reasoning scaffolding for always-
-  // thinking Claude models, nor re-check instructions for Opus 5.5.
+  // thinking Claude models, nor re-check instructions for Opus 5.6.
   if (input.profileId === "opus-adaptive" || input.profileId === "fable-autonomous") {
     if (REASONING_SCAFFOLD.test(candidate) && !REASONING_SCAFFOLD.test(input.original)) {
       failures.push("reasoning_instruction_added");

@@ -12,6 +12,7 @@ import { glossary } from "@/lib/seo/content/glossary";
 import { guideLang, guides } from "@/lib/seo/content/guides";
 import { landings } from "@/lib/seo/content/landings";
 import { modelPages } from "@/lib/seo/content/models";
+import { PRICING_SLUG } from "@/lib/seo/content/pricingPage";
 import { agentsDoc } from "./content/agentsPage";
 import { aboutDoc, homeAboutDoc, howItWorksDoc, methodologyDoc } from "./content/sitePages";
 import { sourcesDoc } from "./content/sourcesPage";
@@ -19,7 +20,7 @@ import { TOOL_PAGE_IDS, isToolPageId, toolPageDoc } from "./content/toolPages";
 import { CONTENT_UPDATED } from "./dates";
 import { loadArticles, loadBenchmarksSnapshot } from "./dynamic";
 import { articleUpdated } from "./dynamicUrls";
-import { articleMarkdown, benchmarksMarkdown, blogIndexMarkdown, BLOG_INDEX_MARKDOWN_MAX, docMarkdown, glossaryMarkdown, guideMarkdown, landingMarkdown, modelMarkdown } from "./markdown";
+import { articleMarkdown, benchmarksMarkdown, blogIndexMarkdown, BLOG_INDEX_MARKDOWN_MAX, docMarkdown, glossaryMarkdown, guideMarkdown, landingMarkdown, modelMarkdown, pricingMarkdown } from "./markdown";
 import { modelPageUpdated, staticSeoUrls } from "./registry";
 import { absUrl, type Locale } from "./site";
 import { blogLangFor, isArticleLang } from "@/lib/domain";
@@ -53,6 +54,7 @@ export function staticMarkdownPaths(): string[][] {
     ...guides.map((g) => ["guides", g.slug]),
     ...glossary.map((g) => ["glossary", g.slug]),
     ...modelPages.map((m) => ["models", m.slug]),
+    ["models", PRICING_SLUG],
     ...landings.map((p) => ["landing", p.slug]),
   ];
 }
@@ -106,6 +108,7 @@ export async function resolveMarkdown(lang: Locale, segments: string[]): Promise
     const g = glossary.find((x) => x.slug === slug);
     return g ? { htmlPath, body: glossaryMarkdown(g, lang, url, g.updated ?? CONTENT_UPDATED.glossary) } : null;
   }
+  if (kind === "models" && slug === PRICING_SLUG) return { htmlPath, body: pricingMarkdown(lang, url) };
   if (kind === "models") {
     const m = modelPages.find((x) => x.slug === slug);
     return m ? { htmlPath, body: modelMarkdown(m, lang, url, modelPageUpdated(m.slug)) } : null;

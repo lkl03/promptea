@@ -61,7 +61,7 @@ export default async function GlossaryIndexPage({ params }: { params: Promise<{ 
 
   return (
     <main className="rs-page">
-      <JsonLd data={registryPageGraph(l, `/${l}/glossary`, { collection: true })} />
+      <JsonLd data={registryPageGraph(l, `/${l}/glossary`, { collection: true, items: glossary.map((t) => ({ name: t.title[l], path: `/${l}/glossary/${t.slug}` })) })} />
       <ResourceHero lang={l} crumbs={[{ label: pick(l, RS.glossary) }]} title={title} lede={subtitle}>
         <ul className="rs-stats">
           <li>

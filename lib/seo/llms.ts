@@ -102,6 +102,10 @@ export const LLMS_FULL_ARTICLES_BYTES = 60 * 1024;
  * prompt and list their FAQ questions (prompt and answers live in each term's
  * .md twin), like the guides. The six models added on 2026-12-15 did it once
  * more, so model pages also list only their FAQ questions.
+ *
+ * v2.1.2: the 5.6 models pushed Spanish to 333 KB, so the guides by job
+ * ("ai-prompts-for-…", see guideMarkdown) are an outline here. With six more
+ * terms and three more guides: ~279 KB (en) / ~304 KB (es) / ~298 KB (pt).
  */
 export const LLMS_FULL_TOTAL_BYTES = 400 * 1024;
 

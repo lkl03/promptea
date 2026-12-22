@@ -10,16 +10,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import JsonLd from "@/components/seo/JsonLd";
 import ResourceHero from "@/components/prompts/ResourceHero";
 import { Arrow } from "@/components/prompts/ResourceLinks";
 import InstallTabs from "@/components/mcps/InstallTabs";
 import { fill, MC, MCP_CATEGORY_LABELS, MCP_TRANSPORT_LABELS } from "@/components/mcps/copy";
-import { LANGS, pick, toLang } from "@/lib/domain";
-import { loadMcpEntry } from "@/lib/mcps/cached";
+import { LANGS, pick, PUNCT, toLang } from "@/lib/domain";
+import { loadDirectoryCards, loadMcpEntry } from "@/lib/mcps/cached";
+import { relatedCards } from "@/lib/mcps/filter";
 import { installSnippets, placeholder } from "@/lib/mcps/install";
 import { PROMPTEA_MCP_ON_NPM, SEED_MCPS } from "@/lib/mcps/seed";
 import { describe, MCP_CLIENT_NAMES } from "@/lib/mcps/types";
 import { clampTitle, pageMetadata } from "@/lib/seo/metadata";
+import { mcpGraph } from "@/lib/seo/pageGraphs";
 import { hasLocale } from "../../dictionaries";
 
 export const revalidate = 3600;
@@ -31,6 +34,16 @@ export function generateStaticParams() {
 
 type Params = { params: Promise<{ lang: string; slug: string }> };
 
+/**
+ * v2.1.2 — the <title>: the server plus what the page gives ("install config").
+ * A name that already says MCP is not repeated ("Playwright MCP MCP").
+ */
+function mcpTitle(name: string, l: ReturnType<typeof toLang>): string {
+  const base = /\bmcp\b/i.test(name) ? name : `${name} MCP`;
+  const tail = pick(l, { es: "configuración y herramientas", en: "install config and tools", pt: "configuração e ferramentas", zh: "安装配置与工具" });
+  return clampTitle(`${base}${PUNCT[l].colon}${tail}`);
+}
+
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { lang, slug } = await params;
   const l = toLang(lang);
@@ -39,7 +52,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return pageMetadata({
     lang: l,
     path: `/${l}/mcps/${entry.slug}`,
-    title: `${entry.name} MCP`,
+    title: mcpTitle(entry.name, l),
     // Cut at a whole word, short enough for a search snippet in every language.
     description: clampTitle(describe(entry, l), 160),
     // A community entry is the author's text, in the author's language, and Promptea
@@ -61,9 +74,12 @@ export default async function McpPage({ params }: Params) {
   const env = entry.install.transport === "stdio" ? (entry.install.env ?? []) : entry.install.header ? ["API_KEY"] : [];
   const usesNpx = entry.install.transport === "stdio" && entry.install.command === "npx";
   const isCommunity = entry.source === "submission";
+  const related = relatedCards(await loadDirectoryCards(l), entry);
+  const gap = PUNCT[l].gap;
 
   return (
     <main className="rs-page" data-width="read">
+      <JsonLd data={mcpGraph(entry, l, mcpTitle(entry.name, l))} />
       <ResourceHero
         lang={l}
         size="md"
@@ -183,6 +199,54 @@ export default async function McpPage({ params }: Params) {
           </Link>
         </aside>
       </div>
+
+      {related.length ? (
+        <section className="rs-section" aria-labelledby="mcp-related">
+          <h2 id="mcp-related" className="rs-h2">
+            {pick(l, MC.relatedTitle)}
+          </h2>
+          <ul className="rs-explore mcp-related">
+            {related.map((c) => (
+              <li key={c.slug}>
+                <Link href={`/${l}/mcps/${c.slug}`} className="surface-soft rs-explore-link">
+                  <span className="rs-explore-label">
+                    {c.name}
+                    <Arrow />
+                  </span>
+                  <span className="rs-explore-body">
+                    {pick(l, MCP_CATEGORY_LABELS[c.category])} · {c.toolCount}
+                    {gap}
+                    {pick(l, c.toolCount === 1 ? MC.tool : MC.tools)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section className="rs-section" aria-labelledby="mcp-learn">
+        <h2 id="mcp-learn" className="rs-h2">
+          {pick(l, MC.learnTitle)}
+        </h2>
+        <ul className="mcp-learn">
+          <li>
+            <Link href={`/${l}/guides/mcp-servers-explained`} className="mcp-inline-link">
+              {pick(l, MC.learnGuide)}
+            </Link>
+          </li>
+          <li>
+            <Link href={`/${l}/glossary/mcp-transport`} className="mcp-inline-link">
+              {pick(l, MC.learnTransport)}
+            </Link>
+          </li>
+          <li>
+            <Link href={`/${l}/glossary/prompt-injection`} className="mcp-inline-link">
+              {pick(l, MC.learnInjection)}
+            </Link>
+          </li>
+        </ul>
+      </section>
     </main>
   );
 }

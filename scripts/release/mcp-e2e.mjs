@@ -135,7 +135,8 @@ async function setValue(p, sel, value) {
   await p.keyboard.press("Backspace");
   if (value) await p.type(sel, value);
 }
-const noOverflow = (p) => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+// clientWidth, not innerWidth: on an emulated phone innerWidth grows with the overflow and hides it.
+const noOverflow = (p) => p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
 
 // The copy the checks look for (same text the components render).
 const COPY = {

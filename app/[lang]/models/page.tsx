@@ -25,10 +25,10 @@ export async function generateMetadata({
     lang: l,
     path: `/${l}/models`,
     title: pick(l, {
-      es: "Prompts por modelo (GPT, Claude, Gemini, Grok…)",
-      en: "Prompts by model (GPT, Claude, Gemini, Grok…)",
-      pt: "Prompts por modelo (GPT, Claude, Gemini, Grok…)",
-      zh: "按模型分类的提示词（GPT、Claude、Gemini、Grok…）",
+      es: "Modelos de IA: prompts, límites y precios",
+      en: "AI models: prompts, limits and API prices",
+      pt: "Modelos de IA: prompts, limites e preços",
+      zh: "AI模型：提示词、上限与API价格",
     }),
     description:
       pick(l, {
@@ -67,7 +67,7 @@ export default async function ModelsIndexPage({ params }: { params: Promise<{ la
 
   return (
     <main className="md-page mx-auto w-full max-w-6xl px-4 pb-20 pt-8 sm:pt-16 3xl:max-w-7xl">
-      <JsonLd data={registryPageGraph(l, `/${l}/models`, { collection: true })} />
+      <JsonLd data={registryPageGraph(l, `/${l}/models`, { collection: true, items: modelPages.map((m) => ({ name: m.title[l], path: `/${l}/models/${m.slug}` })) })} />
       <header className="md-hero" data-reveal>
         {/* v2.0.0: the same breadcrumb as the other Resources pages (ResourceHero). */}
         <ResourceCrumbs lang={l} crumbs={[{ label: title }]} />
@@ -131,6 +131,9 @@ export default async function ModelsIndexPage({ params }: { params: Promise<{ la
             </p>
           </div>
           <div className="mt-5 flex flex-wrap gap-2">
+            <Link className="btn btn-secondary h-9 px-4" href={`/${l}/models/pricing`}>
+              {pick(l, { es: "Precios de las APIs", en: "API pricing", pt: "Preços das APIs", zh: "API价格" })}
+            </Link>
             <Link className="btn btn-ghost h-9 px-4" href={`/${l}/guides/json-output`}>
               {pick(l, { es: "Guía: JSON estricto", en: "Guide: Strict JSON", pt: "Guia: JSON estrito", zh: "指南：严格JSON" })}
             </Link>
