@@ -565,6 +565,14 @@
     "resources": "Resources"
   },
   "changelog": {
+    "v213": {
+      "released": "Released: 2026-12-22",
+      "items": [
+        "MCP directory: \"Tested by Promptea\" goes from 9 to 13 servers, now in two clients: Claude Code and Codex. Each page says where and when it was tested.",
+        "Voice dictation: if you cancel while the browser is asking for permission, the microphone no longer opens.",
+        "MCP Lab on tablets: the blocks column no longer covers the preview."
+      ]
+    },
     "v212": {
       "released": "Released: 2026-12-22",
       "items": [

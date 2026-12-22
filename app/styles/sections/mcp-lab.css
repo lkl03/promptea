@@ -264,12 +264,10 @@
     .lab-grid {
       grid-template-columns: 14rem minmax(0, 1fr);
     }
+    /* The preview sits under both columns here: a sticky palette would slide
+       over it and take its clicks, so on a tablet the palette stays put. */
     .lab-preview-col {
       grid-column: 1 / -1;
-    }
-    .lab-palette {
-      position: sticky;
-      top: 1.25rem;
     }
   }
 

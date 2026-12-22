@@ -4,6 +4,22 @@ All notable changes to Promptea are documented here.
 
 ---
 
+## v2.1.3 — 2026-12-22
+
+**More MCP servers tested, in two clients, and two fixes.** The report is [`docs/release/v2.1.3/release-report.md`](./docs/release/v2.1.3/release-report.md). Nothing new in Firestore.
+
+### MCP directory
+- "Tested by Promptea" covers 13 of the 20 servers, in Claude Code and Codex CLI (it was 9, in Claude Code). New: Git, Fetch, Time and MarkItDown. The record is [`docs/release/v2.1.3/mcp-tests.md`](./docs/release/v2.1.3/mcp-tests.md).
+- Each server page says in which clients it was tested and when. The hint explains what the badge means, and that it is not a security audit.
+- `scripts/release/mcp-clients.mjs` connects the servers in real clients with the config the directory shows, in clean folders and without passing on this machine's environment.
+- Git lists `git_diff_summary`. Chrome DevTools has 38 tools on by default.
+
+### Fixed
+- Voice dictation: cancelling while the browser was asking for permission still opened the microphone and started a recording.
+- MCP Lab between 760 and 1099 px: the sticky blocks column slid over the preview and took its clicks.
+
+---
+
 ## v2.1.2 — 2026-12-22
 
 **API prices for every model, a December model pass, more Resources and a polish of the MCP Hub.** The report is [`docs/release/v2.1.2/release-report.md`](./docs/release/v2.1.2/release-report.md). No payments and nothing new in Firestore.

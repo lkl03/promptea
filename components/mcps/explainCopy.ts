@@ -34,10 +34,10 @@ export const MCP_COMPAT_HINTS: Readonly<Record<McpCompatLevel, T>> = {
     zh: "该服务器的README中提供了针对该客户端的说明。",
   },
   tested: {
-    es: "Promptea lo conectó en ese cliente y listó sus herramientas.",
-    en: "Promptea connected it in that client and listed its tools.",
-    pt: "O Promptea conectou nesse cliente e listou suas ferramentas.",
-    zh: "Promptea已在该客户端中连接并列出其工具。",
+    es: "Promptea lo conectó en ese cliente con esta misma config y el servidor respondió con sus herramientas. No es una auditoría de seguridad.",
+    en: "Promptea connected it in that client with this same config and the server answered with its tools. It is not a security audit.",
+    pt: "O Promptea conectou nesse cliente com esta mesma config e o servidor respondeu com suas ferramentas. Não é uma auditoria de segurança.",
+    zh: "Promptea已用同一配置在该客户端中连接，服务器返回了其工具列表。这不是安全审计。",
   },
 };
 

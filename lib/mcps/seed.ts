@@ -31,11 +31,14 @@ const CHECKED = "2026-12-14";
  */
 const CHECKED_2 = "2026-12-15";
 /**
- * `compat: "tested"` — nine servers were connected in Claude Code on 2026-12-15
- * with the command this directory writes, and one read-only tool was called in
- * each. The dated record is docs/release/v2.1.1/mcp-tests.md; a unit test fails
- * if an entry says "tested" without a row there.
+ * `compat: "tested"` — thirteen servers were connected in Claude Code and in
+ * Codex CLI on 2026-12-22 with the config this directory writes, and listed
+ * their tools; Codex also called one read-only tool in each. The dated record
+ * is docs/release/v2.1.3/mcp-tests.md and the script that makes it is
+ * scripts/release/mcp-clients.mjs. A unit test fails if an entry says "tested"
+ * without a row there, or if the record has a row no entry claims.
  */
+export const TESTED_ON = "2026-12-22";
 
 /**
  * promptea-mcp (packages/promptea-mcp) is on npm since 2026-12-15 (0.1.0).
@@ -126,7 +129,7 @@ export const SEED_MCPS: readonly McpEntry[] = [
       },
     ],
     category: "ai",
-    compat: { "claude-code": "tested" },
+    compat: { "claude-code": "tested", codex: "tested" },
   }),
   seed({
     slug: "filesystem",
@@ -207,7 +210,7 @@ export const SEED_MCPS: readonly McpEntry[] = [
     ],
     toolCount: 14,
     category: "files",
-    compat: { "claude-code": "tested" },
+    compat: { "claude-code": "tested", codex: "tested" },
   }),
   seed({
     slug: "fetch",
@@ -233,6 +236,7 @@ export const SEED_MCPS: readonly McpEntry[] = [
       },
     ],
     category: "web",
+    compat: { "claude-code": "tested", codex: "tested" },
   }),
   seed({
     slug: "memory",
@@ -287,7 +291,7 @@ export const SEED_MCPS: readonly McpEntry[] = [
       { name: "open_nodes", description: "Retrieve specific nodes by name." },
     ],
     category: "memory",
-    compat: { "claude-code": "tested" },
+    compat: { "claude-code": "tested", codex: "tested" },
   }),
   seed({
     slug: "playwright",
@@ -337,7 +341,7 @@ export const SEED_MCPS: readonly McpEntry[] = [
     // Tools on by default; more (vision, PDF, testing…) are opt-in with --caps.
     toolCount: 25,
     category: "browser",
-    compat: { "claude-code": "tested" },
+    compat: { "claude-code": "tested", codex: "tested" },
   }),
   seed({
     slug: "github",
@@ -420,7 +424,7 @@ export const SEED_MCPS: readonly McpEntry[] = [
       },
     ],
     category: "docs",
-    compat: { "claude-code": "tested" },
+    compat: { "claude-code": "tested", codex: "tested" },
   }),
   seed({
     slug: "chrome-devtools",
@@ -488,9 +492,9 @@ export const SEED_MCPS: readonly McpEntry[] = [
       },
     ],
     // Tools on by default; the README documents 68 with the opt-in categories.
-    toolCount: 37,
+    toolCount: 38,
     category: "browser",
-    compat: { "claude-code": "tested" },
+    compat: { "claude-code": "tested", codex: "tested" },
   }),
 
   // ── v2.1.1: checked against each README on 2026-12-15 (see the header) ──
@@ -524,6 +528,11 @@ export const SEED_MCPS: readonly McpEntry[] = [
       {
         name: "git_diff_staged",
         description: "Shows changes that are staged for commit.",
+      },
+      {
+        name: "git_diff_summary",
+        description:
+          "Lists the changed files with their added and deleted line counts, without file content.",
       },
       {
         name: "git_diff",
@@ -560,8 +569,13 @@ export const SEED_MCPS: readonly McpEntry[] = [
       },
     ],
     category: "dev-tools",
-    compat: { "claude-desktop": "documented", vscode: "documented" },
-    checkedAt: CHECKED_2,
+    compat: {
+      "claude-code": "tested",
+      "claude-desktop": "documented",
+      vscode: "documented",
+      codex: "tested",
+    },
+    checkedAt: TESTED_ON,
   }),
   seed({
     slug: "sequential-thinking",
@@ -596,7 +610,7 @@ export const SEED_MCPS: readonly McpEntry[] = [
       "claude-code": "tested",
       "claude-desktop": "documented",
       vscode: "documented",
-      codex: "documented",
+      codex: "tested",
     },
     checkedAt: CHECKED_2,
   }),
@@ -631,7 +645,12 @@ export const SEED_MCPS: readonly McpEntry[] = [
       },
     ],
     category: "other",
-    compat: { "claude-desktop": "documented", vscode: "documented" },
+    compat: {
+      "claude-code": "tested",
+      "claude-desktop": "documented",
+      vscode: "documented",
+      codex: "tested",
+    },
     checkedAt: CHECKED_2,
   }),
   seed({
@@ -672,7 +691,7 @@ export const SEED_MCPS: readonly McpEntry[] = [
       "claude-desktop": "documented",
       cursor: "documented",
       vscode: "documented",
-      codex: "documented",
+      codex: "tested",
       windsurf: "documented",
       "gemini-cli": "documented",
       chatgpt: "documented",
@@ -721,7 +740,7 @@ export const SEED_MCPS: readonly McpEntry[] = [
       "claude-code": "tested",
       cursor: "documented",
       vscode: "documented",
-      codex: "documented",
+      codex: "tested",
       windsurf: "documented",
       "gemini-cli": "documented",
       chatgpt: "documented",
@@ -1259,7 +1278,7 @@ export const SEED_MCPS: readonly McpEntry[] = [
       },
     ],
     category: "files",
-    compat: { "claude-desktop": "documented" },
+    compat: { "claude-code": "tested", "claude-desktop": "documented", codex: "tested" },
     checkedAt: CHECKED_2,
   }),
 ];

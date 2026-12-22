@@ -98,6 +98,9 @@ export function useVoiceRecorder({ lang }: { lang: Lang }) {
   const timerRef = useRef<number | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const cancelledRef = useRef(false);
+  // Bumped by every start, cancel, reset and unmount: an answer to the browser's
+  // permission prompt that belongs to an older attempt is dropped.
+  const attemptRef = useRef(0);
 
   const releaseMedia = useCallback(() => {
     if (timerRef.current) {
@@ -121,6 +124,7 @@ export function useVoiceRecorder({ lang }: { lang: Lang }) {
   // Full cleanup on unmount: tracks, timer, and any in-flight upload.
   useEffect(() => {
     return () => {
+      attemptRef.current += 1;
       cancelledRef.current = true;
       abortRef.current?.abort();
       releaseMedia();
@@ -182,7 +186,7 @@ export function useVoiceRecorder({ lang }: { lang: Lang }) {
   );
 
   const start = useCallback(async () => {
-    if (state === "recording" || state === "processing") return;
+    if (state === "requesting" || state === "recording" || state === "processing") return;
 
     if (typeof window === "undefined") return;
     if (!window.isSecureContext) {
@@ -195,6 +199,7 @@ export function useVoiceRecorder({ lang }: { lang: Lang }) {
       return;
     }
 
+    const attempt = ++attemptRef.current;
     cancelledRef.current = false;
     setTranscript("");
     setElapsed(0);
@@ -204,10 +209,18 @@ export function useVoiceRecorder({ lang }: { lang: Lang }) {
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (err) {
+      if (attempt !== attemptRef.current) return;
       const name = (err as { name?: string })?.name ?? "";
       if (name === "NotAllowedError" || name === "SecurityError") failWith("permission_denied");
       else if (name === "NotFoundError" || name === "OverconstrainedError") failWith("no_microphone");
       else failWith("generic");
+      return;
+    }
+
+    // Cancelled (or left the page) while the browser was still asking: the
+    // microphone just opened for nobody, so close it instead of recording.
+    if (attempt !== attemptRef.current) {
+      stream.getTracks().forEach((track) => track.stop());
       return;
     }
 
@@ -279,6 +292,7 @@ export function useVoiceRecorder({ lang }: { lang: Lang }) {
   }, []);
 
   const cancel = useCallback(() => {
+    attemptRef.current += 1;
     cancelledRef.current = true;
     abortRef.current?.abort();
     releaseMedia();
@@ -288,6 +302,7 @@ export function useVoiceRecorder({ lang }: { lang: Lang }) {
   }, [releaseMedia]);
 
   const reset = useCallback(() => {
+    attemptRef.current += 1;
     cancelledRef.current = true;
     abortRef.current?.abort();
     releaseMedia();

@@ -12,7 +12,17 @@ A set of prompt and AI tools with an AI news desk. Since v2.0 the homepage (`/[l
 
 Available in English, Spanish, Brazilian Portuguese and Simplified Chinese (`/en`, `/es`, `/pt` since v1.8.2, `/zh` since v1.8.7). AI Daily and the newsletter are written in English and Spanish. Voice dictation in both modes.
 
-## Latest update — v2.1.2 (2026-12-22)
+## Latest update — v2.1.3 (2026-12-22)
+
+**More MCP servers tested, in two clients, and two fixes.**
+
+- **Tested by Promptea:** 13 of the 20 servers, in Claude Code and Codex CLI, up from 9 in Claude Code ([record](./docs/release/v2.1.3/mcp-tests.md), `scripts/release/mcp-clients.mjs`).
+- **Dictation:** cancelling while the browser asks for permission no longer opens the microphone.
+- **MCP Lab on tablets:** the blocks column no longer covers the preview.
+
+Report: [`docs/release/v2.1.3/release-report.md`](./docs/release/v2.1.3/release-report.md).
+
+## v2.1.2 (2026-12-22)
 
 **API prices for every model, a December model pass, more Resources and a polish of the MCP Hub.**
 

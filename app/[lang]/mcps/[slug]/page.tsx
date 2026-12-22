@@ -19,7 +19,7 @@ import { LANGS, pick, PUNCT, toLang } from "@/lib/domain";
 import { loadDirectoryCards, loadMcpEntry } from "@/lib/mcps/cached";
 import { relatedCards } from "@/lib/mcps/filter";
 import { installSnippets, placeholder } from "@/lib/mcps/install";
-import { PROMPTEA_MCP_ON_NPM, SEED_MCPS } from "@/lib/mcps/seed";
+import { PROMPTEA_MCP_ON_NPM, SEED_MCPS, TESTED_ON } from "@/lib/mcps/seed";
 import { describe, MCP_CLIENT_NAMES } from "@/lib/mcps/types";
 import { clampTitle, pageMetadata } from "@/lib/seo/metadata";
 import { mcpGraph } from "@/lib/seo/pageGraphs";
@@ -76,6 +76,7 @@ export default async function McpPage({ params }: Params) {
   const isCommunity = entry.source === "submission";
   const related = relatedCards(await loadDirectoryCards(l), entry);
   const gap = PUNCT[l].gap;
+  const testedIn = entry.clients.filter((c) => entry.compat?.[c] === "tested");
 
   return (
     <main className="rs-page" data-width="read">
@@ -176,6 +177,14 @@ export default async function McpPage({ params }: Params) {
               <dt>{pick(l, MC.supportedClients)}</dt>
               <dd>{entry.clients.map((c) => MCP_CLIENT_NAMES[c]).join(", ")}</dd>
             </div>
+            {testedIn.length ? (
+              <div>
+                <dt>{pick(l, MC.testedIn)}</dt>
+                <dd>
+                  {testedIn.map((c) => MCP_CLIENT_NAMES[c]).join(", ")} (<time dateTime={TESTED_ON}>{TESTED_ON}</time>)
+                </dd>
+              </div>
+            ) : null}
             <div>
               <dt>{pick(l, MC.repository)}</dt>
               <dd>

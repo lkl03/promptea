@@ -401,6 +401,16 @@ const IDEA = "Un servidor que consulta el clima de una ciudad y avisa si hay ale
   ok("a11y", "blocks reorder with the keyboard", (await cards(p)).join(",") === "call_api,read_file", (await cards(p)).join(","));
   ok("lab", "adding and moving blocks sends nothing to the server", writes === 0, `${writes} requests`);
 
+  // v2.1.3: on a tablet the palette must not slide over the preview below it
+  const tablet = await newPage({ w: 834, h: 1194 });
+  await open(tablet, "/es/mcps/new");
+  await tablet.$eval(".lab-idea", (e) => (e.open = true));
+  await tablet.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+  await sleep(400);
+  const gapPx = await tablet.evaluate(() => Math.round(document.querySelector(".lab-preview-col").getBoundingClientRect().top - document.querySelector(".lab-palette").getBoundingClientRect().bottom));
+  ok("lab", "on a tablet the palette stays above the preview", gapPx >= 0, `${gapPx} px`);
+  await tablet.close();
+
   // AI suggestions
   await open(p, "/es/mcps/new");
   await openIdea(p);
