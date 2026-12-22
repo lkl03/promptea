@@ -2,7 +2,7 @@
 //
 // v2.1.0 — one MCP server: what it does, its install config per client (with
 // a copy button), its tools and where it comes from. Static for the seeds
-// (generateStaticParams); an approved community entry renders on first visit
+// (generateStaticParams); a listed community entry renders on first visit
 // and is then cached like the rest (ISR). An unknown slug is a 404 without a
 // Firestore read (lib/mcps/cached.ts checks the cached cards first).
 
@@ -14,6 +14,7 @@ import JsonLd from "@/components/seo/JsonLd";
 import ResourceHero from "@/components/prompts/ResourceHero";
 import { Arrow } from "@/components/prompts/ResourceLinks";
 import InstallTabs from "@/components/mcps/InstallTabs";
+import { MCM } from "@/components/mcps/communityCopy";
 import { fill, MC, MCP_CATEGORY_LABELS, MCP_TRANSPORT_LABELS } from "@/components/mcps/copy";
 import { LANGS, pick, PUNCT, toLang } from "@/lib/domain";
 import { loadDirectoryCards, loadMcpEntry } from "@/lib/mcps/cached";
@@ -195,13 +196,23 @@ export default async function McpPage({ params }: Params) {
             </div>
             {entry.checkedAt ? (
               <div>
-                <dt>{pick(l, MC.checkedOn)}</dt>
+                <dt>{pick(l, isCommunity && !entry.verified ? MCM.checksPassed : MC.checkedOn)}</dt>
                 <dd>
                   <time dateTime={entry.checkedAt}>{entry.checkedAt}</time>
                 </dd>
               </div>
             ) : null}
           </dl>
+          {isCommunity ? (
+            <a
+              href={`https://github.com/lkl03/promptea/issues/new?title=${encodeURIComponent(`MCP report: ${entry.slug}`)}`}
+              className="mcp-inline-link mcp-report"
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+            >
+              {pick(l, MCM.report)}
+            </a>
+          ) : null}
           <Link href={`/${l}/mcps`} className="rs-explore-link mcp-back">
             <span className="rs-explore-label">{pick(l, MC.allMcps)}</span>
             <Arrow />

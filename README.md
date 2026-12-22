@@ -6,13 +6,23 @@ A set of prompt and AI tools with an AI news desk. Since v2.0 the homepage (`/[l
 - **Find the Best AI** (`/[lang]/best-ai`) — paste a prompt and get a deterministic, explainable recommendation of which AI, model, or working environment (e.g. Claude Code vs. plain chat) fits it best, with ranked alternatives and concrete adaptation advice.
 - **Prompt flow** (`/[lang]/flow`, v1.8.9; Flow v2 in v2.0) — write a big task and get it split into a tree of ready-to-paste prompts: the main task on top, steps below in the order to run them, parallel branches on the same row, and the best AI for each step (routed by the deterministic matcher). Claude plans it within a hard spend cap; without AI the engine builds a basic plan. Since v2.0 every branch ends in a validation gate, steps can be reordered, edited, regenerated or split, 6 examples open ready-made, flows save to the Library, and a flow exports to Claude Code, Codex or Orca (experimental).
 - **Agent-Ready** (`/[lang]/agent-ready`, v1.9.0; redone in v1.9.1) — drop a site in and see how ready it is for AI agents: what an agent reads without JavaScript, markdown, structured data, API and MCP discovery, bot access. A score out of 100 from 21 deterministic checks, a fix plan the owner's coding agent implements through Promptea's MCP server, and an executive report saved as a PDF.
-- **MCPs** (`/[lang]/mcps`, v2.1.0) — a directory of MCP servers with the install config for Claude Code, Claude Desktop, Cursor, VS Code, Codex and Windsurf (placeholders only, never values); a form to submit one from its GitHub repository, listed only after a person approves it; and a creator (`/[lang]/mcps/new`) that downloads a TypeScript MCP server on the official SDK, built in the browser.
+- **MCPs** (`/[lang]/mcps`, v2.1.0) — a directory of MCP servers with the install config for Claude Code, Claude Desktop, Cursor, VS Code, Codex and Windsurf (placeholders only, never values); a form to submit one from its GitHub repository, listed in the community section when it passes the automatic checks; and a creator (`/[lang]/mcps/new`) that downloads a TypeScript MCP server on the official SDK, built in the browser.
 - **How Promptea works** (`/[lang]/how-it-works`, v1.8.1) — what it is, how a prompt is scored, supported AIs and prompt types, the FAQ and the product tour (hidden until it is recorded again on the v2 interface). The long explanation that used to sit at the bottom of the home page, with its `HowTo` + `FAQPage` JSON-LD, a markdown twin and a place in `llms.txt`.
 - **Benchmarks** (`/[lang]/benchmarks`) — leaders per benchmark, frontier models, an explorable ranking table and what each benchmark measures, from OpenRouter's benchmarks API (server-side, cached, honest fallbacks).
 
 Available in English, Spanish, Brazilian Portuguese and Simplified Chinese (`/en`, `/es`, `/pt` since v1.8.2, `/zh` since v1.8.7). AI Daily and the newsletter are written in English and Spanish. Voice dictation in both modes.
 
-## Latest update — v2.1.3 (2026-12-22)
+## Latest update — v2.1.4 (2026-12-22)
+
+**A community section in the MCP directory, with automatic checks instead of a manual queue.**
+
+- **Built by the community:** a submission that passes the checks is listed at once; one that fails is not stored, and the form says what to fix.
+- **Checks** (`lib/mcps/checks.ts`): the package, image or URL has to appear in the repository's own README, exist, belong to the same owner and have no malware report in OSV; plain launchers only; no hidden instructions; no verified server's name.
+- **Every day** a cron job repeats them and takes off what stopped passing.
+
+Report: [`docs/release/v2.1.4/release-report.md`](./docs/release/v2.1.4/release-report.md).
+
+## v2.1.3 (2026-12-22)
 
 **More MCP servers tested, in two clients, and two fixes.**
 
@@ -276,10 +286,10 @@ Without Firestore a scan still runs but is not saved (no "connect your agent" st
 
 `lib/mcps/` holds the directory and the creator; `packages/promptea-mcp/` the local MCP package.
 
-1. **Listing** (`seed.ts`, `cached.ts`, `filter.ts`): the 8 seed servers live in the code. Approved community entries come from Firestore `mcp_servers` through `unstable_cache` (1 hour, tag `mcp-directory`, at most 500, 11 fields). The pages are ISR; the browser filters and pages the cards, so a visit reads nothing. If the store fails, the seeds are still listed.
+1. **Listing** (`seed.ts`, `cached.ts`, `filter.ts`): the 8 seed servers live in the code. Listed community entries come from Firestore `mcp_servers` through `unstable_cache` (1 hour, tag `mcp-directory`, at most 500, 11 fields). The pages are ISR; the browser filters and pages the cards, so a visit reads nothing. If the store fails, the seeds are still listed.
 2. **Install config** (`install.ts`): one snippet per client, built from the entry. Environment variables are always placeholders.
-3. **Submit** (`app/[lang]/mcps/submit`, `app/api/mcps/submit`): the visitor's browser reads README, package.json and LICENSE from GitHub (`github.ts`, `autofill.ts`); the server validates with zod (`schema.ts`), filters bots, rate-limits and counts daily caps in a transaction (`store.ts`, `mcp_submission_days`). It never fetches or runs the repository. Every submission is `pending`.
-4. **Review** (`app/api/internal/mcps/review`): `GET` lists pending submissions, `POST {"id", "action": "approve" | "reject"}` decides, with `Authorization: Bearer <MCP_REVIEW_SECRET>`. Without the secret it answers 503. Before approving, open the repository and check that the description, install command and tools match its README. An approval refreshes the listing at once.
+3. **Submit** (`app/[lang]/mcps/submit`, `app/api/mcps/submit`): the visitor's browser reads README, package.json and LICENSE from GitHub (`github.ts`, `autofill.ts`); the server validates with zod (`schema.ts`), filters bots and rate-limits, runs the **checks** (`checks.ts`, v2.1.4) and publishes what passes, with daily caps counted in a transaction (`store.ts`, `mcp_submission_days`). The checks read four fixed hosts (raw.githubusercontent.com, registry.npmjs.org, pypi.org, api.osv.dev), never a URL typed in the form, and never install or run anything. They lower the risk; they do not prove that the code is safe, and the page says so. Community pages are `noindex` until a person verifies them.
+4. **Daily re-check and moderation:** `GET /api/internal/mcps/recheck` (Vercel Cron, 09:00 UTC, Bearer `CRON_SECRET` or `MCP_REVIEW_SECRET`) repeats the checks on up to 60 entries: it lists a pending one that passes and takes off a listed one that fails. To take an entry down for good, set its `status` to `rejected` in Firestore (`mcp_servers`; the pages follow within the hour) or `POST {"id", "action": "reject"}` to `/api/internal/mcps/review` with `MCP_REVIEW_SECRET` (at once). `"action": "approve", "verified": true` marks one as verified by hand.
 5. **Creator** (`creator/`): `spec.ts` (zod), `generate.ts` (the project files), `zip.ts` (a dependency-free zip writer, run in the browser) and `suggest.ts` (the optional Claude suggestions behind `POST /api/mcps/suggest`, quota `mcp_tools`).
 
 Local runs without Firestore keep submissions in memory (`MCP_STORE=memory`; refused on Vercel). `scripts/release/mcp-e2e.mjs` drives the listing, a detail page, the form with moderation and the creator in real Chrome against `next start`, without Firestore or AI keys, and `--shots=<dir>` takes the EN/ES desktop and mobile screenshots. `next start` keeps its data cache on disk: delete `.next/cache/fetch-cache` before a build whose screenshots must not show entries approved by an earlier run.
@@ -369,7 +379,7 @@ npm run build      # production build (works offline — fonts are local)
 | `AI_MCP_TOOLS_USER_DAILY_LIMIT` | optional | v2.1.0. "Suggest tools with AI" in the MCP creator: Claude requests per visitor (hashed IP) per UTC day (default `5`), a quota of its own (`mcp_tools`). |
 | `AI_MCP_TOOLS_DAILY_LIMIT` | optional | v2.1.0. The same suggestions for **everyone together** per UTC day (default `300`, worst case ≈ US$0.002 each on Haiku). Past it the creator says to try tomorrow, and the day budget the other features share is untouched. |
 | `AI_MCP_MODEL` | optional | v2.1.0. Model for the MCP creator's tool suggestions (default `claude-haiku-5-5`). `AI_MCP_MAX_TOKENS` (default `1800`, at most `4000`) and `AI_MCP_TIMEOUT_MS` (default `20000`, at most `25000`, under the route's 30 s limit) bound each call. |
-| `MCP_REVIEW_SECRET` | to approve MCP submissions | v2.1.0. **Secret, server-only**, 16+ characters. Bearer token for `GET/POST /api/internal/mcps/review`. Without it the route answers 503 and nothing submitted can be listed. |
+| `MCP_REVIEW_SECRET` | to moderate MCP entries | v2.1.0. **Secret, server-only**, 16+ characters. Bearer token for `GET/POST /api/internal/mcps/review`. Without it the route answers 503; publishing does not depend on it (v2.1.4). |
 | `AI_REPORT_USER_DAILY_LIMIT` / `AI_REPORT_MODEL` | optional | v1.9.1. Executive summaries of the Agent-Ready report: per visitor per UTC day (default `6`) and the model (default `claude-sonnet-5-5`, about USD 0.01 per report). `AI_REPORT_MAX_TOKENS` and `AI_REPORT_TIMEOUT_MS` also exist. |
 | `AI_FEATURES_ENABLED` | optional | v1.8.9. `0`/`off` turns every Claude call off without removing the key. |
 | `AI_FLOW_MODEL` / `AI_FLOW_MAX_TOKENS` / `AI_FLOW_EFFORT` / `AI_FLOW_TIMEOUT_MS` | optional | v1.8.9. Prompt flow planner: model (default `claude-haiku-5-5`), output cap (`3500`, clamped 1000–8000), effort (`low`), timeout (`25000` ms). |

@@ -4,9 +4,10 @@
 // Firestore collection `mcp_servers` (submissions), plus the hand-checked seed
 // entries in lib/mcps/seed.ts. Pure types and constants: safe on the client.
 //
-// Nothing reaches a public page unless `status` is "approved": a submission is
-// written as "pending" and only a person changes it (the review route or the
-// Firebase console).
+// Nothing reaches a public page unless `status` is "approved". Since v2.1.4 a
+// submission gets there by passing the automatic checks (lib/mcps/checks.ts);
+// "pending" is an entry that stopped passing them, and "rejected" one a person
+// took down (the review route or the Firebase console), which stays down.
 
 import type { Lang } from "@/lib/domain";
 
@@ -100,7 +101,7 @@ export type McpEntry = {
   verified: boolean;
   /** Where the entry comes from: the hand-checked list in code, or the public form. */
   source: "seed" | "submission";
-  /** Day the seed's facts were last checked against the repository (YYYY-MM-DD). */
+  /** Seeds: day the facts were last checked against the repository. Submissions: day the automatic checks last passed (YYYY-MM-DD). */
   checkedAt?: string;
   /** ISO instant the submission was approved. */
   approvedAt?: string;

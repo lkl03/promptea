@@ -369,7 +369,7 @@ describe("listing filters", () => {
     expect(paginate(many, 99).page).toBe(3);
     expect(paginate([], 1)).toMatchObject({ page: 1, pages: 1, items: [] });
     const q = queryFromParams(new URLSearchParams("q=git&category=browser&transport=ftp&client=cursor&page=2"));
-    expect(q).toEqual({ q: "git", category: "browser", transport: null, client: "cursor", page: 2 });
+    expect(q).toEqual({ q: "git", category: "browser", transport: null, client: "cursor", source: null, page: 2 });
     expect(queryToSearch(q)).toBe("?q=git&category=browser&client=cursor&page=2");
     expect(queryToSearch(EMPTY_QUERY)).toBe("");
     expect(isFiltered(EMPTY_QUERY)).toBe(false);
@@ -381,22 +381,39 @@ const submission = (n: number, over: Partial<NewSubmission> = {}): NewSubmission
   const parsed = SubmissionSchema.parse({ ...VALID, repoUrl: `https://github.com/acme/server-${n}` });
   const { website: _w, ...form } = parsed;
   void _w;
-  return { ...form, slug: `server-${n}`, repoKey: `acme/server-${n}`, submitterHash: "h1", ...over };
+  return { ...form, author: "acme", slug: `server-${n}`, repoKey: `acme/server-${n}`, submitterHash: "h1", ...over };
 };
 
 describe("the in-memory store applies the same rules as Firestore", () => {
   const now = new Date("2026-12-14T12:00:00Z");
 
-  it("stores submissions as pending and lists nothing until approved", async () => {
+  it("lists a submission at once, never as verified, and gives a taken slug a free variant", async () => {
     const store = createMemoryMcpStore();
-    expect(await store.submit(submission(1), now)).toMatchObject({ ok: true });
-    expect(await store.listApprovedCards()).toEqual([]);
-    expect(await store.getApproved("server-1")).toBeNull();
-    const [row] = await store.listPending();
-    expect(row).toMatchObject({ slug: "server-1", status: "pending" });
-    expect(await store.review(row.id, { action: "approve", verified: false }, now)).toMatchObject({ ok: true, status: "approved" });
+    expect(await store.isSettled("acme/server-1")).toBe(false);
+    expect(await store.submit(submission(1), now)).toMatchObject({ ok: true, slug: "server-1" });
+    expect(await store.isSettled("acme/server-1")).toBe(true);
     expect((await store.listApprovedCards()).map((c) => c.slug)).toEqual(["server-1"]);
-    expect(await store.getApproved("server-1")).toMatchObject({ source: "submission", verified: false });
+    expect(await store.getApproved("server-1")).toMatchObject({ source: "submission", verified: false, checkedAt: "2026-12-14" });
+    expect(await store.submit(submission(2, { slug: "server-1" }), now)).toMatchObject({ ok: true, slug: "acme-server-1" });
+    const third = await store.submit(submission(3, { slug: "server-1" }), now);
+    expect(third).toMatchObject({ ok: true, slug: expect.stringMatching(/^server-1-[a-z0-9]+$/) });
+  });
+
+  it("a repeated check takes an entry off, brings it back, and never undoes a person's decision", async () => {
+    const store = createMemoryMcpStore();
+    await store.submit(submission(1), now);
+    const [row] = await store.listForRecheck();
+    await store.recordCheck(row, ["malware"], now);
+    expect(await store.listApprovedCards()).toEqual([]);
+    const [held] = await store.listForRecheck();
+    expect(held.status).toBe("pending");
+    await store.recordCheck(held, [], now);
+    expect(await store.listApprovedCards()).toHaveLength(1);
+    await store.review(row.id, { action: "reject" }, now);
+    await store.recordCheck(row, [], now);
+    expect(await store.listApprovedCards()).toEqual([]);
+    expect(await store.listForRecheck()).toEqual([]);
+    expect(await store.submit(submission(1), now)).toEqual({ ok: false, reason: "duplicate" });
   });
 
   it("refuses a second submission of the same server, and caps per client and per day", async () => {
@@ -412,16 +429,15 @@ describe("the in-memory store applies the same rules as Firestore", () => {
     expect(await busy.submit(submission(500, { submitterHash: "new" }), now)).toEqual({ ok: false, reason: "daily_cap" });
   });
 
-  it("rejects, refuses a taken slug and reports a missing id", async () => {
+  it("takes an entry down, refuses a taken slug and reports a missing id", async () => {
     const store = createMemoryMcpStore();
-    await store.submit(submission(1), now);
-    await store.submit(submission(2, { submitterHash: "h2" }), now);
-    const [a, b] = await store.listPending();
-    await store.review(a.id, { action: "approve" }, now);
+    const a = await store.submit(submission(1), now);
+    const b = await store.submit(submission(2, { submitterHash: "h2" }), now);
+    if (!a.ok || !b.ok) throw new Error("not stored");
     expect(await store.review(b.id, { action: "approve", slug: a.slug }, now)).toEqual({ ok: false, reason: "slug_taken" });
     expect(await store.review(b.id, { action: "reject", note: "spam" }, now)).toMatchObject({ ok: true, status: "rejected" });
     expect(await store.review("nope", { action: "reject" }, now)).toEqual({ ok: false, reason: "not_found" });
-    expect(await store.listPending()).toEqual([]);
+    expect((await store.listApprovedCards()).map((c) => c.slug)).toEqual(["server-1"]);
   });
 });
 

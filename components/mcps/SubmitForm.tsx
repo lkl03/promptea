@@ -9,7 +9,8 @@
 //    fills the form from them (lib/mcps/autofill.ts: parsing only, nothing
 //    from the repository runs).
 // 3. The visitor checks and edits every field, then sends it; the server
-//    validates it again and stores it as pending (app/api/mcps/submit).
+//    validates it again, runs the automatic checks and publishes it, or answers
+//    which checks failed (app/api/mcps/submit).
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
@@ -21,6 +22,8 @@ import { GithubUrlParseError, parseGithubRepoUrl } from "@/lib/mcps/github";
 import { SUBMISSION_LIMITS, SubmissionSchema } from "@/lib/mcps/schema";
 import { clientFits, MCP_CATEGORIES, MCP_CLIENTS, MCP_CLIENT_NAMES, type McpCategory, type McpClient, type McpTransport } from "@/lib/mcps/types";
 import { trackProductEvent } from "@/lib/analytics/productEvents";
+import { isCheckCode, type CheckCode } from "@/lib/mcps/checkCodes";
+import { CHECK_REASONS, MCM } from "./communityCopy";
 import { fill, MC, MCP_CATEGORY_LABELS } from "./copy";
 
 type ToolRow = { key: number; name: string; description: string };
@@ -29,7 +32,6 @@ type FormState = {
   repoUrl: string;
   name: string;
   description: string;
-  author: string;
   license: string;
   category: McpCategory | "";
   transport: McpTransport;
@@ -47,7 +49,6 @@ const EMPTY: FormState = {
   repoUrl: "",
   name: "",
   description: "",
-  author: "",
   license: "",
   category: "",
   transport: "stdio",
@@ -61,7 +62,7 @@ const EMPTY: FormState = {
   website: "",
 };
 
-type FieldKey = "repoUrl" | "name" | "description" | "author" | "license" | "category" | "clients" | "command" | "args" | "env" | "url" | "header" | "tools";
+type FieldKey = "repoUrl" | "name" | "description" | "license" | "category" | "clients" | "command" | "args" | "env" | "url" | "header" | "tools";
 
 const L = SUBMISSION_LIMITS;
 let toolKey = 0;
@@ -87,7 +88,6 @@ function toPayload(f: FormState, lang: Lang) {
     repoUrl: f.repoUrl,
     name: f.name,
     description: f.description,
-    author: f.author,
     license: f.license,
     category: f.category,
     clients: f.clients,
@@ -104,7 +104,7 @@ function fieldOf(path: PropertyKey[]): FieldKey | null {
   const [head, sub] = path;
   if (head === "install") return sub === "url" ? "url" : sub === "args" ? "args" : sub === "env" ? "env" : sub === "header" ? "header" : "command";
   if (head === "transport") return "command";
-  const known: FieldKey[] = ["repoUrl", "name", "description", "author", "license", "category", "clients", "tools"];
+  const known: FieldKey[] = ["repoUrl", "name", "description", "license", "category", "clients", "tools"];
   return known.includes(head as FieldKey) ? (head as FieldKey) : null;
 }
 
@@ -130,7 +130,7 @@ export default function SubmitForm({ lang }: { lang: Lang }) {
   const [read, setRead] = useState<{ state: "idle" | "reading" | "ok" | "none"; files?: string }>({ state: "idle" });
   const [urlError, setUrlError] = useState(false);
   const [invalid, setInvalid] = useState<Set<FieldKey>>(new Set());
-  const [send, setSend] = useState<{ state: "idle" | "sending" | "sent" | "error"; message?: string }>({ state: "idle" });
+  const [send, setSend] = useState<{ state: "idle" | "sending" | "sent" | "error"; message?: string; checks?: CheckCode[]; slug?: string }>({ state: "idle" });
   const summary = useRef<HTMLDivElement>(null);
   const sentRef = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -169,7 +169,6 @@ export default function SubmitForm({ lang }: { lang: Lang }) {
       ...s,
       name: a.name ?? s.name,
       description: a.description ?? s.description,
-      author: a.author ?? (s.author || ref.owner),
       license: a.license ?? s.license,
       category: a.category ?? (s.category || "other"),
       transport: a.transport ?? s.transport,
@@ -204,13 +203,19 @@ export default function SubmitForm({ lang }: { lang: Lang }) {
     let message = pick(lang, MC.errGeneric);
     try {
       const res = await fetch("/api/mcps/submit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
-      const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; fields?: string[] };
+      const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; fields?: string[]; checks?: unknown[]; slug?: string };
       if (res.ok && body.ok) {
         trackProductEvent({ name: "MCP Submitted", lang });
-        setSend({ state: "sent" });
+        setSend({ state: "sent", slug: body.slug });
         return;
       }
-      if (body.error === "duplicate" || body.error === "already_listed") message = pick(lang, MC.errDuplicate);
+      if (body.error === "checks_failed") {
+        setSend({ state: "error", message: pick(lang, MCM.failedTitle), checks: (body.checks ?? []).filter(isCheckCode) });
+        requestAnimationFrame(() => summary.current?.focus());
+        return;
+      }
+      if (body.error === "checks_unavailable") message = pick(lang, MCM.unavailable);
+      else if (body.error === "duplicate" || body.error === "already_listed") message = pick(lang, MC.errDuplicate);
       else if (body.error === "daily_cap") message = pick(lang, MC.errDaily);
       else if (res.status === 429) message = pick(lang, MC.errRate);
       else if (body.error === "validation") {
@@ -230,6 +235,11 @@ export default function SubmitForm({ lang }: { lang: Lang }) {
         <p className="mcp-empty-title">{pick(lang, MC.sentTitle)}</p>
         <p className="mcp-empty-body">{pick(lang, MC.sentBody)}</p>
         <div className="rs-actions">
+          {send.slug ? (
+            <Link href={`/${lang}/mcps/${send.slug}`} className="btn btn-primary h-10 px-4">
+              {pick(lang, MCM.viewYours)}
+            </Link>
+          ) : null}
           <button
             type="button"
             className="btn btn-secondary h-10 px-4"
@@ -291,12 +301,11 @@ export default function SubmitForm({ lang }: { lang: Lang }) {
       </div>
 
       <div className="surface mcp-form-block mcp-form-grid">
-        <Field id={fid("name")} label={pick(lang, MC.name)} required error={bad("name")}>
-          <input id={fid("name")} className="field mcp-input" value={f.name} maxLength={L.name} required {...aria("name")} onChange={(e) => set("name", e.target.value)} />
-        </Field>
-        <Field id={fid("author")} label={pick(lang, MC.author)} required error={bad("author")}>
-          <input id={fid("author")} className="field mcp-input" value={f.author} maxLength={L.author} required {...aria("author")} onChange={(e) => set("author", e.target.value)} />
-        </Field>
+        <div className="mcp-span">
+          <Field id={fid("name")} label={pick(lang, MC.name)} required error={bad("name")}>
+            <input id={fid("name")} className="field mcp-input" value={f.name} maxLength={L.name} required {...aria("name")} onChange={(e) => set("name", e.target.value)} />
+          </Field>
+        </div>
         <div className="mcp-span">
           <Field id={fid("description")} label={pick(lang, MC.description)} required hint={pick(lang, MC.descriptionHint)} error={bad("description")}>
             <textarea
@@ -443,6 +452,16 @@ export default function SubmitForm({ lang }: { lang: Lang }) {
       <div className="mcp-submit-row">
         <div ref={summary} tabIndex={-1} className="mcp-error" role={send.state === "error" ? "alert" : undefined}>
           {send.state === "error" ? send.message : ""}
+          {send.state === "error" && send.checks?.length ? (
+            <>
+              <span className="mcp-error-lede">{pick(lang, MCM.failedBody)}</span>
+              <ul className="mcp-check-list">
+                {send.checks.map((c) => (
+                  <li key={c}>{pick(lang, CHECK_REASONS[c])}</li>
+                ))}
+              </ul>
+            </>
+          ) : null}
         </div>
         <button type="submit" className="btn btn-primary h-11 px-5" disabled={busy}>
           {pick(lang, busy ? MC.sending : MC.send)}

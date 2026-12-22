@@ -19,7 +19,7 @@
 //   Flow Saved       { lang, source }  — v2.0.0: a flow was saved to the Library on purpose (ai, basic, example)
 //   Flow Example Opened { lang, from } — v2.0.0: a prearmed example opened, from a guide link or an example chip
 //   MCP Config Copied   { lang, client } — v2.1.0: an MCP server's install config was copied, for one client
-//   MCP Submitted       { lang }         — v2.1.0: an MCP server was sent to the directory (pending review)
+//   MCP Submitted       { lang }         — v2.1.0: an MCP server was published from the form (v2.1.4: after the automatic checks)
 //   MCP Tools Suggested { lang, source } — v2.1.0: the MCP creator asked for tool suggestions (ai, or none: the notice)
 //   MCP Creator Downloaded { lang, tools } — v2.1.0: the MCP creator's zip was downloaded (tool count)
 //   MCP Section Shared  { lang, via }    — v2.1.1: the MCP section's share button was used (sheet, copy)

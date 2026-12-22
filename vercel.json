@@ -4,6 +4,10 @@
     {
       "path": "/api/internal/routines/alert",
       "schedule": "0 16 * * *"
+    },
+    {
+      "path": "/api/internal/mcps/recheck",
+      "schedule": "0 9 * * *"
     }
   ]
 }

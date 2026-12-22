@@ -565,6 +565,15 @@
     "resources": "Recursos"
   },
   "changelog": {
+    "v214": {
+      "released": "Publicado: 2026-12-22",
+      "items": [
+        "Nueva sección «Hechos por la comunidad» en el directorio de MCPs: cualquiera puede publicar el suyo.",
+        "Los envíos ya no esperan una revisión manual. Pasan controles automáticos y se publican en el momento; si algo falla, el formulario explica qué corregir.",
+        "Controles diarios: si un servidor de la comunidad deja de pasar, sale del directorio. También podés reportarlo desde su ficha.",
+        "Filtro nuevo por origen: verificados por Promptea o de la comunidad."
+      ]
+    },
     "v213": {
       "released": "Publicado: 2026-12-22",
       "items": [

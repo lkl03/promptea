@@ -13,10 +13,13 @@ import { notFound } from "next/navigation";
 import JsonLd from "@/components/seo/JsonLd";
 import ResourceHero from "@/components/prompts/ResourceHero";
 import McpDirectory from "@/components/mcps/McpDirectory";
-import { MC } from "@/components/mcps/copy";
+import McpCardItem from "@/components/mcps/McpCardItem";
+import { MCM } from "@/components/mcps/communityCopy";
+import { fill, MC } from "@/components/mcps/copy";
 import { MCC } from "@/components/mcps/creatorCopy";
 import { pick, PUNCT, toLang } from "@/lib/domain";
 import { loadDirectoryCards } from "@/lib/mcps/cached";
+import { latestCommunity } from "@/lib/mcps/filter";
 import { mcpShareUrl } from "@/lib/mcps/shareHost";
 import ShareSection from "@/components/mcps/ShareSection";
 import WhatIsMcp from "@/components/mcps/WhatIsMcp";
@@ -55,6 +58,8 @@ export default async function McpsPage({ params }: { params: Promise<{ lang: str
   const l = toLang(lang);
   const cards = await loadDirectoryCards(l);
   const verified = cards.filter((c) => c.verified).length;
+  const latest = latestCommunity(cards);
+  const community = cards.length - verified;
   const gap = PUNCT[l].gap;
 
   return (
@@ -77,6 +82,13 @@ export default async function McpsPage({ params }: { params: Promise<{ lang: str
             {gap}
             {pick(l, MC.verifiedCount)}
           </li>
+          <li>
+            <a href="#community">
+              {community}
+              {gap}
+              {pick(l, MCM.count)}
+            </a>
+          </li>
         </ul>
         <div className="rs-actions">
           <WhatIsMcp lang={l} />
@@ -93,6 +105,33 @@ export default async function McpsPage({ params }: { params: Promise<{ lang: str
       <div className="rs-after-hero">
         <McpDirectory lang={l} cards={cards} />
       </div>
+
+      <section id="community" className="rs-section mcp-community" aria-labelledby="mcp-community-title">
+        <div className="rs-section-head">
+          <h2 id="mcp-community-title" className="rs-h2">
+            {pick(l, MCM.title)}
+          </h2>
+          <Link href={`/${l}/mcps/submit`} className="btn btn-secondary h-10 px-4">
+            {pick(l, MCM.publishYours)}
+          </Link>
+        </div>
+        <p className="mcp-explain-body">{pick(l, MCM.lede)}</p>
+        {latest.length ? (
+          <ul className="rs-grid mcp-grid" data-dense="">
+            {latest.map((c) => (
+              <McpCardItem key={c.slug} lang={l} card={c} client={null} />
+            ))}
+          </ul>
+        ) : (
+          <p className="surface mcp-notice mcp-community-empty">{pick(l, MCM.empty)}</p>
+        )}
+        {community > latest.length ? (
+          // A full load on purpose: the directory reads its filters from the URL when it starts.
+          <a href={`/${l}/mcps?source=community`} className="mcp-inline-link">
+            {fill(pick(l, MCM.seeAll), { n: community })}
+          </a>
+        ) : null}
+      </section>
 
       <section className="rs-section mcp-explain" aria-labelledby="mcp-what">
         <div className="surface mcp-explain-card">

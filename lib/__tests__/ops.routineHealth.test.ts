@@ -162,6 +162,6 @@ describe("newsletter test addresses (the three that bounced on 2026-11-16)", () 
 describe("cron", () => {
   test("vercel.json runs the alert once a day at 16:00 UTC (13:00 ART)", () => {
     const cfg = JSON.parse(readFileSync(path.resolve(__dirname, "../../vercel.json"), "utf8"));
-    expect(cfg.crons).toEqual([{ path: "/api/internal/routines/alert", schedule: "0 16 * * *" }]);
+    expect(cfg.crons.filter((c: { path: string }) => c.path.includes("/routines/"))).toEqual([{ path: "/api/internal/routines/alert", schedule: "0 16 * * *" }]);
   });
 });

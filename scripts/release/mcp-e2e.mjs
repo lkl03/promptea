@@ -8,7 +8,8 @@
 //   MCP_STORE=memory                     submissions live in the server's memory
 //   FIREBASE_SERVICE_ACCOUNT_BASE64=""   no Firestore at all, even if .env.local has a key
 //   ANTHROPIC_API_KEY=""                 no paid AI call: the real suggest route answers "no_ai"
-//   MCP_REVIEW_SECRET=<random>           so the moderation API can be exercised
+//   MCP_REVIEW_SECRET=<random>           so the moderation and re-check APIs can be exercised
+//   MCP_CHECKS_ORIGIN=<fixture server>   the automatic checks read a local GitHub/npm/OSV, never the real ones
 //
 // Next never overrides a variable that is already set (even to ""), so .env.local
 // cannot bring Firestore or a provider key back. The AI path of the creator is
@@ -21,6 +22,7 @@
 
 import { spawn, execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
+import { createServer } from "node:http";
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -39,6 +41,29 @@ const ok = (group, name, pass, detail = "") => {
   console.log(`${pass ? "ok  " : "FAIL"} [${group}] ${name}${detail ? " — " + detail : ""}`);
 };
 
+const RUN = Date.now().toString(36).slice(-5);
+const REPO = `e2e-org/e2e-weather-mcp-${RUN}`;
+const FIXTURE_NAME = `Weather Forecast MCP ${RUN}`;
+const FIXTURE = {
+  "README.md": `# ${FIXTURE_NAME}\n\n` + "Forecasts and weather alerts for any city, from a public weather API. Read-only.\n\n## Tools\n\n- `get_forecast` — the forecast for a city\n- `get_alerts` — active alerts for a region\n",
+  "package.json": JSON.stringify({ name: "e2e-weather-mcp", description: "Forecasts and alerts for any city.", license: "MIT", bin: { "e2e-weather-mcp": "dist/index.js" }, keywords: ["mcp", "weather"] }),
+  LICENSE: "MIT License\n\nCopyright (c) 2026 e2e-org\n\nPermission is hereby granted, free of charge, to any person obtaining a copy...",
+};
+
+// ── what the automatic checks read (v2.1.4) ───────────────────────────────
+let malware = false;
+const upstream = createServer((req, res) => {
+  const path = (req.url ?? "").split("?")[0];
+  const send = (body) => res.writeHead(200).end(body);
+  const file = path.startsWith(`/raw.githubusercontent.com/${REPO}/HEAD/`) ? FIXTURE[path.split("/").pop()] : undefined;
+  if (file) return send(file);
+  if (path === "/registry.npmjs.org/e2e-weather-mcp/latest") return send(JSON.stringify({ version: "1.0.0", repository: { url: `git+https://github.com/${REPO}.git` } }));
+  if (path === "/api.osv.dev/v1/query") return send(JSON.stringify(malware ? { vulns: [{ id: "MAL-0000-E2E" }] } : {}));
+  res.writeHead(404).end();
+});
+await new Promise((r) => upstream.listen(PORT + 1, "127.0.0.1", r));
+upstream.unref();
+
 // ── server ────────────────────────────────────────────────────────────────
 const env = {
   ...process.env,
@@ -49,6 +74,7 @@ const env = {
   ANTHROPIC_API_KEY: "",
   GROQ_API_KEY: "",
   MCP_REVIEW_SECRET: SECRET,
+  MCP_CHECKS_ORIGIN: `http://127.0.0.1:${PORT + 1}`,
   AI_BUDGET_STORE: "memory",
   NEXT_TELEMETRY_DISABLED: "1",
 };
@@ -140,7 +166,7 @@ const noOverflow = (p) => p.evaluate(() => document.documentElement.scrollWidth 
 
 // The copy the checks look for (same text the components render).
 const COPY = {
-  es: { emptyTitle: "Ningún MCP coincide", errValidation: "Revisá los campos marcados.", errDuplicate: "Ese repositorio ya fue enviado o ya está en el directorio.", errRate: "Llegaste al límite de envíos por ahora. Probá más tarde.", sentTitle: "¡Gracias! Lo recibimos", example: "Ver un ejemplo", manual: "Las escribo yo", suggest: "Sugerir bloques con IA", generate: "Generar el proyecto", download: "Descargar .zip", noAi: "Las sugerencias con IA no están disponibles ahora.", rate: "Demasiados pedidos seguidos.", suggested: "La IA sumó 2 bloques", readRepo: "Leer el repositorio", send: "Enviar para revisión", sendAnother: "Enviar otro" },
+  es: { emptyTitle: "Ningún MCP coincide", errValidation: "Revisá los campos marcados.", errDuplicate: "Ese repositorio ya fue enviado o ya está en el directorio.", errRate: "Llegaste al límite de envíos por ahora. Probá más tarde.", sentTitle: "¡Listo! Ya está publicado", example: "Ver un ejemplo", manual: "Las escribo yo", suggest: "Sugerir bloques con IA", generate: "Generar el proyecto", download: "Descargar .zip", noAi: "Las sugerencias con IA no están disponibles ahora.", rate: "Demasiados pedidos seguidos.", suggested: "La IA sumó 2 bloques", readRepo: "Leer el repositorio", send: "Publicar", sendAnother: "Enviar otro" },
   en: { emptyTitle: "No MCP matches", example: "See an example", generate: "Generate the project", download: "Download .zip" },
 };
 
@@ -192,28 +218,28 @@ const COPY = {
 {
   const p = await newPage();
   await open(p, "/es/mcps");
-  const total = await count(p, ".mcp-card");
-  const names = await p.$$eval(".mcp-card .rs-card-title", (els) => els.map((e) => e.textContent?.trim()));
+  const total = await count(p, ".mcp-directory .mcp-card");
+  const names = await p.$$eval(".mcp-directory .mcp-card .rs-card-title", (els) => els.map((e) => e.textContent?.trim()));
   ok("listing", "lists the seeds", total >= 8, `${total} cards: ${names.join(", ")}`);
   ok("listing", "links to the creator and the form", (await count(p, 'a[href="/es/mcps/new"]')) >= 1 && (await count(p, 'a[href="/es/mcps/submit"]')) >= 1);
   await p.type('input[type="search"]', "zz-no-match-zz");
   const empty = await waitFor(async () => (await text(p, ".mcp-empty-title")) === COPY.es.emptyTitle);
-  ok("listing", "empty state for a search with no match", empty && (await count(p, ".mcp-card")) === 0);
+  ok("listing", "empty state for a search with no match", empty && (await count(p, ".mcp-directory .mcp-card")) === 0);
   ok("listing", "the search goes to the URL", p.url().includes("q=zz-no-match-zz"), p.url());
   ok("listing", "empty state offers the form", (await count(p, '.mcp-empty a[href="/es/mcps/submit"], a.btn[href="/es/mcps/submit"]')) >= 1);
   await setValue(p, 'input[type="search"]', "");
-  ok("listing", "clearing the search brings every card back", await waitFor(async () => (await count(p, ".mcp-card")) === total));
+  ok("listing", "clearing the search brings every card back", await waitFor(async () => (await count(p, ".mcp-directory .mcp-card")) === total));
   const firstSelect = await p.$(".mcp-filters select");
   const option = firstSelect ? await firstSelect.evaluate((s) => [...s.options].find((x) => x.value)?.value ?? null) : null;
   if (firstSelect && option) {
     await firstSelect.select(option);
     await sleep(300);
-    const filtered = await count(p, ".mcp-card");
+    const filtered = await count(p, ".mcp-directory .mcp-card");
     ok("listing", "a category filter narrows the list and goes to the URL", filtered <= total && p.url().includes(option), `${filtered} cards, ${p.url()}`);
   }
   await open(p, "/es/mcps?q=promptea");
   const restored = await p.$eval('input[type="search"]', (el) => el.value);
-  const hits = await count(p, ".mcp-card");
+  const hits = await count(p, ".mcp-directory .mcp-card");
   ok("listing", "a shared filtered URL restores the view", restored === "promptea" && hits >= 1 && hits < total, `${hits} cards`);
   const status = await attr(p, ".mcp-count", "aria-live");
   ok("a11y", "the result count is announced", status === "polite");
@@ -256,18 +282,10 @@ const COPY = {
   await p.close();
 }
 
-// ── 4. submit form (memory store) and moderation ──────────────────────────
+// ── 4. submit form (memory store), automatic checks and moderation ──────────────────────────
 // One name per run: `next start` keeps its data cache and regenerated pages on
 // disk (.next/cache, .next/server), so an entry approved by an earlier run can
 // still be listed. A fresh name keeps this run's checks about this run.
-const RUN = Date.now().toString(36).slice(-5);
-const REPO = `e2e-org/e2e-weather-mcp-${RUN}`;
-const FIXTURE_NAME = `Weather Forecast MCP ${RUN}`;
-const FIXTURE = {
-  "README.md": `# ${FIXTURE_NAME}\n\n` + "Forecasts and weather alerts for any city, from a public weather API. Read-only.\n\n## Tools\n\n- `get_forecast` — the forecast for a city\n- `get_alerts` — active alerts for a region\n",
-  "package.json": JSON.stringify({ name: "e2e-weather-mcp", description: "Forecasts and alerts for any city.", license: "MIT", bin: { "e2e-weather-mcp": "dist/index.js" }, keywords: ["mcp", "weather"] }),
-  LICENSE: "MIT License\n\nCopyright (c) 2026 e2e-org\n\nPermission is hereby granted, free of charge, to any person obtaining a copy...",
-};
 let approvedSlug = null;
 {
   const p = await newPage();
@@ -301,10 +319,18 @@ let approvedSlug = null;
   ok("submit", "reading the repository fills the form (in the browser)", read && values.includes(FIXTURE_NAME), (await text(p, ".mcp-note")) ?? "");
   ok("submit", "the install command comes from package.json", values.some((v) => v.startsWith("npx")));
 
+  malware = true;
+  await p.click('form.mcp-form button[type="submit"]');
+  const refused = await waitFor(async () => (await count(p, ".mcp-error .mcp-check-list li")) === 1);
+  ok("checks", "a package with a malware report is refused, and the form says why", refused && /OSV/.test((await text(p, ".mcp-error")) ?? ""), (await text(p, ".mcp-error")) ?? "");
+  ok("a11y", "the reasons take focus", await activeMatches(p, ".mcp-error"));
+  malware = false;
   await p.click('form.mcp-form button[type="submit"]');
   const sent = await waitFor(async () => (await text(p, ".mcp-sent .mcp-empty-title")) === COPY.es.sentTitle);
-  ok("submit", "a valid submission is received", sent, (await text(p, ".mcp-error")) ?? "");
+  ok("checks", "the same one, clean, is published at once", sent, (await text(p, ".mcp-error")) ?? "");
   ok("a11y", "the confirmation takes focus", await activeMatches(p, ".mcp-sent"));
+  approvedSlug = ((await attr(p, ".mcp-sent a.btn-primary", "href")) ?? "").split("/").pop() || null;
+  ok("submit", "the confirmation links to its page", Boolean(approvedSlug), approvedSlug ?? "");
 
   await clickText(p, "button", COPY.es.sendAnother);
   await sleep(300);
@@ -317,35 +343,32 @@ let approvedSlug = null;
   ok("submit", "too many sends in a minute are rate limited", await waitFor(async () => (await text(p, ".mcp-error")) === COPY.es.errRate), (await text(p, ".mcp-error")) ?? "");
   await p.close();
 
-  // Moderation: nothing shows until approved.
-  const listedBefore = await (await fetch(`${BASE}/es/mcps`)).text();
-  const leak = listedBefore.indexOf(FIXTURE_NAME);
-  ok("moderation", "a pending submission is not listed", leak < 0, leak < 0 ? "" : listedBefore.slice(Math.max(0, leak - 300), leak + 120));
-  const denied = await fetch(`${BASE}/api/internal/mcps/review`);
-  ok("moderation", "the review API needs the secret", denied.status === 401, String(denied.status));
-  const pending = await (await fetch(`${BASE}/api/internal/mcps/review`, { headers: { authorization: `Bearer ${SECRET}` } })).json();
-  const row = pending.pending?.find((r) => typeof r.repoUrl === "string" && r.repoUrl.toLowerCase().includes(REPO));
-  ok("moderation", "the submission waits in the review queue", Boolean(row), `${pending.pending?.length ?? 0} pending`);
-  if (row) {
-    const res = await fetch(`${BASE}/api/internal/mcps/review`, { method: "POST", headers: { authorization: `Bearer ${SECRET}`, "content-type": "application/json" }, body: JSON.stringify({ id: row.id, action: "approve" }) });
-    const body = await res.json();
-    approvedSlug = body.slug ?? null;
-    ok("moderation", "approve", res.status === 200 && Boolean(approvedSlug), JSON.stringify(body));
-  }
-  if (approvedSlug) {
-    let listed = false;
-    for (let i = 0; i < 4 && !listed; i++) {
-      // With 20 seeds the new entry is on page 2: its card is in the page data, not among the first 12 links.
-      listed = (await (await fetch(`${BASE}/es/mcps`)).text()).includes(approvedSlug);
-      if (!listed) await sleep(800);
+  const inSection = async () => {
+    for (let i = 0; i < 4; i++) {
+      const sec = (await (await fetch(`${BASE}/es/mcps`)).text()).match(/<section id="community"[\s\S]*?<\/section>/)?.[0] ?? "";
+      if (sec.includes(approvedSlug)) return true;
+      await sleep(600);
     }
-    ok("moderation", "after approval it is listed", listed);
-    const dp = await newPage();
-    const res = await open(dp, `/es/mcps/${approvedSlug}`);
-    ok("moderation", "and its page renders", res?.status() === 200 && (await text(dp, "h1")) === FIXTURE_NAME, `${res?.status()} ${await text(dp, "h1")}`);
-    ok("moderation", "a community entry is not marked verified", (await count(dp, ".mcp-verified")) === 0);
-    await dp.close();
-  }
+    return false;
+  };
+  ok("community", "it shows in the community section", await inSection());
+  const dp = await newPage();
+  const res = await open(dp, `/es/mcps/${approvedSlug}`);
+  ok("community", "its page renders", res?.status() === 200 && (await text(dp, "h1")) === FIXTURE_NAME, `${res?.status()} ${await text(dp, "h1")}`);
+  ok("community", "it is not marked verified, says so, and can be reported", (await count(dp, ".mcp-verified")) === 0 && (await count(dp, ".mcp-notice")) === 1 && (await count(dp, 'a.mcp-report[href*="/issues/new"]')) === 1);
+  ok("community", "the author is the repository's owner", ((await text(dp, ".mcp-facts")) ?? "").includes("e2e-org"));
+  await open(dp, "/es/mcps?source=community");
+  ok("community", "the source filter shows only the community's", await waitFor(async () => (await count(dp, ".mcp-directory .mcp-card")) >= 1 && (await count(dp, ".mcp-directory .mcp-verified")) === 0), `${await count(dp, ".mcp-directory .mcp-card")} cards`);
+  await dp.close();
+
+  const recheck = (token) => fetch(`${BASE}/api/internal/mcps/recheck`, { headers: token ? { authorization: `Bearer ${token}` } : {} });
+  ok("moderation", "the review and re-check APIs need the secret", (await fetch(`${BASE}/api/internal/mcps/review`)).status === 401 && (await recheck()).status === 401);
+  malware = true;
+  const off = await (await recheck(SECRET)).json();
+  ok("moderation", "the daily check takes off an entry that becomes unsafe", off.removed?.[0]?.slug === approvedSlug && (await fetch(`${BASE}/es/mcps/${approvedSlug}`)).status === 404, JSON.stringify(off));
+  malware = false;
+  const on = await (await recheck(SECRET)).json();
+  ok("moderation", "and brings it back when it passes again", on.listed?.[0] === approvedSlug && (await inSection()), JSON.stringify(on));
 }
 
 // ── 5. creator ────────────────────────────────────────────────────────────
@@ -530,7 +553,7 @@ const IDEA = "Un servidor que consulta el clima de una ciudad y avisa si hay ale
   const selects = await p.$$("select.mcp-select");
   await selects[2].select("chatgpt");
   await sleep(300);
-  const remote = await p.$$eval(".mcp-card .mcp-chip[data-kind=transport]", (els) => els.map((e) => (e.textContent ?? "").trim()));
+  const remote = await p.$$eval(".mcp-directory .mcp-card .mcp-chip[data-kind=transport]", (els) => els.map((e) => (e.textContent ?? "").trim()));
   ok("filter", "ChatGPT lists only remote servers", remote.length > 0 && remote.every((t) => t === "HTTP"), `${remote.length} cards`);
   ok("filter", "each card says how sure the directory is for that client", (await count(p, ".mcp-card .mcp-compat")) === remote.length && (await count(p, ".mcp-compat-legend .mcp-compat")) === 3);
   ok("filter", "the choice is in the URL", (await p.evaluate(() => window.location.search)).includes("client=chatgpt"));
@@ -590,6 +613,9 @@ if (args.shots) {
       const shot = async (name, full = false) => p.screenshot({ path: join(args.shots, `${lang}-${w}-${name}.jpg`), type: "jpeg", quality: 78, fullPage: full });
       await open(p, `/${lang}/mcps`);
       await shot("directory");
+      await p.evaluate(() => document.querySelector("#community")?.scrollIntoView({ block: "start", behavior: "instant" }));
+      await sleep(200);
+      await shot("community");
       await open(p, `/${lang}/mcps?q=zz-no-match-zz`);
       await p.evaluate(() => document.querySelector(".mcp-results-head")?.scrollIntoView({ block: "start" }));
       await sleep(200);

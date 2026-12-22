@@ -565,6 +565,15 @@
     "resources": "Resources"
   },
   "changelog": {
+    "v214": {
+      "released": "Released: 2026-12-22",
+      "items": [
+        "New \"Built by the community\" section in the MCP directory: anyone can publish theirs.",
+        "Submissions no longer wait for a manual review. They go through automatic checks and are published right away; if something fails, the form says what to fix.",
+        "Daily checks: a community server that stops passing leaves the directory. You can also report it from its page.",
+        "New source filter: verified by Promptea or from the community."
+      ]
+    },
     "v213": {
       "released": "Released: 2026-12-22",
       "items": [
