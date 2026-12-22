@@ -154,6 +154,7 @@ export const MC = {
   license: { es: "Licencia", en: "License", pt: "Licença", zh: "许可证" },
   repository: { es: "Repositorio", en: "Repository", pt: "Repositório", zh: "代码仓库" },
   supportedClients: { es: "Clientes", en: "Clients", pt: "Clientes", zh: "客户端" },
+  testedIn: { es: "Probado en", en: "Tested in", pt: "Testado em", zh: "已测试客户端" },
   checkedOn: { es: "Revisado el", en: "Checked on", pt: "Revisado em", zh: "核对日期" },
   communityNote: {
     es: "Entrada enviada por la comunidad y aprobada a mano. Promptea no revisó su código: leelo antes de instalarlo.",

@@ -565,6 +565,14 @@
     "resources": "Recursos"
   },
   "changelog": {
+    "v213": {
+      "released": "Publicado: 2026-12-22",
+      "items": [
+        "Diretório de MCPs: \"Testado pelo Promptea\" passa de 9 para 13 servidores, agora em dois clientes: Claude Code e Codex. Cada página diz onde e quando foi testado.",
+        "Ditado por voz: se você cancelar enquanto o navegador pede permissão, o microfone não abre mais.",
+        "MCP Lab em tablets: a coluna de blocos não cobre mais a prévia."
+      ]
+    },
     "v212": {
       "released": "Publicado: 2026-12-22",
       "items": [
