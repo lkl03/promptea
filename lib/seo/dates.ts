@@ -20,6 +20,7 @@
 // is unavailable (no Firestore in a local build, no benchmarks snapshot).
 
 import { MODEL_REGISTRY } from "@/lib/models";
+import { MODEL_PRICES } from "@/lib/modelPrices";
 import { type TargetAI, INTL_LOCALE, type Lang } from "@/lib/domain";
 
 /** ISO calendar day, e.g. 2026-11-08. */
@@ -40,14 +41,14 @@ export const CONTENT_UPDATED = {
   /** v1.9.0: /agent-ready, the Agent-Ready audit. */
   agentReady: "2026-11-27",
   /** v2.1.0: /mcps (the MCP directory and its hand-checked entries) and /mcps/new (the creator). */
-  mcps: "2026-12-14",
+  mcps: "2026-12-22",
   /** /prompts hub and the six purpose packs. */
   prompts: "2026-08-04",
-  guides: "2026-11-14",
-  glossary: "2026-11-09",
-  models: "2026-11-14",
+  guides: "2026-12-22",
+  glossary: "2026-12-22",
+  models: "2026-12-22",
   landings: "2026-11-14",
-  changelog: "2026-12-14",
+  changelog: "2026-12-22",
   /** v1.8.3: /blog/tech (the Tech index; its sitemap date follows its newest story) and /sources. */
   blogTech: "2026-11-11",
   sources: "2026-11-11",
@@ -85,6 +86,11 @@ export function newest(...values: Array<string | null | undefined>): string | un
 export function modelsVerifiedAt(target?: TargetAI): IsoDay {
   const dates = MODEL_REGISTRY.filter((m) => m.selectable && (target ? m.target === target : true)).map((m) => m.verifiedAt);
   return newest(...dates) ?? CONTENT_UPDATED.models;
+}
+
+/** v2.1.2: the day the API list prices of /models/pricing were last read. */
+export function pricesCheckedAt(): IsoDay {
+  return newest(...Object.values(MODEL_PRICES).map((p) => p.checkedAt)) ?? CONTENT_UPDATED.models;
 }
 
 /** An ISO day or instant → a Date, or the fallback when it is missing/garbage. */

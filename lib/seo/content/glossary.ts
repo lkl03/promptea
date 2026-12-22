@@ -1,6 +1,7 @@
 import type { Locale } from "../site";
 import type { Purpose, TargetModel } from "../prefill";
 import { MCP_TERMS } from "./mcpContent";
+import { V212_TERMS } from "./v212Terms";
 
 export type GlossaryTerm = {
   slug: string;
@@ -1884,6 +1885,7 @@ Tarefa: redija uma resposta de no máximo 120 palavras e nomeie a regra da polí
     relatedTerms: ["context-window", "retrieval-augmented-generation"],
   },
   ...MCP_TERMS,
+  ...V212_TERMS,
 ];
 
 export function getTerm(slug: string): GlossaryTerm | undefined {

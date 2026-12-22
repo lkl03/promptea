@@ -344,7 +344,7 @@ export type MatchConfidence = (typeof MATCH_CONFIDENCES)[number];
  * lib/engine/modelProfiles.ts; every selectable registry entry names one.
  */
 export const PROMPT_PROFILES = [
-  "opus-adaptive", // Claude Opus 5.5 — thinking always on, effort-driven, outcome specs
+  "opus-adaptive", // Claude Opus 5.6 — thinking always on, effort-driven, outcome specs
   "fable-autonomous", // Claude Fable 5.1 — intent + boundaries, long autonomous runs
   "claude-literal", // Claude Sonnet 5 — literal instruction following, XML structure
   "claude-compact", // Claude Haiku 4.5 — short, explicit, exact format

@@ -104,7 +104,7 @@ async function run({ path, width, js = true, theme = "pureglass", scheme = "dark
       boxRegion: box ? { role: box.getAttribute("role"), tab: box.getAttribute("tabindex"), label: box.getAttribute("aria-label") } : null,
       emptyCta: !box ? Boolean(card.querySelector("a.btn-primary[href*='x.com']")) : null,
       order,
-      overflow: document.documentElement.scrollWidth > innerWidth + 1,
+      overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
       text: card.innerText.slice(0, 200),
     };
   });

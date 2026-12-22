@@ -6,7 +6,7 @@
 //   2. every selectable model maps to a documented prompting profile;
 //   3. the SAME input produces materially different prompts for models whose
 //      official guidance differs (not a cosmetic label swap);
-//   4. Claude Opus 5.5 prompts follow Anthropic's Opus 5.5 prompting guide;
+//   4. Claude Opus 5.6 prompts follow Anthropic's Opus 5.6 prompting guide;
 //   5. the adaptive refiner receives — and its quality gate enforces — the
 //      same guidance.
 
@@ -47,16 +47,16 @@ export async function postCheckout(req: Request) { /* current REST handler */ }
 The mobile app also calls these endpoints, so keep backwards compatibility until it ships.`;
 
 describe("registry — 2026-09-24 provider sweep", () => {
-  test("Claude Opus 5.5 is a first-class, verified, default Claude model", () => {
-    const opus = getModelById("claude-opus-5.5");
+  test("Claude Opus 5.6 is a first-class, verified, default Claude model", () => {
+    const opus = getModelById("claude-opus-5.6");
     expect(opus).not.toBeNull();
-    expect(opus?.apiModelId).toBe("claude-opus-5-5");
+    expect(opus?.apiModelId).toBe("claude-opus-5-6");
     expect(opus?.status).toBe("stable");
     expect(opus?.selectable).toBe(true);
     expect(opus?.defaultForTarget).toBe(true);
-    // Re-confirmed on Anthropic's models overview in the 2026-12-15 pass (v2.1.1).
-    expect(opus?.verifiedAt).toBe("2026-12-15");
-    expect(opus?.sourceUrl).toBe("https://platform.claude.com/docs/en/models/opus-5-5/overview");
+    // Anthropic's models overview, read on 2026-12-22 (v2.1.2).
+    expect(opus?.verifiedAt).toBe("2026-12-22");
+    expect(opus?.sourceUrl).toBe("https://platform.claude.com/docs/en/models/opus-5-6/overview");
     expect(opus?.capabilities?.contextWindowTokens).toBe(1000000);
     expect(opus?.capabilities?.maxOutputTokens).toBe(128000);
     expect(opus?.capabilities?.inputModalities).toEqual(expect.arrayContaining(["text", "image", "pdf"]));
@@ -66,14 +66,14 @@ describe("registry — 2026-09-24 provider sweep", () => {
     expect(opus?.capabilities?.latencyClass).toBe("balanced");
     expect(opus?.interactionProfiles).toEqual(expect.arrayContaining(["chat", "codingAgent"]));
     expect(opus?.promptProfile).toBe("opus-adaptive");
-    expect(defaultModelIdForTarget("claude")).toBe("claude-opus-5.5");
+    expect(defaultModelIdForTarget("claude")).toBe("claude-opus-5.6");
   });
 
   test("superseded Claude models are legacy and point at their successors (ids kept)", () => {
     expect(getModelById("claude-opus-5")?.status).toBe("legacy");
-    expect(getModelById("claude-opus-5")?.replacementId).toBe("claude-opus-5.5");
-    expect(getModelById("claude-opus-4.8")?.replacementId).toBe("claude-opus-5.5");
-    expect(getModelById("claude-opus")?.replacementId).toBe("claude-opus-5.5");
+    expect(getModelById("claude-opus-5")?.replacementId).toBe("claude-opus-5.6");
+    expect(getModelById("claude-opus-4.8")?.replacementId).toBe("claude-opus-5.6");
+    expect(getModelById("claude-opus")?.replacementId).toBe("claude-opus-5.6");
     expect(getModelById("claude-fable-5")?.status).toBe("legacy");
     // 2026-11-13: Claude Fable 5.2 replaced Fable 5.1 (both ids kept, pointing at 5.2).
     expect(getModelById("claude-fable-5")?.replacementId).toBe("claude-fable-5.2");
@@ -82,7 +82,13 @@ describe("registry — 2026-09-24 provider sweep", () => {
     expect(getModelById("claude-fable-5.2")?.apiModelId).toBe("claude-fable-5-2");
     expect(getModelById("claude-fable-5.2")?.selectable).toBe(true);
     expect(resolveModelId("claude-fable-5.1")?.id).toBe("claude-fable-5.2");
-    expect(resolveModelId("claude-opus-5")?.id).toBe("claude-opus-5.5");
+    expect(resolveModelId("claude-opus-5")?.id).toBe("claude-opus-5.6");
+    // 2026-12-22: Opus 5.6 / Sonnet 5.6 replaced 5.5 in "Latest models" (ids kept).
+    for (const [old, next] of [["claude-opus-5.5", "claude-opus-5.6"], ["claude-sonnet-5.5", "claude-sonnet-5.6"]]) {
+      expect(getModelById(old)?.status, old).toBe("legacy");
+      expect(getModelById(old)?.selectable, old).toBe(false);
+      expect(resolveModelId(old)?.id, old).toBe(next);
+    }
   });
 
   test("current lineups and defaults per provider", () => {
@@ -94,6 +100,7 @@ describe("registry — 2026-09-24 provider sweep", () => {
       "gpt-6.2-sol",
       "gpt-6-astra",
       "gpt-6.1-sol",
+      "gpt-6.1-terra",
       "gpt-6-luna",
     ]);
     for (const id of ["gpt-6.3-astra", "gpt-6.2-sol"]) {
@@ -107,18 +114,20 @@ describe("registry — 2026-09-24 provider sweep", () => {
     expect(resolveModelId("gpt-6-sol")?.id).toBe("gpt-6.1-sol");
     // 2026-10-09: Claude Sonnet 5.5 / Haiku 5.5 replaced Sonnet 5 / Haiku 4.5 (ids kept as legacy).
     expect(getModelsForTarget("claude").map((m) => m.id)).toEqual([
-      "claude-opus-5.5",
+      "claude-opus-5.6",
       "claude-fable-5.2",
-      "claude-sonnet-5.5",
+      "claude-sonnet-5.6",
       "claude-haiku-5.5",
     ]);
-    expect(resolveModelId("claude-sonnet-5")?.id).toBe("claude-sonnet-5.5");
+    expect(resolveModelId("claude-sonnet-5")?.id).toBe("claude-sonnet-5.6");
     expect(resolveModelId("claude-haiku-4.5")?.id).toBe("claude-haiku-5.5");
-    expect(defaultModelIdForTarget("gemini")).toBe("gemini-3.8-flash");
+    // 2026-12-22: Gemini Helium is Google's recommended starting point.
+    expect(defaultModelIdForTarget("gemini")).toBe("gemini-helium");
     // 2026-11-13: Gemini 4 Carbon (stable, first-party docs), not the default.
     // 2026-12-15: Google deprecated Gemini 4 Argon (requests route to Carbon) and
     // dropped Gemini 3.7 Flash from AI Studio (routes to 3.8 Flash).
-    expect(getModelsForTarget("gemini").map((m) => m.id).slice(0, 3)).toEqual([
+    expect(getModelsForTarget("gemini").map((m) => m.id).slice(0, 4)).toEqual([
+      "gemini-helium",
       "gemini-3.8-flash",
       "gemini-4-neon",
       "gemini-4-carbon",
@@ -222,10 +231,10 @@ describe("prompting profiles are documented and bilingual", () => {
 });
 
 describe("same input, materially different prompts per model guidance", () => {
-  test("a repo task is shaped differently for Opus 5.5, Sonnet 5, GPT-6.3 Astra, GPT-6 Sol and Grok", () => {
+  test("a repo task is shaped differently for Opus 5.6, Sonnet 5, GPT-6.3 Astra, GPT-6 Sol and Grok", () => {
     const shapes = new Map<string, string>();
     for (const [target, modelId] of [
-      ["claude", "claude-opus-5.5"],
+      ["claude", "claude-opus-5.6"],
       ["claude", "claude-sonnet-5"],
       ["gpt", "gpt-6.3-astra"],
       ["gpt", "gpt-6-sol"],
@@ -235,7 +244,7 @@ describe("same input, materially different prompts per model guidance", () => {
       expect(r.optimizedPrompt, modelId).toContain("src/middleware/rateLimit.ts");
       shapes.set(modelId, headingsOf(r.optimizedPrompt).join("|"));
     }
-    expect(shapes.get("claude-opus-5.5")).toBe("OBJECTIVE:|SCOPE:|DONE WHEN:");
+    expect(shapes.get("claude-opus-5.6")).toBe("OBJECTIVE:|SCOPE:|DONE WHEN:");
     expect(shapes.get("claude-sonnet-5")).toBe("OBJECTIVE:|STEPS & VALIDATION:");
     expect(shapes.get("gpt-6.3-astra")).toBe("OBJECTIVE:|PERMISSIONS & AUTONOMY:|DONE WHEN:");
     expect(shapes.get("gpt-6-sol")).toBe("OBJECTIVE:|STEPS & VALIDATION:");
@@ -294,7 +303,7 @@ describe("same input, materially different prompts per model guidance", () => {
   });
 });
 
-describe("Claude Opus 5.5 follows Anthropic's Opus 5.5 prompting guide", () => {
+describe("Claude Opus 5.6 follows Anthropic's Opus 5.6 prompting guide", () => {
   const FORBIDDEN = [
     /think (step[- ]by[- ]step|carefully|hard)/i,
     /double[- ]check/i,
@@ -304,7 +313,7 @@ describe("Claude Opus 5.5 follows Anthropic's Opus 5.5 prompting guide", () => {
   ];
 
   test("agent tasks become an outcome spec: scope + completion criteria, no reasoning or re-check scaffolding", () => {
-    const out = analyzePrompt(REPO_TASK, "claude", "en", "code", { modelId: "claude-opus-5.5" }).optimizedPrompt;
+    const out = analyzePrompt(REPO_TASK, "claude", "en", "code", { modelId: "claude-opus-5.6" }).optimizedPrompt;
     expect(out).toContain("SCOPE:");
     expect(out).toContain("check in only if different readings of the request would lead to materially different work");
     expect(out).toContain("DONE WHEN:");
@@ -313,7 +322,7 @@ describe("Claude Opus 5.5 follows Anthropic's Opus 5.5 prompting guide", () => {
   });
 
   test("long agentic tasks separate user-visible updates from hidden reasoning", () => {
-    const out = analyzePrompt(COMPLEX_REPO_TASK, "claude", "en", "code", { modelId: "claude-opus-5.5" }).optimizedPrompt;
+    const out = analyzePrompt(COMPLEX_REPO_TASK, "claude", "en", "code", { modelId: "claude-opus-5.6" }).optimizedPrompt;
     expect(out).toContain("USER UPDATES:");
     expect(out).toContain("say in one sentence what you're about to do");
     expect(out).toContain("lead with the outcome");
@@ -322,7 +331,7 @@ describe("Claude Opus 5.5 follows Anthropic's Opus 5.5 prompting guide", () => {
 
   test("a short writing task stays short (no roles, no headings)", () => {
     const out = analyzePrompt("write a two-line thank-you note to my team for shipping on time", "claude", "en", "text", {
-      modelId: "claude-opus-5.5",
+      modelId: "claude-opus-5.6",
     }).optimizedPrompt;
     expect(headingsOf(out)).toEqual([]);
     expect(out.split("\n").filter((l) => l.trim()).length).toBeLessThanOrEqual(3);
@@ -331,7 +340,7 @@ describe("Claude Opus 5.5 follows Anthropic's Opus 5.5 prompting guide", () => {
   });
 
   test("frontend work gets concrete design constraints and named anti-patterns, not 'avoid a generic look'", () => {
-    const out = analyzePrompt("Build a landing page for my bakery", "claude", "en", "text", { modelId: "claude-opus-5.5" }).optimizedPrompt;
+    const out = analyzePrompt("Build a landing page for my bakery", "claude", "en", "text", { modelId: "claude-opus-5.6" }).optimizedPrompt;
     expect(out).toContain("DESIGN DIRECTION:");
     expect(out).toContain("a cream or off-white background");
     expect(out).toContain("pill-shaped buttons");
@@ -340,7 +349,7 @@ describe("Claude Opus 5.5 follows Anthropic's Opus 5.5 prompting guide", () => {
 
   test("a design choice the user asked for is never forbidden", () => {
     const out = analyzePrompt("Build a landing page for my bakery with pill buttons and a cream background", "claude", "en", "text", {
-      modelId: "claude-opus-5.5",
+      modelId: "claude-opus-5.6",
     }).optimizedPrompt;
     expect(out).toContain("DESIGN DIRECTION:");
     expect(out).not.toContain("pill-shaped buttons");
@@ -348,7 +357,7 @@ describe("Claude Opus 5.5 follows Anthropic's Opus 5.5 prompting guide", () => {
     expect(out).toContain("monospace labels");
   });
 
-  test("frontend anti-patterns are Opus 5.5-specific (not injected for other models)", () => {
+  test("frontend anti-patterns are Opus 5.6-specific (not injected for other models)", () => {
     const sonnet = analyzePrompt("Build a landing page for my bakery", "claude", "en", "text", { modelId: "claude-sonnet-5" }).optimizedPrompt;
     const astra = analyzePrompt("Build a landing page for my bakery", "gpt", "en", "text", { modelId: "gpt-6-astra" }).optimizedPrompt;
     expect(sonnet).not.toContain("DESIGN DIRECTION:");
@@ -361,15 +370,15 @@ describe("Claude Opus 5.5 follows Anthropic's Opus 5.5 prompting guide", () => {
       "claude",
       "es",
       "code",
-      { modelId: "claude-opus-5.5" }
+      { modelId: "claude-opus-5.6" }
     ).optimizedPrompt;
     expect(headingsOf(out)).toEqual(["OBJETIVO:", "ALCANCE:", "LISTO CUANDO:"]);
     expect(out).toContain("Resolvé vos las decisiones de rutina");
     expect(out).not.toMatch(/pens[aá] paso a paso|revis[aá] dos veces/i);
   });
 
-  test("Opus 5.5 output differs from the previous generic Claude shape", () => {
-    const opus = analyzePrompt(REPO_TASK, "claude", "en", "code", { modelId: "claude-opus-5.5" }).optimizedPrompt;
+  test("Opus 5.6 output differs from the previous generic Claude shape", () => {
+    const opus = analyzePrompt(REPO_TASK, "claude", "en", "code", { modelId: "claude-opus-5.6" }).optimizedPrompt;
     const sonnet = analyzePrompt(REPO_TASK, "claude", "en", "code", { modelId: "claude-sonnet-5" }).optimizedPrompt;
     expect(opus).not.toBe(sonnet);
     expect(sonnet).toContain("If a requirement is ambiguous, ask before implementing.");
@@ -383,9 +392,9 @@ describe("Claude Opus 5.5 follows Anthropic's Opus 5.5 prompting guide", () => {
 });
 
 describe("adaptive refiner receives and enforces the same guidance", () => {
-  test("the Opus 5.5 rules block carries the guide's key principles", () => {
-    const block = modelRulesBlock({ target: "claude", modelId: "claude-opus-5.5", uiLang: "en" });
-    expect(block).toContain("Claude Opus 5.5");
+  test("the Opus 5.6 rules block carries the guide's key principles", () => {
+    const block = modelRulesBlock({ target: "claude", modelId: "claude-opus-5.6", uiLang: "en" });
+    expect(block).toContain("Claude Opus 5.6");
     expect(block).toMatch(/adaptive thinking/);
     expect(block).toMatch(/effort/);
     // v1.7.0: the guide's exact pattern: matching short id on both tags, own lines.
@@ -397,7 +406,7 @@ describe("adaptive refiner receives and enforces the same guidance", () => {
   });
 
   test("different models get different rule blocks", () => {
-    const opus = modelRulesBlock({ target: "claude", modelId: "claude-opus-5.5", uiLang: "en" });
+    const opus = modelRulesBlock({ target: "claude", modelId: "claude-opus-5.6", uiLang: "en" });
     const sonnet = modelRulesBlock({ target: "claude", modelId: "claude-sonnet-5", uiLang: "en" });
     const astra = modelRulesBlock({ target: "gpt", modelId: "gpt-6-astra", uiLang: "en" });
     const pplx = modelRulesBlock({ target: "perplexity", modelId: null, uiLang: "es" });
@@ -406,7 +415,7 @@ describe("adaptive refiner receives and enforces the same guidance", () => {
     expect(pplx).toMatch(/semilla de la búsqueda/);
   });
 
-  test("the gate rejects reasoning / re-check scaffolding added to an Opus 5.5 prompt", () => {
+  test("the gate rejects reasoning / re-check scaffolding added to an Opus 5.6 prompt", () => {
     const base = {
       original: "Refactor src/cart.ts to remove the duplicate total calculation.",
       deterministic: "GOAL:\nRefactor src/cart.ts to remove the duplicate total calculation.",

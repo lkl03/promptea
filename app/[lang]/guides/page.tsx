@@ -25,10 +25,10 @@ export async function generateMetadata({
     lang: l,
     path: `/${l}/guides`,
     title: pick(l, {
-      es: "Guías de prompting (sin humo)",
-      en: "Prompting guides (no fluff)",
-      pt: "Guias de prompting (sem enrolação)",
-      zh: "提示词指南（只讲干货）",
+      es: "Guías de prompt engineering con plantillas",
+      en: "Prompt engineering guides with templates",
+      pt: "Guias de engenharia de prompt com templates",
+      zh: "提示词工程指南（附模板）",
     }),
     description:
       pick(l, {
@@ -57,7 +57,7 @@ export default async function GuidesIndexPage({ params }: { params: Promise<{ la
 
   return (
     <main className="rs-page">
-      <JsonLd data={registryPageGraph(l, `/${l}/guides`, { collection: true })} />
+      <JsonLd data={registryPageGraph(l, `/${l}/guides`, { collection: true, items: guides.map((g) => ({ name: g.title[guideLang(g, l)], path: `/${l}/guides/${g.slug}` })) })} />
       <ResourceHero lang={l} crumbs={[{ label: pick(l, RS.guides) }]} title={title} lede={subtitle}>
         <ul className="rs-stats">
           <li>

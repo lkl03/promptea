@@ -10,7 +10,7 @@
 // (lib/engine/modelProfiles.ts, built from each provider's current official
 // guidance) decides the light-path clarifier, how agent/repo work is
 // specified, where attached context goes, the deliverable and research lines,
-// the closing line, and — for Claude Opus 5.5 — the concrete frontend
+// the closing line, and — for Claude Opus 5.6 — the concrete frontend
 // anti-patterns. Image requests no longer get a checklist of attributes to
 // add: lib/engine/imagePrompt.ts writes the finished image prompt.
 //
@@ -159,7 +159,7 @@ export function stripGuardedGuidance(text: string): string {
 }
 
 // ---------------------------------------------------------------------------
-// Frontend detection (Claude Opus 5.5 guidance: name concrete anti-patterns)
+// Frontend detection (Claude Opus 5.6 guidance: name concrete anti-patterns)
 // ---------------------------------------------------------------------------
 
 const FRONTEND_RE =

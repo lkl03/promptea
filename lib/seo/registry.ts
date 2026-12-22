@@ -24,7 +24,8 @@ import { modelPages } from "@/lib/seo/content/models";
 import { landings } from "@/lib/seo/content/landings";
 import { SEED_MCPS } from "@/lib/mcps/seed";
 import { describe as describeMcp, type McpCard } from "@/lib/mcps/types";
-import { CONTENT_UPDATED, modelsVerifiedAt } from "./dates";
+import { PRICING, PRICING_SLUG } from "@/lib/seo/content/pricingPage";
+import { CONTENT_UPDATED, modelsVerifiedAt, pricesCheckedAt } from "./dates";
 import { pick, contentIsFallback, sectionOfEdition } from "@/lib/domain";
 import { LOCALES, type Locale } from "./site";
 
@@ -408,6 +409,18 @@ export const CORE_PAGES: readonly CorePage[] = [
     updated: CONTENT_UPDATED.models,
     changeFrequency: "weekly",
     priority: 0.7,
+  },
+  {
+    // v2.1.2: the API list prices of every current model.
+    id: "models-pricing",
+    slug: `models/${PRICING_SLUG}`,
+    section: "models",
+    title: PRICING.metaTitle,
+    description: PRICING.description,
+    updated: pricesCheckedAt(),
+    changeFrequency: "weekly",
+    priority: 0.8,
+    markdown: true,
   },
   {
     id: "glossary",

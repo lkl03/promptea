@@ -60,6 +60,8 @@ export const MC = {
   transport: { es: "Transporte", en: "Transport", pt: "Transporte", zh: "传输方式" },
   client: { es: "Cliente", en: "Client", pt: "Cliente", zh: "客户端" },
   any: { es: "Todas", en: "All", pt: "Todas", zh: "全部" },
+  // "Transporte" and "Cliente" are masculine in es/pt; "Categoría" is not.
+  anyTransport: { es: "Todos", en: "All", pt: "Todos", zh: "全部" },
   anyClient: { es: "Todos", en: "All", pt: "Todos", zh: "全部" },
   clear: { es: "Limpiar filtros", en: "Clear filters", pt: "Limpar filtros", zh: "清除筛选" },
   results: { es: "resultados", en: "results", pt: "resultados", zh: "个结果" },
@@ -160,6 +162,16 @@ export const MC = {
     zh: "由社区提交并经人工批准。Promptea未审查其代码：安装前请先阅读。",
   },
   allMcps: { es: "Todos los MCPs", en: "All MCPs", pt: "Todos os MCPs", zh: "全部MCP" },
+  relatedTitle: { es: "MCPs parecidos", en: "Similar MCP servers", pt: "MCPs parecidos", zh: "类似的MCP服务器" },
+  learnTitle: { es: "Para entenderlo mejor", en: "Learn the basics", pt: "Para entender melhor", zh: "了解基础知识" },
+  learnGuide: {
+    es: "Qué es un servidor MCP y cómo usar uno",
+    en: "What an MCP server is and how to use one",
+    pt: "O que é um servidor MCP e como usar um",
+    zh: "什么是MCP服务器，如何使用",
+  },
+  learnTransport: { es: "Transporte: stdio o HTTP", en: "Transport: stdio or HTTP", pt: "Transporte: stdio ou HTTP", zh: "传输方式：stdio还是HTTP" },
+  learnInjection: { es: "Prompt injection: el riesgo a cuidar", en: "Prompt injection: the risk to watch", pt: "Prompt injection: o risco a observar", zh: "提示词注入：需要警惕的风险" },
   notOnNpmYet: {
     es: "Todavía no está publicado en npm: mientras tanto, instalalo desde el repositorio (README).",
     en: "Not on npm yet: until it is, install it from the repository (README).",

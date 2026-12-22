@@ -20,7 +20,9 @@ import type { BenchmarksSnapshot } from "@/lib/benchmarks/normalize";
 import { CATEGORY_LABELS, SOURCE_INFO } from "@/lib/benchmarks/catalog";
 import { buildPrefillHref } from "@/lib/seo/prefill";
 import { currentModels, modelSummary } from "./facts";
-import { formatDay, toDay } from "./dates";
+import { formatPrice, modelPrice, priceLine, priceNotes, pricedModels, thousandRequests } from "@/lib/modelPrices";
+import { PRICING } from "./content/pricingPage";
+import { formatDay, pricesCheckedAt, toDay } from "./dates";
 import type { DocBlock, PageDoc } from "./content/sitePages";
 import { SITE_NAME, absUrl, type Locale } from "./site";
 import { LANG_NAME, PUNCT } from "@/lib/domain";
@@ -134,6 +136,14 @@ function faqMarkdown(lang: Locale, faq: Array<{ q: Record<Locale, string>; a: Re
 
 export function guideMarkdown(g: Guide, lang: Locale, url: string, updated: string, templates: TemplateMode = "full"): string {
   const out = [header({ title: g.title[lang], description: g.description[lang], url, lang, updated })];
+  // v2.1.2 (llms-full.txt): the guides by job ("ai-prompts-for-…") as an outline,
+  // because they apply the method the other guides explain; the text is in the twin.
+  if (templates === "titles" && g.slug.startsWith("ai-prompts-for-")) {
+    const t = tr(lang);
+    out.push(...g.sections.map((s) => `- ${oneLine(s.heading[lang])}`), "");
+    out.push(t(`Full guide with templates: ${url}.md`, `Guía completa con plantillas: ${url}.md`, `Guia completo com templates: ${url}.md`, `完整指南与模板：${url}.md`));
+    return out.join("\n").trimEnd() + "\n";
+  }
   for (const s of g.sections) {
     out.push(`## ${oneLine(s.heading[lang])}`, "", ...s.bullets[lang].map((b) => `- ${oneLine(b)}`), "");
   }
@@ -234,6 +244,8 @@ export function modelMarkdown(m: ModelPage, lang: Locale, url: string, updated: 
         `- ${t("Input", "Entrada", "Entrada", "输入")}: ${s.inputs} · ${t("output", "salida", "saída", "输出")}: ${s.outputs}`,
         `- ${t("Latency", "Latencia", "Latência", "延迟")}: ${s.latency} · ${t("structured output", "salida estructurada", "saída estruturada", "结构化输出")}: ${s.structuredOutput ? t("yes", "sí", "sim", "是") : t("no", "no", "não", "否")} · ${t("tool use", "uso de herramientas", "uso de ferramentas", "工具调用")}: ${s.toolUse ? t("yes", "sí", "sim", "是") : t("no", "no", "não", "否")} · ${t("native search", "búsqueda nativa", "busca nativa", "原生搜索")}: ${s.nativeSearch ? t("yes", "sí", "sim", "是") : t("no", "no", "não", "否")}`,
       );
+      const p = modelPrice(entry.id);
+      if (p) out.push(`- ${t("API price per million tokens (input / output)", "Precio de la API por millón de tokens (entrada / salida)", "Preço da API por milhão de tokens (entrada / saída)", "API价格（每百万token，输入 / 输出）")}: ${priceLine(p, lang)}`);
       if (s.strengths.length > 0) out.push(`- ${t("Strengths", "Fortalezas", "Pontos fortes", "优势")}: ${s.strengths.join(", ")}`);
       if (s.promptGuidance) out.push(`- ${t("How to prompt it", "Cómo promptearlo", "Como escrever o prompt", "提示词写法")}: ${oneLine(s.promptGuidance)}`);
       out.push(`- ${t("Verified", "Verificado", "Verificado", "已核实")}: ${s.verifiedAt} — [${t("source", "fuente", "fonte", "来源")}](${s.sourceUrl})`, "");
@@ -250,6 +262,26 @@ export function modelMarkdown(m: ModelPage, lang: Locale, url: string, updated: 
   } else {
     out.push(...faqMarkdown(lang, m.faq));
   }
+  return out.join("\n").trimEnd() + "\n";
+}
+
+/** v2.1.2 — the twin of /models/pricing: the same table, notes and answers. */
+export function pricingMarkdown(lang: Locale, url: string): string {
+  const out = [header({ title: PRICING.h1[lang], description: PRICING.description[lang], url, lang, updated: pricesCheckedAt() })];
+  const c = PRICING.cols;
+  out.push(`## ${PRICING.tableTitle[lang]}`, "", PRICING.tableNote[lang], "");
+  out.push(`| ${[c.model, c.input, c.cached, c.output, c.sample].map((x) => x[lang]).join(" | ")} |`, "| --- | --- | --- | --- | --- |");
+  const models = pricedModels();
+  const notes: string[] = [];
+  for (const m of models) {
+    const p = modelPrice(m.id)!;
+    const f = (n: number | null) => formatPrice(n, p.currency, lang);
+    out.push(`| [${m.label}](${p.sourceUrl}) | ${f(p.input)} | ${f(p.cached)} | ${f(p.output)} | ${f(thousandRequests(p))} |`);
+    for (const n of priceNotes(p, lang, formatDay)) notes.push(`- ${m.label} — ${n}`);
+  }
+  out.push("", `### ${PRICING.otherRates[lang]}`, "", ...notes, "", PRICING.perplexity[lang], "");
+  out.push(`## ${PRICING.howTitle[lang]}`, "", ...PRICING.how[lang].map((b) => `- ${b}`), "");
+  out.push(...faqMarkdown(lang, PRICING.faq));
   return out.join("\n").trimEnd() + "\n";
 }
 

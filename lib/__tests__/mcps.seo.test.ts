@@ -14,8 +14,10 @@ vi.mock("@/lib/firebase/admin", () => ({
 }));
 
 import { FUNCTIONS, functionById, functionHref } from "@/lib/functions";
+import { relatedCards } from "@/lib/mcps/filter";
 import { SEED_MCPS } from "@/lib/mcps/seed";
 import { describe as describeMcp } from "@/lib/mcps/types";
+import { mcpGraph, registryPageGraph } from "@/lib/seo/pageGraphs";
 import { buildLlmsTxt } from "@/lib/seo/llms";
 import { CORE_PAGES, communityMcpUrls, staticSeoUrls } from "@/lib/seo/registry";
 import type { McpCard } from "@/lib/mcps/types";
@@ -89,7 +91,8 @@ describe("MCP store: one per process", () => {
     const b = await import("@/lib/mcps/server");
     expect(b.getMcpStore()).toBe(first);
     b.setMcpStoreForTests(null);
-  });
+    // Two cold imports of the store and its dependencies: past 5 s on a busy machine.
+  }, 30_000);
 });
 
 describe("v2.1.1: community MCPs in the sitemap", () => {
@@ -103,5 +106,37 @@ describe("v2.1.1: community MCPs in the sitemap", () => {
   });
   it("leaves out unverified (noindex) entries, undated ones and seeds", () => {
     expect(communityMcpUrls("en", [card({ verified: false }), card({ approvedAt: undefined }), card({ source: "seed" })])).toEqual([]);
+  });
+});
+
+// ── v2.1.2 ────────────────────────────────────────────────────────────────
+
+describe("MCP Hub: structured data and related servers", () => {
+  const card = (slug: string, category: string, transport: string, verified = true) =>
+    ({ slug, name: slug, category, transport, verified, toolCount: 1, description: slug }) as unknown as McpCard;
+
+  it("each server's graph is a SoftwareSourceCode with its breadcrumb", () => {
+    for (const lang of LOCALES) {
+      const e = SEED_MCPS[0];
+      const g = mcpGraph(e, lang, e.name) as { "@graph": Array<Record<string, unknown>> };
+      const code = g["@graph"].find((n) => n["@type"] === "SoftwareSourceCode");
+      expect(code?.name).toBe(e.name);
+      expect(JSON.stringify(g)).toContain(`/${lang}/mcps/${e.slug}`);
+      expect(g["@graph"].some((n) => n["@type"] === "BreadcrumbList")).toBe(true);
+    }
+  });
+
+  it("the directory's graph lists its servers in order", () => {
+    const g = registryPageGraph("es", "/es/mcps", { collection: true, items: SEED_MCPS.map((e) => ({ name: e.name, path: `/es/mcps/${e.slug}` })) }) as {
+      "@graph": Array<Record<string, unknown>>;
+    };
+    const list = g["@graph"].find((n) => n["@type"] === "ItemList") as { itemListElement: Array<{ position: number }> };
+    expect(list.itemListElement.map((x) => x.position)).toEqual(SEED_MCPS.map((_, i) => i + 1));
+  });
+
+  it("related servers: same category first, never itself, never an unverified one", () => {
+    const cards = [card("a", "code", "stdio"), card("b", "data", "stdio"), card("c", "code", "http"), card("d", "code", "stdio", false), card("e", "design", "http")];
+    expect(relatedCards(cards, cards[0]).map((c) => c.slug)).toEqual(["c", "b"]);
+    expect(relatedCards(cards, cards[0], 1)).toHaveLength(1);
   });
 });

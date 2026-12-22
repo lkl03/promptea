@@ -63,6 +63,21 @@ export function sortCards(cards: readonly McpCard[]): McpCard[] {
   return [...cards].sort((a, b) => Number(b.verified) - Number(a.verified) || a.name.localeCompare(b.name, "en"));
 }
 
+/**
+ * v2.1.2 — other verified servers for the foot of a detail page: same category
+ * first, then the same transport, each group in the directory's order.
+ */
+export function relatedCards(cards: readonly McpCard[], of: Pick<McpCard, "slug" | "category" | "transport">, max = 3): McpCard[] {
+  const others = cards.filter((c) => c.verified && c.slug !== of.slug);
+  const score = (c: McpCard) => Number(c.category === of.category) * 2 + Number(c.transport === of.transport);
+  return others
+    .map((c, i) => ({ c, i }))
+    .filter((x) => x.c.category === of.category || x.c.transport === of.transport)
+    .sort((a, b) => score(b.c) - score(a.c) || a.i - b.i)
+    .slice(0, max)
+    .map((x) => x.c);
+}
+
 export type Page<T> = { items: T[]; page: number; pages: number; total: number };
 
 export function paginate<T>(items: readonly T[], page: number, size = PAGE_SIZE): Page<T> {

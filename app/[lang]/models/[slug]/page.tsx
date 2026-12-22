@@ -123,6 +123,7 @@ export default async function ModelPage({
                 {pick(l, { es: "Guía de prompts", en: "Prompt guide", pt: "Guia de prompts", zh: "提示词指南" })}
               </Link>
             ) : null}
+            <Link className="btn btn-ghost h-9 px-4" href={`/${l}/models/pricing`}>{pick(l, { es: "Precios de las APIs", en: "API pricing", pt: "Preços das APIs", zh: "API价格" })}</Link>
             <Link className="btn btn-ghost h-9 px-4" href={`/${l}/guides/json-output`}>{pick(l, { es: "JSON estricto", en: "Strict JSON", pt: "JSON estrito", zh: "严格JSON" })}</Link>
             <Link className="btn btn-ghost h-9 px-4" href={`/${l}/glossary/few-shot`}>{pick(l, { es: "Few-shot", en: "Few-shot", pt: "Few-shot", zh: "少样本提示" })}</Link>
             <Link className="btn btn-ghost h-9 px-4" href={`/${l}/glossary/hallucinations`}>{pick(l, { es: "Alucinaciones", en: "Hallucinations", pt: "Alucinações", zh: "幻觉" })}</Link>

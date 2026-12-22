@@ -62,7 +62,7 @@ const QUIET = { "promptea:newsletter-nudges": JSON.stringify({ subscribed: true 
 // v1.8.7: /zh too (four languages in the switcher, Chinese labels in the menu).
 for (const path of ["/en", "/es/guides", "/zh"]) {
   const { page, context } = await open(path, { width: 375, height: 812, storage: QUIET });
-  const btn = "[data-nav-toggle]";
+  const btn = ".site-top-menu";
   const before = await page.$eval(btn, (b) => ({ expanded: b.getAttribute("aria-expanded"), controls: b.getAttribute("aria-controls"), name: (b.getAttribute("aria-label") || b.textContent || "").trim() }));
   ok("header", `${path}: menu button is named and collapsed`, before.expanded === "false" && Boolean(before.controls) && before.name.length > 0, JSON.stringify(before));
   await page.focus(btn);
@@ -73,8 +73,8 @@ for (const path of ["/en", "/es/guides", "/zh"]) {
     const panel = document.getElementById(b.getAttribute("aria-controls"));
     return { expanded: b.getAttribute("aria-expanded"), visible: panel && !panel.hidden && panel.getBoundingClientRect().height > 0, links: panel ? panel.querySelectorAll("a").length : 0 };
   }, btn);
-  // v1.8.9: 10 links (+ Flow).
-  ok("header", `${path}: Enter opens the menu`, opened.expanded === "true" && opened.visible && opened.links === 11, JSON.stringify(opened));
+  // v2.1.0: 15 links (the functions, Resources and its children, and X).
+  ok("header", `${path}: Enter opens the menu`, opened.expanded === "true" && opened.visible && opened.links === 15, JSON.stringify(opened));
   await page.keyboard.press("Tab");
   const inPanel = await page.evaluate((sel) => document.getElementById(document.querySelector(sel).getAttribute("aria-controls")).contains(document.activeElement), btn);
   ok("header", `${path}: Tab moves into the menu links`, inPanel || (await page.evaluate(() => document.activeElement?.tagName === "A")));
@@ -252,7 +252,7 @@ const HOME_CONTRAST = {
   "prompt bar explanation": ".prompt-bar-explain",
   "prompt bar hint": ".prompt-bar-hint",
   "primary button label": "form[action$='/analyzer'] button[type=submit]",
-  "nav link": "header nav a",
+  "nav link": ".sn-link",
   "newsletter body": ".home-newsletter-body",
   "footer link": "footer a",
 };

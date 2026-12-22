@@ -2,6 +2,7 @@ import { LOCALES, type Locale } from "../site";
 import type { Purpose, TargetModel } from "../prefill";
 import { CHINESE_MODEL_GUIDES } from "./chineseModels";
 import { MCP_GUIDE } from "./mcpContent";
+import { V212_GUIDES } from "./v212Guides";
 
 export type Guide = {
   slug: string;
@@ -4352,10 +4353,10 @@ Textos para traduzir:
       {
         q: { en: "Which model is best for translation tasks?", es: "¿Qué modelo es mejor para tareas de traducción?", pt: "Qual modelo é o melhor para tarefas de tradução?", zh: "哪个模型最适合翻译任务？" },
         a: {
-          en: "There is no single winner: the current GPT, Claude and Gemini models (for example GPT-6.3 Astra, Claude Opus 5.5 or Sonnet 5.5, Gemini 3.8 Flash) all handle common language pairs well, and results vary by language pair, domain and how strict your glossary is. Claude tends to respect register and glossary rules when they are spelled out; models with a native structured-output mode make batch translation of UI strings easier to parse. Pick two candidates, translate the same sample (including your hardest terms and a regional variant if you need one), and have a fluent reviewer compare them before committing.",
-          es: "No hay un ganador único: los modelos actuales de GPT, Claude y Gemini (por ejemplo GPT-6.3 Astra, Claude Opus 5.5 o Sonnet 5.5, Gemini 3.8 Flash) manejan bien los pares de idiomas comunes, y el resultado cambia según el par de idiomas, el dominio y qué tan estricto es tu glosario. Claude tiende a respetar reglas de registro y glosario cuando están explícitas; los modelos con modo nativo de salida estructurada facilitan procesar traducciones en lote de strings de UI. Elegí dos candidatos, traducí la misma muestra (con tus términos más difíciles y una variante regional si la necesitás) y que una persona con dominio del idioma compare antes de decidir.",
-          pt: "Não existe um único vencedor: os modelos atuais de GPT, Claude e Gemini (por exemplo, GPT-6.3 Astra, Claude Opus 5.5 ou Sonnet 5.5, Gemini 3.8 Flash) lidam bem com os pares de idiomas mais comuns, e os resultados variam conforme o par de idiomas, a área e o rigor do seu glossário. O Claude tende a respeitar as regras de registro e de glossário quando elas estão explícitas; modelos com um modo nativo de saída estruturada facilitam a leitura de traduções em lote de textos de interface. Escolha dois candidatos, traduza a mesma amostra (incluindo seus termos mais difíceis e uma variante regional, se você precisar) e peça a um revisor fluente que compare os dois antes de decidir.",
-          zh: "没有唯一的赢家：当前的GPT、Claude和Gemini模型（例如GPT-6.3 Astra、Claude Opus 5.5或Sonnet 5.5、Gemini 3.8 Flash）都能很好地处理常见的语言对，效果因语言对、领域和术语表的严格程度而异。只要把规则写清楚，Claude往往会遵守语域和术语表规则；具备原生结构化输出模式的模型，让界面文字批量翻译的结果更容易解析。选出两个候选模型，翻译同一份样本（包括你最难的术语，如果需要，还包括一个地区变体），并请一位熟练掌握该语言的审校者比较后再做决定。",
+          en: "There is no single winner: the current GPT, Claude and Gemini models (for example GPT-6.3 Astra, Claude Opus 5.6 or Sonnet 5.6, Gemini Helium) all handle common language pairs well, and results vary by language pair, domain and how strict your glossary is. Claude tends to respect register and glossary rules when they are spelled out; models with a native structured-output mode make batch translation of UI strings easier to parse. Pick two candidates, translate the same sample (including your hardest terms and a regional variant if you need one), and have a fluent reviewer compare them before committing.",
+          es: "No hay un ganador único: los modelos actuales de GPT, Claude y Gemini (por ejemplo GPT-6.3 Astra, Claude Opus 5.6 o Sonnet 5.6, Gemini Helium) manejan bien los pares de idiomas comunes, y el resultado cambia según el par de idiomas, el dominio y qué tan estricto es tu glosario. Claude tiende a respetar reglas de registro y glosario cuando están explícitas; los modelos con modo nativo de salida estructurada facilitan procesar traducciones en lote de strings de UI. Elegí dos candidatos, traducí la misma muestra (con tus términos más difíciles y una variante regional si la necesitás) y que una persona con dominio del idioma compare antes de decidir.",
+          pt: "Não existe um único vencedor: os modelos atuais de GPT, Claude e Gemini (por exemplo, GPT-6.3 Astra, Claude Opus 5.6 ou Sonnet 5.6, Gemini Helium) lidam bem com os pares de idiomas mais comuns, e os resultados variam conforme o par de idiomas, a área e o rigor do seu glossário. O Claude tende a respeitar as regras de registro e de glossário quando elas estão explícitas; modelos com um modo nativo de saída estruturada facilitam a leitura de traduções em lote de textos de interface. Escolha dois candidatos, traduza a mesma amostra (incluindo seus termos mais difíceis e uma variante regional, se você precisar) e peça a um revisor fluente que compare os dois antes de decidir.",
+          zh: "没有唯一的赢家：当前的GPT、Claude和Gemini模型（例如GPT-6.3 Astra、Claude Opus 5.6或Sonnet 5.6、Gemini Helium）都能很好地处理常见的语言对，效果因语言对、领域和术语表的严格程度而异。只要把规则写清楚，Claude往往会遵守语域和术语表规则；具备原生结构化输出模式的模型，让界面文字批量翻译的结果更容易解析。选出两个候选模型，翻译同一份样本（包括你最难的术语，如果需要，还包括一个地区变体），并请一位熟练掌握该语言的审校者比较后再做决定。",
         },
       },
     ],
@@ -5504,10 +5505,10 @@ Format:
       {
         q: { en: "Which AI models support image inputs?", es: "¿Qué modelos de IA soportan entradas de imagen?", pt: "Quais modelos de IA aceitam imagens como entrada?", zh: "Which AI models support image inputs?" },
         a: {
-          en: "Most current models do. In Promptea's model registry (checked against provider docs between September and December 2026), image input is listed for GPT-6.3 Astra, GPT-6.2 Sol and GPT-6 Luna; Claude Opus 5.5, Fable 5.2, Sonnet 5.5 and Haiku 5.5 (which also read PDFs); the Gemini 4 and 3.x models (which also take audio, video and PDF); Grok 4.7 and Grok 4.3; DeepSeek Flash; and Kimi K3.1 Pro (also video). DeepSeek V4 Pro and Perplexity's Agent API presets are text-only there. Support can differ between the chat app and the API and changes over time, so confirm in the provider's current documentation.",
-          es: "La mayoría de los modelos actuales. En el registro de modelos de Promptea (verificado contra la documentación de cada proveedor entre septiembre y diciembre de 2026), figuran con entrada de imagen GPT-6.3 Astra, GPT-6.2 Sol y GPT-6 Luna; Claude Opus 5.5, Fable 5.2, Sonnet 5.5 y Haiku 5.5 (que además leen PDF); los modelos Gemini 4 y 3.x (que además aceptan audio, video y PDF); Grok 4.7 y Grok 4.3; DeepSeek Flash; y Kimi K3.1 Pro (también video). DeepSeek V4 Pro y los presets de la Agent API de Perplexity figuran solo con texto. El soporte puede variar entre la app de chat y la API y cambia con el tiempo, así que confirmalo en la documentación actual del proveedor.",
-          pt: "A maioria dos modelos atuais. No registro de modelos do Promptea (conferido com a documentação dos provedores entre setembro e dezembro de 2026), a entrada de imagem aparece para GPT-6.3 Astra, GPT-6.2 Sol e GPT-6 Luna; Claude Opus 5.5, Fable 5.2, Sonnet 5.5 e Haiku 5.5 (que também leem PDFs); os modelos Gemini 4 e 3.x (que também aceitam áudio, vídeo e PDF); Grok 4.7 e Grok 4.3; DeepSeek Flash; e Kimi K3.1 Pro (também vídeo). DeepSeek V4 Pro e os presets da Agent API da Perplexity aparecem ali como só texto. O suporte pode ser diferente entre o app de chat e a API e muda com o tempo, então confirme na documentação atual do provedor.",
-          zh: "Most current models do. In Promptea's model registry (checked against provider docs between September and December 2026), image input is listed for GPT-6.3 Astra, GPT-6.2 Sol and GPT-6 Luna; Claude Opus 5.5, Fable 5.2, Sonnet 5.5 and Haiku 5.5 (which also read PDFs); the Gemini 4 and 3.x models (which also take audio, video and PDF); Grok 4.7 and Grok 4.3; DeepSeek Flash; and Kimi K3.1 Pro (also video). DeepSeek V4 Pro and Perplexity's Agent API presets are text-only there. Support can differ between the chat app and the API and changes over time, so confirm in the provider's current documentation.",
+          en: "Most current models do. In Promptea's model registry (checked against provider docs between September and December 2026), image input is listed for GPT-6.3 Astra, GPT-6.2 Sol and GPT-6 Luna; Claude Opus 5.6, Fable 5.2, Sonnet 5.6 and Haiku 5.5 (which also read PDFs); the Gemini 4 and 3.x models (which also take audio, video and PDF); Grok 4.7 and Grok 4.3; DeepSeek Flash; and Kimi K3.1 Pro (also video). DeepSeek V4 Pro and Perplexity's Agent API effort levels are text-only there. Support can differ between the chat app and the API and changes over time, so confirm in the provider's current documentation.",
+          es: "La mayoría de los modelos actuales. En el registro de modelos de Promptea (verificado contra la documentación de cada proveedor entre septiembre y diciembre de 2026), figuran con entrada de imagen GPT-6.3 Astra, GPT-6.2 Sol y GPT-6 Luna; Claude Opus 5.6, Fable 5.2, Sonnet 5.6 y Haiku 5.5 (que además leen PDF); los modelos Gemini 4 y 3.x (que además aceptan audio, video y PDF); Grok 4.7 y Grok 4.3; DeepSeek Flash; y Kimi K3.1 Pro (también video). DeepSeek V4 Pro y los niveles de esfuerzo de la Agent API de Perplexity figuran solo con texto. El soporte puede variar entre la app de chat y la API y cambia con el tiempo, así que confirmalo en la documentación actual del proveedor.",
+          pt: "A maioria dos modelos atuais. No registro de modelos do Promptea (conferido com a documentação dos provedores entre setembro e dezembro de 2026), a entrada de imagem aparece para GPT-6.3 Astra, GPT-6.2 Sol e GPT-6 Luna; Claude Opus 5.6, Fable 5.2, Sonnet 5.6 e Haiku 5.5 (que também leem PDFs); os modelos Gemini 4 e 3.x (que também aceitam áudio, vídeo e PDF); Grok 4.7 e Grok 4.3; DeepSeek Flash; e Kimi K3.1 Pro (também vídeo). DeepSeek V4 Pro e os níveis de esforço da Agent API da Perplexity aparecem ali como só texto. O suporte pode ser diferente entre o app de chat e a API e muda com o tempo, então confirme na documentação atual do provedor.",
+          zh: "Most current models do. In Promptea's model registry (checked against provider docs between September and December 2026), image input is listed for GPT-6.3 Astra, GPT-6.2 Sol and GPT-6 Luna; Claude Opus 5.6, Fable 5.2, Sonnet 5.6 and Haiku 5.5 (which also read PDFs); the Gemini 4 and 3.x models (which also take audio, video and PDF); Grok 4.7 and Grok 4.3; DeepSeek Flash; and Kimi K3.1 Pro (also video). DeepSeek V4 Pro and Perplexity's Agent API effort levels are text-only there. Support can differ between the chat app and the API and changes over time, so confirm in the provider's current documentation.",
         },
       },
       {
@@ -7125,10 +7126,10 @@ Restrições:
       zh: "Prompts for Perplexity: grounded answers from the web",
     },
     description: {
-      en: "How to write Perplexity prompts for the Agent API presets (fast, low, medium, high): specific questions that seed better searches, capped lists, honest 'not found' answers, and filters as parameters instead of prose.",
-      es: "Cómo escribir prompts para los presets de la Agent API de Perplexity (fast, low, medium, high): preguntas específicas que siembran mejores búsquedas, listas acotadas, respuestas honestas cuando no hay datos y filtros como parámetros en vez de prosa.",
-      pt: "Como escrever prompts do Perplexity para os presets da Agent API (fast, low, medium, high): perguntas específicas que geram buscas melhores, listas com limite, respostas honestas de 'não encontrado' e filtros como parâmetros em vez de texto.",
-      zh: "How to write Perplexity prompts for the Agent API presets (fast, low, medium, high): specific questions that seed better searches, capped lists, honest 'not found' answers, and filters as parameters instead of prose.",
+      en: "How to write Perplexity prompts for the Agent API effort levels (fast, low, medium, high): specific questions that seed better searches, capped lists, honest 'not found' answers, and filters as parameters instead of prose.",
+      es: "Cómo escribir prompts para los niveles de esfuerzo de la Agent API de Perplexity (fast, low, medium, high): preguntas específicas que siembran mejores búsquedas, listas acotadas, respuestas honestas cuando no hay datos y filtros como parámetros en vez de prosa.",
+      pt: "Como escrever prompts do Perplexity para os níveis de esforço da Agent API (fast, low, medium, high): perguntas específicas que geram buscas melhores, listas com limite, respostas honestas de 'não encontrado' e filtros como parâmetros em vez de texto.",
+      zh: "How to write Perplexity prompts for the Agent API effort levels (fast, low, medium, high): specific questions that seed better searches, capped lists, honest 'not found' answers, and filters as parameters instead of prose.",
     },
     sections: [
       {
@@ -7165,39 +7166,39 @@ Restrições:
         },
       },
       {
-        heading: { en: "Sonar is gone: which preset to pick", es: "Sonar ya no está: qué preset elegir", pt: "O Sonar acabou: qual preset escolher", zh: "Sonar is gone: which preset to pick" },
+        heading: { en: "Sonar is gone: which effort level to pick", es: "Sonar ya no está: qué nivel de esfuerzo elegir", pt: "O Sonar acabou: qual nível de esforço escolher", zh: "Sonar is gone: which effort level to pick" },
         bullets: {
           en: [
-            "Perplexity ended support for Sonar Chat Completions on September 27, 2026 and recommends the Agent API for all new work. In the API you now choose a preset instead of a Sonar model.",
+            "Perplexity ended support for Sonar Chat Completions on September 27, 2026 and recommends the Agent API for all new work. In the API you now choose an effort level instead of a Sonar model.",
             "fast — single-fact lookups, definitions, and quick summaries. Write one pointed question.",
             "low — everyday research with light multi-step lookups. Perplexity's recommended starting point.",
             "medium — multi-hop browsing that chains evidence across many sources. State the full analytical question.",
             "high — the broadest coverage and longest reasoning. Write a research brief, not a question.",
-            "Perplexity also documents an xhigh preset, its most capable, for open-ended agentic work (running code, long tool-use loops). Use it when the task is a project, not a question.",
+            "Perplexity also documents an xhigh level for open-ended agentic work (running code, long tool-use loops). Use it when the task is a project, not a question.",
           ],
           es: [
-            "Perplexity terminó el soporte de Sonar Chat Completions el 27 de septiembre de 2026 y recomienda la Agent API para todo trabajo nuevo. En la API ahora elegís un preset en lugar de un modelo Sonar.",
+            "Perplexity terminó el soporte de Sonar Chat Completions el 27 de septiembre de 2026 y recomienda la Agent API para todo trabajo nuevo. En la API ahora elegís un nivel de esfuerzo en lugar de un modelo Sonar.",
             "fast — búsquedas de un dato, definiciones y resúmenes rápidos. Escribí una sola pregunta puntual.",
             "low — investigación del día a día con búsquedas livianas de varios pasos. Es el punto de partida que recomienda Perplexity.",
             "medium — navegación de varios saltos que encadena evidencia de muchas fuentes. Planteá la pregunta analítica completa.",
             "high — la cobertura más amplia y el razonamiento más largo. Escribí un brief de investigación, no una pregunta.",
-            "Perplexity también documenta un preset xhigh, el más capaz, para trabajo agéntico abierto (ejecutar código, loops largos con herramientas). Usalo cuando la tarea es un proyecto, no una pregunta.",
+            "Perplexity también documenta un nivel xhigh para trabajo agéntico abierto (ejecutar código, loops largos con herramientas). Usalo cuando la tarea es un proyecto, no una pregunta.",
           ],
           pt: [
-            "O Perplexity encerrou o suporte ao Sonar Chat Completions em 27 de setembro de 2026 e recomenda a Agent API para todo trabalho novo. Na API, agora você escolhe um preset em vez de um modelo Sonar.",
+            "O Perplexity encerrou o suporte ao Sonar Chat Completions em 27 de setembro de 2026 e recomenda a Agent API para todo trabalho novo. Na API, agora você escolhe um nível de esforço em vez de um modelo Sonar.",
             "fast — consultas de um único fato, definições e resumos rápidos. Escreva uma pergunta certeira.",
             "low — pesquisa do dia a dia com consultas leves em várias etapas. É o ponto de partida recomendado pelo Perplexity.",
             "medium — navegação em vários saltos que encadeia evidências de muitas fontes. Declare a pergunta analítica completa.",
             "high — a cobertura mais ampla e o raciocínio mais longo. Escreva um briefing de pesquisa, não uma pergunta.",
-            "O Perplexity também documenta um preset xhigh, o mais capaz, para trabalho agêntico aberto (executar código, loops longos de uso de ferramentas). Use quando a tarefa for um projeto, não uma pergunta.",
+            "O Perplexity também documenta um nível xhigh para trabalho agêntico aberto (executar código, loops longos de uso de ferramentas). Use quando a tarefa for um projeto, não uma pergunta.",
           ],
           zh: [
-            "Perplexity ended support for Sonar Chat Completions on September 27, 2026 and recommends the Agent API for all new work. In the API you now choose a preset instead of a Sonar model.",
+            "Perplexity ended support for Sonar Chat Completions on September 27, 2026 and recommends the Agent API for all new work. In the API you now choose an effort level instead of a Sonar model.",
             "fast — single-fact lookups, definitions, and quick summaries. Write one pointed question.",
             "low — everyday research with light multi-step lookups. Perplexity's recommended starting point.",
             "medium — multi-hop browsing that chains evidence across many sources. State the full analytical question.",
             "high — the broadest coverage and longest reasoning. Write a research brief, not a question.",
-            "Perplexity also documents an xhigh preset, its most capable, for open-ended agentic work (running code, long tool-use loops). Use it when the task is a project, not a question.",
+            "Perplexity also documents an xhigh level for open-ended agentic work (running code, long tool-use loops). Use it when the task is a project, not a question.",
           ],
         },
       },
@@ -7245,25 +7246,25 @@ Restrições:
             "In the API, put hard limits (allowed domains, date ranges, region) in the web_search filters, not in the prompt. Filters apply on every search; prose may not carry through every step of the loop.",
             "In the Perplexity app there are no filters, so a short prose constraint ('prefer official announcements') is fine, but treat it as a preference, not a guarantee.",
             "Don't ask for URLs in the answer text. Sources come back separately; the model can mistype a URL it writes out.",
-            "Keep custom instructions short: they are re-read on every step. In the API, setting instructions replaces the preset's built-in system prompt, so only override it when you need app-specific behavior.",
+            "Keep custom instructions short: they are re-read on every step. In the API, setting instructions replaces the effort level's built-in system prompt, so only override it when you need app-specific behavior.",
           ],
           es: [
             "En la API, poné los límites duros (dominios permitidos, rangos de fechas, región) en los filtros de web_search, no en el prompt. Los filtros se aplican en cada búsqueda; la prosa puede perderse en algún paso del loop.",
             "En la app de Perplexity no hay filtros, así que una restricción breve en prosa ('priorizá anuncios oficiales') está bien, pero tomala como preferencia, no como garantía.",
             "No pidas URLs en el texto de la respuesta. Las fuentes vuelven por separado; el modelo puede escribir mal una URL que transcribe.",
-            "Mantené cortas las instrucciones personalizadas: se releen en cada paso. En la API, definir instructions reemplaza el system prompt del preset, así que sobrescribilo solo si necesitás un comportamiento propio de tu app.",
+            "Mantené cortas las instrucciones personalizadas: se releen en cada paso. En la API, definir instructions reemplaza el system prompt del nivel de esfuerzo, así que sobrescribilo solo si necesitás un comportamiento propio de tu app.",
           ],
           pt: [
             "Na API, coloque os limites rígidos (domínios permitidos, intervalos de datas, região) nos filtros de web_search, não no prompt. Os filtros valem em todas as buscas; o texto pode não se manter em todos os passos do loop.",
             "No app do Perplexity não há filtros, então uma restrição curta em texto ('prefira comunicados oficiais') funciona, mas trate-a como preferência, não como garantia.",
             "Não peça URLs no texto da resposta. As fontes voltam separadas; o modelo pode digitar errado uma URL que ele mesmo escreve.",
-            "Mantenha as instruções personalizadas curtas: elas são relidas a cada passo. Na API, definir instructions substitui o system prompt embutido no preset, então só sobrescreva quando precisar de um comportamento específico do seu app.",
+            "Mantenha as instruções personalizadas curtas: elas são relidas a cada passo. Na API, definir instructions substitui o system prompt embutido no nível de esforço, então só sobrescreva quando precisar de um comportamento específico do seu app.",
           ],
           zh: [
             "In the API, put hard limits (allowed domains, date ranges, region) in the web_search filters, not in the prompt. Filters apply on every search; prose may not carry through every step of the loop.",
             "In the Perplexity app there are no filters, so a short prose constraint ('prefer official announcements') is fine, but treat it as a preference, not a guarantee.",
             "Don't ask for URLs in the answer text. Sources come back separately; the model can mistype a URL it writes out.",
-            "Keep custom instructions short: they are re-read on every step. In the API, setting instructions replaces the preset's built-in system prompt, so only override it when you need app-specific behavior.",
+            "Keep custom instructions short: they are re-read on every step. In the API, setting instructions replaces the effort level's built-in system prompt, so only override it when you need app-specific behavior.",
           ],
         },
       },
@@ -7313,7 +7314,7 @@ If the sources don't cover part of this, say so instead of filling the gap. If a
         },
       },
       {
-        title: { en: "Deep-research brief (high preset)", es: "Brief de investigación profunda (preset high)", pt: "Briefing de pesquisa a fundo (preset high)", zh: "Deep-research brief (high preset)" },
+        title: { en: "Deep-research brief (high effort)", es: "Brief de investigación profunda (nivel high)", pt: "Briefing de pesquisa a fundo (nível high)", zh: "Deep-research brief (high effort)" },
         purpose: "text",
         target: "perplexity",
         prompt: {
@@ -7397,10 +7398,10 @@ Where sources disagree, show both positions. Where no reliable source exists, wr
       {
         q: { en: "I used Sonar or Sonar Pro in the API. What do I switch to?", es: "Usaba Sonar o Sonar Pro en la API. ¿A qué me paso?", pt: "Eu usava o Sonar ou o Sonar Pro na API. Para o que eu migro?", zh: "I used Sonar or Sonar Pro in the API. What do I switch to?" },
         a: {
-          en: "Perplexity's migration docs include a table recommending a preset for each former Sonar model; use it as a starting point and confirm on a sample of your own queries, since Perplexity says presets are tuned over time. Support for Sonar Chat Completions ended on September 27, 2026; Perplexity says synchronous and streaming requests are being reformulated as Agent API requests gradually, while asynchronous Sonar requests are no longer supported. The prompt advice in this guide applies to all presets; what changes most between them is how much research you ask for in one prompt.",
-          es: "La documentación de migración de Perplexity incluye una tabla que recomienda un preset para cada modelo Sonar anterior; tomala como punto de partida y confirmala con una muestra de tus propias consultas, porque Perplexity aclara que los presets se ajustan con el tiempo. El soporte de Sonar Chat Completions terminó el 27 de septiembre de 2026; según Perplexity, las solicitudes sincrónicas y en streaming se están reformulando gradualmente como solicitudes de la Agent API, mientras que las asincrónicas de Sonar ya no tienen soporte. Los consejos de prompting de esta guía aplican a todos los presets; lo que más cambia entre ellos es cuánta investigación pedís en un solo prompt.",
-          pt: "A documentação de migração do Perplexity traz uma tabela que recomenda um preset para cada antigo modelo Sonar; use-a como ponto de partida e confirme com uma amostra das suas próprias consultas, já que o Perplexity diz que os presets são ajustados com o tempo. O suporte ao Sonar Chat Completions terminou em 27 de setembro de 2026; o Perplexity diz que as requisições síncronas e de streaming estão sendo reformuladas aos poucos como requisições da Agent API, enquanto as requisições assíncronas do Sonar não são mais aceitas. Os conselhos de prompt deste guia valem para todos os presets; o que mais muda entre eles é quanta pesquisa você pede em um único prompt.",
-          zh: "Perplexity's migration docs include a table recommending a preset for each former Sonar model; use it as a starting point and confirm on a sample of your own queries, since Perplexity says presets are tuned over time. Support for Sonar Chat Completions ended on September 27, 2026; Perplexity says synchronous and streaming requests are being reformulated as Agent API requests gradually, while asynchronous Sonar requests are no longer supported. The prompt advice in this guide applies to all presets; what changes most between them is how much research you ask for in one prompt.",
+          en: "Perplexity's migration docs include a table recommending an effort level for each former Sonar model; use it as a starting point and confirm on a sample of your own queries, since Perplexity says effort levels are tuned over time. Support for Sonar Chat Completions ended on September 27, 2026; Perplexity says synchronous and streaming requests are being reformulated as Agent API requests gradually, while asynchronous Sonar requests are no longer supported. The prompt advice in this guide applies to all effort levels; what changes most between them is how much research you ask for in one prompt.",
+          es: "La documentación de migración de Perplexity incluye una tabla que recomienda un nivel de esfuerzo para cada modelo Sonar anterior; tomala como punto de partida y confirmala con una muestra de tus propias consultas, porque Perplexity aclara que los niveles de esfuerzo se ajustan con el tiempo. El soporte de Sonar Chat Completions terminó el 27 de septiembre de 2026; según Perplexity, las solicitudes sincrónicas y en streaming se están reformulando gradualmente como solicitudes de la Agent API, mientras que las asincrónicas de Sonar ya no tienen soporte. Los consejos de prompting de esta guía aplican a todos los niveles de esfuerzo; lo que más cambia entre ellos es cuánta investigación pedís en un solo prompt.",
+          pt: "A documentação de migração do Perplexity traz uma tabela que recomenda um nível de esforço para cada antigo modelo Sonar; use-a como ponto de partida e confirme com uma amostra das suas próprias consultas, já que o Perplexity diz que os níveis de esforço são ajustados com o tempo. O suporte ao Sonar Chat Completions terminou em 27 de setembro de 2026; o Perplexity diz que as requisições síncronas e de streaming estão sendo reformuladas aos poucos como requisições da Agent API, enquanto as requisições assíncronas do Sonar não são mais aceitas. Os conselhos de prompt deste guia valem para todos os níveis de esforço; o que mais muda entre eles é quanta pesquisa você pede em um único prompt.",
+          zh: "Perplexity's migration docs include a table recommending an effort level for each former Sonar model; use it as a starting point and confirm on a sample of your own queries, since Perplexity says effort levels are tuned over time. Support for Sonar Chat Completions ended on September 27, 2026; Perplexity says synchronous and streaming requests are being reformulated as Agent API requests gradually, while asynchronous Sonar requests are no longer supported. The prompt advice in this guide applies to all effort levels; what changes most between them is how much research you ask for in one prompt.",
         },
       },
       {
@@ -9454,10 +9455,10 @@ Rules:
       {
         q: { en: "Which model is best for structured output?", es: "¿Qué modelo es mejor para output estructurado?", pt: "Qual modelo é o melhor para saída estruturada?", zh: "Which model is best for structured output?" },
         a: {
-          en: "Most current models offer a native structured-output (JSON schema) mode and tool use: the selectable GPT, Claude, Gemini, Grok, DeepSeek and Kimi models in Promptea's registry all do, while Perplexity's Agent API presets are built for cited web answers rather than schema-constrained output. Prompt quality still matters: an explicit schema, field descriptions and rules for missing values reduce wrong or empty fields even when the format itself is enforced. For critical production pipelines, use the model's native JSON mode or function-calling API rather than relying on the prompt alone: it enforces the schema at the generation level, not just as a request.",
-          es: "La mayoría de los modelos actuales ofrece un modo nativo de salida estructurada (JSON schema) y uso de herramientas: todos los modelos seleccionables de GPT, Claude, Gemini, Grok, DeepSeek y Kimi del registro de Promptea lo tienen, mientras que los presets de la Agent API de Perplexity están pensados para respuestas web con citas y no para output restringido a schema. La calidad del prompt sigue importando: un schema explícito, descripciones de campos y reglas para valores faltantes reducen campos incorrectos o vacíos aunque el formato esté garantizado. Para pipelines de producción críticos, usá el modo JSON nativo del modelo o la API de function-calling en lugar de depender solo del prompt: aplica el schema a nivel de generación, no solo como un pedido.",
-          pt: "A maioria dos modelos atuais oferece um modo nativo de saída estruturada (JSON Schema) e uso de ferramentas: todos os modelos de GPT, Claude, Gemini, Grok, DeepSeek e Kimi que podem ser escolhidos no registro do Promptea têm isso, enquanto os presets da Agent API da Perplexity foram feitos para respostas da web com fontes, não para saídas restritas a um esquema. A qualidade do prompt continua importando: um esquema explícito, descrições dos campos e regras para valores ausentes reduzem campos errados ou vazios mesmo quando o formato em si é imposto. Em pipelines críticos de produção, use o modo JSON nativo do modelo ou a API de function calling em vez de depender só do prompt: ela impõe o esquema no nível da geração, não apenas como um pedido.",
-          zh: "Most current models offer a native structured-output (JSON schema) mode and tool use: the selectable GPT, Claude, Gemini, Grok, DeepSeek and Kimi models in Promptea's registry all do, while Perplexity's Agent API presets are built for cited web answers rather than schema-constrained output. Prompt quality still matters: an explicit schema, field descriptions and rules for missing values reduce wrong or empty fields even when the format itself is enforced. For critical production pipelines, use the model's native JSON mode or function-calling API rather than relying on the prompt alone: it enforces the schema at the generation level, not just as a request.",
+          en: "Most current models offer a native structured-output (JSON schema) mode and tool use: the selectable GPT, Claude, Gemini, Grok, DeepSeek and Kimi models in Promptea's registry all do, while Perplexity's Agent API effort levels are built for cited web answers rather than schema-constrained output. Prompt quality still matters: an explicit schema, field descriptions and rules for missing values reduce wrong or empty fields even when the format itself is enforced. For critical production pipelines, use the model's native JSON mode or function-calling API rather than relying on the prompt alone: it enforces the schema at the generation level, not just as a request.",
+          es: "La mayoría de los modelos actuales ofrece un modo nativo de salida estructurada (JSON schema) y uso de herramientas: todos los modelos seleccionables de GPT, Claude, Gemini, Grok, DeepSeek y Kimi del registro de Promptea lo tienen, mientras que los niveles de esfuerzo de la Agent API de Perplexity están pensados para respuestas web con citas y no para output restringido a schema. La calidad del prompt sigue importando: un schema explícito, descripciones de campos y reglas para valores faltantes reducen campos incorrectos o vacíos aunque el formato esté garantizado. Para pipelines de producción críticos, usá el modo JSON nativo del modelo o la API de function-calling en lugar de depender solo del prompt: aplica el schema a nivel de generación, no solo como un pedido.",
+          pt: "A maioria dos modelos atuais oferece um modo nativo de saída estruturada (JSON Schema) e uso de ferramentas: todos os modelos de GPT, Claude, Gemini, Grok, DeepSeek e Kimi que podem ser escolhidos no registro do Promptea têm isso, enquanto os níveis de esforço da Agent API da Perplexity foram feitos para respostas da web com fontes, não para saídas restritas a um esquema. A qualidade do prompt continua importando: um esquema explícito, descrições dos campos e regras para valores ausentes reduzem campos errados ou vazios mesmo quando o formato em si é imposto. Em pipelines críticos de produção, use o modo JSON nativo do modelo ou a API de function calling em vez de depender só do prompt: ela impõe o esquema no nível da geração, não apenas como um pedido.",
+          zh: "Most current models offer a native structured-output (JSON schema) mode and tool use: the selectable GPT, Claude, Gemini, Grok, DeepSeek and Kimi models in Promptea's registry all do, while Perplexity's Agent API effort levels are built for cited web answers rather than schema-constrained output. Prompt quality still matters: an explicit schema, field descriptions and rules for missing values reduce wrong or empty fields even when the format itself is enforced. For critical production pipelines, use the model's native JSON mode or function-calling API rather than relying on the prompt alone: it enforces the schema at the generation level, not just as a request.",
         },
       },
       {
@@ -11459,10 +11460,10 @@ Original content:
   {
     slug: "reasoning-model-prompts",
     title: {
-      en: "How to prompt reasoning models (GPT-6, Claude Opus 5.5, Gemini, Grok, DeepSeek)",
-      es: "Cómo hacer prompts para modelos de razonamiento (GPT-6, Claude Opus 5.5, Gemini, Grok, DeepSeek)",
-      pt: "Prompts para modelos de raciocínio (GPT-6, Claude Opus 5.5, Gemini, Grok, DeepSeek)",
-      zh: "How to prompt reasoning models (GPT-6, Claude Opus 5.5, Gemini, Grok, DeepSeek)",
+      en: "How to prompt reasoning models (GPT-6, Claude Opus 5.6, Gemini, Grok, DeepSeek)",
+      es: "Cómo hacer prompts para modelos de razonamiento (GPT-6, Claude Opus 5.6, Gemini, Grok, DeepSeek)",
+      pt: "Prompts para modelos de raciocínio (GPT-6, Claude Opus 5.6, Gemini, Grok, DeepSeek)",
+      zh: "How to prompt reasoning models (GPT-6, Claude Opus 5.6, Gemini, Grok, DeepSeek)",
     },
     description: {
       en: "Practical patterns for prompting models that think before answering: what to specify, what to leave to the model, and how each current model sets reasoning depth with effort or thinking level instead of prompt wording.",
@@ -11475,22 +11476,22 @@ Original content:
         heading: { en: "What makes reasoning models different", es: "Qué hace diferente a los modelos de razonamiento", pt: "O que torna os modelos de raciocínio diferentes", zh: "What makes reasoning models different" },
         bullets: {
           en: [
-            "Reasoning models (GPT-6, Claude Opus 5.5, Gemini 3.x with thinking, Grok 4.7, DeepSeek in thinking mode) reason internally before producing output — they spend tokens exploring before they answer.",
+            "Reasoning models (GPT-6, Claude Opus 5.6, Gemini with thinking, Grok 4.7, DeepSeek in thinking mode) reason internally before producing output — they spend tokens exploring before they answer.",
             "They handle ambiguous, multi-step tasks better than standard models, but require a different prompting style: less scaffolding from you, more clarity about what success looks like.",
             "Explicit step-by-step prompting (like 'think step by step') is often redundant — the model already does this internally. Overloading it with process instructions can interfere with its own reasoning.",
           ],
           es: [
-            "Los modelos de razonamiento (GPT-6, Claude Opus 5.5, Gemini 3.x con thinking, Grok 4.7, DeepSeek en modo thinking) razonan internamente antes de generar la respuesta — gastan tokens explorando antes de responder.",
+            "Los modelos de razonamiento (GPT-6, Claude Opus 5.6, Gemini con thinking, Grok 4.7, DeepSeek en modo thinking) razonan internamente antes de generar la respuesta — gastan tokens explorando antes de responder.",
             "Manejan mejor tareas ambiguas y de varios pasos que los modelos estándar, pero requieren un estilo de prompting diferente: menos andamiaje de tu parte, más claridad sobre cómo se ve el éxito.",
             "El prompting paso a paso explícito (como 'pensá paso a paso') suele ser redundante — el modelo ya lo hace internamente. Sobrecargar con instrucciones de proceso puede interferir con su propio razonamiento.",
           ],
           pt: [
-            "Os modelos de raciocínio (GPT-6, Claude Opus 5.5, Gemini 3.x com thinking, Grok 4.7, DeepSeek no modo thinking) raciocinam internamente antes de produzir a saída — eles gastam tokens explorando antes de responder.",
+            "Os modelos de raciocínio (GPT-6, Claude Opus 5.6, Gemini com thinking, Grok 4.7, DeepSeek no modo thinking) raciocinam internamente antes de produzir a saída — eles gastam tokens explorando antes de responder.",
             "Eles lidam melhor que os modelos padrão com tarefas ambíguas e de várias etapas, mas exigem outro estilo de prompt: menos andaime da sua parte e mais clareza sobre como é o sucesso.",
             "Pedir explicitamente um passo a passo (como 'pense passo a passo') costuma ser redundante — o modelo já faz isso internamente. Sobrecarregá-lo com instruções sobre o processo pode atrapalhar o próprio raciocínio dele.",
           ],
           zh: [
-            "Reasoning models (GPT-6, Claude Opus 5.5, Gemini 3.x with thinking, Grok 4.7, DeepSeek in thinking mode) reason internally before producing output — they spend tokens exploring before they answer.",
+            "Reasoning models (GPT-6, Claude Opus 5.6, Gemini with thinking, Grok 4.7, DeepSeek in thinking mode) reason internally before producing output — they spend tokens exploring before they answer.",
             "They handle ambiguous, multi-step tasks better than standard models, but require a different prompting style: less scaffolding from you, more clarity about what success looks like.",
             "Explicit step-by-step prompting (like 'think step by step') is often redundant — the model already does this internally. Overloading it with process instructions can interfere with its own reasoning.",
           ],
@@ -11530,36 +11531,36 @@ Original content:
         bullets: {
           en: [
             "Depth is a request setting, not a phrase. On current models you raise or lower reasoning with a parameter (effort, reasoning_effort or thinking_level). Writing 'think harder' in the prompt is not the control.",
-            "Claude Opus 5.5 always thinks; effort sets how deeply (default medium). Drop 'think carefully' or 'double-check your work' lines and state the goal, context, constraints and what 'done' looks like in one complete request.",
+            "Claude Opus 5.6 always thinks; effort sets how deeply (default medium). Drop 'think carefully' or 'double-check your work' lines and state the goal, context, constraints and what 'done' looks like in one complete request.",
             "GPT-6.3 Astra needs less step-by-step instruction than earlier GPTs: give it the goal, constraints and permissions. It has no 'none' effort, so 'low' is the floor. For GPT-6.2 Sol, OpenAI suggests starting at medium effort; the Sol line does better with tighter prompts: explicit steps and an exact format.",
-            "Gemini 3.8 Flash uses thinking_level (low, medium or high; default medium) and answers tersely by default, so ask for detail when you need it. Gemini 3.1 Pro defaults to high.",
+            "Gemini Helium uses thinking_level (minimal to xhigh; default high): lower it when speed matters. Gemini 3.8 Flash defaults to medium and answers tersely, so ask for detail when you need it.",
             "Grok 4.7 reasoning can't be turned off: reasoning_effort runs from low to xhigh (default high). Lower it for latency-sensitive work instead of asking for a 'quick answer' in prose.",
             "DeepSeek Flash thinks by default (effort high). Drop to low or turn thinking off for quick tasks, and in tool loops pass reasoning_content back in full.",
             "These defaults come from each provider's documentation as of Promptea's last registry check (2026-12-15). Parameters change, so confirm them in the provider's docs before you tune a production integration.",
           ],
           es: [
             "La profundidad es un ajuste del pedido, no una frase. En los modelos actuales el razonamiento se sube o se baja con un parámetro (effort, reasoning_effort o thinking_level). Escribir 'pensá más' en el prompt no es el control.",
-            "Claude Opus 5.5 siempre piensa; el effort define cuánto (default medium). Sacá las líneas tipo 'pensá con cuidado' o 'revisá tu trabajo' y poné el objetivo, el contexto, las restricciones y cómo se ve 'terminado' en un único pedido completo.",
+            "Claude Opus 5.6 siempre piensa; el effort define cuánto (default medium). Sacá las líneas tipo 'pensá con cuidado' o 'revisá tu trabajo' y poné el objetivo, el contexto, las restricciones y cómo se ve 'terminado' en un único pedido completo.",
             "GPT-6.3 Astra necesita menos instrucciones paso a paso que los GPT anteriores: dale el objetivo, las restricciones y los permisos. No tiene effort 'none', así que 'low' es el mínimo. Para GPT-6.2 Sol, OpenAI recomienda empezar en effort medium; la línea Sol rinde mejor con prompts más ajustados: pasos explícitos y formato exacto.",
-            "Gemini 3.8 Flash usa thinking_level (low, medium o high; default medium) y por defecto responde corto, así que pedí detalle cuando lo necesites. Gemini 3.1 Pro arranca en high.",
+            "Gemini Helium usa thinking_level (de minimal a xhigh; default high): bajalo si importa la velocidad. Gemini 3.8 Flash arranca en medium y responde corto, así que pedí detalle cuando lo necesites.",
             "En Grok 4.7 el razonamiento no se puede apagar: reasoning_effort va de low a xhigh (default high). Bajalo cuando importa la latencia en vez de pedir 'una respuesta rápida' en el texto.",
             "DeepSeek Flash piensa por defecto (effort high). Bajalo a low o apagá el thinking para tareas rápidas, y en loops con herramientas devolvé el reasoning_content completo.",
             "Estos valores por defecto salen de la documentación de cada proveedor según el último chequeo del registro de Promptea (2026-12-15). Los parámetros cambian: confirmalos en la documentación del proveedor antes de ajustar una integración en producción.",
           ],
           pt: [
             "A profundidade é uma configuração da requisição, não uma frase. Nos modelos atuais, você aumenta ou diminui o raciocínio com um parâmetro (effort, reasoning_effort ou thinking_level). Escrever 'pense mais' no prompt não é o controle.",
-            "O Claude Opus 5.5 sempre pensa; o effort define a profundidade (padrão: medium). Tire linhas como 'pense com cuidado' ou 'confira seu trabalho' e declare o objetivo, o contexto, as restrições e como é o 'pronto' em um pedido completo.",
+            "O Claude Opus 5.6 sempre pensa; o effort define a profundidade (padrão: medium). Tire linhas como 'pense com cuidado' ou 'confira seu trabalho' e declare o objetivo, o contexto, as restrições e como é o 'pronto' em um pedido completo.",
             "O GPT-6.3 Astra precisa de menos instruções passo a passo que os GPTs anteriores: dê o objetivo, as restrições e as permissões. Ele não tem effort 'none', então 'low' é o mínimo. Para o GPT-6.2 Sol, a OpenAI recomenda começar no effort medium; a linha Sol se sai melhor com prompts mais fechados: passos explícitos e um formato exato.",
-            "O Gemini 3.8 Flash usa thinking_level (low, medium ou high; padrão: medium) e responde de forma enxuta por padrão, então peça detalhes quando precisar. O Gemini 3.1 Pro usa high por padrão.",
+            "O Gemini Helium usa thinking_level (de minimal a xhigh; padrão: high): reduza quando a velocidade importar. O Gemini 3.8 Flash usa medium por padrão e responde de forma enxuta, então peça detalhes quando precisar.",
             "O raciocínio do Grok 4.7 não pode ser desligado: o reasoning_effort vai de low a xhigh (padrão: high). Diminua-o em trabalhos sensíveis à latência em vez de pedir uma 'resposta rápida' no texto.",
             "O DeepSeek Flash pensa por padrão (effort high). Baixe para low ou desligue o thinking em tarefas rápidas e, em loops de ferramentas, devolva o reasoning_content completo.",
             "Esses padrões vêm da documentação de cada provedor na última verificação do registro do Promptea (15/12/2026). Os parâmetros mudam, então confirme na documentação do provedor antes de ajustar uma integração em produção.",
           ],
           zh: [
             "Depth is a request setting, not a phrase. On current models you raise or lower reasoning with a parameter (effort, reasoning_effort or thinking_level). Writing 'think harder' in the prompt is not the control.",
-            "Claude Opus 5.5 always thinks; effort sets how deeply (default medium). Drop 'think carefully' or 'double-check your work' lines and state the goal, context, constraints and what 'done' looks like in one complete request.",
+            "Claude Opus 5.6 always thinks; effort sets how deeply (default medium). Drop 'think carefully' or 'double-check your work' lines and state the goal, context, constraints and what 'done' looks like in one complete request.",
             "GPT-6.3 Astra needs less step-by-step instruction than earlier GPTs: give it the goal, constraints and permissions. It has no 'none' effort, so 'low' is the floor. For GPT-6.2 Sol, OpenAI suggests starting at medium effort; the Sol line does better with tighter prompts: explicit steps and an exact format.",
-            "Gemini 3.8 Flash uses thinking_level (low, medium or high; default medium) and answers tersely by default, so ask for detail when you need it. Gemini 3.1 Pro defaults to high.",
+            "Gemini Helium uses thinking_level (minimal to xhigh; default high): lower it when speed matters. Gemini 3.8 Flash defaults to medium and answers tersely, so ask for detail when you need it.",
             "Grok 4.7 reasoning can't be turned off: reasoning_effort runs from low to xhigh (default high). Lower it for latency-sensitive work instead of asking for a 'quick answer' in prose.",
             "DeepSeek Flash thinks by default (effort high). Drop to low or turn thinking off for quick tasks, and in tool loops pass reasoning_content back in full.",
             "These defaults come from each provider's documentation as of Promptea's last registry check (2026-12-15). Parameters change, so confirm them in the provider's docs before you tune a production integration.",
@@ -11694,10 +11695,10 @@ Constraints: [e.g. use only the provided data, no external assumptions]`,
       {
         q: { en: "How do I make a reasoning model think more or less?", es: "¿Cómo hago que un modelo de razonamiento piense más o menos?", pt: "Como faço um modelo de raciocínio pensar mais ou menos?", zh: "How do I make a reasoning model think more or less?" },
         a: {
-          en: "Use the model's reasoning setting, not prompt wording: effort on Claude Opus 5.5 and GPT-6, thinking_level on Gemini 3.x, reasoning_effort on Grok 4.7, and effort or thinking mode on DeepSeek. In chat apps this is usually the model or mode picker. Keep the prompt focused on the goal, constraints and output format.",
-          es: "Usá el ajuste de razonamiento del modelo, no frases en el prompt: effort en Claude Opus 5.5 y GPT-6, thinking_level en Gemini 3.x, reasoning_effort en Grok 4.7, y effort o modo thinking en DeepSeek. En las apps de chat suele ser el selector de modelo o de modo. Mantené el prompt enfocado en el objetivo, las restricciones y el formato de salida.",
-          pt: "Use a configuração de raciocínio do modelo, não a redação do prompt: effort no Claude Opus 5.5 e no GPT-6, thinking_level no Gemini 3.x, reasoning_effort no Grok 4.7 e effort ou modo thinking no DeepSeek. Nos apps de chat, isso costuma ser o seletor de modelo ou de modo. Mantenha o prompt focado no objetivo, nas restrições e no formato de saída.",
-          zh: "Use the model's reasoning setting, not prompt wording: effort on Claude Opus 5.5 and GPT-6, thinking_level on Gemini 3.x, reasoning_effort on Grok 4.7, and effort or thinking mode on DeepSeek. In chat apps this is usually the model or mode picker. Keep the prompt focused on the goal, constraints and output format.",
+          en: "Use the model's reasoning setting, not prompt wording: effort on Claude Opus 5.6 and GPT-6, thinking_level on Gemini, reasoning_effort on Grok 4.7, and effort or thinking mode on DeepSeek. In chat apps this is usually the model or mode picker. Keep the prompt focused on the goal, constraints and output format.",
+          es: "Usá el ajuste de razonamiento del modelo, no frases en el prompt: effort en Claude Opus 5.6 y GPT-6, thinking_level en Gemini, reasoning_effort en Grok 4.7, y effort o modo thinking en DeepSeek. En las apps de chat suele ser el selector de modelo o de modo. Mantené el prompt enfocado en el objetivo, las restricciones y el formato de salida.",
+          pt: "Use a configuração de raciocínio do modelo, não a redação do prompt: effort no Claude Opus 5.6 e no GPT-6, thinking_level no Gemini, reasoning_effort no Grok 4.7 e effort ou modo thinking no DeepSeek. Nos apps de chat, isso costuma ser o seletor de modelo ou de modo. Mantenha o prompt focado no objetivo, nas restrições e no formato de saída.",
+          zh: "Use the model's reasoning setting, not prompt wording: effort on Claude Opus 5.6 and GPT-6, thinking_level on Gemini, reasoning_effort on Grok 4.7, and effort or thinking mode on DeepSeek. In chat apps this is usually the model or mode picker. Keep the prompt focused on the goal, constraints and output format.",
         },
       },
     ],
@@ -16841,6 +16842,7 @@ Do not rewrite the draft; only report.`,
   // v1.8.6: Qwen, GLM, MiniMax, Doubao guides (lib/seo/content/chineseModels.ts).
   ...CHINESE_MODEL_GUIDES,
   MCP_GUIDE,
+  ...V212_GUIDES,
 ];
 
 /**

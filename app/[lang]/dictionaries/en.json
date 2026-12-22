@@ -565,6 +565,16 @@
     "resources": "Resources"
   },
   "changelog": {
+    "v212": {
+      "released": "Released: 2026-12-22",
+      "items": [
+        "New page: API pricing. What each current model costs per million tokens (input, cached and output), with the cost of 1,000 requests, the official source and the date. The price is also on each model's card.",
+        "Five new models: Claude Opus 5.6, Claude Sonnet 5.6, Gemini Helium, GPT-6.1 Terra and Doubao Seed 2.2 Turbo. Claude now defaults to Opus 5.6 and Gemini to Gemini Helium.",
+        "Models checked against official documentation on December 22: Claude Opus 5.5 and Sonnet 5.5 are no longer offered and point to their replacement, and capabilities and notes of others were corrected.",
+        "Resources: three new guides (cutting AI API costs, resumes and cover letters, social media) and six glossary terms (prompt caching, reasoning effort, AI agent, tool calling, embeddings and fine-tuning).",
+        "MCP directory: each server shows similar ones and links to the guide and the glossary, and the filter no longer offers empty categories. On a phone, the MCP Lab no longer widens the page when it has blocks."
+      ]
+    },
     "v211": {
       "released": "Released: 2026-12-15",
       "items": [

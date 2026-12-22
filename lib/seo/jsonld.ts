@@ -74,7 +74,7 @@ export function entityIds(siteUrl?: string) {
   } as const;
 }
 
-export type PageFragment = "webpage" | "breadcrumb" | "faq" | "howto" | "dataset" | "article" | "term" | "blog" | "functions";
+export type PageFragment = "webpage" | "breadcrumb" | "faq" | "howto" | "dataset" | "article" | "term" | "blog" | "functions" | "list" | "server";
 
 /** `{page URL}#fragment` for the nodes that belong to one page. */
 export function pageId(url: string, fragment: PageFragment): string {
@@ -281,12 +281,18 @@ export function breadcrumbNode(url: string, items: Array<{ name: string; url: st
 
 /**
  * v2.0.0 — an ItemList of the pages a hub links to (the home's functions), in
- * the order the page shows them: `{page URL}#functions`.
+ * the order the page shows them: `{page URL}#functions`. v2.1.2: the hubs of
+ * Resources and the MCP directory use the same node as `{page URL}#list`.
  */
-export function itemListNode(url: string, name: string, items: Array<{ name: string; url: string; description?: string }>): JsonLdNode {
+export function itemListNode(
+  url: string,
+  name: string,
+  items: Array<{ name: string; url: string; description?: string }>,
+  fragment: "functions" | "list" = "functions",
+): JsonLdNode {
   return {
     "@type": "ItemList",
-    "@id": pageId(url, "functions"),
+    "@id": pageId(url, fragment),
     name,
     numberOfItems: items.length,
     itemListElement: items.map((it, idx) => ({
@@ -363,6 +369,26 @@ export function articleNode(i: {
     ...(i.articleSection ? { articleSection: i.articleSection } : {}),
     author: ref(ids.organization),
     publisher: ref(ids.organization),
+  };
+}
+
+/**
+ * v2.1.2 — an MCP server's detail page: the open source project it describes.
+ * `license` is a URL in schema.org, so only a plain SPDX id becomes one
+ * (spdx.org); "Apache-2.0 / MIT" is left out rather than guessed.
+ */
+export function sourceCodeNode(i: { url: string; name: string; description: string; author: string; repoUrl: string; license: string; dateModified?: string }): JsonLdNode {
+  const spdx = /^[A-Za-z0-9][A-Za-z0-9.+-]*$/.test(i.license) && i.license !== "NOASSERTION" ? `https://spdx.org/licenses/${i.license}.html` : null;
+  return {
+    "@type": "SoftwareSourceCode",
+    "@id": pageId(i.url, "server"),
+    name: i.name,
+    description: i.description,
+    codeRepository: i.repoUrl,
+    author: { "@type": "Organization", name: i.author },
+    ...(spdx ? { license: spdx } : {}),
+    ...(i.dateModified ? { dateModified: i.dateModified } : {}),
+    mainEntityOfPage: ref(pageId(i.url, "webpage")),
   };
 }
 

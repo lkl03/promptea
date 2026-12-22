@@ -33,7 +33,13 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return pageMetadata({
     lang: l,
     path: `/${l}/mcps`,
-    title: pick(l, { es: "Directorio de MCPs", en: "MCP directory", pt: "Diretório de MCPs", zh: "MCP目录" }),
+    // v2.1.2: what people search for ("MCP servers"), not only the section's name.
+    title: pick(l, {
+      es: "Directorio de servidores MCP con la config lista",
+      en: "MCP server directory with ready-to-copy configs",
+      pt: "Diretório de servidores MCP com a config pronta",
+      zh: "MCP服务器目录：配置可直接复制",
+    }),
     description: pick(l, {
       es: "Servidores MCP para Claude Code, Cursor, VS Code, Codex, Gemini CLI, ChatGPT y más: qué hacen, sus herramientas y la configuración lista para copiar.",
       en: "MCP servers for Claude Code, Cursor, VS Code, Codex, Gemini CLI, ChatGPT and more: what they do, their tools and a config ready to copy.",
@@ -53,7 +59,12 @@ export default async function McpsPage({ params }: { params: Promise<{ lang: str
 
   return (
     <main className="rs-page">
-      <JsonLd data={registryPageGraph(l, `/${l}/mcps`, { collection: true })} />
+      <JsonLd
+        data={registryPageGraph(l, `/${l}/mcps`, {
+          collection: true,
+          items: cards.map((c) => ({ name: c.name, path: `/${l}/mcps/${c.slug}`, description: c.description })),
+        })}
+      />
       <ResourceHero lang={l} crumbs={[{ label: pick(l, MC.title) }]} title={pick(l, MC.title)} lede={pick(l, MC.lede)}>
         <ul className="rs-stats">
           <li>
@@ -89,6 +100,11 @@ export default async function McpsPage({ params }: { params: Promise<{ lang: str
             {pick(l, MC.whatIsTitle)}
           </h2>
           <p className="mcp-explain-body">{pick(l, MC.whatIsBody)}</p>
+          <p className="mcp-explain-body">
+            <Link href={`/${l}/guides/mcp-servers-explained`} className="mcp-inline-link">
+              {pick(l, MC.learnGuide)}
+            </Link>
+          </p>
         </div>
         <div className="surface mcp-explain-card">
           <h2 className="rs-h2">{pick(l, MC.safetyTitle)}</h2>

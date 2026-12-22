@@ -6,7 +6,9 @@
 // and the date + source of the verification. Server-rendered, so the facts are
 // in the HTML. Nothing is typed here: a registry update updates this section.
 
+import Link from "next/link";
 import { currentModels, modelSummary } from "@/lib/seo/facts";
+import { modelPrice, priceLine } from "@/lib/modelPrices";
 import { formatDay } from "@/lib/seo/dates";
 import { pick, type TargetAI } from "@/lib/domain";
 import type { Locale } from "@/lib/seo/site";
@@ -39,6 +41,7 @@ export default function ModelRegistryList({ target, lang }: { target: TargetAI; 
       <div className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-2" data-reveal-stagger="0.06">
         {models.map((m) => {
           const s = modelSummary(m, lang);
+          const price = modelPrice(m.id);
           return (
             <article key={s.id} className="md-reg surface flex min-w-0 flex-col gap-4 p-5 sm:p-6" data-bubbles-keepout>
               <header className="flex flex-wrap items-center gap-2">
@@ -56,6 +59,16 @@ export default function ModelRegistryList({ target, lang }: { target: TargetAI; 
                 <dd className="text-ink">
                   {s.inputs} / {s.outputs}
                 </dd>
+                {price ? (
+                  <>
+                    <dt>{pick(lang, { es: "Precio de la API (por millón)", en: "API price (per million)", pt: "Preço da API (por milhão)", zh: "API价格（每百万）" })}</dt>
+                    <dd className="text-ink">
+                      <Link href={`/${lang}/models/pricing`} className="bm-link">
+                        {priceLine(price, lang)}
+                      </Link>
+                    </dd>
+                  </>
+                ) : null}
                 <dt>{pick(lang, { es: "Latencia", en: "Latency", pt: "Latência", zh: "延迟" })}</dt>
                 <dd className="text-ink">{s.latency}</dd>
                 <dt>{pick(lang, { es: "Salida estructurada", en: "Structured output", pt: "Saída estruturada", zh: "结构化输出" })}</dt>

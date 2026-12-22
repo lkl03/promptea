@@ -4,9 +4,34 @@ All notable changes to Promptea are documented here.
 
 ---
 
-## Unreleased
+## v2.1.2 — 2026-12-22
 
-**Fewer Firestore reads.** On 2026-12-14 and 12-15 the site read 86,583 and 50,254 documents, over the 50,000 free per day.
+**API prices for every model, a December model pass, more Resources and a polish of the MCP Hub.** The report is [`docs/release/v2.1.2/release-report.md`](./docs/release/v2.1.2/release-report.md). No payments and nothing new in Firestore.
+
+### API pricing (`/[lang]/models/pricing`)
+- One table with input, cached input and output per million tokens for every current model, the cost of 1,000 requests, long-prompt and peak-hour rates, and announced changes. Every price links to the provider's own page. In four languages, with a `.md` twin, sitemap entry and structured data.
+- `lib/modelPrices.ts` holds the prices. A dated change replaces the old rate on its day: Gemini 3.8 and 3.6 Flash double on 2027-01-01. A unit test fails if a current model has no price. The app's own spending guard (`lib/ai/pricing.ts`) is separate and did not change.
+- Model cards and their markdown twins show the price.
+
+### Models (2026-12-22 pass)
+- **Added:** Claude Opus 5.6, Claude Sonnet 5.6, Gemini Helium, GPT-6.1 Terra and Doubao Seed 2.2 Turbo.
+- **Defaults:** Claude moves to Opus 5.6 and Gemini to Gemini Helium.
+- **Superseded:** Claude Opus 5.5 and Sonnet 5.5 are legacy and resolve to 5.6. The older Claude entries point to 5.6 too.
+- **Corrected:** native search on seven models, structured output on GLM-5.3-Flash, PDF input on Grok 4.3, and Perplexity's levels, which its docs now call effort levels. Pages read: [`docs/release/v2.1.2/models-verification.md`](./docs/release/v2.1.2/models-verification.md).
+
+### Resources and SEO
+- Guides `reduce-ai-api-costs`, `ai-prompts-for-resumes` and `ai-prompts-for-social-media`. Glossary terms `prompt-caching`, `reasoning-effort`, `ai-agent`, `tool-calling`, `embeddings` and `fine-tuning`. All in four languages.
+- `ItemList` structured data on the guides, glossary, models and MCP hubs; clearer titles on guides, models and MCPs; links between models, prices, guides and terms.
+- `llms-full.txt` lists the guides by job as an outline, which takes the Spanish file from 333 KB to about 304 KB before AI Daily.
+
+### MCP Hub
+- Each server page has structured data (`SoftwareSourceCode` and breadcrumb), a title with what it offers, similar servers and links to the guide and the glossary.
+- The category filter only offers categories that have servers, and the transport filter says "Todos" in Spanish.
+- **Fixed:** on a phone, the MCP Lab with blocks on the canvas widened the page from 375 to 514 px. The dropdowns of the Hub show their arrow again. On phones the filters take two columns.
+- `mcp-e2e.mjs` measured overflow against a width that grows with the page, so it missed the Lab bug; it now uses the document's own width. `a11y-check.mjs` knows the current menu.
+
+### Fewer Firestore reads
+On 2026-12-14 and 12-15 the site read 86,583 and 50,254 documents, over the 50,000 free per day.
 
 - The listing behind `sitemap.xml`, `llms.txt` and the markdown index goes through the shared data cache, without the long texts, instead of a copy per function instance that every cold start and every deploy read again. `llms-full.txt` reads only the 20 newest stories whole.
 - The AI Daily lists and feeds keep their cache for a day instead of an hour. Publishing a story still refreshes them at once.

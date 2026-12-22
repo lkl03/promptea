@@ -51,7 +51,7 @@ const AFTER = [
   { name: "home__es__768__pureglass", path: "/es", w: 768, h: 1024, theme: "pureglass", full: true },
   { name: "home__es__375__pureglass", path: "/es", w: 375, theme: "pureglass", full: true },
   { name: "home__en__375__pureglass", path: "/en", w: 375, theme: "pureglass", full: true },
-  { name: "home-menu__es__375__pureglass", path: "/es", w: 375, theme: "pureglass", click: "[data-nav-toggle]" },
+  { name: "home-menu__es__375__pureglass", path: "/es", w: 375, theme: "pureglass", click: ".site-top-menu" },
   { name: "home-latest__en__1440__pureglass", path: "/en", w: 1440, theme: "pureglass", scroll: "#latest-title" },
   { name: "newsletter-card__en__1440__pureglass", path: "/en", w: 1440, theme: "pureglass", wait: 6500 },
   { name: "newsletter-card__es__375__pureglass", path: "/es/prompts", w: 375, theme: "pureglass", wait: 6500 },

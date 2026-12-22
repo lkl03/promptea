@@ -12,7 +12,19 @@ A set of prompt and AI tools with an AI news desk. Since v2.0 the homepage (`/[l
 
 Available in English, Spanish, Brazilian Portuguese and Simplified Chinese (`/en`, `/es`, `/pt` since v1.8.2, `/zh` since v1.8.7). AI Daily and the newsletter are written in English and Spanish. Voice dictation in both modes.
 
-## Latest update — v2.1.1 (2026-12-15)
+## Latest update — v2.1.2 (2026-12-22)
+
+**API prices for every model, a December model pass, more Resources and a polish of the MCP Hub.**
+
+- **API pricing** (`/[lang]/models/pricing`): what each current model costs per million tokens, from `lib/modelPrices.ts`, each with its official source and date.
+- **Models:** Claude Opus 5.6, Claude Sonnet 5.6, Gemini Helium, GPT-6.1 Terra and Doubao Seed 2.2 Turbo ([`models-verification.md`](./docs/release/v2.1.2/models-verification.md)).
+- **Resources:** three guides and six glossary terms, in four languages, and `ItemList` structured data on the hubs.
+- **MCP Hub:** structured data, similar servers and learning links on every server page.
+- **Analysis, not code:** [`docs/monetization-2026-12.md`](./docs/monetization-2026-12.md), traffic and ways to monetize.
+
+Report: [`docs/release/v2.1.2/release-report.md`](./docs/release/v2.1.2/release-report.md). Details in [CHANGELOG.md](./CHANGELOG.md).
+
+## v2.1.1 (2026-12-15)
 
 **MCP Lab, a deeper MCP directory, an easier home, MCP in Resources and a model lifecycle pass.** One PR in seven parts.
 
@@ -140,7 +152,7 @@ Find the Best AI: prompt entry → signal extraction → deterministic scoring �
 1. **Deterministic engine** (`lib/engine/`) — always runs, no network. Normalizes the input, classifies the real task (even when the selected purpose is imperfect), lints for risks (missing context, format, constraints, injection-like content), scores six dimensions, and builds an optimized prompt whose SHAPE matches the request (`lib/engine/shapes.ts`): short asks stay short and natural, repo/agent tasks get objective/steps/validation structure, data prompts get schema+rules, image requests get a finished, paste-ready image prompt written by `lib/engine/imagePrompt.ts` (explicit details kept verbatim, missing art direction resolved coherently for the medium) — no fixed template, no metadata header. Since v1.6.0 the shape is also **model-specific**: the selected model's prompting profile (`lib/engine/modelProfiles.ts`, one per documented guidance difference, each citing its first-party source) decides how short prompts handle missing details, how agent/repo work is specified, where attached context goes, and model-directed closing lines. Already-strong prompts are returned with minimal or no edits. Re-analysis is idempotent by core extraction, not by a header signature.
 2. **Adaptive refiner** (`lib/refine/`, optional) — when `GROQ_API_KEY` and/or `ANTHROPIC_API_KEY` is set, the deterministic baseline is refined by an LLM using a strategy selected from the prompt itself (15 strategies: message polish, long-form writing, summarization, translation, tutoring, coding, debugging/review, agent/repo workflow, data/JSON schema, research, marketing, image generation, brainstorming, planning, general) plus the target model's prompting rules. The response must pass:
    - Zod schema validation (strict JSON contract),
-   - a quality gate (protected literals preserved verbatim — URLs, paths, code spans, versions, amounts; language preserved; requested format retained; not answering the task; no leakage; bounded verbosity; image prompts free of placeholders, "specify the mood" advice, keyword spam, and contradictions; no reasoning or re-check scaffolding added for Claude Opus 5.5 / Fable 5.1),
+   - a quality gate (protected literals preserved verbatim — URLs, paths, code spans, versions, amounts; language preserved; requested format retained; not answering the task; no leakage; bounded verbosity; image prompts free of placeholders, "specify the mood" advice, keyword spam, and contradictions; no reasoning or re-check scaffolding added for Claude Opus 5.6 / Fable 5.2),
    - with one bounded repair attempt. Providers (`lib/llm/providers.ts`) are tried in `REFINER_PROVIDERS` order (default Groq `llama-3.3-70b-versatile`, then Claude Haiku 5.5 via the Anthropic SDK with the static system prompt prompt-cached); a timeout, 429, 5xx/529, auth error or empty body fails over to the next one. Any failure (timeout, rate limit, invalid key, bad JSON, schema mismatch, unsafe output…) falls back to the deterministic result with a typed reason — the analyzer can never break because an external provider did.
 3. Long inputs are budgeted deliberately: the beginning, requirement-looking lines, and the ending survive; elisions are marked. The most important part of a long prompt is never silently truncated.
 4. **Deterministic matcher** (`lib/matcher/`, powers Find the Best AI) — a versioned rubric of independently testable signals accumulates weighted evidence per category (coding agent, research, long context, multimodal, strict data, creative, translation…); candidates from the verified model registry are scored against that evidence with hard capability gates; confidence and ties are explicit. The ranking is 100% deterministic application code — no LLM chooses or reorders results — and every reason cites a signal actually detected in the submitted prompt. `Claude Code`/`Codex`/`Gemini CLI` are recommended as *interaction environments* when repo signals warrant it, never conflated with chat models.
