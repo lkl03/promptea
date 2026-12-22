@@ -2,7 +2,7 @@
 //
 // v2.1.0 — the MCP directory in Firestore.
 //
-//   mcp_servers/{sha256(repoKey)[0..24]}       one submission per server (status pending|approved|rejected)
+//   mcp_servers/{sha256(repoKey)[0..24]}       one submission per server (status approved | pending: stopped passing the checks | rejected: taken down)
 //   mcp_submission_days/{YYYY-MM-DD}           total, byClient.{hash}: the daily caps, shared by every instance
 //
 // Reads and writes, per operation:
@@ -10,7 +10,10 @@
 //     field mask of the card fields, at most MAX_LISTED documents;
 //   - detail (cached an hour per slug): one query, slug == x AND status == approved, limit 1
 //     (two equality filters: served by the single-field indexes, no composite index);
-//   - submit: one transaction, 2 reads (the day, the server's document) + 2 writes;
+//   - submit: 1 read (already listed?), the checks, then one transaction: 2 reads
+//     (the day, the server's document) + 1 to 3 slug queries + 2 writes;
+//   - daily re-check (app/api/internal/mcps/recheck): the pending and listed
+//     submissions (at most 50 + MAX_LISTED reads), then 1 write per entry checked;
 //   - review: 1 read + 1 write (approve adds a 1-document slug query).
 //
 // No listener anywhere: pages read through the cache and never subscribe.
@@ -21,11 +24,15 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
-import { FieldValue, Timestamp, type DocumentData } from "firebase-admin/firestore";
+import { FieldValue, Timestamp, type DocumentData, type Transaction } from "firebase-admin/firestore";
 import { getAdminFirestore } from "@/lib/firebase/admin";
 import {
   createMemoryMcpStore,
   dayKey,
+  RECHECK_BATCH,
+  recheckOrder,
+  repoFacts,
+  slugCandidates,
   MAX_LISTED,
   MAX_PENDING_LISTED,
   SUBMISSION_CLIENT_DAILY_CAP,
@@ -33,6 +40,7 @@ import {
   type McpStore,
   type NewSubmission,
   type PendingRow,
+  type RecheckRow,
 } from "./store";
 import { isCategory, isClient, isTransport, type McpCard, type McpEntry, type McpInstall, type McpStatus, type McpTool } from "./types";
 import { APP_VERSION } from "@/lib/version";
@@ -102,6 +110,7 @@ export function entryFromDoc(id: string, d: DocumentData): McpEntry | null {
   const install = asInstall(d.install);
   if (!d.slug || !d.name || !install || !isTransport(d.transport) || !isCategory(d.category)) return null;
   const approvedAt = iso(d.approvedAt);
+  const checkedAt = iso(d.checkedAt);
   return {
     id,
     slug: s(d.slug, 48),
@@ -119,12 +128,22 @@ export function entryFromDoc(id: string, d: DocumentData): McpEntry | null {
     verified: d.verified === true,
     source: "submission",
     ...(approvedAt ? { approvedAt } : {}),
+    ...(checkedAt ? { checkedAt: checkedAt.slice(0, 10) } : {}),
   };
 }
 
 export function createFirestoreMcpStore(): McpStore {
   const db = () => getAdminFirestore();
   const col = () => db().collection(MCP_COLLECTION);
+  /** First free slug, read inside the transaction so two entries cannot take the same one. */
+  async function freeSlug(tx: Transaction, slug: string, repoUrl: string, id: string): Promise<string> {
+    const candidates = slugCandidates(slug, repoUrl, id);
+    for (const c of candidates) {
+      const taken = await tx.get(col().where("slug", "==", c).where("status", "==", "approved").limit(1));
+      if (taken.docs.every((d) => d.id === id)) return c;
+    }
+    return candidates[candidates.length - 1];
+  }
 
   return {
     async listApprovedCards() {
@@ -142,24 +161,33 @@ export function createFirestoreMcpStore(): McpStore {
       return doc ? entryFromDoc(doc.id, doc.data()) : null;
     },
 
+    async isSettled(key) {
+      const snap = await col().doc(mcpDocId(key)).get();
+      return snap.exists && asStatus(snap.get("status")) !== "pending";
+    },
+
     async submit(sub: NewSubmission, now) {
       const ref = col().doc(mcpDocId(sub.repoKey));
       const dayRef = db().collection(MCP_DAYS_COLLECTION).doc(dayKey(now));
       try {
         return await db().runTransaction(async (tx) => {
           const [existing, day] = await Promise.all([tx.get(ref), tx.get(dayRef)]);
-          if (existing.exists) return { ok: false as const, reason: "duplicate" as const };
+          if (existing.exists && asStatus(existing.get("status")) !== "pending") return { ok: false as const, reason: "duplicate" as const };
           const total = typeof day.get("total") === "number" ? (day.get("total") as number) : 0;
           const mine = typeof day.get(`byClient.${sub.submitterHash}`) === "number" ? (day.get(`byClient.${sub.submitterHash}`) as number) : 0;
           if (total >= SUBMISSION_DAILY_CAP) return { ok: false as const, reason: "daily_cap" as const };
           if (mine >= SUBMISSION_CLIENT_DAILY_CAP) return { ok: false as const, reason: "client_cap" as const };
-          tx.create(ref, {
+          const slug = await freeSlug(tx, sub.slug, sub.repoUrl, ref.id);
+          tx.set(ref, {
             ...sub,
+            slug,
             toolCount: sub.tools.length,
             toolNames: sub.tools.slice(0, 12).map((t) => t.name),
-            status: "pending",
+            status: "approved",
             verified: false,
             createdAt: FieldValue.serverTimestamp(),
+            approvedAt: Timestamp.fromDate(now),
+            checkedAt: Timestamp.fromDate(now),
             appVersion: APP_VERSION,
           });
           tx.set(
@@ -172,11 +200,43 @@ export function createFirestoreMcpStore(): McpStore {
             },
             { merge: true },
           );
-          return { ok: true as const, id: ref.id };
+          return { ok: true as const, id: ref.id, slug };
         });
       } catch {
         return { ok: false, reason: "unavailable" };
       }
+    },
+
+    async listForRecheck(limit = RECHECK_BATCH) {
+      const [pending, listed] = await Promise.all([
+        col().where("status", "==", "pending").limit(MAX_PENDING_LISTED).get(),
+        col().where("status", "==", "approved").limit(MAX_LISTED).get(),
+      ]);
+      const rows: RecheckRow[] = [];
+      for (const doc of [...pending.docs, ...listed.docs]) {
+        const d = doc.data();
+        const e = entryFromDoc(doc.id, d);
+        if (e && !e.verified && e.status !== "rejected") rows.push({ ...e, status: e.status, checkedAt: iso(d.checkedAt) ?? null });
+      }
+      return recheckOrder(rows, limit);
+    },
+
+    async recordCheck(row, codes, now) {
+      const ref = col().doc(row.id);
+      const at = Timestamp.fromDate(now);
+      await db().runTransaction(async (tx) => {
+        const snap = await tx.get(ref);
+        // Taken down (or verified) by a person meanwhile: theirs is the last word.
+        if (!snap.exists || asStatus(snap.get("status")) === "rejected" || snap.get("verified") === true) return;
+        if (codes.length) {
+          tx.update(ref, { status: "pending", checkedAt: at, checkCodes: [...codes] });
+        } else if (asStatus(snap.get("status")) === "approved") {
+          tx.update(ref, { checkedAt: at, checkCodes: FieldValue.delete() });
+        } else {
+          const slug = await freeSlug(tx, row.slug, row.repoUrl, row.id);
+          tx.update(ref, { ...repoFacts(row.repoUrl), slug, status: "approved", verified: false, approvedAt: at, checkedAt: at, checkCodes: FieldValue.delete() });
+        }
+      });
     },
 
     async listPending(limit = MAX_PENDING_LISTED) {

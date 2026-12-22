@@ -1,6 +1,6 @@
 // v2.1.0 — the MCP directory's routes and page loaders: POST /api/mcps/submit
-// (limits, validation, honeypot, pending only), /api/internal/mcps/review
-// (fails closed, approves, rejects) and lib/mcps/cached.ts (what pages show).
+// (limits, validation, honeypot, checks, published at once), /api/internal/mcps/review
+// (fails closed, verifies, takes down), /api/internal/mcps/recheck (the daily job) and lib/mcps/cached.ts (what pages show).
 // The store is the in-memory one; Firebase is never touched.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -15,6 +15,10 @@ vi.mock("@/lib/firebase/admin", () => ({
   },
 }));
 
+const runChecks = vi.fn();
+vi.mock("@/lib/mcps/runChecks", () => ({ runChecks: (...a: unknown[]) => runChecks(...a) }));
+
+import { GET as recheck } from "@/app/api/internal/mcps/recheck/route";
 import { POST as submit } from "@/app/api/mcps/submit/route";
 import { GET as listPending, POST as review } from "@/app/api/internal/mcps/review/route";
 import { loadDirectoryCards, loadMcpEntry } from "@/lib/mcps/cached";
@@ -38,7 +42,6 @@ const VALID = {
   repoUrl: "https://github.com/acme/weather-mcp",
   name: "Weather MCP",
   description: "Forecasts and alerts for any city, from a public weather API.",
-  author: "Acme",
   license: "MIT",
   category: "web",
   clients: ["claude-code", "cursor"],
@@ -54,6 +57,7 @@ beforeEach(() => {
   store = createMemoryMcpStore();
   setMcpStoreForTests(store);
   revalidateTag.mockClear();
+  runChecks.mockReset().mockResolvedValue({ status: "pass" });
 });
 afterEach(() => {
   setMcpStoreForTests(null);
@@ -61,16 +65,28 @@ afterEach(() => {
 });
 
 describe("POST /api/mcps/submit", () => {
-  it("stores a valid submission as pending and shows nothing publicly", async () => {
-    const res = await submit(post(VALID));
-    expect(res.status).toBe(202);
-    expect(await res.json()).toEqual({ ok: true, status: "pending" });
+  it("publishes a submission that passes the checks, as community and by the repository's owner", async () => {
+    const res = await submit(post({ ...VALID, author: "Microsoft", repoUrl: "https://github.com/acme/weather-mcp/tree/deadbeef/server" }));
+    expect(res.status).toBe(201);
+    expect(await res.json()).toEqual({ ok: true, status: "published", slug: "weather-mcp" });
     expect(res.headers.get("cache-control")).toBe("no-store");
-    const [row] = await store.listPending();
-    expect(row).toMatchObject({ slug: "weather-mcp", status: "pending", repoUrl: "https://github.com/acme/weather-mcp" });
-    expect(await store.listApprovedCards()).toEqual([]);
-    expect((await loadDirectoryCards("en")).some((c) => c.slug === "weather-mcp")).toBe(false);
-    expect(await loadMcpEntry("weather-mcp")).toBeNull();
+    expect(revalidateTag).toHaveBeenCalledWith("mcp-directory", { expire: 0 });
+    expect((await loadDirectoryCards("en")).find((c) => c.slug === "weather-mcp")).toMatchObject({ source: "submission", verified: false, author: "acme" });
+    // The branch or commit typed is not kept: it could be a fork's.
+    expect(await loadMcpEntry("weather-mcp")).toMatchObject({ repoUrl: "https://github.com/acme/weather-mcp/tree/HEAD/server" });
+  });
+
+  it("stores nothing when a check fails, says which, and lets the author try again", async () => {
+    runChecks.mockResolvedValueOnce({ status: "fail", codes: ["package_not_in_repo"] });
+    const res = await submit(post(VALID));
+    expect(res.status).toBe(422);
+    expect(await res.json()).toEqual({ ok: false, error: "checks_failed", checks: ["package_not_in_repo"] });
+    runChecks.mockResolvedValueOnce({ status: "unavailable" });
+    const down = await submit(post(VALID));
+    expect(down.status).toBe(503);
+    expect(await down.json()).toMatchObject({ error: "checks_unavailable" });
+    expect(store.rows.size).toBe(0);
+    expect((await submit(post(VALID))).status).toBe(201);
   });
 
   it("stores a hash of the client, never the IP", async () => {
@@ -82,7 +98,8 @@ describe("POST /api/mcps/submit", () => {
 
   it("answers a filled honeypot like a success and stores nothing", async () => {
     const res = await submit(post({ ...VALID, website: "http://spam.example" }));
-    expect(res.status).toBe(202);
+    expect(res.status).toBe(201);
+    expect(runChecks).not.toHaveBeenCalled();
     expect(store.rows.size).toBe(0);
   });
 
@@ -107,20 +124,20 @@ describe("POST /api/mcps/submit", () => {
     const seed = await submit(post({ ...VALID, repoUrl: "https://github.com/Microsoft/playwright-mcp" }));
     expect(seed.status).toBe(409);
     expect(await seed.json()).toMatchObject({ error: "already_listed" });
-    expect((await submit(post(VALID))).status).toBe(202);
+    expect((await submit(post(VALID))).status).toBe(201);
     const again = await submit(post({ ...VALID, repoUrl: "github.com/ACME/weather-mcp.git", name: "Other name" }));
     expect(again.status).toBe(409);
     expect(await again.json()).toMatchObject({ error: "duplicate" });
+    expect(runChecks).toHaveBeenCalledTimes(1);
   });
 
   it("limits a client per minute", async () => {
     const same = { "x-forwarded-for": "192.0.2.201" };
-    expect((await submit(post({ ...VALID, repoUrl: "https://github.com/acme/a1" }, same))).status).toBe(202);
-    expect((await submit(post({ ...VALID, repoUrl: "https://github.com/acme/a2" }, same))).status).toBe(202);
-    const third = await submit(post({ ...VALID, repoUrl: "https://github.com/acme/a3" }, same));
-    expect(third.status).toBe(429);
-    expect(third.headers.get("retry-after")).toBeTruthy();
-    expect(store.rows.size).toBe(2);
+    for (const n of [1, 2, 3]) expect((await submit(post({ ...VALID, repoUrl: `https://github.com/acme/a${n}` }, same))).status).toBe(201);
+    const fourth = await submit(post({ ...VALID, repoUrl: "https://github.com/acme/a4" }, same));
+    expect(fourth.status).toBe(429);
+    expect(fourth.headers.get("retry-after")).toBeTruthy();
+    expect(store.rows.size).toBe(3);
   });
 
   it("maps the store's caps and failures", async () => {
@@ -155,37 +172,54 @@ describe("/api/internal/mcps/review", () => {
     expect((await review(reviewReq("POST", { id: "x", action: "reject" }, {}))).status).toBe(401);
   });
 
-  it("lists pending submissions, approves one and publishes it on the next read", async () => {
+  it("verifies an entry by hand, and takes a listed one down for good", async () => {
     vi.stubEnv("MCP_REVIEW_SECRET", SECRET);
     await submit(post(VALID));
-    const list = await listPending(reviewReq("GET"));
-    expect(list.headers.get("x-robots-tag")).toBe("noindex");
-    const { pending } = (await list.json()) as { pending: Array<{ id: string; slug: string }> };
-    expect(pending.map((p) => p.slug)).toEqual(["weather-mcp"]);
-
-    const res = await review(reviewReq("POST", { id: pending[0].id, action: "approve", verified: false }));
-    expect(res.status).toBe(200);
+    const [id] = [...store.rows.keys()];
+    const res = await review(reviewReq("POST", { id, action: "approve", verified: true }));
     expect(await res.json()).toMatchObject({ ok: true, status: "approved", slug: "weather-mcp" });
-    expect(revalidateTag).toHaveBeenCalledWith("mcp-directory", { expire: 0 });
-
-    const cards = await loadDirectoryCards("en");
-    expect(cards.find((c) => c.slug === "weather-mcp")).toMatchObject({ source: "submission", verified: false });
-    expect(cards.slice(0, SEED_MCPS.length).every((c) => c.verified)).toBe(true);
-    expect(await loadMcpEntry("weather-mcp")).toMatchObject({ name: "Weather MCP", status: "approved" });
+    expect(await loadMcpEntry("weather-mcp")).toMatchObject({ verified: true });
+    expect((await review(reviewReq("POST", { id, action: "reject", note: "spam" }))).status).toBe(200);
+    expect(await loadMcpEntry("weather-mcp")).toBeNull();
+    expect((await submit(post(VALID))).status).toBe(409);
   });
 
-  it("refuses reserved slugs, unknown ids and malformed bodies; rejects", async () => {
+  it("refuses reserved slugs, unknown ids and malformed bodies", async () => {
     vi.stubEnv("MCP_REVIEW_SECRET", SECRET);
     await submit(post(VALID));
-    const [row] = await store.listPending();
-    expect((await review(reviewReq("POST", { id: row.id, action: "approve", slug: "playwright" }))).status).toBe(400);
-    expect((await review(reviewReq("POST", { id: row.id, action: "approve", slug: "submit" }))).status).toBe(400);
+    const [id] = [...store.rows.keys()];
+    expect((await review(reviewReq("POST", { id, action: "approve", slug: "playwright" }))).status).toBe(400);
+    expect((await review(reviewReq("POST", { id, action: "approve", slug: "submit" }))).status).toBe(400);
     expect((await review(reviewReq("POST", { id: "missing", action: "approve" }))).status).toBe(404);
     expect((await review(reviewReq("POST", { id: "../x", action: "approve" }))).status).toBe(400);
-    expect((await review(reviewReq("POST", { id: row.id, action: "publish" }))).status).toBe(400);
-    const rejected = await review(reviewReq("POST", { id: row.id, action: "reject", note: "Not an MCP server" }));
-    expect(rejected.status).toBe(200);
-    expect(await loadMcpEntry("weather-mcp")).toBeNull();
+    expect((await review(reviewReq("POST", { id, action: "publish" }))).status).toBe(400);
+  });
+});
+
+describe("GET /api/internal/mcps/recheck", () => {
+  const call = (token?: string) => recheck(new NextRequest("http://localhost/api/internal/mcps/recheck", { headers: token ? auth(token) : {} }));
+
+  it("fails closed", async () => {
+    vi.stubEnv("CRON_SECRET", "");
+    vi.stubEnv("MCP_REVIEW_SECRET", "");
+    expect((await call(SECRET)).status).toBe(503);
+    vi.stubEnv("CRON_SECRET", SECRET);
+    expect((await call()).status).toBe(401);
+    expect((await call("wrong-token-wrong-token")).status).toBe(401);
+  });
+
+  it("lists what was waiting, takes off what stopped passing and leaves the rest when a service is down", async () => {
+    vi.stubEnv("CRON_SECRET", SECRET);
+    const row = (n: string, status: "pending" | "approved") => ({ ...(VALID as unknown as NewSubmission), author: "Typed Name", name: n, slug: n, repoUrl: `https://github.com/Acme/${n}`, repoKey: `acme/${n}`, submitterHash: "h", id: n, status });
+    store = createMemoryMcpStore([row("waiting", "pending"), row("bad", "approved"), row("flaky", "approved")]);
+    setMcpStoreForTests(store);
+    runChecks.mockImplementation(async (e: { name: string }) => (e.name === "bad" ? { status: "fail", codes: ["malware"] } : e.name === "flaky" ? { status: "unavailable" } : { status: "pass" }));
+    const res = await call(SECRET);
+    expect(await res.json()).toEqual({ ok: true, checked: 2, skipped: 1, listed: ["waiting"], removed: [{ slug: "bad", codes: ["malware"] }], held: [] });
+    expect(revalidateTag).toHaveBeenCalledTimes(1);
+    const listed = (await loadDirectoryCards("en")).filter((c) => c.source === "submission");
+    expect(listed.map((c) => c.slug).sort()).toEqual(["flaky", "waiting"]);
+    expect(listed.find((c) => c.slug === "waiting")?.author).toBe("Acme");
   });
 });
 
@@ -215,11 +249,9 @@ describe("what the pages show", () => {
 
   it("never lets an approved submission shadow a seed's slug", async () => {
     await store.submit(
-      { ...(VALID as unknown as NewSubmission), repoUrl: "https://github.com/x/y", slug: "playwright", repoKey: "x/y", submitterHash: "h" },
+      { ...(VALID as unknown as NewSubmission), author: "x", repoUrl: "https://github.com/x/y", slug: "playwright", repoKey: "x/y", submitterHash: "h" },
       new Date(),
     );
-    const [row] = await store.listPending();
-    await store.review(row.id, { action: "approve" }, new Date());
     const cards = await loadDirectoryCards("en");
     expect(cards.filter((c) => c.slug === "playwright")).toHaveLength(1);
     expect(cards.find((c) => c.slug === "playwright")?.source).toBe("seed");

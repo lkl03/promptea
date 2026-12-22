@@ -4,6 +4,24 @@ All notable changes to Promptea are documented here.
 
 ---
 
+## v2.1.4 — 2026-12-22
+
+**A community section in the MCP directory, with automatic checks instead of a manual queue.** The report is [`docs/release/v2.1.4/release-report.md`](./docs/release/v2.1.4/release-report.md).
+
+### Added
+- "Built by the community" on `/mcps`, with the newest entries, and a source filter (`?source=verified|community`).
+- Automatic checks (`lib/mcps/checks.ts`). A submission that passes is published at once; one that fails is not stored, and the form lists what to fix in the four languages.
+- `GET /api/internal/mcps/recheck`, a daily cron: repeats the checks, lists what was pending and takes off what stopped passing.
+- "Report a problem" on community pages (a GitHub issue).
+
+### Changed
+- The author shown is the repository's owner on GitHub; the form no longer asks for it.
+- A folder's link always points to the default branch.
+- `/api/internal/mcps/review` is now for taking entries down or verifying them by hand.
+- Submit limits: 3 per minute and 8 per 10 minutes, so an author can fix and resend. Still 3 published per person and 40 in all per day.
+
+---
+
 ## v2.1.3 — 2026-12-22
 
 **More MCP servers tested, in two clients, and two fixes.** The report is [`docs/release/v2.1.3/release-report.md`](./docs/release/v2.1.3/release-report.md). Nothing new in Firestore.

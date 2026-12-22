@@ -3,8 +3,8 @@
 // v2.1.0 — what the public form may send. Every field has a length cap, every
 // list a size cap, and the free-text fields lose control characters. The
 // install command is checked for shape only (a program name and plain
-// arguments): it is shown to readers after a person approves the entry, and
-// Promptea never runs it.
+// arguments); lib/mcps/checks.ts then decides what may be listed, and Promptea
+// never runs it.
 //
 // Pure (zod only): the route validates with it and the form reuses the limits.
 
@@ -101,7 +101,6 @@ export const SubmissionSchema = z
     repoUrl: RepoUrlSchema,
     name: text(L.name),
     description: text(L.description, 10),
-    author: text(L.author),
     license: text(L.license),
     category: z.enum(MCP_CATEGORIES),
     clients: z.array(z.enum(MCP_CLIENTS)).min(1).max(MCP_CLIENTS.length),

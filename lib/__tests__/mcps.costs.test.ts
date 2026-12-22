@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 
 import { budgetLimits } from "@/lib/ai/budget";
 import { suggestCallConfig } from "@/lib/mcps/creator/suggest";
-import { MAX_LISTED, MAX_PENDING_LISTED, MCP_SUBMIT_LIMITS, SUBMISSION_CLIENT_DAILY_CAP, SUBMISSION_DAILY_CAP } from "@/lib/mcps/store";
+import { MAX_LISTED, MAX_PENDING_LISTED, MCP_SUBMIT_LIMITS, RECHECK_BATCH, SUBMISSION_CLIENT_DAILY_CAP, SUBMISSION_DAILY_CAP } from "@/lib/mcps/store";
 import { MCP_SUGGEST_RATE_LIMIT } from "@/app/api/mcps/suggest/route";
 
 const ROOT = process.cwd();
@@ -70,11 +70,13 @@ describe("MCP Hub costs", () => {
     expect(src).toMatch(/\.limit\(Math\.min\(limit, MAX_PENDING_LISTED\)\)/);
     expect(MAX_LISTED).toBeLessThanOrEqual(500);
     expect(MAX_PENDING_LISTED).toBeLessThanOrEqual(50);
+    // v2.1.4: the daily re-check reads the same bounded queries and writes one document per entry.
+    expect(RECHECK_BATCH).toBeLessThanOrEqual(60);
   });
 
   it("keeps the write and AI limits", () => {
     expect(read("app/api/mcps/suggest/route.ts")).toMatch(/export const maxDuration = 30;/);
-    expect(MCP_SUBMIT_LIMITS).toEqual({ perMinute: 2, per10Minutes: 3 });
+    expect(MCP_SUBMIT_LIMITS).toEqual({ perMinute: 3, per10Minutes: 8 });
     expect(SUBMISSION_CLIENT_DAILY_CAP).toBe(3);
     expect(SUBMISSION_DAILY_CAP).toBe(40);
     expect(MCP_SUGGEST_RATE_LIMIT).toEqual({ limit: 4, windowMs: 60_000 });

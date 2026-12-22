@@ -834,12 +834,12 @@ export function howItWorksDoc(lang: Locale): PageDoc {
                 ),
               },
               {
-                name: t("Send yours for review", "Mandá el tuyo a revisión", "Envie o seu para revisão", "提交你的服务器供审核"),
+                name: t("Publish yours", "Publicá el tuyo", "Publique o seu", "发布你的服务器"),
                 text: t(
-                  "Paste the address of a public GitHub repository. It appears in the directory only after a person approves it.",
-                  "Pegá la dirección de un repositorio público de GitHub. Aparece en el directorio solo después de que una persona lo apruebe.",
-                  "Cole o endereço de um repositório público do GitHub. Ele só aparece no diretório depois que uma pessoa o aprovar.",
-                  "粘贴一个公开GitHub仓库的地址。只有经人工批准后，它才会出现在目录中。",
+                  "Paste the address of a public GitHub repository. If it passes the automatic checks, it is listed right away in the community section.",
+                  "Pegá la dirección de un repositorio público de GitHub. Si pasa los controles automáticos, aparece en el momento en la sección de la comunidad.",
+                  "Cole o endereço de um repositório público do GitHub. Se passar nas verificações automáticas, aparece na hora na seção da comunidade.",
+                  "粘贴一个公开GitHub仓库的地址。通过自动检查后，它会立即出现在社区板块中。",
                 ),
               },
               {

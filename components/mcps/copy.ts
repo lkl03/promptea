@@ -157,10 +157,10 @@ export const MC = {
   testedIn: { es: "Probado en", en: "Tested in", pt: "Testado em", zh: "已测试客户端" },
   checkedOn: { es: "Revisado el", en: "Checked on", pt: "Revisado em", zh: "核对日期" },
   communityNote: {
-    es: "Entrada enviada por la comunidad y aprobada a mano. Promptea no revisó su código: leelo antes de instalarlo.",
-    en: "Submitted by the community and approved by hand. Promptea has not reviewed its code: read it before installing.",
-    pt: "Enviado pela comunidade e aprovado manualmente. O Promptea não revisou o código: leia antes de instalar.",
-    zh: "由社区提交并经人工批准。Promptea未审查其代码：安装前请先阅读。",
+    es: "Publicado por la comunidad después de controles automáticos. Promptea no revisó su código: leelo antes de instalarlo.",
+    en: "Published by the community after automatic checks. Promptea has not reviewed its code: read it before installing.",
+    pt: "Publicado pela comunidade após verificações automáticas. O Promptea não revisou o código: leia antes de instalar.",
+    zh: "由社区发布，已通过自动检查。Promptea未审查其代码：安装前请先阅读。",
   },
   allMcps: { es: "Todos los MCPs", en: "All MCPs", pt: "Todos os MCPs", zh: "全部MCP" },
   relatedTitle: { es: "MCPs parecidos", en: "Similar MCP servers", pt: "MCPs parecidos", zh: "类似的MCP服务器" },
@@ -181,12 +181,17 @@ export const MC = {
   },
 
   // Submit
-  submitTitle: { es: "Sumá un servidor MCP", en: "Submit an MCP server", pt: "Envie um servidor MCP", zh: "提交MCP服务器" },
+  submitTitle: {
+    es: "Publicá tu servidor MCP",
+    en: "Publish your MCP server",
+    pt: "Publique o seu servidor MCP",
+    zh: "发布你的MCP服务器",
+  },
   submitLede: {
-    es: "Pegá la URL de un repositorio público de GitHub. Leemos su README y su package.json para completar el formulario; vos revisás y corregís. Cada envío lo aprueba una persona antes de publicarse.",
-    en: "Paste the URL of a public GitHub repository. We read its README and package.json to fill in the form; you check and fix it. A person approves every submission before it is published.",
-    pt: "Cole a URL de um repositório público do GitHub. Lemos o README e o package.json para preencher o formulário; você revisa e corrige. Uma pessoa aprova cada envio antes de publicar.",
-    zh: "粘贴一个公开GitHub代码仓库的URL。我们会读取它的README和package.json来填写表单，由你检查并修正。每次提交都会在发布前经过人工审核。",
+    es: "Pegá la URL de un repositorio público de GitHub: completamos el formulario con su README y vos lo revisás. Si pasa los controles automáticos, se publica en el momento.",
+    en: "Paste the URL of a public GitHub repository: we fill in the form from its README and you check it. If it passes the automatic checks, it is published right away.",
+    pt: "Cole a URL de um repositório público do GitHub: preenchemos o formulário com o README e você revisa. Se passar nas verificações automáticas, é publicado na hora.",
+    zh: "粘贴一个公开GitHub代码仓库的URL：我们根据其README填写表单，由你检查。通过自动检查后会立即发布。",
   },
   repoUrl: { es: "URL del repositorio", en: "Repository URL", pt: "URL do repositório", zh: "代码仓库URL" },
   repoUrlHint: {
@@ -210,10 +215,10 @@ export const MC = {
     zh: "无法读取该代码仓库（是否公开？URL是否正确？）。你可以手动填写表单。",
   },
   readPrivacy: {
-    es: "Tu navegador lee los archivos directo de GitHub. Promptea no descarga, instala ni ejecuta nada del repositorio.",
-    en: "Your browser reads the files straight from GitHub. Promptea does not download, install or run anything from the repository.",
-    pt: "Seu navegador lê os arquivos direto do GitHub. O Promptea não baixa, instala nem executa nada do repositório.",
-    zh: "文件由你的浏览器直接从GitHub读取。Promptea不会下载、安装或运行该仓库中的任何内容。",
+    es: "Leemos el README y los datos del paquete para completar el formulario y hacer los controles. Promptea no instala ni ejecuta nada del repositorio.",
+    en: "We read the README and the package's details to fill in the form and run the checks. Promptea does not install or run anything from the repository.",
+    pt: "Lemos o README e os dados do pacote para preencher o formulário e fazer as verificações. O Promptea não instala nem executa nada do repositório.",
+    zh: "我们会读取README和软件包信息来填写表单并进行检查。Promptea不会安装或运行该仓库中的任何内容。",
   },
   badUrl: {
     es: "Tiene que ser la URL de un repositorio de GitHub: https://github.com/dueño/repo",
@@ -262,14 +267,29 @@ export const MC = {
   toolDescription: { es: "Qué hace", en: "What it does", pt: "O que faz", zh: "用途" },
   addTool: { es: "Agregar herramienta", en: "Add tool", pt: "Adicionar ferramenta", zh: "添加工具" },
   removeTool: { es: "Quitar", en: "Remove", pt: "Remover", zh: "删除" },
-  send: { es: "Enviar para revisión", en: "Send for review", pt: "Enviar para revisão", zh: "提交审核" },
-  sending: { es: "Enviando…", en: "Sending…", pt: "Enviando…", zh: "提交中…" },
-  sentTitle: { es: "¡Gracias! Lo recibimos", en: "Thanks! We got it", pt: "Obrigado! Recebemos", zh: "谢谢！已收到" },
+  send: {
+    es: "Publicar",
+    en: "Publish",
+    pt: "Publicar",
+    zh: "发布",
+  },
+  sending: {
+    es: "Controlando…",
+    en: "Checking…",
+    pt: "Verificando…",
+    zh: "检查中…",
+  },
+  sentTitle: {
+    es: "¡Listo! Ya está publicado",
+    en: "Done! It is published",
+    pt: "Pronto! Já está publicado",
+    zh: "完成！已发布",
+  },
   sentBody: {
-    es: "Queda pendiente de revisión. Si lo aprobamos, aparece en el directorio; no hace falta que hagas nada más.",
-    en: "It is now pending review. If we approve it, it shows up in the directory; there is nothing else you need to do.",
-    pt: "Agora está pendente de revisão. Se aprovarmos, ele aparece no diretório; você não precisa fazer mais nada.",
-    zh: "它现在处于待审核状态。如果获得批准，它会出现在目录中；你无需再做任何操作。",
+    es: "Pasó los controles y ya aparece en la sección de la comunidad. Lo volvemos a controlar cada tanto: si deja de pasar, sale del directorio.",
+    en: "It passed the checks and is now in the community section. We check it again from time to time: if it stops passing, it leaves the directory.",
+    pt: "Passou nas verificações e já aparece na seção da comunidade. Verificamos de novo de tempos em tempos: se deixar de passar, sai do diretório.",
+    zh: "它已通过检查，并出现在社区板块中。我们会定期重新检查：如果不再通过，就会从目录中移除。",
   },
   sendAnother: { es: "Enviar otro", en: "Submit another", pt: "Enviar outro", zh: "再提交一个" },
   errValidation: {
@@ -303,12 +323,17 @@ export const MC = {
     zh: "提交失败，请稍后再试。",
   },
   required: { es: "obligatorio", en: "required", pt: "obrigatório", zh: "必填" },
-  reviewNoteTitle: { es: "Cómo revisamos", en: "How we review", pt: "Como revisamos", zh: "我们如何审核" },
+  reviewNoteTitle: {
+    es: "Qué controlamos",
+    en: "What we check",
+    pt: "O que verificamos",
+    zh: "我们检查什么",
+  },
   reviewNote: {
-    es: "Una persona abre el repositorio, compara la descripción, el comando de instalación y las herramientas con su README, y aprueba o rechaza. Nada se publica sin esa revisión, y Promptea nunca ejecuta el código enviado.",
-    en: "A person opens the repository, compares the description, the install command and the tools with its README, and approves or rejects it. Nothing is published without that review, and Promptea never runs the submitted code.",
-    pt: "Uma pessoa abre o repositório, compara a descrição, o comando de instalação e as ferramentas com o README e aprova ou rejeita. Nada é publicado sem essa revisão, e o Promptea nunca executa o código enviado.",
-    zh: "会有专人打开代码仓库，将描述、安装命令和工具与其README进行比对，然后批准或拒绝。未经审核的内容不会发布，Promptea也从不运行提交的代码。",
+    es: "Los controles bajan el riesgo, pero no garantizan que el código sea seguro. Nadie de Promptea lo lee antes de publicarlo.",
+    en: "The checks lower the risk, but they do not guarantee the code is safe. Nobody at Promptea reads it before it is published.",
+    pt: "As verificações reduzem o risco, mas não garantem que o código seja seguro. Ninguém do Promptea o lê antes de publicar.",
+    zh: "这些检查能降低风险，但不能保证代码是安全的。发布前Promptea不会有人阅读代码。",
   },
 } satisfies Record<string, T>;
 

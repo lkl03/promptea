@@ -1,27 +1,30 @@
 // app/api/mcps/submit/route.ts
 //
-// v2.1.0 — the MCP directory's public form. A submission is stored as
-// PENDING: nothing reaches a public page until a person approves it
-// (app/api/internal/mcps/review or the Firebase console).
+// v2.1.0 — the MCP directory's public form. Since v2.1.4 there is no manual
+// queue: a submission that passes the automatic checks (lib/mcps/checks.ts) is
+// listed at once as a community entry; one that fails is not stored, and the
+// answer says which checks failed.
 //
 // In front of the write, in order:
 //   - bots skip and a client is capped per minute (gatePublicWrite);
 //   - a client is capped per 10 minutes on this instance (limiter below);
 //   - JSON only, 64 KB at most, validated with zod (lib/mcps/schema.ts);
 //   - a honeypot field people never see;
-//   - the repository must be a public GitHub URL (parsed and rebuilt, never fetched here);
-//   - in Firestore, one transaction: one submission per server, 3 per client
-//     and 40 in all per day, shared by every instance (lib/mcps/server.ts).
+//   - the repository must be a public GitHub URL (parsed and rebuilt);
+//   - the checks, which read the repository's README and the package registry's
+//     record from four fixed hosts, never a URL typed in the form;
+//   - in Firestore, one transaction: one entry per server, 3 published per
+//     client and 40 in all per day, shared by every instance (lib/mcps/server.ts).
 //
-// Nothing from the submitted repository is fetched, installed or run by the
-// server: the form reads README/package.json in the visitor's browser, and the
-// reviewer checks the repository by hand.
+// Nothing from the submitted repository is installed or run.
 
 import { NextRequest, NextResponse } from "next/server";
 
 import { gatePublicWrite, publicWriteLimiter } from "@/lib/publicWrite";
 import { clientKey, createRateLimiter } from "@/lib/rateLimit";
-import { parseGithubRepoUrl, repoKey } from "@/lib/mcps/github";
+import { parseGithubRepoUrl, publicRepoUrl, repoKey } from "@/lib/mcps/github";
+import { revalidateMcpDirectory } from "@/lib/mcps/cached";
+import { runChecks } from "@/lib/mcps/runChecks";
 import { SubmissionSchema } from "@/lib/mcps/schema";
 import { getMcpStore } from "@/lib/mcps/server";
 import { submissionSlug } from "@/lib/mcps/slug";
@@ -29,6 +32,7 @@ import { SEED_MCPS } from "@/lib/mcps/seed";
 import { MCP_SUBMIT_LIMITS } from "@/lib/mcps/store";
 
 export const runtime = "nodejs";
+export const maxDuration = 45;
 
 const MAX_BODY_BYTES = 64 * 1024;
 
@@ -74,17 +78,32 @@ export async function POST(req: NextRequest) {
   }
   const { website, ...form } = parsed.data;
   // Honeypot filled: answer like a success so a script learns nothing, store nothing.
-  if (website && website.trim()) return json({ ok: true, status: "pending" }, 202);
+  if (website && website.trim()) return json({ ok: true, status: "published" }, 201);
 
   const ref = parseGithubRepoUrl(form.repoUrl);
   const rk = repoKey(ref);
   if (SEED_REPO_KEYS.has(rk)) return json({ ok: false, error: "already_listed" }, 409);
 
-  const result = await getMcpStore().submit(
-    { ...form, slug: submissionSlug(form.name, ref.owner, ref.repo), repoKey: rk, submitterHash: key },
+  const store = getMcpStore();
+  try {
+    if (await store.isSettled(rk)) return json({ ok: false, error: "duplicate" }, 409);
+  } catch {
+    return json({ ok: false, error: "unavailable" }, 503);
+  }
+
+  const repoUrl = publicRepoUrl(ref);
+  const check = await runChecks({ ...form, repoUrl });
+  if (check.status === "unavailable") return json({ ok: false, error: "checks_unavailable" }, 503);
+  if (check.status === "fail") return json({ ok: false, error: "checks_failed", checks: check.codes }, 422);
+
+  const result = await store.submit(
+    { ...form, repoUrl, author: ref.owner, slug: submissionSlug(form.name, ref.owner, ref.repo), repoKey: rk, submitterHash: key },
     new Date(),
   );
-  if (result.ok) return json({ ok: true, status: "pending" }, 202);
+  if (result.ok) {
+    revalidateMcpDirectory();
+    return json({ ok: true, status: "published", slug: result.slug }, 201);
+  }
   switch (result.reason) {
     case "duplicate":
       return json({ ok: false, error: "duplicate" }, 409);

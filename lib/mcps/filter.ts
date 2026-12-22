@@ -8,15 +8,20 @@ import { compatLevel, isCategory, isClient, isTransport, MCP_COMPAT_LEVELS, type
 
 export const PAGE_SIZE = 12;
 
+export const MCP_SOURCE_FILTERS = ["verified", "community"] as const;
+export type McpSourceFilter = (typeof MCP_SOURCE_FILTERS)[number];
+
 export type McpQuery = {
   q: string;
   category: McpCategory | null;
   transport: McpTransport | null;
   client: McpClient | null;
+  /** v2.1.4: hand-checked by Promptea, or published by the community. */
+  source: McpSourceFilter | null;
   page: number;
 };
 
-export const EMPTY_QUERY: McpQuery = { q: "", category: null, transport: null, client: null, page: 1 };
+export const EMPTY_QUERY: McpQuery = { q: "", category: null, transport: null, client: null, source: null, page: 1 };
 
 /** Lower case, no accents, single spaces: "Café-MCP" → "cafe mcp". */
 export function fold(s: string): string {
@@ -46,6 +51,7 @@ export function filterCards(cards: readonly McpCard[], query: McpQuery): McpCard
       (!query.category || c.category === query.category) &&
       (!query.transport || c.transport === query.transport) &&
       (!query.client || c.clients.includes(query.client)) &&
+      (!query.source || c.verified === (query.source === "verified")) &&
       matches(c, query.q),
   );
   // With a client chosen, the best-supported servers come first (tested, documented, config); ties keep their order.
@@ -78,6 +84,14 @@ export function relatedCards(cards: readonly McpCard[], of: Pick<McpCard, "slug"
     .map((x) => x.c);
 }
 
+/** v2.1.4 — the newest community entries, for the section on the listing page. */
+export function latestCommunity(cards: readonly McpCard[], max = 6): McpCard[] {
+  return cards
+    .filter((c) => !c.verified)
+    .sort((a, b) => (b.approvedAt ?? "").localeCompare(a.approvedAt ?? "") || a.name.localeCompare(b.name, "en"))
+    .slice(0, max);
+}
+
 export type Page<T> = { items: T[]; page: number; pages: number; total: number };
 
 export function paginate<T>(items: readonly T[], page: number, size = PAGE_SIZE): Page<T> {
@@ -96,12 +110,14 @@ export function queryFromParams(params: URLSearchParams | Record<string, string 
   const category = get("category");
   const transport = get("transport");
   const client = get("client");
+  const source = get("source");
   const page = Number(get("page"));
   return {
     q: (get("q") ?? "").slice(0, 100),
     category: isCategory(category) ? category : null,
     transport: isTransport(transport) ? transport : null,
     client: isClient(client) ? client : null,
+    source: source === "verified" || source === "community" ? source : null,
     page: Number.isInteger(page) && page > 1 ? Math.min(page, 1000) : 1,
   };
 }
@@ -113,11 +129,12 @@ export function queryToSearch(query: McpQuery): string {
   if (query.category) p.set("category", query.category);
   if (query.transport) p.set("transport", query.transport);
   if (query.client) p.set("client", query.client);
+  if (query.source) p.set("source", query.source);
   if (query.page > 1) p.set("page", String(query.page));
   const s = p.toString();
   return s ? `?${s}` : "";
 }
 
 export function isFiltered(query: McpQuery): boolean {
-  return Boolean(query.q.trim() || query.category || query.transport || query.client);
+  return Boolean(query.q.trim() || query.category || query.transport || query.client || query.source);
 }

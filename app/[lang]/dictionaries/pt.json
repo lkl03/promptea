@@ -565,6 +565,15 @@
     "resources": "Recursos"
   },
   "changelog": {
+    "v214": {
+      "released": "Publicado: 2026-12-22",
+      "items": [
+        "Nova seção \"Feitos pela comunidade\" no diretório de MCPs: qualquer pessoa pode publicar o seu.",
+        "Os envios não esperam mais uma revisão manual. Passam por verificações automáticas e são publicados na hora; se algo falhar, o formulário explica o que corrigir.",
+        "Verificações diárias: se um servidor da comunidade deixar de passar, sai do diretório. Você também pode relatá-lo na página dele.",
+        "Novo filtro por origem: verificados pelo Promptea ou da comunidade."
+      ]
+    },
     "v213": {
       "released": "Publicado: 2026-12-22",
       "items": [

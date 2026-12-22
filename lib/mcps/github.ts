@@ -91,6 +91,15 @@ export function normalizeGithubRepoUrl(input: string): string {
 }
 
 /**
+ * v2.1.4: the URL a community entry links to. A folder is shown on the default
+ * branch, whatever branch or commit was typed (a fork's commit also opens under
+ * the original repository's address).
+ */
+export function publicRepoUrl(r: GithubRepoRef): string {
+  return githubRepoUrl({ owner: r.owner, repo: r.repo, ...(r.path ? { ref: "HEAD", path: r.path } : {}) });
+}
+
+/**
  * One key per server, whatever the branch and letter case: GitHub names are
  * case-insensitive, folders are not. Used to refuse a second submission of
  * the same server and to match the seeds.

@@ -1,8 +1,9 @@
 // app/api/internal/mcps/review/route.ts
 //
-// v2.1.0 — the MCP directory's manual approval. Nothing submitted through the
-// public form is shown until it passes here (or its `status` is set to
-// "approved" by hand in the Firebase console, collection mcp_servers).
+// v2.1.0 — a person's decision on a community entry. Since v2.1.4 nothing waits
+// here: the automatic checks publish (lib/mcps/checks.ts). This route is for
+// taking an entry down ("reject", also when it is listed; the daily job never
+// brings it back) and for marking one as verified by hand ("approve").
 //
 //   GET  /api/internal/mcps/review                 the pending submissions (up to 50)
 //   POST /api/internal/mcps/review                 {"id": "...", "action": "approve", "verified": true, "slug": "optional-new-slug"}
@@ -10,7 +11,7 @@
 //   Authorization: Bearer <MCP_REVIEW_SECRET>
 //
 // Fails closed: without MCP_REVIEW_SECRET (16+ characters) every call is 503.
-// An approval refreshes the cached listing right away. Before approving, open
+// A decision refreshes the cached listing right away. Before verifying, open
 // the repository and check that it is what the entry says, that the install
 // command matches its README, and that nothing in the text is misleading.
 
