@@ -12,7 +12,7 @@
 // Everything here is derived from Intl with an explicit timeZone, so it stays
 // correct without hardcoding the UTC-3 offset.
 
-import { EDITION_KEY_PREFIX, EDITORIAL_TIMEZONE, MAX_BACKDATE_DAYS, isStoryEdition } from "@/lib/domain";
+import { EDITION_KEY_PREFIX, EDITORIAL_TIMEZONE, MAX_BACKDATE_DAYS, MORNING_WINDOW_START_HOUR, isStoryEdition } from "@/lib/domain";
 import type { BlogEdition } from "@/lib/domain";
 import type { Lang } from "@/lib/domain";
 
@@ -111,7 +111,40 @@ export type FreshnessOptions = {
    * disclosed on the rendered article. The automated routine must never set it.
    */
   allowBackdate?: boolean;
+  /**
+   * v2.1.5 — the instant the event happened (ISO with offset). Lets the morning
+   * edition carry a story from the evening before; see morningEditionDay.
+   */
+  eventAt?: string | null;
 };
+
+/**
+ * v2.1.5 — the day whose morning edition an event belongs to: the next day when
+ * it happened at or after 20:00 (editorial time), otherwise the day itself.
+ * Reads no clock, so the idempotency key and the freshness guard agree on it.
+ */
+export function morningEditionDay(eventDate: EditorialDate, eventAt?: string | null): EditorialDate {
+  if (!eventAt) return eventDate;
+  const at = new Date(eventAt);
+  if (Number.isNaN(at.getTime()) || editorialDate(at) !== eventDate) return eventDate;
+  return Number(editorialTime(at).slice(0, 2)) >= MORNING_WINDOW_START_HOUR ? addDays(eventDate, 1) : eventDate;
+}
+
+/**
+ * v2.1.5 — the day a published story ran, for anything that groups stories by
+ * day of publication (the newsletter). Only a morning story may differ from its
+ * event date without being a disclosed late story.
+ */
+export function editionDayOf(a: {
+  edition: BlogEdition;
+  eventDate: EditorialDate;
+  publishedAt: string | null;
+  backdateReason: string | null;
+}): EditorialDate {
+  if (a.edition !== "daily-morning" || a.backdateReason || !a.publishedAt) return a.eventDate;
+  const ran = editorialDate(new Date(a.publishedAt));
+  return ran === addDays(a.eventDate, 1) ? ran : a.eventDate;
+}
 
 export function checkFreshness(
   eventDate: unknown,
@@ -128,7 +161,18 @@ export function checkFreshness(
   // A post-dated event is never acceptable, for any edition or override.
   if (delta < 0) return { ok: false, reason: "future_event", today, daysAhead: -delta };
 
+  // An event time that has not come yet is just as post-dated.
+  if (o.eventAt && Date.parse(o.eventAt) > (o.now ?? new Date()).getTime()) {
+    return { ok: false, reason: "future_event", today, daysAhead: 0 };
+  }
+
   if (delta === 0) return { ok: true, today, backdated: false, daysStale: 0 };
+
+  // v2.1.5: the morning edition also covers the evening before, from 20:00, and
+  // only with the time of the event. The page shows the real event date.
+  if (o.edition === "daily-morning" && morningEditionDay(eventDate, o.eventAt) === today) {
+    return { ok: true, today, backdated: false, daysStale: delta };
+  }
 
   // Weekly editions carry the date they were published; they cannot be backdated.
   // Every story edition (both AI slots and, since v1.8.3, the Tech story) follows

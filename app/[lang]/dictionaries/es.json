@@ -565,6 +565,13 @@
     "resources": "Recursos"
   },
   "changelog": {
+    "v215": {
+      "released": "Publicado: 2026-12-23",
+      "items": [
+        "AI Daily: la edición de la mañana ahora también cubre lo que pasó la noche anterior, desde las 20:00 (hora de Buenos Aires). Las noticias que salían después de la edición de la noche ya no quedan afuera de las dos.",
+        "Esas notas muestran la fecha del hecho junto a la de publicación."
+      ]
+    },
     "v214": {
       "released": "Publicado: 2026-12-22",
       "items": [

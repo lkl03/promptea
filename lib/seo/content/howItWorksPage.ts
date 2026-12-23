@@ -328,10 +328,10 @@ export function howItWorksDoc(lang: Locale): PageDoc {
     {
       name: t("One event of the day", "Un hecho del día", "Um fato do dia", "当天的一件事"),
       text: t(
-        "Each morning's story is about an event of the same editorial day (Buenos Aires time). An older event is published only with a disclosed reason.",
-        "La noticia de cada mañana trata un hecho del mismo día editorial (hora de Buenos Aires). Un hecho anterior solo se publica con un motivo declarado.",
-        "A notícia de cada manhã trata de um fato do mesmo dia editorial (horário de Buenos Aires). Um fato anterior só é publicado com um motivo declarado.",
-        "每天早上的报道都针对同一编辑日（布宜诺斯艾利斯时间）发生的事件。较早的事件只有在说明理由后才会发布。",
+        "The day's stories are about events of the same editorial day (Buenos Aires time); the morning edition also covers the evening before, from 20:00. An older event is published only with a disclosed reason.",
+        "Las noticias del día tratan hechos del mismo día editorial (hora de Buenos Aires); la edición de la mañana también cubre la noche anterior, desde las 20:00. Un hecho anterior solo se publica con un motivo declarado.",
+        "As notícias do dia tratam de fatos do mesmo dia editorial (horário de Buenos Aires); a edição da manhã também cobre a noite anterior, a partir das 20:00. Um fato anterior só é publicado com um motivo declarado.",
+        "每日报道都针对同一编辑日（布宜诺斯艾利斯时间）发生的事件；早间版还涵盖前一天20:00之后的事件。更早的事件只有在说明理由后才会发布。",
       ),
     },
     {

@@ -10,6 +10,7 @@
 // the list to four with a "placeholder" slug whose link 404ed.)
 
 import { isWeeklyEdition, sectionOfEdition, type ArticleLang, type ContentLang } from "@/lib/domain";
+import { editionDayOf } from "@/lib/blog/dates";
 import type { PublicArticle } from "@/lib/blog/types";
 import type { NewsletterEdition, NewsletterLocaleContent, NewsletterStory, NewsletterTool } from "./types";
 import type { EditionWindow } from "./dates";
@@ -30,7 +31,10 @@ export function weekCandidates(articles: PublicArticle[], window: EditionWindow)
   return articles.filter((a) => {
     if (isWeeklyEdition(a.edition)) return false;
     if (sectionOfEdition(a.edition) !== "ai") return false;
-    return a.eventDate >= window.weekStart && a.eventDate <= window.weekEnd;
+    // v2.1.5: by the day it ran. A Monday-morning story about Sunday night comes
+    // out after that week's digest was sent, so it belongs to the next one.
+    const day = editionDayOf(a);
+    return day >= window.weekStart && day <= window.weekEnd;
   });
 }
 

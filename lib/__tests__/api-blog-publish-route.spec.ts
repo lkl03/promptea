@@ -20,7 +20,7 @@ vi.mock("@/lib/blog/cached", () => ({
 }));
 
 import { POST } from "@/app/api/internal/blog/publish/route";
-import { dailyIdempotencyKey, editorialDate } from "@/lib/blog/dates";
+import { addDays, dailyIdempotencyKey, editionIdempotencyKey, editorialDate } from "@/lib/blog/dates";
 
 const SECRET = "a".repeat(48);
 const ENDPOINT = "http://localhost/api/internal/blog/publish";
@@ -306,6 +306,53 @@ describe("API /api/internal/blog/publish", () => {
     );
     expect(res.status).toBe(201);
     expect(publishPostMock).toHaveBeenCalledTimes(1);
+  });
+
+  // --- v2.1.5: the morning edition and the evening before -------------------
+
+  describe("a morning story about last night", () => {
+    const today = editorialDate();
+    const yesterday = addDays(today, -1);
+    const night = (over: Record<string, unknown> = {}) =>
+      makePayload({
+        edition: "daily-morning",
+        eventDate: yesterday,
+        eventAt: `${yesterday}T22:30:00-03:00`,
+        idempotencyKey: editionIdempotencyKey(today, "daily-morning"),
+        ...over,
+      });
+
+    test("is published, and the dry run says it is an overnight story", async () => {
+      expect((await POST(signedRequest(night()))).status).toBe(201);
+      const dry = await POST(signedRequest(night({ dryRun: true })));
+      expect(dry.status).toBe(200);
+      expect(await dry.json()).toMatchObject({ overnight: true, backdated: false, eventDate: yesterday });
+    });
+
+    test("before 20:00, or without the time, it is refused under either key", async () => {
+      for (const eventAt of [`${yesterday}T19:59:00-03:00`, undefined]) {
+        expect((await POST(signedRequest(night({ eventAt })))).status).toBe(400);
+        const own = night({ eventAt, idempotencyKey: editionIdempotencyKey(yesterday, "daily-morning") });
+        const res = await POST(signedRequest(own));
+        expect(res.status).toBe(422);
+        expect(((await res.json()) as { error: string }).error).toBe("stale_event");
+      }
+      expect(publishPostMock).not.toHaveBeenCalled();
+    });
+
+    test("eventAt is refused on another edition, on another day, with a backdate or without an offset", async () => {
+      const cases = [
+        night({ edition: "daily", idempotencyKey: dailyIdempotencyKey(yesterday) }),
+        night({ eventAt: `${addDays(today, -2)}T22:30:00-03:00`, idempotencyKey: editionIdempotencyKey(yesterday, "daily-morning") }),
+        night({ allowBackdate: true, backdateReason: "It surfaced late, after the edition." }),
+        night({ eventAt: `${yesterday}T22:30:00` }),
+      ];
+      for (const c of cases) {
+        const res = await POST(signedRequest(c));
+        expect(res.status).toBe(400);
+        expect(JSON.stringify(await res.json())).toContain("eventAt");
+      }
+    });
   });
 
   // --- idempotency outcomes -------------------------------------------------

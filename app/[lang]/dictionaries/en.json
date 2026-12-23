@@ -565,6 +565,13 @@
     "resources": "Resources"
   },
   "changelog": {
+    "v215": {
+      "released": "Released: 2026-12-23",
+      "items": [
+        "AI Daily: the morning edition now also covers what happened the evening before, from 20:00 (Buenos Aires time). News that came out after the evening edition no longer falls between the two.",
+        "Those stories show the date of the event next to the date of publication."
+      ]
+    },
     "v214": {
       "released": "Released: 2026-12-22",
       "items": [

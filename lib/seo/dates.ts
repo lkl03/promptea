@@ -29,9 +29,9 @@ export type IsoDay = string;
 export const CONTENT_UPDATED = {
   home: "2026-12-03",
   /** /how-it-works (v1.8.1): the long product explanation that used to sit under the home page. */
-  howItWorks: "2026-12-14",
+  howItWorks: "2026-12-23",
   about: "2026-12-03",
-  methodology: "2026-12-03",
+  methodology: "2026-12-23",
   /** v2.0.0: /agents, the entry page for AI agents. */
   agents: "2026-12-06",
   analyzer: "2026-11-14",
@@ -48,10 +48,10 @@ export const CONTENT_UPDATED = {
   glossary: "2026-12-22",
   models: "2026-12-22",
   landings: "2026-11-14",
-  changelog: "2026-12-22",
+  changelog: "2026-12-23",
   /** v1.8.3: /blog/tech (the Tech index; its sitemap date follows its newest story) and /sources. */
   blogTech: "2026-11-11",
-  sources: "2026-11-11",
+  sources: "2026-12-23",
   privacy: "2026-12-09",
   benchmarks: "2026-11-10",
   /** Bumped when the AI Daily index / weekly archive layout changes, not per article. */

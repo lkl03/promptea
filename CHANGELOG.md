@@ -4,6 +4,20 @@ All notable changes to Promptea are documented here.
 
 ---
 
+## v2.1.5 — 2026-12-23
+
+**The AI Daily morning edition also covers the evening before.** It ran at 9:00 and took only events of that same day, so anything published after the 20:00 edition fell between the two.
+
+### Changed
+- `daily-morning` accepts an event from 20:00 (Buenos Aires) of the previous day. The payload has to carry the time of the event in the new `eventAt` field; without it, yesterday's event is still `stale_event`.
+- Such a story keeps its real `eventDate`, shown next to the publication date, and is stored under the morning it runs, so it cannot collide with the previous day's edition.
+- The weekly newsletter groups morning stories by the day they ran.
+- The morning routine's instructions (`docs/editorial/routines/promptea-ai-daily-morning.txt`). They have to be pasted into the routine **after** this version is deployed.
+
+The evening, Tech and weekly editions do not change.
+
+---
+
 ## v2.1.4 — 2026-12-22
 
 **A community section in the MCP directory, with automatic checks instead of a manual queue.** The report is [`docs/release/v2.1.4/release-report.md`](./docs/release/v2.1.4/release-report.md).

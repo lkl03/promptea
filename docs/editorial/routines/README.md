@@ -21,6 +21,10 @@ Para cada rutina, en https://claude.ai/code/routines:
 
 Mientras una línea diga `PASTE_…_HERE`, la rutina no publica: termina en `PUBLICATION_FAILED` (o `BLOCKED`) con `secret_not_configured`. Así nunca firma con un valor vacío.
 
+## Cambio pendiente de aplicar: ventana de la mañana (v2.1.5)
+
+`promptea-ai-daily-morning.txt` ahora acepta hechos desde las 20:00 del día anterior, con su hora en `eventAt`. **Primero se despliega la v2.1.5 y después se pega el texto en la rutina:** con la versión anterior del servidor, una nota de la noche anterior se rechaza. Las otras rutinas no cambian.
+
 ## El chino
 
 - Desde la v1.8.8 el servidor acepta `locales.zh` como **tercer idioma opcional** de cada nota (`lib/blog/types.ts`).
