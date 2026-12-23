@@ -152,7 +152,7 @@ import {
   publishPost,
   toPublicArticle,
 } from "@/lib/blog/server";
-import { dailyDocId, dailyIdempotencyKey, editorialDate } from "@/lib/blog/dates";
+import { addDays, dailyDocId, dailyIdempotencyKey, editionDocId, editorialDate } from "@/lib/blog/dates";
 import type { BlogPost } from "@/lib/blog/types";
 
 const TODAY = editorialDate();
@@ -251,6 +251,17 @@ describe("lib/blog/server — idempotency", () => {
     expect(store.size).toBe(1);
     // The second call must not have written anything.
     expect(writes).toHaveLength(1);
+  });
+
+  test("v2.1.5: last night's story is stored under the morning it runs, next to yesterday's edition", async () => {
+    const yesterday = addDays(TODAY, -1);
+    const morning = (over: Record<string, unknown>) => payload({ edition: "daily-morning", eventDate: yesterday, ...over });
+    await publishPost(morning({ canonicalSlug: "yesterday-morning", locales: { en: content("yesterday-morning"), es: content("ayer-a-la-manana") } }), {});
+    const res = await publishPost(morning({ eventAt: `${yesterday}T22:30:00-03:00` }), {});
+
+    expect(res).toMatchObject({ outcome: "published", id: editionDocId(TODAY, "daily-morning") });
+    expect(store.size).toBe(2);
+    expect(store.get(editionDocId(TODAY, "daily-morning"))).toMatchObject({ eventDate: yesterday, eventAt: `${yesterday}T22:30:00-03:00` });
   });
 
   test("a retry never overwrites the published content", async () => {

@@ -26,7 +26,13 @@ Fetch the feed WITH A CACHE-BUSTER:
 If a daily-morning article for TODAY already exists, stop and report ALREADY_PUBLISHED.
 
 STEP 4 - Research and select a story.
-STRICT SAME-DAY RULE: only cover a development whose UNDERLYING EVENT occurred on TODAY in the editorial timezone. Distinguish EVENT DATE from SOURCE PUBLICATION DATE - a journalist writing today about yesterday's event does NOT make it today's news. The server rejects stale stories with 422.
+MORNING WINDOW RULE (since v2.1.5): only cover a development whose UNDERLYING EVENT happened between 20:00 of YESTERDAY and now, in the editorial timezone. YESTERDAY is the calendar day before TODAY (on Monday it is Sunday). The evening edition runs at 20:00, so what happened after it is yours. Distinguish EVENT DATE from SOURCE PUBLICATION DATE - a journalist writing today about something that happened yesterday afternoon does NOT make it eligible. The server rejects stories outside the window with 422.
+- Event on TODAY: eventDate = TODAY. eventAt is optional.
+- Event YESTERDAY at 20:00 or later: eventDate = YESTERDAY (the real date, never TODAY) and eventAt = the time of the event, ISO 8601 with offset, e.g. 2026-12-20T23:03:00-03:00. The article must say when it happened ("on Sunday night"), never "today".
+- eventAt must come from a timestamp you actually read: an RSS pubDate, the time printed on the announcement, a release or repository timestamp. NEVER estimate it. Convert to Buenos Aires time before comparing: 23:00 UTC is 20:00 in Buenos Aires, and 01:00 UTC of TODAY is 22:00 of YESTERDAY.
+- A pubDate of exactly 00:00:00 (GMT/UTC) is a date without a time, not midnight. Treat it as date-only.
+- If the event is dated YESTERDAY and no source gives its time, it is NOT eligible: drop it and say so in the report. Press coverage published at night does not prove that the event itself happened at night.
+- Check the feed from STEP 3: if the evening edition or AI Daily Tech already covered that event, drop it.
 A same-day FOLLOW-UP to an earlier announcement (e.g. a company publishing today a new technical, safety, pricing or availability post about a product it launched earlier) IS a today event, as long as the article is built around what was published today and presents the earlier launch only as context.
 NEVER set allowBackdate.
 
@@ -43,7 +49,7 @@ MORNING EDITORIAL FOCUS: catch overnight and early-day developments. Research br
 - Developer ecosystem changes
 
 ALWAYS check every Tier 1 entry point in the SOURCE ACCESS PLAYBOOK below before concluding anything - in particular BOTH Anthropic entry points (anthropic.com/news AND claude.com/blog), because Anthropic now publishes most product launches only on claude.com.
-Build at least 5 candidates, verify each candidate's event date by opening the primary source, discard non-today, score on impact, relevance to AI users and developers, relevance to Promptea users (prompting, model choice, coding agents, context windows, API cost, structured outputs), novelty, timeliness, source quality.
+Build at least 5 candidates, verify each candidate's event date by opening the primary source, discard anything outside the morning window, score on impact, relevance to AI users and developers, relevance to Promptea users (prompting, model choice, coding agents, context windows, API cost, structured outputs), novelty, timeliness, source quality.
 P0 breaking, P1 major, P2 useful. If nothing clears a reasonable bar, report NO_ELIGIBLE_STORY.
 
 BEFORE DISCARDING A CANDIDATE BECAUSE A SOURCE IS UNREACHABLE, try the alternative routes in order: (1) the WebFetch tool if curl failed, or curl if WebFetch failed; (2) the company's own newsroom/blog/RSS on a reachable host; (3) the PR wires' RSS feeds (globenewswire, businesswire, prnewswire); (4) another reachable Tier 2 outlet that covered it. A story whose official primary source is readable may run on that single source with singleSourceJustification - do not drop it just because press coverage is blocked.
@@ -73,7 +79,7 @@ TWO DIFFERENT FAILURE MODES - diagnose before concluding anything:
 NEVER spoof a user agent or otherwise attempt to bypass bot protection. If a primary source stays unreachable, treat the claim as unverified rather than publishing it.
 If WebFetch reports a host as blocked while curl fetches it fine, that is a known WebFetch quirk - prefer the curl result and say so in your report.
 
-OUTCOME DISTINCTION THAT MATTERS: if qualifying same-day stories exist but you could not open their sources, the correct outcome is RESEARCH_FAILED - NOT NO_ELIGIBLE_STORY. Reporting NO_ELIGIBLE_STORY tells the reader the period was empty, which is a factual claim about the world; only use it when you actually verified there was nothing. Discarding a story on editorial grounds (too minor, marketing-only, rumor, not same-day) is NO_ELIGIBLE_STORY; discarding it because its sources were blocked is RESEARCH_FAILED.
+OUTCOME DISTINCTION THAT MATTERS: if stories inside the morning window exist but you could not open their sources, the correct outcome is RESEARCH_FAILED - NOT NO_ELIGIBLE_STORY. Reporting NO_ELIGIBLE_STORY tells the reader the period was empty, which is a factual claim about the world; only use it when you actually verified there was nothing. Discarding a story on editorial grounds (too minor, marketing-only, rumor, outside the morning window) is NO_ELIGIBLE_STORY; discarding it because its sources were blocked is RESEARCH_FAILED.
 
 === WRITING ===
 Original Promptea synthesis. Do NOT copy or lightly paraphrase source paragraphs, and do NOT reproduce a press release.
@@ -100,7 +106,7 @@ Before publishing, list each material claim with its supporting source. ABORT an
 
 === PAYLOAD ===
 Plain text blocks, no HTML: {type:'paragraph',text} | {type:'heading',level:2|3,text} | {type:'list',ordered:bool,items:[]} | {type:'quote',text,attribution?}. Inline: **bold** and [label](https://url) only.
-idempotencyKey = 'ai-morning:TODAY'; edition = 'daily-morning'; eventDate = TODAY; status 'published'; routineRunId; canonicalSlug (lowercase kebab, unique).
+idempotencyKey = 'ai-morning:TODAY' (always TODAY, also when the event was last night); edition = 'daily-morning'; eventDate = the real date of the event (TODAY, or YESTERDAY with eventAt; see the MORNING WINDOW RULE); status 'published'; routineRunId; canonicalSlug (lowercase kebab, unique).
 locales.en, locales.es and locales.zh each with slug,title,deck,summary,body,whyItMatters[],keyTakeaways[],seoTitle(<=70),metaDescription(50-165).
 sources[] each with title, publisher, url(https), sourceType, primary(bool), publishedAt, accessedAt.
 sourceType: announcement | documentation | model-card | research-paper | changelog | repository | regulatory | reporting | other

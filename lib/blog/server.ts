@@ -27,7 +27,7 @@ import {
   isPubliclyVisible,
 } from "@/lib/domain";
 import type { ArticleLang, BlogEdition } from "@/lib/domain";
-import { editionDocId, editorialDate } from "@/lib/blog/dates";
+import { editionDocId, editorialDate, morningEditionDay } from "@/lib/blog/dates";
 import { readingMinutes } from "@/lib/blog/render";
 import type {
   ArticleCard,
@@ -486,7 +486,10 @@ export async function publishPost(
   const db = getAdminFirestore();
   // Keyed by edition as well as date, so a Saturday can carry both the weekly
   // recap and a breaking daily story without either overwriting the other.
-  const docId = editionDocId(payload.eventDate, payload.edition);
+  // v2.1.5: a morning story about the evening before lives in the document of the
+  // morning it runs; keyed by event date it would collide with yesterday's.
+  const keyDay = payload.edition === "daily-morning" ? morningEditionDay(payload.eventDate, payload.eventAt) : payload.eventDate;
+  const docId = editionDocId(keyDay, payload.edition);
   const ref = db.collection(COLLECTION).doc(docId);
   const slugIndex = slugIndexFor(payload);
   const now = meta.publishedAtDate ?? new Date();
@@ -528,6 +531,7 @@ export async function publishPost(
       status: payload.status,
       edition: payload.edition,
       eventDate: payload.eventDate,
+      eventAt: payload.eventAt ?? null,
       coveredFrom: payload.coveredFrom ?? null,
       coveredTo: payload.coveredTo ?? null,
       backdateReason: payload.allowBackdate ? (payload.backdateReason ?? null) : null,

@@ -135,9 +135,13 @@ export async function POST(req: NextRequest) {
   // stated reason, is capped at MAX_BACKDATE_DAYS, applies only to the daily
   // edition, and the reason is rendered on the article so the reader always
   // sees that the event predates publication. It is never silent.
+  //
+  // v2.1.5: the morning edition may also carry an event of the evening before,
+  // from 20:00, when `eventAt` gives its time. No override is involved.
   const freshness = checkFreshness(payload.eventDate, {
     edition: payload.edition,
     allowBackdate: payload.allowBackdate,
+    eventAt: payload.eventAt,
   });
 
   if (payload.status === "published" && !freshness.ok) {
@@ -165,6 +169,7 @@ export async function POST(req: NextRequest) {
         eventDate: payload.eventDate,
         today: freshness.today,
         backdated: freshness.ok ? freshness.backdated : false,
+        overnight: freshness.ok && !freshness.backdated && freshness.daysStale > 0,
         sourceCount: payload.sources.length,
         primarySourceCount: payload.sources.filter((s) => s.primary).length,
       },

@@ -526,6 +526,13 @@ export function editionsOfSection(section: BlogSection): BlogEdition[] {
  */
 export const RESERVED_BLOG_SLUGS = ["tech", "weekly", "feed"] as const;
 
+/**
+ * v2.1.5 — from this hour (editorial timezone) an event belongs to the NEXT
+ * day's morning edition: the evening edition runs at 20:00, so what happens
+ * after it had no edition to go to.
+ */
+export const MORNING_WINDOW_START_HOUR = 20;
+
 /** How far back a manually backdated post may reach, in days. */
 export const MAX_BACKDATE_DAYS = 14;
 
