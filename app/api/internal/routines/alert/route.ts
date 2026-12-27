@@ -13,13 +13,16 @@
 // double cron fire harmless). Nothing is sent when everything is on time, when
 // ROUTINE_ALERT_TO is not set, or in dryRun. A Buffer failure never stops the
 // report on the routines: readXSchedule() does not throw.
+//
+// v2.1.7: the optional morning slot alone mails only on days with a new run
+// without a story (needsRoutineAlert), not every day.
 
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { APP_VERSION } from "@/lib/version";
 import { editorialDate } from "@/lib/blog/dates";
 import { hasBearer, usableSecrets } from "@/lib/ops/auth";
-import { alertRecipients, evaluateRoutineHealth, renderAlertEmail } from "@/lib/ops/routineHealth";
+import { alertRecipients, evaluateRoutineHealth, needsRoutineAlert, renderAlertEmail } from "@/lib/ops/routineHealth";
 import { claimAlertDay, readRoutineActivity, releaseAlertDay } from "@/lib/ops/server";
 import { xScheduleNeedsAlert } from "@/lib/ops/xSchedule";
 import { readXSchedule } from "@/lib/social/server";
@@ -58,6 +61,7 @@ export async function GET(req: NextRequest) {
 
   const base = { ok: true, overdue: report.overdue, xSchedule, checkedAt: report.checkedAt };
   if (report.overdue.length === 0 && !tweetsAlert) return json({ ...base, emailed: false, reason: "all_on_time" }, 200);
+  if (!tweetsAlert && !needsRoutineAlert(report)) return json({ ...base, emailed: false, reason: "no_new_runs" }, 200);
   if (dryRun) return json({ ...base, emailed: false, reason: "dry_run", preview: renderAlertEmail(report, xSchedule).subject }, 200);
 
   const to = alertRecipients(process.env.ROUTINE_ALERT_TO);

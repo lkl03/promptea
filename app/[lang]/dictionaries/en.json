@@ -565,6 +565,12 @@
     "resources": "Resources"
   },
   "changelog": {
+    "v217": {
+      "released": "Released: 2026-12-27",
+      "items": [
+        "The MCP directory and the sitemap now share one copy of the community list, so it is read half as often."
+      ]
+    },
     "v216": {
       "released": "Released: 2026-12-27",
       "items": [

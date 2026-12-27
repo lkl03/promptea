@@ -10,6 +10,7 @@ import {
   alertRecipients,
   evaluateRoutine,
   evaluateRoutineHealth,
+  needsRoutineAlert,
   renderAlertEmail,
   slotsBetween,
   type RoutineActivity,
@@ -102,6 +103,50 @@ describe("report and email", () => {
     expect(mail.text).toContain("se permiten 3");
     expect(mail.html).toContain("<strong>AI Daily Tech</strong>");
     expect(mail.text + mail.html).not.toMatch(/SECRET|secret/);
+  });
+
+  // v2.1.7: the real case. Last morning story on Wed 16/12; NO_ELIGIBLE_STORY from the 17th on.
+  describe("the morning slot, 17-27/12", () => {
+    const report = (day: string, more: Partial<RoutineActivity> = {}) => {
+      const t = at(`${day}T16:00:22Z`);
+      const recent = { lastAt: new Date(t.getTime() - 60 * 60_000) };
+      return evaluateRoutineHealth({ daily: recent, tech: recent, weekly: recent, newsletter: recent, morning: { lastAt: at("2026-12-16T12:13:00Z") }, ...more }, t);
+    };
+
+    test("mails on each day with a new empty run, and not on the weekend", () => {
+      const days = ["22", "23", "24", "25", "26", "27", "28"];
+      expect(days.map((d) => report(`2026-12-${d}`).routines[1].missedRuns)).toEqual([4, 5, 6, 7, 7, 7, 8]);
+      expect(days.filter((d) => needsRoutineAlert(report(`2026-12-${d}`)))).toEqual(["23", "24", "25", "28"]);
+      // The report itself still counts it as overdue: only the repeated email stops.
+      expect(report("2026-12-27")).toMatchObject({ ok: false, overdue: ["morning"] });
+      expect(report("2026-12-27").routines[1].lastMissedAt).toBe("2026-12-25T12:00:00.000Z");
+    });
+
+    test("any other overdue routine still mails every day, with the morning in the same email", () => {
+      const r = report("2026-12-27", { newsletter: { lastAt: at("2026-12-14T12:07:00Z") } });
+      expect(needsRoutineAlert(r)).toBe(true);
+      const mail = renderAlertEmail(r);
+      expect(mail.subject).toBe("Promptea: una rutina está atrasada (Promptea Weekly (mail)); AI Daily (mañana) lleva 7 corridas sin nota");
+      expect(mail.text).toContain("una vez por día mientras el problema siga");
+    });
+
+    test("no story in 30 days is an alarm even for the optional slot", () => {
+      const r = report("2026-12-27", { morning: { lastAt: null } }); // a Sunday: no new run
+      expect(needsRoutineAlert(r)).toBe(true);
+      expect(renderAlertEmail(r).subject).toBe("Promptea: una rutina está atrasada (AI Daily (mañana))");
+    });
+
+    test("the email does not call it late, and says what it cannot know", () => {
+      const mail = renderAlertEmail(report("2026-12-25"));
+      expect(mail.subject).toBe("Promptea: AI Daily (mañana) lleva 7 corridas sin nota");
+      for (const body of [mail.text, mail.html]) {
+        expect(body).not.toMatch(/atrasada|pasaron su ventana/);
+        expect(body).toContain("el aviso no lo distingue");
+        expect(body).toContain("NO_ELIGIBLE_STORY");
+        expect(body).toContain("https://claude.ai/code/routines/trig_017wm2bnfBRBsUzsHBU2kvYZ");
+        expect(body).toContain("se repite solo si otra corrida termina sin nota");
+      }
+    });
   });
 
   test("ROUTINE_ALERT_TO parsing", () => {

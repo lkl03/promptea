@@ -43,7 +43,9 @@ describe("MCP Hub costs", () => {
     }
     const cached = read("lib/mcps/cached.ts");
     expect(cached).toMatch(/MCP_REVALIDATE_SECONDS = 60 \* 60;/);
-    expect(cached.match(/unstable_cache\(/g)).toHaveLength(2);
+    // v2.1.7: the list is shared by two bundles, the entry is not (cacheBundles.v217.test.ts).
+    expect(cached.match(/\bstableCache\(/g)).toHaveLength(1);
+    expect(cached.match(/\bunstable_cache\(/g)).toHaveLength(1);
     // A slug that is not listed never reaches Firestore.
     expect(cached).toMatch(/if \(!community\.some\(\(c\) => c\.slug === slug\)\) return null;/);
   });

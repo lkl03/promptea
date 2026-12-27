@@ -43,6 +43,12 @@ export type RoutineSpec = {
   /** Slots it may legitimately produce nothing in (empty days are valid). */
   allowedMisses: number;
   graceMinutes: number;
+  /**
+   * v2.1.7: an empty run is a normal result of this slot, so many of them in a
+   * row are worth a look, not a failure. The email says so, and does not repeat
+   * itself on days when the routine did not run.
+   */
+  optional?: boolean;
 };
 
 const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6] as const;
@@ -72,6 +78,7 @@ export const ROUTINE_SPECS: Record<RoutineKey, RoutineSpec> = {
     schedule: [{ weekdays: WEEKDAYS, hourUtc: 12 }],
     allowedMisses: 4,
     graceMinutes: 180,
+    optional: true,
   },
   tech: {
     key: "tech",
@@ -143,6 +150,8 @@ export type RoutineStatus = {
   lastAt: string | null;
   /** Slots that have fully passed (grace included) since the last output. */
   missedRuns: number;
+  /** The newest of those slots, or null if there is none. */
+  lastMissedAt: string | null;
   allowedMisses: number;
   overdue: boolean;
   /** When it became (or will become) overdue: the first slot past the allowance, plus grace. */
@@ -173,6 +182,7 @@ export function evaluateRoutine(
     measures: spec.measures,
     lastAt: lastAt ? lastAt.toISOString() : null,
     missedRuns: missed.length,
+    lastMissedAt: missed.at(-1)?.toISOString() ?? null,
     allowedMisses: spec.allowedMisses,
     overdue: lastAt === null ? missed.length > 0 : missed.length > spec.allowedMisses,
     overdueAt: lastAt === null ? null : tipping ? new Date(tipping.getTime() + grace).toISOString() : null,
@@ -193,6 +203,28 @@ export function evaluateRoutineHealth(activity: RoutineActivity, now: Date): Rou
   const routines = ROUTINE_KEYS.map((k) => evaluateRoutine(ROUTINE_SPECS[k], activity[k].lastAt, now, activity[k].detail));
   const overdue = routines.filter((r) => r.overdue).map((r) => r.key);
   return { checkedAt: now.toISOString(), ok: overdue.length === 0, overdue, routines };
+}
+
+/**
+ * v2.1.7: an optional slot with empty runs. Without a single story in the whole
+ * window it is treated like any other overdue routine.
+ */
+const isQuiet = (r: RoutineStatus) => ROUTINE_SPECS[r.key].optional === true && r.lastAt !== null;
+
+/**
+ * v2.1.7: does this report say something the last daily email did not? Any
+ * overdue routine does, every day, except an optional one: that needs a run
+ * without a story whose grace ended in the last 24 hours. Between 2026-12-25
+ * and 27 the morning slot sent the same email three times, two of them on a
+ * weekend, when it does not run.
+ */
+export function needsRoutineAlert(report: RoutineHealthReport): boolean {
+  const now = new Date(report.checkedAt).getTime();
+  return report.routines.some((r) => {
+    if (!r.overdue) return false;
+    if (!isQuiet(r) || r.lastMissedAt === null) return true;
+    return now - (new Date(r.lastMissedAt).getTime() + ROUTINE_SPECS[r.key].graceMinutes * MINUTE) < DAY;
+  });
 }
 
 const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
@@ -220,13 +252,16 @@ const fmt = (iso: string | null) =>
  * or Buffer could not be read, a line under "Al día" when there are.
  */
 export function renderAlertEmail(report: RoutineHealthReport, xSchedule: XScheduleStatus = { state: "not_checked" }): { subject: string; text: string; html: string } {
-  const late = report.routines.filter((r) => r.overdue);
+  const overdue = report.routines.filter((r) => r.overdue);
+  const late = overdue.filter((r) => !isQuiet(r));
+  const quiet = overdue.filter(isQuiet);
   const names = late.map((r) => r.label).join(", ");
   const notice = xScheduleNotice(xSchedule);
   const subject =
     "Promptea: " +
     [
       ...(late.length ? [`${late.length === 1 ? "una rutina está atrasada" : `${late.length} rutinas están atrasadas`} (${names})`] : []),
+      ...quiet.map((r) => `${r.label} lleva ${r.missedRuns} corridas sin nota`),
       ...(notice ? [notice.subject] : []),
     ].join("; ");
   const lines = late.map(
@@ -235,22 +270,31 @@ export function renderAlertEmail(report: RoutineHealthReport, xSchedule: XSchedu
       `Pasaron ${r.missedRuns} corridas sin resultado y se permiten ${r.allowedMisses}. ` +
       `Historial: ${r.routineUrl}`
   );
+  // The check sees published stories, not runs: it cannot tell these two apart, and says so.
+  const quietText = (r: RoutineStatus) =>
+    `${r.label}: ${r.missedRuns} corridas seguidas sin nota; ${r.measures} ${fmt(r.lastAt)} (hora de Buenos Aires). ` +
+    `Este turno es opcional, así que puede no haber encontrado nada para publicar o puede haber fallado: el aviso no lo distingue.`;
   const okLines = [
     ...report.routines.filter((r) => !r.overdue).map((r) => `${r.label}: ${fmt(r.lastAt)}`),
     ...(xSchedule.state === "ok" ? [`Tweets programados para las próximas 48 horas: ${xSchedule.scheduled} (el próximo, ${fmt(xSchedule.nextAt)})`] : []),
   ];
+  const repeats =
+    late.length || notice || quiet.length === 0
+      ? "Este aviso sale una vez por día mientras el problema siga."
+      : "Este aviso se repite solo si otra corrida termina sin nota.";
   const text = [
     ...(late.length ? ["Estas rutinas de Promptea pasaron su ventana:", "", ...lines, ""] : []),
+    ...quiet.flatMap((r) => [quietText(r), `Historial: ${r.routineUrl}`, ""]),
     ...(notice ? [`Tweets: ${notice.text}`, ""] : []),
     ...(okLines.length ? ["Al día:", ...okLines.map((l) => `- ${l}`), ""] : []),
-    ...(late.length
+    ...(overdue.length
       ? [
           "Qué mirar: el historial de corridas de la rutina (el enlace de arriba). Una corrida que terminó en",
           "NO_ELIGIBLE_STORY es correcta; RESEARCH_FAILED, PUBLICATION_FAILED o un permiso denegado no.",
           "",
         ]
       : []),
-    "Este aviso sale una vez por día mientras el problema siga. Revisado: " + fmt(report.checkedAt) + ".",
+    `${repeats} Revisado: ` + fmt(report.checkedAt) + ".",
   ].join("\n");
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const lateHtml = late
@@ -263,9 +307,10 @@ export function renderAlertEmail(report: RoutineHealthReport, xSchedule: XSchedu
     .join("");
   const html =
     (late.length ? `<p>Estas rutinas de Promptea pasaron su ventana:</p><ul>${lateHtml}</ul>` : "") +
+    quiet.map((r) => `<p>${esc(quietText(r))} <a href="${esc(r.routineUrl)}">Historial de la rutina</a></p>`).join("") +
     (notice ? `<p><strong>Tweets</strong>: ${esc(notice.text)}</p>` : "") +
     (okLines.length ? `<p>Al día:</p><ul>${okLines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : "") +
-    (late.length ? `<p>Una corrida que terminó en NO_ELIGIBLE_STORY es correcta; RESEARCH_FAILED, PUBLICATION_FAILED o un permiso denegado no.</p>` : "") +
-    `<p style="color:#666">Este aviso sale una vez por día mientras el problema siga. Revisado: ${esc(fmt(report.checkedAt))}.</p>`;
+    (overdue.length ? `<p>Una corrida que terminó en NO_ELIGIBLE_STORY es correcta; RESEARCH_FAILED, PUBLICATION_FAILED o un permiso denegado no.</p>` : "") +
+    `<p style="color:#666">${repeats} Revisado: ${esc(fmt(report.checkedAt))}.</p>`;
   return { subject, text, html };
 }
