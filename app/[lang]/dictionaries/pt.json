@@ -565,6 +565,13 @@
     "resources": "Recursos"
   },
   "changelog": {
+    "v216": {
+      "released": "Publicado: 2026-12-27",
+      "items": [
+        "Os posts do X na barra lateral e no AI Daily agora são atualizados a cada 6 horas, a partir de uma mesma cópia.",
+        "Se o serviço de onde os lemos falhar, os últimos posts continuam visíveis em vez de um cartão vazio."
+      ]
+    },
     "v215": {
       "released": "Publicado: 2026-12-23",
       "items": [

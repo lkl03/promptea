@@ -9,8 +9,10 @@ vi.mock("server-only", () => ({}));
 
 const state = vi.hoisted(() => ({
   activity: null as unknown,
+  tweets: { state: "ok", scheduled: 2, nextAt: "2026-12-23T15:37:00.000Z" } as unknown,
+  scheduleReads: 0,
   claimed: new Set<string>(),
-  sends: [] as Array<{ to: string[]; subject: string; key?: string }>,
+  sends: [] as Array<{ to: string[]; subject: string; text?: string; key?: string }>,
   failRead: false,
   failSend: false,
 }));
@@ -30,12 +32,20 @@ vi.mock("@/lib/ops/server", () => ({
   },
 }));
 
+// v2.1.6: the tweets check has its own tests (bufferQuota.v216.test.ts); here, only what the route does with it.
+vi.mock("@/lib/social/server", () => ({
+  readXSchedule: async () => {
+    state.scheduleReads++;
+    return state.tweets;
+  },
+}));
+
 vi.mock("resend", () => ({
   Resend: class {
     emails = {
-      send: async (msg: { to: string[]; subject: string }, opts?: { idempotencyKey?: string }) => {
+      send: async (msg: { to: string[]; subject: string; text?: string }, opts?: { idempotencyKey?: string }) => {
         if (state.failSend) return { data: null, error: { name: "application_error" } };
-        state.sends.push({ to: msg.to, subject: msg.subject, key: opts?.idempotencyKey });
+        state.sends.push({ to: msg.to, subject: msg.subject, text: msg.text, key: opts?.idempotencyKey });
         return { data: { id: "em_1" }, error: null };
       },
     };
@@ -66,6 +76,8 @@ const req = (path: string, token?: string) =>
 
 beforeEach(() => {
   state.activity = onTime();
+  state.tweets = { state: "ok", scheduled: 2, nextAt: "2026-12-23T15:37:00.000Z" };
+  state.scheduleReads = 0;
   state.claimed.clear();
   state.sends = [];
   state.failRead = false;
@@ -156,5 +168,35 @@ describe("alert", () => {
     const body = await (await alert(req("/api/internal/routines/alert", CRON))).json();
     expect(body).toMatchObject({ emailed: false, reason: "ROUTINE_ALERT_TO_not_set" });
     expect(state.sends).toHaveLength(0);
+  });
+
+  // --- v2.1.6: tweets scheduled for the next 48 hours -----------------------
+  test("no tweets scheduled → an email of its own, once a day", async () => {
+    state.tweets = { state: "empty" };
+    const first = await (await alert(req("/api/internal/routines/alert", CRON))).json();
+    expect(first).toMatchObject({ emailed: true, overdue: [], xSchedule: { state: "empty" } });
+    expect(state.sends[0].subject).toBe("Promptea: no hay tweets programados para las próximas 48 horas");
+    expect(state.sends[0].text).not.toContain("pasaron su ventana");
+    expect(await (await alert(req("/api/internal/routines/alert", CRON))).json()).toMatchObject({ emailed: false, reason: "already_alerted_today" });
+    expect(state.sends).toHaveLength(1);
+  });
+  test("Buffer unreadable → says so, never 'no tweets', and the overdue routines are still reported", async () => {
+    state.tweets = { state: "unknown", reason: "rate_limited" };
+    state.activity = { ...onTime(), tech: { lastAt: d("2026-01-01T00:00:00Z") } };
+    const body = await (await alert(req("/api/internal/routines/alert", CRON))).json();
+    expect(body).toMatchObject({ emailed: true, overdue: ["tech"] });
+    expect(state.sends[0].subject).toBe("Promptea: una rutina está atrasada (AI Daily Tech); no se pudo revisar Buffer");
+    expect(state.sends[0].text).toContain("trig_016d8RWXCJbYzCYrzKKqfmAc");
+    expect(state.sends[0].text).toContain("No se pudo revisar Buffer (respondió 429");
+    expect(state.sends[0].text).not.toMatch(/ningún post programado|no hay tweets/);
+  });
+  test("Sunday (not checked) with every routine on time → nothing is sent", async () => {
+    state.tweets = { state: "not_checked" };
+    expect(await (await alert(req("/api/internal/routines/alert", CRON))).json()).toMatchObject({ emailed: false, reason: "all_on_time" });
+    expect(state.sends).toHaveLength(0);
+  });
+  test("an unauthorized call never reaches Buffer", async () => {
+    await alert(req("/api/internal/routines/alert", HEALTH));
+    expect(state.scheduleReads).toBe(0);
   });
 });

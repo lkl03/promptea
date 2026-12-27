@@ -4,6 +4,23 @@ All notable changes to Promptea are documented here.
 
 ---
 
+## v2.1.6 — 2026-12-27
+
+**Fewer requests to Buffer, and a warning when there are no tweets scheduled.** On Sunday 2026-12-20 the weekly tweets routine got a 429: the account's 1,000 requests every 30 days, shared by the site's key and the MCP connections, had run out. Nothing was scheduled and nobody was told.
+
+### Fixed
+- `/api/x-feed` and the AI Daily pages kept two separate caches of the same feed, so the site called Buffer up to 24 times a day instead of 12. Next.js builds the key of `unstable_cache` from the compiled text of the function, and the bundler compiles it once for pages and once for routes. `lib/cache/stable.ts` gives both copies the same key.
+- Without `BUFFER_ORGANIZATION_ID`, the organization was looked up with every refresh and not once a week: a cached function called inside another one never reads its cache.
+
+### Changed
+- The feed is refreshed every 6 hours (it was 2), in fixed windows: 4 requests a day.
+- When Buffer fails, a 429 included, the card keeps the last good posts for up to 7 days, and Buffer is not asked again until the next window. They come from the same cache; nothing new in Firestore.
+
+### Added
+- The daily routine alert also checks, Monday to Saturday, that X has a post scheduled in Buffer for the next 48 hours. One read-only request a day. If Buffer cannot be read, the email says so and never reports it as "no tweets".
+
+---
+
 ## v2.1.5 — 2026-12-23
 
 **The AI Daily morning edition also covers the evening before.** It ran at 9:00 and took only events of that same day, so anything published after the 20:00 edition fell between the two.

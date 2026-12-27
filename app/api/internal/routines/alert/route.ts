@@ -5,11 +5,14 @@
 //   GET /api/internal/routines/alert            (Authorization: Bearer <CRON_SECRET>)
 //   GET /api/internal/routines/alert?dryRun=1   (same check, never sends; `true` works too since v1.8.9)
 //
-// Evaluates the same report as /api/internal/routines/health. When at least
-// one routine is overdue it mails ROUTINE_ALERT_TO once per editorial day
-// (a Firestore document per day makes a double cron fire harmless). Nothing
-// is sent when everything is on time, when ROUTINE_ALERT_TO is not set, or
-// in dryRun.
+// Evaluates the same report as /api/internal/routines/health and, since v2.1.6,
+// Monday to Saturday, whether there are tweets scheduled for the next 48 hours
+// (lib/ops/xSchedule.ts; one read-only request to Buffer a day). When a routine
+// is overdue, there are no tweets, or Buffer could not be read, it mails
+// ROUTINE_ALERT_TO once per editorial day (a Firestore document per day makes a
+// double cron fire harmless). Nothing is sent when everything is on time, when
+// ROUTINE_ALERT_TO is not set, or in dryRun. A Buffer failure never stops the
+// report on the routines: readXSchedule() does not throw.
 
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
@@ -18,6 +21,8 @@ import { editorialDate } from "@/lib/blog/dates";
 import { hasBearer, usableSecrets } from "@/lib/ops/auth";
 import { alertRecipients, evaluateRoutineHealth, renderAlertEmail } from "@/lib/ops/routineHealth";
 import { claimAlertDay, readRoutineActivity, releaseAlertDay } from "@/lib/ops/server";
+import { xScheduleNeedsAlert } from "@/lib/ops/xSchedule";
+import { readXSchedule } from "@/lib/social/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -48,9 +53,12 @@ export async function GET(req: NextRequest) {
     return json({ ok: false, error: "storage_unavailable" }, 503);
   }
 
-  const base = { ok: true, overdue: report.overdue, checkedAt: report.checkedAt };
-  if (report.overdue.length === 0) return json({ ...base, emailed: false, reason: "all_on_time" }, 200);
-  if (dryRun) return json({ ...base, emailed: false, reason: "dry_run", preview: renderAlertEmail(report).subject }, 200);
+  const xSchedule = await readXSchedule();
+  const tweetsAlert = xScheduleNeedsAlert(xSchedule);
+
+  const base = { ok: true, overdue: report.overdue, xSchedule, checkedAt: report.checkedAt };
+  if (report.overdue.length === 0 && !tweetsAlert) return json({ ...base, emailed: false, reason: "all_on_time" }, 200);
+  if (dryRun) return json({ ...base, emailed: false, reason: "dry_run", preview: renderAlertEmail(report, xSchedule).subject }, 200);
 
   const to = alertRecipients(process.env.ROUTINE_ALERT_TO);
   const apiKey = (process.env.RESEND_API_KEY ?? "").trim();
@@ -60,13 +68,13 @@ export async function GET(req: NextRequest) {
   const day = editorialDate();
   let first: boolean;
   try {
-    first = await claimAlertDay(day, report.overdue);
+    first = await claimAlertDay(day, tweetsAlert ? [...report.overdue, `x-schedule:${xSchedule.state}`] : report.overdue);
   } catch {
     return json({ ok: false, error: "storage_unavailable" }, 503);
   }
   if (!first) return json({ ...base, emailed: false, reason: "already_alerted_today" }, 200);
 
-  const mail = renderAlertEmail(report);
+  const mail = renderAlertEmail(report, xSchedule);
   try {
     const { error } = await new Resend(apiKey).emails.send(
       {

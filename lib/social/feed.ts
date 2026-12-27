@@ -40,7 +40,10 @@ export type XFeedFailure = "not_configured" | "unauthorized" | "rate_limited" | 
 export type XFeedResult = {
   source: XFeedSource;
   posts: XPost[];
-  /** Why there are no posts (null when the source answered, even with zero posts). */
+  /**
+   * Why the source did not answer (null when it did, even with zero posts). With
+   * posts AND a reason, the posts are the last good ones (v2.1.6).
+   */
   reason: XFeedFailure | null;
   fetchedAt: string;
 };
@@ -51,11 +54,19 @@ export const MAX_POSTS = 10;
 export const MAX_TEXT_CHARS = 600;
 /**
  * How long a fetched feed is reused before the next upstream call (seconds).
- * Promptea posts about once a day. Buffer's free plan allows 600 API calls a
- * day and 1,000 a month per channel, shared with the MCP tools the owner uses
- * to schedule posts: one call every 2 h is ~360 a month.
+ * Promptea posts about once a day. Buffer's free plan allows 1,000 API calls
+ * every 30 days, shared by the site's key and every MCP connection of the
+ * account. On 2026-12-20 they ran out and the weekly tweets were not scheduled.
+ * One call every 6 h is 4 a day, ~120 a month (v2.1.6; it was 2 h).
  */
-export const FEED_REVALIDATE_SECONDS = 2 * 60 * 60;
+export const FEED_REVALIDATE_SECONDS = 6 * 60 * 60;
+/** When Buffer fails, how many windows back the last good posts are looked for: 7 days. */
+export const LAST_GOOD_WINDOWS = (7 * 24 * 60 * 60) / FEED_REVALIDATE_SECONDS;
+
+/** The number of the window an instant falls in. Fixed windows (00, 06, 12, 18 UTC), the same for every page and route. */
+export function feedWindow(now: number): number {
+  return Math.floor(now / (FEED_REVALIDATE_SECONDS * 1000));
+}
 
 // ---------------------------------------------------------------------------
 // Tweet URLs

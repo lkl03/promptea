@@ -10,9 +10,10 @@
 //
 // The key is an account API key (publish.buffer.com/settings/api), server-only:
 // it never reaches the browser, a log line or the cache key. The free plan
-// includes API access (1 key; 600 calls a day; 1,000 a month per channel,
-// shared with the owner's MCP use) — the server calls it at most once every
-// FEED_REVALIDATE_SECONDS (lib/social/feed.ts).
+// includes API access (1 key; 600 calls a day; 1,000 every 30 days, shared with
+// the owner's MCP use) — the server calls it at most once every
+// FEED_REVALIDATE_SECONDS (lib/social/feed.ts), plus one read a day of the
+// scheduled posts for the alert (v2.1.6, lib/ops/xSchedule.ts).
 //
 // Pure: fetch is injected, nothing here reads the environment.
 
@@ -123,6 +124,40 @@ export async function fetchBufferPosts(deps: BufferDeps, opts: BufferFeedOptions
   const r = await bufferGraphql(deps, postsQuery(Boolean(channel)), { org: opts.organizationId, first: BUFFER_PAGE_SIZE, ...(channel ? { channels: [channel] } : {}) });
   if (!r.ok) return r;
   return { ok: true, posts: postsFromBuffer(r.data, opts.handle, deps.now?.() ?? Date.now()) };
+}
+
+/** The query for scheduled posts, soonest first (v2.1.6). Read-only; asks for no text. */
+export function scheduledQuery(withChannel: boolean): string {
+  const vars = withChannel ? "$org: OrganizationId!, $first: Int!, $channels: [ChannelId!]" : "$org: OrganizationId!, $first: Int!";
+  const filter = withChannel ? "{ status: [scheduled], channelIds: $channels }" : "{ status: [scheduled] }";
+  return `query PrompteaXSchedule(${vars}) { posts(first: $first, input: { organizationId: $org, filter: ${filter}, sort: [{ field: dueAt, direction: asc }] }) { edges { node { id dueAt channelService status } } } }`;
+}
+
+/** Enough for the whole queue (the free plan holds 10 scheduled posts per channel). */
+export const SCHEDULED_PAGE_SIZE = 50;
+
+/**
+ * When each scheduled post on X is due. An answer that cannot be read in full is
+ * a failure, never an empty list: "no tweets" must only mean that there are none.
+ */
+export async function fetchScheduledTimes(deps: BufferDeps, opts: { organizationId: string; channelId?: string | null }): Promise<{ ok: true; dueAt: string[] } | { ok: false; reason: XFeedFailure }> {
+  if (!BUFFER_ID.test(opts.organizationId)) return { ok: false, reason: "not_configured" };
+  const channel = opts.channelId && BUFFER_ID.test(opts.channelId) ? opts.channelId : null;
+  const r = await bufferGraphql(deps, scheduledQuery(Boolean(channel)), { org: opts.organizationId, first: SCHEDULED_PAGE_SIZE, ...(channel ? { channels: [channel] } : {}) });
+  if (!r.ok) return { ok: false, reason: r.reason };
+  const edges = (r.data as { posts?: { edges?: Array<{ node?: Record<string, unknown> }> } })?.posts?.edges;
+  if (!Array.isArray(edges)) return { ok: false, reason: "invalid_response" };
+  const dueAt: string[] = [];
+  for (const e of edges) {
+    const n = e?.node;
+    if (!n || typeof n !== "object") return { ok: false, reason: "invalid_response" };
+    if (n.channelService !== undefined && !/^(twitter|x)$/i.test(String(n.channelService))) continue;
+    if (String(n.status ?? "scheduled").toLowerCase() !== "scheduled") continue;
+    const t = typeof n.dueAt === "string" ? Date.parse(n.dueAt) : NaN;
+    if (!Number.isFinite(t)) return { ok: false, reason: "invalid_response" };
+    dueAt.push(new Date(t).toISOString());
+  }
+  return { ok: true, dueAt };
 }
 
 export function isBufferId(v: string | null | undefined): v is string {

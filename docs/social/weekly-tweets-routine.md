@@ -16,6 +16,18 @@ Vercel → promptea → Analytics → panel **UTM Parameters**:
 
 Para comparar contra el resto, se agrega el filtro `utm_source is x`. Conviene leerlo con una semana de demora: un tweet sigue trayendo visitas un par de días después de publicado. Sumá la columna "Visitors" por `utm_content` en 4 semanas antes de sacar conclusiones, porque con estos volúmenes una semana sola no dice mucho.
 
+## El límite de Buffer y el incidente del 20/12
+
+Buffer permite **1.000 pedidos cada 30 días** en el plan gratis, sumando la clave del sitio y todas las conexiones MCP de la cuenta. Esta tarea usa la conexión MCP: cada corrida lee la cuenta, el canal y las publicaciones, crea 7 posts y verifica.
+
+El domingo 2026-12-20 el cupo estaba agotado y Buffer respondió 429. No se programó ningún tweet para esa semana y nadie recibió un aviso. Una parte del gasto era del sitio, que llamaba a Buffer el doble de lo previsto ([detalle](../release/v1.8.7/x-feed-decision.md#límite-de-buffer-e-incidente-del-2012-v216)).
+
+Desde la v2.1.6:
+- el sitio hace 4 pedidos por día para el feed de X (antes, hasta 24);
+- de lunes a sábado, el aviso diario de las 13:00 revisa que haya algún post programado en X para las próximas 48 horas. Si no hay, llega un mail. Si Buffer no responde o devuelve 429, el mail dice "no se pudo revisar Buffer", que no quiere decir que falten tweets. El domingo no se revisa.
+
+**Si llega el aviso de que faltan tweets:** mirá la última corrida de la tarea y volvé a correrla si falló. La tarea llena la semana que empieza el lunes siguiente, así que los días que quedan de la semana en curso hay que programarlos a mano en Buffer. **Si dice 429:** no repitas la corrida en el momento, porque cada intento vuelve a fallar hasta que se renueva la ventana de 30 días. Buffer informa cuándo en el encabezado `RateLimit` de cada respuesta (`t`, en segundos).
+
 ---
 
 ## PROMPT (pegar desde acá)

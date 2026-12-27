@@ -21,6 +21,8 @@
 // The schedules below mirror the routines as of 2026-11-20. If a routine's
 // cron changes, change it here too (the test pins them).
 
+import { xScheduleNotice, type XScheduleStatus } from "@/lib/ops/xSchedule";
+
 /** The five things the owner watches. */
 export const ROUTINE_KEYS = ["daily", "morning", "tech", "weekly", "newsletter"] as const;
 export type RoutineKey = (typeof ROUTINE_KEYS)[number];
@@ -213,47 +215,57 @@ const fmt = (iso: string | null) =>
       }).format(new Date(iso))
     : "sin datos en los últimos 30 días";
 
-export function renderAlertEmail(report: RoutineHealthReport): { subject: string; text: string; html: string } {
+/**
+ * `xSchedule` (v2.1.6) adds the tweets check: its own paragraph when there are none
+ * or Buffer could not be read, a line under "Al día" when there are.
+ */
+export function renderAlertEmail(report: RoutineHealthReport, xSchedule: XScheduleStatus = { state: "not_checked" }): { subject: string; text: string; html: string } {
   const late = report.routines.filter((r) => r.overdue);
   const names = late.map((r) => r.label).join(", ");
-  const subject = `Promptea: ${late.length === 1 ? "una rutina está atrasada" : `${late.length} rutinas están atrasadas`} (${names})`;
+  const notice = xScheduleNotice(xSchedule);
+  const subject =
+    "Promptea: " +
+    [
+      ...(late.length ? [`${late.length === 1 ? "una rutina está atrasada" : `${late.length} rutinas están atrasadas`} (${names})`] : []),
+      ...(notice ? [notice.subject] : []),
+    ].join("; ");
   const lines = late.map(
     (r) =>
       `- ${r.label}: ${r.measures} ${fmt(r.lastAt)} (hora de Buenos Aires). ` +
       `Pasaron ${r.missedRuns} corridas sin resultado y se permiten ${r.allowedMisses}. ` +
       `Historial: ${r.routineUrl}`
   );
-  const ok = report.routines.filter((r) => !r.overdue).map((r) => `- ${r.label}: ${fmt(r.lastAt)}`);
+  const okLines = [
+    ...report.routines.filter((r) => !r.overdue).map((r) => `${r.label}: ${fmt(r.lastAt)}`),
+    ...(xSchedule.state === "ok" ? [`Tweets programados para las próximas 48 horas: ${xSchedule.scheduled} (el próximo, ${fmt(xSchedule.nextAt)})`] : []),
+  ];
   const text = [
-    "Estas rutinas de Promptea pasaron su ventana:",
-    "",
-    ...lines,
-    "",
-    "Al día:",
-    ...ok,
-    "",
-    "Qué mirar: el historial de corridas de la rutina (el enlace de arriba). Una corrida que terminó en",
-    "NO_ELIGIBLE_STORY es correcta; RESEARCH_FAILED, PUBLICATION_FAILED o un permiso denegado no.",
-    "",
-    "Este aviso sale una vez por día mientras el atraso siga. Revisado: " + fmt(report.checkedAt) + ".",
+    ...(late.length ? ["Estas rutinas de Promptea pasaron su ventana:", "", ...lines, ""] : []),
+    ...(notice ? [`Tweets: ${notice.text}`, ""] : []),
+    ...(okLines.length ? ["Al día:", ...okLines.map((l) => `- ${l}`), ""] : []),
+    ...(late.length
+      ? [
+          "Qué mirar: el historial de corridas de la rutina (el enlace de arriba). Una corrida que terminó en",
+          "NO_ELIGIBLE_STORY es correcta; RESEARCH_FAILED, PUBLICATION_FAILED o un permiso denegado no.",
+          "",
+        ]
+      : []),
+    "Este aviso sale una vez por día mientras el problema siga. Revisado: " + fmt(report.checkedAt) + ".",
   ].join("\n");
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const lateHtml = late
+    .map(
+      (r) =>
+        `<li><strong>${esc(r.label)}</strong>: ${esc(r.measures)} ${esc(fmt(r.lastAt))} (hora de Buenos Aires). ` +
+        `Pasaron ${r.missedRuns} corridas sin resultado y se permiten ${r.allowedMisses}. ` +
+        `<a href="${esc(r.routineUrl)}">Historial de la rutina</a></li>`
+    )
+    .join("");
   const html =
-    `<p>Estas rutinas de Promptea pasaron su ventana:</p><ul>` +
-    late
-      .map(
-        (r) =>
-          `<li><strong>${esc(r.label)}</strong>: ${esc(r.measures)} ${esc(fmt(r.lastAt))} (hora de Buenos Aires). ` +
-          `Pasaron ${r.missedRuns} corridas sin resultado y se permiten ${r.allowedMisses}. ` +
-          `<a href="${esc(r.routineUrl)}">Historial de la rutina</a></li>`
-      )
-      .join("") +
-    `</ul><p>Al día:</p><ul>` +
-    report.routines
-      .filter((r) => !r.overdue)
-      .map((r) => `<li>${esc(r.label)}: ${esc(fmt(r.lastAt))}</li>`)
-      .join("") +
-    `</ul><p>Una corrida que terminó en NO_ELIGIBLE_STORY es correcta; RESEARCH_FAILED, PUBLICATION_FAILED o un permiso denegado no.</p>` +
-    `<p style="color:#666">Este aviso sale una vez por día mientras el atraso siga. Revisado: ${esc(fmt(report.checkedAt))}.</p>`;
+    (late.length ? `<p>Estas rutinas de Promptea pasaron su ventana:</p><ul>${lateHtml}</ul>` : "") +
+    (notice ? `<p><strong>Tweets</strong>: ${esc(notice.text)}</p>` : "") +
+    (okLines.length ? `<p>Al día:</p><ul>${okLines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : "") +
+    (late.length ? `<p>Una corrida que terminó en NO_ELIGIBLE_STORY es correcta; RESEARCH_FAILED, PUBLICATION_FAILED o un permiso denegado no.</p>` : "") +
+    `<p style="color:#666">Este aviso sale una vez por día mientras el problema siga. Revisado: ${esc(fmt(report.checkedAt))}.</p>`;
   return { subject, text, html };
 }
