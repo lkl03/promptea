@@ -135,9 +135,9 @@ describe("posts", () => {
     expect(relativeDate("2026-11-16T12:00:00Z", now, "en-US", true)).toBe("Nov 16");
   });
 
-  test("a refresh at most every 2 hours (Buffer's free plan: 1,000 calls a month per channel)", () => {
-    expect(FEED_REVALIDATE_SECONDS).toBe(7200);
-    expect((30 * 24 * 3600) / FEED_REVALIDATE_SECONDS).toBeLessThan(500);
+  test("a refresh at most every 6 hours (Buffer's free plan: 1,000 calls every 30 days, shared with MCP)", () => {
+    expect(FEED_REVALIDATE_SECONDS).toBe(21_600);
+    expect((30 * 24 * 3600) / FEED_REVALIDATE_SECONDS).toBeLessThanOrEqual(120);
   });
 });
 

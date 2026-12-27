@@ -12,7 +12,11 @@ A set of prompt and AI tools with an AI news desk. Since v2.0 the homepage (`/[l
 
 Available in English, Spanish, Brazilian Portuguese and Simplified Chinese (`/en`, `/es`, `/pt` since v1.8.2, `/zh` since v1.8.7). AI Daily and the newsletter are written in English and Spanish. Voice dictation in both modes.
 
-## Latest update — v2.1.5 (2026-12-23)
+## Latest update — v2.1.6 (2026-12-27)
+
+**Fewer requests to Buffer, and a warning when there are no tweets scheduled.** The X feed has one cache for the whole site and refreshes every 6 hours, keeps the last good posts when Buffer fails, and the daily alert checks that there are tweets for the next 48 hours. See **X feed** and **Routine health and alert** below.
+
+## v2.1.5 (2026-12-23)
 
 **The AI Daily morning edition also covers the evening before,** from 20:00 Buenos Aires time, with the real date of the event on the page. What came out after the evening edition used to fall between the two. See **Same-day freshness** below.
 
@@ -324,11 +328,14 @@ Five routines publish Promptea's content, and between 26/10 and 9/11 the newslet
 
 A routine is **overdue** when more scheduled runs than allowed have passed (each with 3 h of grace) since its last output. `GET /api/internal/routines/health` (Bearer `ROUTINE_HEALTH_SECRET` or `CRON_SECRET`) returns the report and writes nothing. Vercel Cron calls `GET /api/internal/routines/alert` daily at 16:00 UTC (13:00 ART); if something is overdue it mails `ROUTINE_ALERT_TO` once per day (`ops_alerts/routine-health_<date>` makes a double fire harmless). `?dryRun=1` shows what would happen without sending. No new Firestore index is needed: both reads reuse existing queries.
 
+**Tweets (v2.1.6).** Monday to Saturday (Buenos Aires) the same cron asks Buffer, once, whether the X channel has a `scheduled` post due in the next 48 hours (`lib/ops/xSchedule.ts`). If there is none, the email says so, even when every routine is on time. If Buffer does not answer or answers 429, the email says "no se pudo revisar Buffer", which is not the same as "no tweets". The answer is kept for the day, so calling the route again (`?dryRun=1` included) does not spend another request, and does not see tweets added later that day.
+
 ## X feed (v1.8.7)
 
-The X posts (the foot of the sidebar, from the static route `/api/x-feed`; and AI Daily's side column) is Promptea's own: the server fetches the account's posts, caches them for 2 hours (`FEED_REVALIDATE_SECONDS`, one upstream call per window for the whole site) and renders them as plain markup. The browser loads nothing from X or any third party — no script, image or frame — so the card is crawlable, works without JavaScript, has a fixed height (no layout shift). It replaced the Elfsight widget of v1.8.1–v1.8.6. Decision record (sources compared, costs, terms): [`docs/release/v1.8.7/x-feed-decision.md`](./docs/release/v1.8.7/x-feed-decision.md).
+The X posts (the foot of the sidebar, from the static route `/api/x-feed`; and AI Daily's side column) is Promptea's own: the server fetches the account's posts, caches them for 6 hours (`FEED_REVALIDATE_SECONDS`, one upstream call per window for the whole site, 4 a day) and renders them as plain markup. The browser loads nothing from X or any third party — no script, image or frame — so the card is crawlable, works without JavaScript, has a fixed height (no layout shift). It replaced the Elfsight widget of v1.8.1–v1.8.6. Decision record (sources compared, costs, terms): [`docs/release/v1.8.7/x-feed-decision.md`](./docs/release/v1.8.7/x-feed-decision.md).
 
-- **Sources** (`lib/social/server.ts`): Buffer (`BUFFER_API_KEY`: the posts Promptea sent through Buffer, with their link on X) → X's public oEmbed JSON for a hand-kept list (`X_FEED_POST_URLS`) → none. With no source, or when the source fails, the card shows one sentence and the "Follow us on X" button — never an error. Locally: `X_FEED_DEV_FIXTURE=1` (development only) shows clearly fictitious posts.
+- **Sources** (`lib/social/server.ts`): Buffer (`BUFFER_API_KEY`: the posts Promptea sent through Buffer, with their link on X) → when it fails, the last good posts, up to 7 days old (v2.1.6) → X's public oEmbed JSON for a hand-kept list (`X_FEED_POST_URLS`) → none. With nothing to show, the card has one sentence and the "Follow us on X" button — never an error. Locally: `X_FEED_DEV_FIXTURE=1` (development only) shows clearly fictitious posts.
+- **Quota (v2.1.6):** Buffer's free plan allows 1,000 requests every 30 days, shared by the site's key and every MCP connection of the account. Every request of the feed leaves one `[x-feed]` line in the Vercel logs, and the daily tweets check one `[x-schedule]` line. Cached functions that several bundles use go through `lib/cache/stable.ts`; its header explains why.
 - **Sanitizing** (`lib/social/feed.ts`, tested in `lib/__tests__/xfeed.test.ts`): only x.com / twitter.com status links, rebuilt canonically; plain text (control and bidi characters removed, 600 characters at most), rendered as text; links are made from the text only for `https` URLs, `#hashtags` and `@mentions`, open in a new tab with `rel="noopener noreferrer nofollow"`; at most 10 posts, newest first; dates relative and localized.
 
 ## Tech
@@ -401,7 +408,7 @@ npm run build      # production build (works offline — fonts are local)
 | `BUFFER_API_KEY` | optional (for the X feed) | v1.8.7. **Secret, server-only.** A Buffer API key (publish.buffer.com/settings/api, any plan, the free one included). The X feed card lists the posts Promptea sent through Buffer. Without it the card shows its "Follow us on X" call to action (or uses `X_FEED_POST_URLS`). Never commit it. |
 | `BUFFER_ORGANIZATION_ID` | optional | v1.8.7. The Buffer organization to read (24 hex characters). Default: the account's first organization, looked up once a week. |
 | `BUFFER_X_CHANNEL_ID` | optional | v1.8.7. Restricts the feed to one Buffer channel (24 hex). Default: every sent post whose service is X. |
-| `X_FEED_POST_URLS` | optional | v1.8.7. Fallback source with no key: up to 10 URLs of Promptea's own posts (comma-separated), read through X's public oEmbed JSON. Used when `BUFFER_API_KEY` is unset or Buffer fails. |
+| `X_FEED_POST_URLS` | optional | v1.8.7. Fallback source with no key: up to 10 URLs of Promptea's own posts (comma-separated), read through X's public oEmbed JSON. Used when `BUFFER_API_KEY` is unset, or when Buffer fails and there are no last good posts. |
 | `NEXT_PUBLIC_X_URL` | optional | Profile URL for the footer link (default `https://x.com`). Also the fallback source of the handle. |
 | `TELEMETRY_TTL_DAYS` | optional | Sets `expiresAt` on anonymous telemetry documents (analysis, match and app events) to now + N days (default `90`). Firestore deletes them only where a TTL policy on `expiresAt` is configured. |
 | `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | optional | Public Firebase project id, sent with the anonymous once-a-day session event (`/api/telemetry/session`) to tell environments apart. Not needed for the site to work. |
@@ -413,7 +420,7 @@ npm run build      # production build (works offline — fonts are local)
 | `NEWSLETTER_FROM_ADDRESS` | optional | Sender address for the newsletter (default `Promptea Weekly <weekly@promptea.me>`). |
 | `NEWSLETTER_EXCLUDED_RECIPIENTS` | optional | v1.8.8. Addresses or `@domain`s that never receive Promptea Weekly (comma-separated). Reserved TLDs (`.test`, `.example`, `.invalid`, `.localhost`) and Promptea's QA mailboxes (`test-qa-*@promptea.me`) are always excluded; the run reports them as `counts.excluded` and the subscribe form refuses them. |
 | `CRON_SECRET` | for the routine alert | v1.8.8. **Secret.** Vercel Cron sends it as `Authorization: Bearer …` to `/api/internal/routines/alert` (daily, 16:00 UTC, `vercel.json`). Without it the alert route returns 503 and nothing is mailed. ≥16 random characters. |
-| `ROUTINE_ALERT_TO` | for the routine alert | v1.8.8. Up to 3 comma-separated addresses that receive the "a routine is late" email (once a day while something is overdue). Unset = the check runs but mails nobody. |
+| `ROUTINE_ALERT_TO` | for the routine alert | v1.8.8. Up to 3 comma-separated addresses that receive the "a routine is late" email, which also covers missing tweets since v2.1.6 (once a day while the problem lasts). Unset = the check runs but mails nobody. |
 | `ROUTINE_ALERT_FROM` | optional | v1.8.8. Sender of that email (default `Promptea Ops <ops@promptea.me>`, on the Resend-verified domain). |
 | `ROUTINE_HEALTH_SECRET` | optional | v1.8.8. **Secret.** A second bearer token for the read-only `GET /api/internal/routines/health` (so a human can look without the cron secret). `CRON_SECRET` also works there. |
 | `OPENROUTER_API_KEY` | for live benchmarks | Server-only key for `GET https://openrouter.ai/api/v1/benchmarks` (any valid OpenRouter key; 30 req/min, 500 req/day). Without it `/benchmarks` serves the last valid snapshot (Firestore `benchmark_snapshots/latest`) or an honest empty state. |

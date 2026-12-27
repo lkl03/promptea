@@ -48,7 +48,7 @@ export const CONTENT_UPDATED = {
   glossary: "2026-12-22",
   models: "2026-12-22",
   landings: "2026-11-14",
-  changelog: "2026-12-23",
+  changelog: "2026-12-27",
   /** v1.8.3: /blog/tech (the Tech index; its sitemap date follows its newest story) and /sources. */
   blogTech: "2026-11-11",
   sources: "2026-12-23",

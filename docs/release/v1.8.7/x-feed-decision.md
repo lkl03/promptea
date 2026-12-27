@@ -2,6 +2,8 @@
 
 Fecha: 2026-11-16 · Decisión: **Buffer como fuente principal, oEmbed público de X como respaldo opcional, y la tarjeta con markup propio renderizada en el servidor.** Código: `lib/social/` y `components/home/XFeed.tsx`.
 
+> **Actualizado en la v2.1.6 (2026-12-27).** La caché pasó de 2 a 6 horas y ahora es una sola para todo el sitio. El motivo y los números están en [Límite de Buffer e incidente del 20/12](#límite-de-buffer-e-incidente-del-2012-v216), al final.
+
 ## El problema
 
 La tarjeta "Seguinos en X" (home y AI Daily) usaba un widget de Elfsight desde la v1.8.1. Antes se usaba el embed oficial de X, que dejó de renderizar. El widget de Elfsight:
@@ -25,7 +27,7 @@ Precios de X leídos en docs.x.com/x-api/getting-started/pricing el 2026-11-16, 
 ## Cómo quedó
 
 - **Fuente enchufable** (`lib/social/feed.ts`): tipo `XPost { id, url, text, createdAt, dateOnly? }`. Fuentes en `lib/social/sources/buffer.ts` y `oembed.ts`, con `fetch` inyectado para los tests. El cableado está en `lib/social/server.ts`: Buffer → oEmbed → nada.
-- **Caché**: el resultado, tanto posts como falla, se guarda 2 h en el data cache de Next (`unstable_cache`) y lo comparten todas las páginas e idiomas. Son ~12 llamadas por día, ~360 por mes, dentro del plan gratis aun sumando el uso del dueño por MCP. La organización de Buffer se busca una vez por semana, o nunca si se define `BUFFER_ORGANIZATION_ID`.
+- **Caché** (v2.1.6): el resultado, tanto posts como falla, se guarda en el data cache de Next, con una entrada por ventana fija de 6 h, y lo comparten todas las páginas, rutas e idiomas. Son 4 llamadas por día, ~120 por mes. Hasta la v2.1.5 la ventana era de 2 h y este documento calculaba ~12 llamadas por día, pero eran hasta 24. La organización de Buffer se busca una vez por semana, o nunca si se define `BUFFER_ORGANIZATION_ID`.
 - **Saneamiento**: solo enlaces de estado de `x.com`/`twitter.com`, reconstruidos en forma canónica (`https://x.com/<handle>/status/<id>`). El texto es plano: sin caracteres de control ni de dirección bidi, con 600 caracteres como máximo, y React lo renderiza como texto. Solo se convierten en enlace las URLs `https`, los `#hashtags` y las `@menciones`, y abren en una pestaña nueva con `rel="noopener noreferrer nofollow"`. No hay imágenes de terceros. Se muestran hasta 10 posts, del más nuevo al más viejo.
 - **Tarjeta**: es un componente de servidor. Muestra la lista con fecha relativa localizada y un enlace "Ver en X" en cada post, una caja de altura fija (420 px) con scroll interno, y un botón principal relleno "Seguinos en X" junto a otro transparente con `@promptea_me`. El navegador no hace ningún pedido a X ni a terceros. Sin fuente, o si la fuente falla, la tarjeta muestra una frase y el botón al perfil, nunca un error.
 - **Privacidad**: `/privacy` lo explica en los tres idiomas. Ninguna clave llega al navegador, a un log ni a una clave de caché.
@@ -37,3 +39,24 @@ Precios de X leídos en docs.x.com/x-api/getting-started/pricing el 2026-11-16, 
 3. **Elfsight**: no hay suscripción paga que cancelar (plan gratis, 141/200 vistas). Después de desplegar la v1.8.7, borrá el widget "Untitled Twitter Feed" desde dash.elfsight.com → My Apps (pestaña abierta) para que nadie lo vuelva a cargar. No es urgente: la v1.8.7 ya no lo pide.
 
 Sin la clave, la tarjeta funciona igual y muestra el CTA al perfil.
+
+## Límite de Buffer e incidente del 20/12 (v2.1.6)
+
+**El límite.** El plan gratis permite 1.000 pedidos cada 30 días. Los comparten la clave del sitio y todas las conexiones MCP de la cuenta, así que lo que gasta el sitio se lo saca a la rutina que agenda los tweets.
+
+**Qué pasó.** El domingo 2026-12-20 la rutina `promptea-weekly-tweets` recibió un 429 porque el cupo estaba agotado. No se programó ningún tweet y nadie recibió un aviso.
+
+**Por qué el sitio gastaba el doble.** Next arma la clave de `unstable_cache` con el texto compilado de la función. El bundler compila `lib/social/server.ts` una vez para las páginas y otra para las rutas, con nombres distintos, así que `/api/x-feed` y las páginas de AI Daily tenían cada una su caché de 2 h. En los logs de producción, entre el 26/12 06:31 y el 27/12 06:31 UTC, hubo 24 líneas `[x-feed]`: 12 de `/api/x-feed` y 12 del blog. Además, sin `BUFFER_ORGANIZATION_ID` cada refresco hacía un segundo pedido que no dejaba línea, porque una función cacheada dentro de otra nunca lee su caché.
+
+| | Antes | v2.1.6 |
+| --- | --- | --- |
+| Feed de X | hasta 24 por día (48 sin `BUFFER_ORGANIZATION_ID`) | 4 por día |
+| Búsqueda de la organización | con cada refresco, si falta la variable | 1 por semana, si falta la variable |
+| Control de tweets del aviso diario | no existía | 1 por día, de lunes a sábado |
+| En 30 días | ~720 (~1.440) | ~150 |
+
+Aparte, cada deploy suma hasta 1 pedido (el build genera `/api/x-feed`), y cada nota que se anuncia en X suma otro si `BLOG_X_AUTOPOST` está prendido.
+
+**Si Buffer falla.** La falla se guarda hasta la ventana siguiente y no se reintenta en cada visita. Mientras tanto la tarjeta muestra los últimos posts buenos de los 7 días anteriores, leídos de la misma caché. La primera visita de cada ventana espera la respuesta de Buffer (6 segundos como máximo). El JSON de `/api/x-feed` también se regenera cada 6 h, así que un post nuevo puede tardar unas 12 h en aparecer en la barra lateral.
+
+**Cómo controlarlo.** Vercel → promptea → Logs, producción, buscar `[x-feed]`: tienen que ser 4 líneas por día, más una por deploy. El control de tweets deja una línea `[x-schedule]`.

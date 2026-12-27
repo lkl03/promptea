@@ -565,6 +565,13 @@
     "resources": "Resources"
   },
   "changelog": {
+    "v216": {
+      "released": "Released: 2026-12-27",
+      "items": [
+        "The posts from X in the sidebar and in AI Daily now refresh every 6 hours, from one shared copy.",
+        "If the service we read them from fails, the latest posts stay up instead of an empty card."
+      ]
+    },
     "v215": {
       "released": "Released: 2026-12-23",
       "items": [
