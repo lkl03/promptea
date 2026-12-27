@@ -565,6 +565,12 @@
     "resources": "Recursos"
   },
   "changelog": {
+    "v217": {
+      "released": "Publicado: 2026-12-27",
+      "items": [
+        "El directorio de MCPs y el sitemap ahora comparten una misma copia de la lista de la comunidad, que se lee la mitad de veces."
+      ]
+    },
     "v216": {
       "released": "Publicado: 2026-12-27",
       "items": [

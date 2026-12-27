@@ -15,6 +15,7 @@
 import "server-only";
 
 import { revalidateTag, unstable_cache } from "next/cache";
+import { stableCache } from "@/lib/cache/stable";
 import type { Lang } from "@/lib/domain";
 import { sortCards } from "./filter";
 import { SEED_MCPS } from "./seed";
@@ -25,7 +26,10 @@ import { toCard, type McpCard, type McpEntry } from "./types";
 export const MCP_DIRECTORY_TAG = "mcp-directory";
 export const MCP_REVALIDATE_SECONDS = 60 * 60;
 
-const cachedCommunityCards = unstable_cache(() => getMcpStore().listApprovedCards(), ["mcp-community-cards-v2"], {
+// v2.1.7: stableCache, because two bundles read this list (the /mcps pages and
+// sitemap.xml) and each one had its own copy: two queries an hour, not one.
+// Only the pages read the entry below, so it has a single copy as it is.
+const cachedCommunityCards = stableCache(() => getMcpStore().listApprovedCards(), ["mcp-community-cards-v2"], {
   revalidate: MCP_REVALIDATE_SECONDS,
   tags: [MCP_DIRECTORY_TAG],
 });

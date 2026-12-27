@@ -12,7 +12,11 @@ A set of prompt and AI tools with an AI news desk. Since v2.0 the homepage (`/[l
 
 Available in English, Spanish, Brazilian Portuguese and Simplified Chinese (`/en`, `/es`, `/pt` since v1.8.2, `/zh` since v1.8.7). AI Daily and the newsletter are written in English and Spanish. Voice dictation in both modes.
 
-## Latest update — v2.1.6 (2026-12-27)
+## Latest update — v2.1.7 (2026-12-27)
+
+**One copy of the community MCP list, and an alert that does not call an empty morning a failure.** The `/mcps` pages and the sitemap share one cached list. The routine alert treats the optional AI Daily morning slot separately. See **Routine health and alert** below.
+
+## v2.1.6 (2026-12-27)
 
 **Fewer requests to Buffer, and a warning when there are no tweets scheduled.** The X feed has one cache for the whole site and refreshes every 6 hours, keeps the last good posts when Buffer fails, and the daily alert checks that there are tweets for the next 48 hours. See **X feed** and **Routine health and alert** below.
 
@@ -327,6 +331,8 @@ Five routines publish Promptea's content, and between 26/10 and 9/11 the newslet
 | `newsletter` | newest edition with `sentAt` (fully mailed) | Mon 12:00 | 0 |
 
 A routine is **overdue** when more scheduled runs than allowed have passed (each with 3 h of grace) since its last output. `GET /api/internal/routines/health` (Bearer `ROUTINE_HEALTH_SECRET` or `CRON_SECRET`) returns the report and writes nothing. Vercel Cron calls `GET /api/internal/routines/alert` daily at 16:00 UTC (13:00 ART); if something is overdue it mails `ROUTINE_ALERT_TO` once per day (`ops_alerts/routine-health_<date>` makes a double fire harmless). `?dryRun=1` shows what would happen without sending. No new Firestore index is needed: both reads reuse existing queries.
+
+**The optional slot (v2.1.7).** `morning` may end without a story (`NO_ELIGIBLE_STORY`), and the check reads published stories, not runs, so it cannot tell an empty run from a failed one. After more than 4 in a row the email says exactly that, without calling the routine late, and goes out only on days with a new run without a story (otherwise the route answers `no_new_runs`). The health report still lists it as overdue.
 
 **Tweets (v2.1.6).** Monday to Saturday (Buenos Aires) the same cron asks Buffer, once, whether the X channel has a `scheduled` post due in the next 48 hours (`lib/ops/xSchedule.ts`). If there is none, the email says so, even when every routine is on time. If Buffer does not answer or answers 429, the email says "no se pudo revisar Buffer", which is not the same as "no tweets". The answer is kept for the day, so calling the route again (`?dryRun=1` included) does not spend another request, and does not see tweets added later that day.
 

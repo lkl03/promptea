@@ -170,6 +170,27 @@ describe("alert", () => {
     expect(state.sends).toHaveLength(0);
   });
 
+  test("v2.1.7: the optional morning slot alone does not mail when it had no new run", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      const run = async (iso: string) => {
+        vi.setSystemTime(d(iso));
+        state.activity = { ...onTime(), morning: { lastAt: d("2026-12-16T12:13:00Z") } };
+        return (await alert(req("/api/internal/routines/alert", CRON))).json();
+      };
+      expect(await run("2026-12-27T16:00:22Z")).toMatchObject({ emailed: false, reason: "no_new_runs", overdue: ["morning"] });
+      expect(state.claimed.size).toBe(0);
+      expect(state.sends).toHaveLength(0);
+      expect(await run("2026-12-28T16:00:22Z")).toMatchObject({ emailed: true, overdue: ["morning"] });
+      // The tweets notice still goes out on such a day, and carries the morning along.
+      state.tweets = { state: "empty" };
+      expect(await run("2026-12-26T16:00:22Z")).toMatchObject({ emailed: true });
+      expect(state.sends.at(-1)?.subject).toBe("Promptea: AI Daily (mañana) lleva 7 corridas sin nota; no hay tweets programados para las próximas 48 horas");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   // --- v2.1.6: tweets scheduled for the next 48 hours -----------------------
   test("no tweets scheduled → an email of its own, once a day", async () => {
     state.tweets = { state: "empty" };

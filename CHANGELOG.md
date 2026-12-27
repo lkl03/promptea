@@ -4,6 +4,19 @@ All notable changes to Promptea are documented here.
 
 ---
 
+## v2.1.7 — 2026-12-27
+
+**One copy of the community MCP list, and an alert that does not call an empty morning a failure.**
+
+### Fixed
+- The list of community MCPs was cached twice, once for the `/mcps` pages and once for `sitemap.xml`: two Firestore queries an hour instead of one. With today's 11 entries that is at most 528 → 264 reads a day. It now goes through `lib/cache/stable.ts`. The AI Daily lists, the RSS feeds and the MCP detail were checked too: each is read from a single bundle and none is nested, so they stay as they were.
+
+### Changed
+- The routine alert no longer says that AI Daily (morning) is "late". That slot is optional: the email says how many runs in a row had no story, and that it cannot tell an empty run from a failed one.
+- For that slot alone, the email goes out only on days with a new run without a story. From 25 to 27 December it sent the same email three times, two of them on a weekend, when the routine does not run. The other routines still alert every day.
+
+---
+
 ## v2.1.6 — 2026-12-27
 
 **Fewer requests to Buffer, and a warning when there are no tweets scheduled.** On Sunday 2026-12-20 the weekly tweets routine got a 429: the account's 1,000 requests every 30 days, shared by the site's key and the MCP connections, had run out. Nothing was scheduled and nobody was told.
