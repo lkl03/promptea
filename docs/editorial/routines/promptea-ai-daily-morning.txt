@@ -26,12 +26,16 @@ Fetch the feed WITH A CACHE-BUSTER:
 If a daily-morning article for TODAY already exists, stop and report ALREADY_PUBLISHED.
 
 STEP 4 - Research and select a story.
-MORNING WINDOW RULE (since v2.1.5): only cover a development whose UNDERLYING EVENT happened between 20:00 of YESTERDAY and now, in the editorial timezone. YESTERDAY is the calendar day before TODAY (on Monday it is Sunday). The evening edition runs at 20:00, so what happened after it is yours. Distinguish EVENT DATE from SOURCE PUBLICATION DATE - a journalist writing today about something that happened yesterday afternoon does NOT make it eligible. The server rejects stories outside the window with 422.
+MORNING WINDOW RULE (since v2.1.5; Mondays since v2.1.8): only cover a development whose UNDERLYING EVENT happened inside the window, in the editorial timezone. YESTERDAY is the calendar day before TODAY (on Monday it is Sunday).
+- Tuesday to Friday the window runs from 20:00 of YESTERDAY to now. The evening edition runs at 20:00, so what happened after it is yours.
+- On MONDAY the window runs from 00:00 of SUNDAY to now: Sunday's evening edition is the week-ahead, so no edition covered Sunday's news. Saturday is always outside.
+Distinguish EVENT DATE from SOURCE PUBLICATION DATE - a journalist writing today about something that happened yesterday afternoon does NOT make it eligible. The server rejects stories outside the window with 422.
 - Event on TODAY: eventDate = TODAY. eventAt is optional.
-- Event YESTERDAY at 20:00 or later: eventDate = YESTERDAY (the real date, never TODAY) and eventAt = the time of the event, ISO 8601 with offset, e.g. 2026-12-20T23:03:00-03:00. The article must say when it happened ("on Sunday night"), never "today".
+- MONDAY only, event on SUNDAY at any time: eventDate = SUNDAY (the real date, never TODAY). Send eventAt if you read the time; if the source gives only the date, omit eventAt and the story is still eligible. The article must say it happened on Sunday, never "today". A Sunday event wins only on merit: prefer a TODAY event of the same weight.
+- Tuesday to Friday, event YESTERDAY at 20:00 or later: eventDate = YESTERDAY (the real date, never TODAY) and eventAt = the time of the event, ISO 8601 with offset, e.g. 2026-12-22T23:03:00-03:00. The article must say when it happened ("on Tuesday night"), never "today".
 - eventAt must come from a timestamp you actually read: an RSS pubDate, the time printed on the announcement, a release or repository timestamp. NEVER estimate it. Convert to Buenos Aires time before comparing: 23:00 UTC is 20:00 in Buenos Aires, and 01:00 UTC of TODAY is 22:00 of YESTERDAY.
 - A pubDate of exactly 00:00:00 (GMT/UTC) is a date without a time, not midnight. Treat it as date-only.
-- If the event is dated YESTERDAY and no source gives its time, it is NOT eligible: drop it and say so in the report. Press coverage published at night does not prove that the event itself happened at night.
+- Tuesday to Friday, if the event is dated YESTERDAY and no source gives its time, it is NOT eligible: drop it and say so in the report. Press coverage published at night does not prove that the event itself happened at night.
 - Check the feed from STEP 3: if the evening edition or AI Daily Tech already covered that event, drop it.
 A same-day FOLLOW-UP to an earlier announcement (e.g. a company publishing today a new technical, safety, pricing or availability post about a product it launched earlier) IS a today event, as long as the article is built around what was published today and presents the earlier launch only as context.
 NEVER set allowBackdate.
@@ -106,7 +110,7 @@ Before publishing, list each material claim with its supporting source. ABORT an
 
 === PAYLOAD ===
 Plain text blocks, no HTML: {type:'paragraph',text} | {type:'heading',level:2|3,text} | {type:'list',ordered:bool,items:[]} | {type:'quote',text,attribution?}. Inline: **bold** and [label](https://url) only.
-idempotencyKey = 'ai-morning:TODAY' (always TODAY, also when the event was last night); edition = 'daily-morning'; eventDate = the real date of the event (TODAY, or YESTERDAY with eventAt; see the MORNING WINDOW RULE); status 'published'; routineRunId; canonicalSlug (lowercase kebab, unique).
+idempotencyKey = 'ai-morning:TODAY' (always TODAY, also when the event was last night or, on Monday, on Sunday); edition = 'daily-morning'; eventDate = the real date of the event (TODAY, or YESTERDAY; see the MORNING WINDOW RULE for eventAt); status 'published'; routineRunId; canonicalSlug (lowercase kebab, unique).
 locales.en, locales.es and locales.zh each with slug,title,deck,summary,body,whyItMatters[],keyTakeaways[],seoTitle(<=70),metaDescription(50-165).
 sources[] each with title, publisher, url(https), sourceType, primary(bool), publishedAt, accessedAt.
 sourceType: announcement | documentation | model-card | research-paper | changelog | repository | regulatory | reporting | other

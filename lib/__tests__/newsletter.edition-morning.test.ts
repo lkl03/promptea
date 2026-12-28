@@ -24,7 +24,7 @@ import { BLOG_CATEGORIES, BLOG_EDITIONS, EDITION_KEY_PREFIX } from "@/lib/domain
 // The fixed clock — same pattern as blog.editions.test.ts
 // ---------------------------------------------------------------------------
 
-const FIXED_INSTANT = new Date("2026-09-14T14:00:00.000Z");
+const FIXED_INSTANT = new Date("2026-09-15T14:00:00.000Z") /* a Tuesday: Mondays also take Sunday (v2.1.8) */;
 const DAY_MS = 86_400_000;
 
 function dayOffset(days: number): string {

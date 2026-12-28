@@ -4,6 +4,17 @@ All notable changes to Promptea are documented here.
 
 ---
 
+## v2.1.8 — 2026-12-28
+
+**On Mondays, the AI Daily morning edition covers all of Sunday.** Sunday's evening edition is the week-ahead and the Monday window opened at 20:00, so Sunday's news had no edition. On 2026-12-27 it left out Google DeepMind's cryptanalysis safeguards for Gemini, published at 11:50.
+
+### Changed
+- `daily-morning` accepts, on a Monday, an event of the Sunday before at any hour. `eventAt` is optional there: a source that gives only the date is enough. The page shows the real date of the event, and the story is stored under Monday (`payloadKeyDay`).
+- Tuesday to Friday nothing changes: from 20:00 of the day before, and only with the time of the event. Saturday stays out on Mondays.
+- The text of the morning routine explains the Monday window. It has to be pasted into the routine after this version is deployed.
+
+---
+
 ## v2.1.7 — 2026-12-27
 
 **One copy of the community MCP list, and an alert that does not call an empty morning a failure.**

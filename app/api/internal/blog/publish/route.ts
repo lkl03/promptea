@@ -137,7 +137,8 @@ export async function POST(req: NextRequest) {
   // sees that the event predates publication. It is never silent.
   //
   // v2.1.5: the morning edition may also carry an event of the evening before,
-  // from 20:00, when `eventAt` gives its time. No override is involved.
+  // from 20:00, when `eventAt` gives its time. v2.1.8: on Mondays, anything from
+  // Sunday. No override is involved.
   const freshness = checkFreshness(payload.eventDate, {
     edition: payload.edition,
     allowBackdate: payload.allowBackdate,
