@@ -597,6 +597,15 @@
     "resources": "Recursos"
   },
   "changelog": {
+    "v220": {
+      "released": "Publicado: 2026-12-30",
+      "items": [
+        "Analisador: o retorno agora fala do seu prompt. Até cinco observações que citam um trecho, dizem o que ele custa e o que mudou na versão otimizada.",
+        "Analisador: o que falta vira perguntas que você responde ali mesmo. O prompt é reescrito com as suas respostas.",
+        "Analisador: um botão testa o prompt original e o otimizado no Claude Haiku 5.5 e mostra as duas respostas lado a lado. A pontuação não muda: continua sendo calculada sem IA.",
+        "MCP Lab: cole o endereço de um site e ele propõe ferramentas que já funcionam para lê-lo: as páginas, o sitemap, o feed, o llms.txt ou a API pública. É somente leitura, respeita o robots.txt e não entra em páginas com login."
+      ]
+    },
     "v218": {
       "released": "Publicado: 2026-12-28",
       "items": [
