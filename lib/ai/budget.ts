@@ -27,6 +27,11 @@
 //   AI_MCP_TOOLS_DAILY_LIMIT  300  v2.1.0: MCP creator tool suggestions for EVERYONE per UTC day, so
 //                                  many clients together cannot spend the day's budget the other
 //                                  features share (worst case ≈ US$0.002 a call on Haiku)
+//   AI_PROMPT_TEST_USER_DAILY_LIMIT 10  v2.2.0: Claude calls of the analyzer's "test both prompts", per
+//                                  client per UTC day. A test is two calls (original + optimized): 5 tests
+//   AI_PROMPT_TEST_DAILY_LIMIT 400  v2.2.0: the same calls for EVERYONE per UTC day (200 tests; the largest
+//                                  test reserves ≈ US$0.0034 on Haiku, so ≤ US$0.67 a day at the cap; a
+//                                  typical test costs ≈ US$0.0005)
 //   AI_FEATURES_ENABLED      on    "0"/"off"/"false" turns every Claude call off
 // Periods are UTC calendar months/days, like Anthropic's billing.
 //
@@ -39,7 +44,9 @@ import { usdToMicros } from "./pricing";
 // v2.0.0: "flow_step" — regenerate or split one step of a prompt flow (lib/flow/stepPlan.ts);
 // its own quota, so step rewrites never eat the visitor's 12 flows a day.
 // v2.1.0: "mcp_tools" — tool suggestions in the MCP creator (lib/mcps/creator/suggest.ts).
-export const AI_FEATURES = ["flow", "refine", "report", "flow_step", "mcp_tools"] as const;
+// v2.2.0: "prompt_test" — the analyzer runs the original and the optimized prompt once each, only
+// when the visitor asks (lib/refine/promptTest.ts).
+export const AI_FEATURES = ["flow", "refine", "report", "flow_step", "mcp_tools", "prompt_test"] as const;
 export type AiFeature = (typeof AI_FEATURES)[number];
 
 export type BudgetLimits = {
@@ -86,9 +93,11 @@ export function budgetLimits(env: Env = process.env): BudgetLimits {
       report: Math.floor(num(env, "AI_REPORT_USER_DAILY_LIMIT", 6, 0, 10_000)),
       flow_step: Math.floor(num(env, "AI_FLOW_STEP_USER_DAILY_LIMIT", 30, 0, 10_000)),
       mcp_tools: Math.floor(num(env, "AI_MCP_TOOLS_USER_DAILY_LIMIT", 5, 0, 10_000)),
+      prompt_test: Math.floor(num(env, "AI_PROMPT_TEST_USER_DAILY_LIMIT", 10, 0, 10_000)),
     },
     featureDailyRequests: {
       mcp_tools: Math.floor(num(env, "AI_MCP_TOOLS_DAILY_LIMIT", 300, 0, 100_000)),
+      prompt_test: Math.floor(num(env, "AI_PROMPT_TEST_DAILY_LIMIT", 400, 0, 100_000)),
     },
     safetyRatio,
   };

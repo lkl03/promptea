@@ -15,6 +15,15 @@ export const AttachmentInputSchema = z.object({
   size: z.number().int().min(0).max(MAX_ATTACHMENT_SIZE_BYTES),
 });
 
+/**
+ * v2.2.0 — an answer to one of the analyzer's follow-up questions. Bounds match
+ * lib/refine/review.ts, which also cleans them before use.
+ */
+export const ClarificationInputSchema = z.object({
+  question: z.string().min(1).max(300),
+  answer: z.string().min(1).max(500),
+});
+
 export const AnalyzeSchema = z.object({
   prompt: z.string().min(1).max(20000),
   target: z.enum(TARGETS),
@@ -24,6 +33,15 @@ export const AnalyzeSchema = z.object({
   attachments: z.array(AttachmentInputSchema).max(MAX_ATTACHMENTS).optional(),
   format: z.enum(FORMAT_CHOICES).optional(),
   modelId: z.string().min(1).max(80).optional().nullable(),
+  clarifications: z.array(ClarificationInputSchema).max(3).optional(),
+});
+
+/** v2.2.0 — "test both prompts": the original and the improved one, run once each. */
+export const PromptTestSchema = z.object({
+  original: z.string().min(1).max(6000),
+  optimized: z.string().min(1).max(8000),
+  lang: z.enum(LANGS).optional(),
+  sessionId: z.string().min(10).optional(),
 });
 
 /** v1.3.0 — Find the Best AI. */

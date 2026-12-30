@@ -150,4 +150,50 @@ describe("API /api/analyze", () => {
     expect(arg.purpose).toBe("summarization");
     expect(typeof arg.score).toBe("number");
   });
+
+  // v2.2.0: answers to the follow-up questions. No provider key in tests, so
+  // this is the deterministic path: the answers must still reach the prompt.
+  test("answers to the follow-up questions are added to the improved prompt and are not counted as a new analysis", async () => {
+    const body = {
+      prompt: "Escribí un post sobre nuestro producto nuevo para LinkedIn.",
+      target: "gpt",
+      lang: "es",
+      purpose: "text",
+      sessionId: "session_test_1234567890",
+    };
+    const call = (extra: Record<string, unknown>) =>
+      POST(
+        new NextRequest("http://localhost/api/analyze", {
+          method: "POST",
+          headers: {
+            origin: "http://localhost",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0 Safari/537.36",
+            "content-type": "application/json",
+            "x-ui-lang": "es",
+          },
+          body: JSON.stringify({ ...body, ...extra }),
+        })
+      );
+
+    const first = await (await call({})).json();
+    expect(upsertAnalysisEvent).toHaveBeenCalledTimes(1);
+
+    const res = await call({
+      clarifications: [
+        { question: "¿A quién le habla el post?", answer: "A gerentes de logística" },
+        { question: "¿Cómo se llama el producto?", answer: "   " },
+      ],
+    });
+    expect(res.status).toBe(200);
+    const second = await res.json();
+    expect(second.optimizedPrompt).toContain("Contexto adicional:\n- ¿A quién le habla el post? A gerentes de logística");
+    expect(second.optimizedPrompt).not.toContain("¿Cómo se llama el producto?");
+    expect(second.meta.refinement.clarificationsUsed).toBe(1);
+    // The score of the ORIGINAL prompt does not move: the answers are not part of it.
+    expect(second.score).toBe(first.score);
+    expect(upsertAnalysisEvent).toHaveBeenCalledTimes(1);
+
+    const tooMany = await call({ clarifications: Array(4).fill({ question: "¿Algo?", answer: "Sí" }) });
+    expect(tooMany.status).toBe(400);
+  });
 });
