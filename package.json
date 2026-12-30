@@ -16,7 +16,8 @@
     "showcase:record": "node scripts/showcase/record.mjs",
     "showcase:encode": "node scripts/showcase/encode.mjs",
     "weekly:backfill": "node --env-file=.env.local scripts/weekly-backfill.mjs",
-    "mcp:build": "node packages/promptea-mcp/build.mjs"
+    "mcp:build": "node packages/promptea-mcp/build.mjs",
+    "gen:mcp-runtime": "node scripts/gen-mcp-runtime.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.6.0",
