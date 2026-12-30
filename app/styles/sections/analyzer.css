@@ -517,6 +517,40 @@
   .az-code-body[data-view="original"] {
     color: var(--ink-muted);
   }
+
+  /* v2.2.0 — review notes: the quoted fragment of the visitor's prompt reads
+     as a quotation, with a hairline rail like the finding cards. */
+  .az-review-item {
+    position: relative;
+    padding-left: 0.9rem;
+  }
+  .az-review-item::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.2rem;
+    bottom: 0.2rem;
+    width: 2px;
+    border-radius: 9999px;
+    background: var(--line-strong);
+  }
+  .az-review-quote {
+    display: inline;
+    font-family: var(--font-mono), ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 0.78rem;
+    line-height: 1.55;
+    color: var(--ink-muted);
+    overflow-wrap: anywhere;
+  }
+
+  /* v2.2.0 — "test both prompts": two answers side by side, each one scrolls. */
+  .az-test-body {
+    max-height: 22rem;
+    font-size: 0.82rem;
+  }
+  .az-test-side[data-tone="original"] .az-test-body {
+    color: var(--ink-muted);
+  }
   .az-code-bar {
     display: flex;
     flex-wrap: nowrap;

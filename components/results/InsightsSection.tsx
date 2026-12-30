@@ -15,13 +15,16 @@ function stringList(v: unknown, max: number): string[] {
 export default function InsightsSection({
   dict,
   result,
+  hideFollowUps = false,
 }: {
   dict: ResultsDict;
   result: AnalyzeResponse;
+  /** v2.2.0: the questions are shown, answerable, next to the optimized prompt. */
+  hideFollowUps?: boolean;
 }) {
   const strengths = stringList(result.meta.strengths, 3);
   const quickWins = stringList(result.meta.quickWins, 4);
-  const followUps = stringList(result.meta.followUpQuestions, 5);
+  const followUps = hideFollowUps ? [] : stringList(result.meta.followUpQuestions, 5);
   const modelNotes = typeof result.meta.modelNotes === "string" ? result.meta.modelNotes : "";
 
   if (strengths.length === 0 && quickWins.length === 0 && followUps.length === 0 && !modelNotes) return null;

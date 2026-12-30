@@ -24,6 +24,8 @@ import { scrollToId, ScrollTrigger } from "./motion/motion";
 
 import type { UiDict } from "@/lib/uiDict";
 import { type Lang } from "@/lib/domain";
+import type { Clarification } from "@/lib/refine/review";
+import type { ClarifyOutcome } from "./results/ClarifyForm";
 
 type Dict = UiDict;
 
@@ -69,6 +71,9 @@ export default function ResultsPanel({
   originalPrompt,
   isLoading,
   onReset,
+  answered = [],
+  clarifying = false,
+  onClarify,
 }: {
   dict: Dict;
   lang: Lang;
@@ -76,6 +81,10 @@ export default function ResultsPanel({
   originalPrompt: string;
   isLoading: boolean;
   onReset: () => void;
+  /** v2.2.0: answers to the follow-up questions that the prompt already uses. */
+  answered?: Clarification[];
+  clarifying?: boolean;
+  onClarify?: (items: Clarification[]) => Promise<ClarifyOutcome>;
 }) {
   const [visibleResult, setVisibleResult] = useState<AnalyzeResponse | null>(null);
   const [isClosing, setIsClosing] = useState(false);
@@ -102,6 +111,12 @@ export default function ResultsPanel({
   useEffect(() => {
     if (!result) return;
     const t = window.setTimeout(() => {
+      // v2.2.0: a rewrite with the visitor's answers changes the prompt, not
+      // the score: keep them at the prompt instead of back at the top.
+      if (result.meta.refinement?.clarificationsUsed) {
+        scrollToId("az-optimized-title", { offset: -104 });
+        return;
+      }
       const el = document.getElementById(RESULTS_ID);
       if (!el) return;
       const top = el.getBoundingClientRect().top;
@@ -189,11 +204,21 @@ export default function ResultsPanel({
       </div>
 
       {/* The improved prompt (primary actor). */}
-      <OptimizedPromptPanel dict={r} lang={lang} result={data} originalPrompt={originalPrompt} />
+      <OptimizedPromptPanel
+        key={analysisId}
+        dict={r}
+        lang={lang}
+        result={data}
+        originalPrompt={originalPrompt}
+        answered={answered}
+        clarifying={clarifying}
+        onClarify={onClarify}
+      />
 
       <div className="space-y-9">
         <FindingsSection dict={r} result={data} />
-        <InsightsSection dict={r} result={data} />
+        {/* v2.2.0: the follow-up questions moved up, next to the prompt, where they can be answered. */}
+        <InsightsSection dict={r} result={data} hideFollowUps={Boolean(onClarify)} />
       </div>
 
       <div className="space-y-4">

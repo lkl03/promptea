@@ -11,6 +11,10 @@ import { useToast } from "@/components/ToastProvider";
 import { trackProductEvent } from "@/lib/analytics/productEvents";
 import { pick, PUNCT, type Lang } from "@/lib/domain";
 import { ANALYZER_UI } from "@/components/analyzer/copy";
+import type { Clarification } from "@/lib/refine/review";
+import PromptReview from "./PromptReview";
+import ClarifyForm, { type ClarifyOutcome } from "./ClarifyForm";
+import PromptTest from "./PromptTest";
 
 type ResultsDict = Record<string, string>;
 
@@ -46,11 +50,19 @@ export default function OptimizedPromptPanel({
   lang,
   result,
   originalPrompt,
+  answered = [],
+  clarifying = false,
+  onClarify,
 }: {
   dict: ResultsDict;
   lang: Lang;
   result: AnalyzeResponse;
   originalPrompt: string;
+  /** v2.2.0: answers already worked into the prompt shown here. */
+  answered?: Clarification[];
+  clarifying?: boolean;
+  /** v2.2.0: rewrite the prompt with the visitor's answers. */
+  onClarify?: (items: Clarification[]) => Promise<ClarifyOutcome>;
 }) {
   const toast = useToast();
   const [view, setView] = useState<"improved" | "original">("improved");
@@ -85,7 +97,26 @@ export default function OptimizedPromptPanel({
 
   const keyImprovements = refinement?.keyImprovements ?? [];
   const assumptions = refinement?.assumptions ?? [];
-  const questions = refinement?.followUpQuestions ?? [];
+  const review = refinement?.review ?? [];
+
+  // v2.2.0: the questions the visitor can answer. The AI pass's own come
+  // first (they are about this prompt), then the engine's; the ones already
+  // answered are gone.
+  const answeredKeys = new Set(answered.map((a) => a.question.trim().toLowerCase()));
+  const questions: string[] = [];
+  for (const q of [...(refinement?.followUpQuestions ?? []), ...(result.meta.followUpQuestions ?? [])]) {
+    const text = String(q ?? "").trim();
+    const key = text.toLowerCase();
+    if (!text || answeredKeys.has(key) || questions.some((x) => x.toLowerCase() === key)) continue;
+    questions.push(text);
+  }
+
+  // v2.2.0: offered only where running the prompt as text means something.
+  const canTest =
+    result.meta.promptTest === true &&
+    hasOriginal &&
+    Boolean(result.optimizedPrompt) &&
+    originalPrompt.trim() !== String(result.optimizedPrompt ?? "").trim();
 
   const copyShort = ANALYZER_UI.copyShort[lang];
   const isImproved = view === "improved";
@@ -141,31 +172,25 @@ export default function OptimizedPromptPanel({
               ))}
             </ul>
           )}
-          {(assumptions.length > 0 || questions.length > 0) && (
-            <div className="grid gap-3 pt-1 sm:grid-cols-2">
-              {assumptions.length > 0 && (
-                <div>
-                  <div className="text-xs font-medium text-ink-muted">{dict.assumptionsTitle}</div>
-                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-ink-faint">
-                    {assumptions.slice(0, 3).map((a) => (
-                      <li key={a}>{a}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              {questions.length > 0 && (
-                <div>
-                  <div className="text-xs font-medium text-ink-muted">{dict.questionsTitle}</div>
-                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-ink-faint">
-                    {questions.slice(0, 3).map((q) => (
-                      <li key={q}>{q}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+          {assumptions.length > 0 && (
+            <div className="pt-1">
+              <div className="text-xs font-medium text-ink-muted">{dict.assumptionsTitle}</div>
+              <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-ink-faint">
+                {assumptions.slice(0, 3).map((a) => (
+                  <li key={a}>{a}</li>
+                ))}
+              </ul>
             </div>
           )}
         </div>
+      )}
+
+      {/* v2.2.0: notes tied to fragments of the visitor's own prompt. */}
+      {isAdaptive && <PromptReview dict={dict} items={review} />}
+
+      {/* v2.2.0: the questions can be answered; the prompt is rewritten with the answers. */}
+      {onClarify && (
+        <ClarifyForm dict={dict} questions={questions} answered={answered} pending={clarifying} onSubmit={onClarify} />
       )}
 
       <p className="text-[13px] leading-relaxed text-ink-muted">{dict.optimizedNote}</p>
@@ -235,6 +260,9 @@ export default function OptimizedPromptPanel({
           {isImproved ? result.optimizedPrompt : originalPrompt}
         </div>
       </div>
+
+      {/* v2.2.0: run both prompts and compare the answers (only on request). */}
+      {canTest && <PromptTest dict={dict} lang={lang} original={originalPrompt} optimized={String(result.optimizedPrompt)} />}
     </section>
   );
 }

@@ -15,6 +15,8 @@ import { isSameOrigin } from "@/lib/agentReady/http";
 import { isBotUserAgent } from "@/lib/telemetry/bots";
 import { appendClarifications, sanitizeClarifications } from "@/lib/refine/review";
 import { detectPromptLanguage } from "@/lib/refine/language";
+import { hasAnthropicKey } from "@/lib/ai/claude";
+import { budgetLimits } from "@/lib/ai/budget";
 
 export const runtime = "nodejs";
 
@@ -249,6 +251,15 @@ export async function POST(req: NextRequest) {
       })),
       refinement: refinement ?? undefined,
       judge: judge ?? undefined,
+      // v2.2.0: whether the page may offer "test both prompts". A text model
+      // cannot run an image prompt, and it cannot see the attached files.
+      promptTest:
+        llmAllowed &&
+        hasAnthropicKey() &&
+        budgetLimits().enabled &&
+        (result.meta.purpose ?? purpose) !== "image" &&
+        result.meta.routing?.strategy !== "image_generation" &&
+        attachments.length === 0,
       // Back-compat flags consumed by the existing client:
       adaptiveEngine: refinement?.execution.engine === "adaptive" ? (refinement.execution.provider ?? "groq") : null,
       adaptiveFallback: refinement ? refinement.execution.engine !== "adaptive" : true,

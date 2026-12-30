@@ -71,22 +71,22 @@ export const landings: LandingPage[] = [
       en: [
         "A prompt analyzer checks a prompt before you send it to ChatGPT, Claude, Gemini or any other AI. Promptea reviews yours against criteria that matter for the task you pick — coding, data, marketing, study, image, translation, or summary.",
         "You get a score, the missing pieces, what to fix first, and an optimized version ready to copy.",
-        "How it works: paste the prompt, choose its purpose and the AI you will use, and the analyzer applies fixed rules — the same prompt always gets the same score. It lists the findings in order of impact, writes an optimized version and scores that version again, so you see a before → after score. Promptea optimizes prompts; it does not run them on a model.",
+        "How it works: paste the prompt, choose its purpose and the AI you will use, and the analyzer applies fixed rules — the same prompt always gets the same score. It lists the findings in order of impact, writes an optimized version and scores that version again, so you see a before → after score. With AI on, it also quotes the parts of your prompt that leave things open, lets you answer what is missing, and can run your original prompt and the optimized one once each so you can compare the two answers.",
       ],
       es: [
         "Promptea revisa tu prompt con los criterios que importan para la tarea que elegís: código, datos, marketing, estudio, imagen, traducción o resumen.",
         "Obtenés un puntaje, lo que falta, por dónde empezar y una versión optimizada lista para copiar.",
-        "Cómo funciona: pegás el prompt, elegís su propósito y la IA que vas a usar, y el analizador aplica reglas fijas: el mismo prompt siempre obtiene el mismo puntaje. Lista los hallazgos por orden de impacto, escribe una versión optimizada y la vuelve a puntuar, así ves un puntaje antes → después. Promptea optimiza prompts; no los ejecuta en un modelo.",
+        "Cómo funciona: pegás el prompt, elegís su propósito y la IA que vas a usar, y el analizador aplica reglas fijas: el mismo prompt siempre obtiene el mismo puntaje. Lista los hallazgos por orden de impacto, escribe una versión optimizada y la vuelve a puntuar, así ves un puntaje antes → después. Con la IA activa, además cita las partes de tu prompt que dejan cosas abiertas, te deja responder lo que falta y puede correr tu prompt original y el optimizado una vez cada uno para que compares las dos respuestas.",
       ],
       pt: [
         "O Promptea revisa o seu prompt com base nos critérios que importam para a tarefa que você escolher — código, dados, marketing, estudo, imagem, tradução ou resumo.",
         "Você recebe uma pontuação, o que está faltando, o que corrigir primeiro e uma versão otimizada pronta para copiar.",
-        "Como funciona: cole o prompt, escolha o propósito e a IA que você vai usar, e o analisador aplica regras fixas — o mesmo prompt sempre recebe a mesma pontuação. Ele lista os achados por ordem de impacto, escreve uma versão otimizada e pontua essa versão de novo, para você ver a pontuação antes → depois. O Promptea otimiza prompts; ele não os executa em um modelo.",
+        "Como funciona: cole o prompt, escolha o propósito e a IA que você vai usar, e o analisador aplica regras fixas — o mesmo prompt sempre recebe a mesma pontuação. Ele lista os achados por ordem de impacto, escreve uma versão otimizada e pontua essa versão de novo, para você ver a pontuação antes → depois. Com a IA ativa, ele também cita os trechos do seu prompt que deixam coisas em aberto, deixa você responder o que falta e pode rodar o seu prompt original e o otimizado uma vez cada, para você comparar as duas respostas.",
       ],
       zh: [
         "提示词分析器会在你把提示词发给ChatGPT、Claude、Gemini或其他任何AI之前先检查一遍。Promptea会按照与你所选任务相关的标准审查你的提示词：编程、数据、营销、学习、图像、翻译或摘要。",
         "你会得到评分、缺失的部分、最该先改的地方，以及一份可以直接复制的优化版本。",
-        "使用方法：粘贴提示词，选择它的用途和你要使用的AI，分析器就会应用固定规则，同一条提示词总是得到相同的评分。它按影响大小列出发现的问题，写出优化版本，并为这个版本重新评分，让你看到优化前→优化后的评分。Promptea负责优化提示词，但不会在模型上运行它们。",
+        "使用方法：粘贴提示词，选择它的用途和你要使用的AI，分析器就会应用固定规则，同一条提示词总是得到相同的评分。它按影响大小列出发现的问题，写出优化版本，并为这个版本重新评分，让你看到优化前→优化后的评分。开启AI时，它还会引用你提示词中留有空白的片段，让你回答缺少的信息，并可以把原始提示词和优化后的提示词各运行一次，方便你对比两个回答。",
       ],
     },
     bullets: {
@@ -338,22 +338,22 @@ export const landings: LandingPage[] = [
       en: [
         "ChatGPT (GPT-6.3 Astra, GPT-6.2 Sol, GPT-6 Luna) benefits from instruction-first prompts with delimiters and clear acceptance criteria. Astra does best with the goal and constraints; Sol and Luna do best with explicit steps and an exact format.",
         "Promptea structures prompts the way GPT expects them and adapts the depth to the use case you pick.",
-        "Open the analyzer with GPT selected, paste your draft and choose the GPT model you will use. Promptea optimizes the prompt for it; it does not run it. The GPT page lists the current models with their verified capabilities and the date of that verification.",
+        "Open the analyzer with GPT selected, paste your draft and choose the GPT model you will use. Promptea optimizes the prompt for it; it does not run it on GPT. The GPT page lists the current models with their verified capabilities and the date of that verification.",
       ],
       es: [
         "ChatGPT (GPT-6.3 Astra, GPT-6.2 Sol, GPT-6 Luna) rinde mejor con prompts que ponen la instrucción primero, usan delimitadores y tienen criterios de aceptación claros. Astra rinde mejor con objetivo y restricciones; Sol y Luna, con pasos explícitos y formato exacto.",
         "Promptea estructura los prompts como GPT los espera y adapta la profundidad al caso de uso que elijas.",
-        "Abrí el analizador con GPT seleccionado, pegá tu borrador y elegí el modelo GPT que vas a usar. Promptea optimiza el prompt para ese modelo; no lo ejecuta. La página de GPT lista los modelos vigentes con sus capacidades verificadas y la fecha de esa verificación.",
+        "Abrí el analizador con GPT seleccionado, pegá tu borrador y elegí el modelo GPT que vas a usar. Promptea optimiza el prompt para ese modelo; no lo ejecuta en GPT. La página de GPT lista los modelos vigentes con sus capacidades verificadas y la fecha de esa verificación.",
       ],
       pt: [
         "O ChatGPT (GPT-6.3 Astra, GPT-6.2 Sol, GPT-6 Luna) se beneficia de prompts que começam pela instrução, com delimitadores e critérios de aceitação claros. O Astra rende mais com o objetivo e as restrições; o Sol e o Luna rendem mais com passos explícitos e um formato exato.",
         "O Promptea estrutura os prompts do jeito que o GPT espera e adapta a profundidade ao caso de uso que você escolher.",
-        "Abra o analisador com o GPT selecionado, cole o seu rascunho e escolha o modelo GPT que você vai usar. O Promptea otimiza o prompt para ele; não o executa. A página do GPT lista os modelos atuais, com suas capacidades verificadas e a data dessa verificação.",
+        "Abra o analisador com o GPT selecionado, cole o seu rascunho e escolha o modelo GPT que você vai usar. O Promptea otimiza o prompt para ele; não o executa no GPT. A página do GPT lista os modelos atuais, com suas capacidades verificadas e a data dessa verificação.",
       ],
       zh: [
         "ChatGPT（GPT-6.3 Astra、GPT-6.2 Sol、GPT-6 Luna）更适合指令在前、使用分隔符并带有清晰验收标准的提示词。Astra在给出目标和约束条件时表现最好；Sol和Luna在给出明确步骤和确切格式时表现最好。",
         "Promptea会按GPT期望的方式组织提示词，并根据你选择的使用场景调整详细程度。",
-        "打开分析器并选中GPT，粘贴你的草稿，再选择你要使用的GPT模型。Promptea为该模型优化提示词，但不运行它。GPT页面列出了当前模型、经过核实的能力以及核实日期。",
+        "打开分析器并选中GPT，粘贴你的草稿，再选择你要使用的GPT模型。Promptea为该模型优化提示词，但不会在GPT上运行它。GPT页面列出了当前模型、经过核实的能力以及核实日期。",
       ],
     },
     bullets: {

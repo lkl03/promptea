@@ -141,6 +141,23 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
               zh: "启用AI时，你的提示词（在分析器中）或任务（在提示词流程中）的文本会发送给Anthropic（Claude）或Groq，仅用于生成回答。Promptea不会存储这些文本：结果会返回到你的浏览器。",
             })}
           </li>
+          {/* v2.2.0: answers to the analyzer's questions, and the test of both prompts. */}
+          <li>
+            {pick(lang, {
+              es: "Si respondés las preguntas que te hace el analizador, tus respuestas viajan junto con el prompt, al mismo proveedor y con el mismo fin, y tampoco se guardan.",
+              en: "If you answer the questions the analyzer asks, your answers travel with the prompt, to the same provider and for the same purpose, and are not stored either.",
+              pt: "Se você responder às perguntas que o analisador faz, as suas respostas seguem junto com o prompt, para o mesmo provedor e com a mesma finalidade, e também não são guardadas.",
+              zh: "如果你回答了分析器提出的问题，你的回答会随提示词一起发送给同一家提供商，用途相同，同样不会被保存。",
+            })}
+          </li>
+          <li>
+            {pick(lang, {
+              es: "«Probar los dos prompts» corre solo cuando apretás el botón: tu prompt original y el optimizado se envían a Anthropic (Claude Haiku 5.5), que responde cada uno una vez. Las dos respuestas vuelven a tu navegador; Promptea no guarda ni los prompts ni las respuestas.",
+              en: "“Test both prompts” runs only when you press the button: your original prompt and the optimized one are sent to Anthropic (Claude Haiku 5.5), which answers each of them once. Both answers go back to your browser; Promptea stores neither the prompts nor the answers.",
+              pt: "“Testar os dois prompts” só roda quando você aperta o botão: o seu prompt original e o otimizado são enviados à Anthropic (Claude Haiku 5.5), que responde a cada um deles uma vez. As duas respostas voltam para o seu navegador; o Promptea não guarda nem os prompts nem as respostas.",
+              zh: "“测试两个提示词”只在你点击按钮时运行：原始提示词和优化后的提示词会发送给Anthropic（Claude Haiku 5.5），由它各回答一次。两个回答会返回到你的浏览器；Promptea既不保存提示词，也不保存回答。",
+            })}
+          </li>
           <li>
             {pick(lang, {
               es: "Para respetar el tope de uso guardamos contadores: gasto, cantidad de pedidos y tokens por mes y por día, y un conteo diario asociado a un hash anónimo de tu conexión (nunca la dirección IP), con vencimiento a los 2 días.",

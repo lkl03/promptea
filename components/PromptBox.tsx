@@ -9,6 +9,8 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import ResultsPanel from "./ResultsPanel";
+import { MAX_CLARIFICATIONS, type Clarification } from "@/lib/refine/review";
+import type { ClarifyOutcome } from "./results/ClarifyForm";
 import { useToast } from "./ToastProvider";
 import { getSessionId } from "@/lib/telemetry/session";
 import { trackAppEvent } from "@/lib/telemetry/appEvents.client";
@@ -203,6 +205,9 @@ export default function PromptBox({
 
   const [result, setResult] = useState<AnalyzeResponse | null>(null);
   const [isPending, setIsPending] = useState(false);
+  // v2.2.0: answers to the follow-up questions already used by the result on screen.
+  const [clarifications, setClarifications] = useState<Clarification[]>([]);
+  const [isClarifying, setIsClarifying] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -323,6 +328,7 @@ export default function PromptBox({
       if (lockedRef.current) return;
       const detail = (event as CustomEvent<Detail>).detail ?? {};
       setResult(null);
+      setClarifications([]);
       setError(null);
 
       if (typeof detail.prompt === "string") setPrompt(detail.prompt);
@@ -387,6 +393,8 @@ export default function PromptBox({
     setModelId("");
     setAttachments([]);
     setResult(null);
+    setClarifications([]);
+    setIsClarifying(false);
     setError(null);
     setFormat("checklist");
     try {
@@ -397,10 +405,53 @@ export default function PromptBox({
     requestAnimationFrame(() => textareaRef.current?.focus());
   }
 
+  // v2.2.0: rewrite the improved prompt with the visitor's answers to the
+  // follow-up questions. Same prompt, same settings, plus the answers; the
+  // score of the original does not change.
+  async function clarify(fresh: Clarification[]): Promise<ClarifyOutcome> {
+    if (!result || !target || !purpose || isPending || isClarifying) return "error";
+    const all = [...clarifications, ...fresh].slice(0, MAX_CLARIFICATIONS);
+    setIsClarifying(true);
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    try {
+      const res = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-ui-lang": lang },
+        body: JSON.stringify({
+          prompt,
+          target,
+          lang,
+          purpose,
+          sessionId: getSessionId(),
+          attachments,
+          format,
+          modelId: modelId || undefined,
+          clarifications: all,
+        }),
+        signal: controller.signal,
+      });
+      const data = (await res.json().catch(() => null)) as (AnalyzeResponse & { error?: string }) | null;
+      if (!res.ok || !data) return res.status === 429 ? "rate_limited" : "error";
+      setClarifications(all);
+      setResult(data);
+      toast.show(dict.results.clarifyDone, "success");
+      return "ok";
+    } catch {
+      return controller.signal.aborted ? "ok" : "error";
+    } finally {
+      if (abortRef.current === controller) setIsClarifying(false);
+    }
+  }
+
   async function analyze() {
     if (!canAnalyze || isPending || result || !target) return;
     setError(null);
     setIsPending(true);
+    setClarifications([]);
 
     // Supersede any previous request.
     abortRef.current?.abort();
@@ -613,6 +664,9 @@ export default function PromptBox({
         originalPrompt={prompt}
         isLoading={isPending}
         onReset={resetAll}
+        answered={clarifications}
+        clarifying={isClarifying}
+        onClarify={clarify}
       />
     </div>
   );
