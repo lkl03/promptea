@@ -53,8 +53,11 @@ import { BLOCK_KINDS, BLOCKS, blockNote } from "@/lib/mcps/creator/blocks";
 import { generateProject } from "@/lib/mcps/creator/generate";
 import {
   addBlock,
+  applySite,
+  plainTool,
   canAddTool,
   checkDraft,
+  draftSiteHost,
   EMPTY_DRAFT,
   emptyParam,
   envName,
@@ -74,6 +77,8 @@ import { createZip } from "@/lib/mcps/creator/zip";
 import { fill, MC } from "../copy";
 import { MCC, PARAM_TYPE_LABELS, SUGGEST_NOTICE_TEXT } from "../creatorCopy";
 import { ShellText } from "../ShellText";
+import { FU } from "./fromUrlCopy";
+import FromUrlPanel, { type OkReport } from "./FromUrlPanel";
 import { BlockIcon, ControlIcon } from "./LabIcons";
 import { LAB } from "./labCopy";
 import LabPreview, { type LabResult } from "./LabPreview";
@@ -154,6 +159,8 @@ type CardProps = {
   open: boolean;
   bad: (path: string) => boolean;
   dropBefore: boolean;
+  /** v2.2.0: the host a site-bound tool reads; its parameters are fixed. */
+  siteHost: string;
   onToggle: () => void;
   onPatch: (patch: Partial<ToolRow>) => void;
   onParam: (key: number, patch: Partial<ParamRow>) => void;
@@ -161,7 +168,8 @@ type CardProps = {
   onRemove: () => void;
 };
 
-function ToolCard({ lang, row, index, total, open, bad, dropBefore, onToggle, onPatch, onParam, onMove, onRemove }: CardProps) {
+function ToolCard({ lang, row, index, total, open, bad, dropBefore, siteHost, onToggle, onPatch, onParam, onMove, onRemove }: CardProps) {
+  const bound = Boolean(row.binding);
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: toolDndId(row.key), data: { type: "tool", key: row.key } });
   const tp = `tools.${index}`;
   const label = row.name || pick(lang, LAB.untitled);
@@ -196,6 +204,11 @@ function ToolCard({ lang, row, index, total, open, bad, dropBefore, onToggle, on
               {pick(lang, row.readOnly ? LAB.readOnlyChip : LAB.changesChip)}
             </span>
             <span className="lab-chip">{row.params.length === 1 ? pick(lang, LAB.params1) : fill(pick(lang, LAB.paramsN), { n: row.params.length })}</span>
+            {bound ? (
+              <span className="lab-chip" data-tone="ok">
+                {pick(lang, FU.worksChip)}
+              </span>
+            ) : null}
           </span>
         </span>
         <span className="lab-card-actions">
@@ -232,7 +245,7 @@ function ToolCard({ lang, row, index, total, open, bad, dropBefore, onToggle, on
               />
             </Field>
             <label className="mcp-check mcc-readonly">
-              <input type="checkbox" checked={row.readOnly} onChange={(e) => onPatch({ readOnly: e.target.checked })} />
+              <input type="checkbox" checked={row.readOnly} disabled={bound} onChange={(e) => onPatch({ readOnly: e.target.checked })} />
               <span>{pick(lang, MCC.readOnly)}</span>
             </label>
             <div className="mcp-span">
@@ -274,6 +287,7 @@ function ToolCard({ lang, row, index, total, open, bad, dropBefore, onToggle, on
                             spellCheck={false}
                             autoComplete="off"
                             aria-invalid={bad(pp) || undefined}
+                            readOnly={bound}
                             onChange={(e) => onParam(p.key, { name: e.target.value })}
                             onBlur={(e) => onParam(p.key, { name: paramName(e.target.value) || e.target.value })}
                           />
@@ -282,7 +296,7 @@ function ToolCard({ lang, row, index, total, open, bad, dropBefore, onToggle, on
                           <label htmlFor={pid("type")} className="mcp-label">
                             {pick(lang, MCC.paramType)}
                           </label>
-                          <select id={pid("type")} className="field mcp-input mcp-select" value={p.type} onChange={(e) => onParam(p.key, { type: e.target.value as ParamType })}>
+                          <select id={pid("type")} className="field mcp-input mcp-select" value={p.type} disabled={bound} onChange={(e) => onParam(p.key, { type: e.target.value as ParamType })}>
                             {PARAM_TYPES.map((pt) => (
                               <option key={pt} value={pt}>
                                 {pick(lang, PARAM_TYPE_LABELS[pt])}
@@ -291,12 +305,13 @@ function ToolCard({ lang, row, index, total, open, bad, dropBefore, onToggle, on
                           </select>
                         </div>
                         <label className="mcp-check mcc-required">
-                          <input type="checkbox" checked={p.required} onChange={(e) => onParam(p.key, { required: e.target.checked })} />
+                          <input type="checkbox" checked={p.required} disabled={bound} onChange={(e) => onParam(p.key, { required: e.target.checked })} />
                           <span>{pick(lang, MCC.paramRequired)}</span>
                         </label>
                         <button
                           type="button"
                           className="btn btn-ghost h-11 px-3 mcc-param-remove"
+                          hidden={bound}
                           aria-label={`${pick(lang, MCC.removeParam)}: ${p.name || plabel}`}
                           onClick={() => onPatch({ params: row.params.filter((x) => x.key !== p.key) })}
                         >
@@ -322,6 +337,7 @@ function ToolCard({ lang, row, index, total, open, bad, dropBefore, onToggle, on
                               placeholder="metric, imperial"
                               spellCheck={false}
                               aria-invalid={bad(pp) || undefined}
+                              readOnly={bound}
                               onChange={(e) => onParam(p.key, { values: e.target.value })}
                             />
                           </div>
@@ -334,10 +350,14 @@ function ToolCard({ lang, row, index, total, open, bad, dropBefore, onToggle, on
             ) : (
               <p className="mcp-hint">{pick(lang, MCC.noParams)}</p>
             )}
-            <button type="button" className="btn btn-ghost h-10 px-4 mcc-add" disabled={row.params.length >= L.params} onClick={() => onPatch({ params: [...row.params, emptyParam()] })}>
-              + {pick(lang, MCC.addParam)}
-            </button>
+            {bound ? null : (
+              <button type="button" className="btn btn-ghost h-10 px-4 mcc-add" disabled={row.params.length >= L.params} onClick={() => onPatch({ params: [...row.params, emptyParam()] })}>
+                + {pick(lang, MCC.addParam)}
+              </button>
+            )}
           </fieldset>
+
+          {bound ? <p className="lab-how">{fill(pick(lang, FU.worksNote), { host: siteHost })}</p> : null}
 
           {note ? (
             <p className="lab-how">
@@ -508,6 +528,22 @@ export default function McpLab({ lang }: { lang: Lang }) {
     }
   }
 
+  /** v2.2.0: the tools chosen in "Start from a page" go onto the canvas; they already work. */
+  function addFromSite(report: OkReport, chosen: OkReport["tools"]) {
+    const applied = applySite(draft, {
+      origin: report.site.origin,
+      name: report.name,
+      description: report.description,
+      tools: chosen.map(plainTool),
+    });
+    setDraft(applied.draft);
+    setDownloaded(false);
+    const text = fill(pick(lang, FU.added), { n: applied.added, host: report.site.host }) + (applied.replaced ? ` ${pick(lang, FU.replaced)}` : "");
+    setNotice({ tone: "ok", text });
+    setAnnouncement(text);
+    pendingFocus.current = "lab-name";
+  }
+
   function loadExample() {
     const merged = mergeSuggestion(draft, EXAMPLE_SPEC);
     setDraft(merged.draft);
@@ -577,6 +613,7 @@ export default function McpLab({ lang }: { lang: Lang }) {
     pendingFocus.current = "lab-name";
   }
 
+  const siteHost = draftSiteHost(draft);
   const shownStep = peek ?? Math.min(step, GUIDE_STEPS);
   const guide = GUIDE[shownStep - 1]!;
   const allDone = step > GUIDE_STEPS && peek === null;
@@ -631,6 +668,8 @@ export default function McpLab({ lang }: { lang: Lang }) {
           })}
         </ol>
       </section>
+
+      <FromUrlPanel lang={lang} room={L.tools - draft.tools.filter((t) => !t.binding).length} onAdd={addFromSite} />
 
       <DndContext
         sensors={sensors}
@@ -814,6 +853,7 @@ export default function McpLab({ lang }: { lang: Lang }) {
                     open={openKey === row.key}
                     bad={bad}
                     dropBefore={drag?.type === "block" && overId === toolDndId(row.key)}
+                    siteHost={siteHost}
                     onToggle={() => setOpenKey((k) => (k === row.key ? null : row.key))}
                     onPatch={(patch) => patchTool(row.key, patch)}
                     onParam={(key, patch) => patchParam(row.key, key, patch)}
