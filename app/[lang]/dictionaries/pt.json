@@ -565,6 +565,12 @@
     "resources": "Recursos"
   },
   "changelog": {
+    "v218": {
+      "released": "Publicado: 2026-12-28",
+      "items": [
+        "AI Daily: às segundas-feiras, a edição da manhã agora cobre todo o domingo. A edição de domingo à noite olha para a semana seguinte, então as notícias desse dia não entravam em nenhuma."
+      ]
+    },
     "v217": {
       "released": "Publicado: 2026-12-27",
       "items": [

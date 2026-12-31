@@ -114,10 +114,10 @@ export function sourcesDoc(lang: Locale): PageDoc {
                 "第二个来源，或者书面说明为什么只有一个来源。这一说明会在文章中展示给读者（“单一来源报道”）。",
               ),
               t(
-                "The event happened today, in the editorial timezone (Buenos Aires). The morning edition also takes events from the evening before, from 20:00. The date of the event is stored separately from the date of publication so that a late publication cannot pass yesterday's news off as today's.",
-                "El hecho ocurrió hoy, en la zona horaria editorial (Buenos Aires). La edición de la mañana también toma hechos de la noche anterior, desde las 20:00. La fecha del hecho se guarda aparte de la fecha de publicación para que una publicación tardía no pueda hacer pasar la noticia de ayer por la de hoy.",
-                "O fato aconteceu hoje, no fuso horário editorial (Buenos Aires). A edição da manhã também aceita fatos da noite anterior, a partir das 20:00. A data do fato é guardada separadamente da data de publicação, para que uma publicação atrasada não faça a notícia de ontem passar pela de hoje.",
-                "事件发生在今天（以编辑时区布宜诺斯艾利斯时间为准）。早间版也接受前一天20:00之后的事件。事件日期与发布日期分开保存，这样即使延迟发布，也无法把昨天的新闻冒充成今天的。",
+                "The event happened today, in the editorial timezone (Buenos Aires). The morning edition also takes events from the evening before, from 20:00, and on Mondays from all of Sunday. The date of the event is stored separately from the date of publication so that a late publication cannot pass yesterday's news off as today's.",
+                "El hecho ocurrió hoy, en la zona horaria editorial (Buenos Aires). La edición de la mañana también toma hechos de la noche anterior, desde las 20:00, y los lunes de todo el domingo. La fecha del hecho se guarda aparte de la fecha de publicación para que una publicación tardía no pueda hacer pasar la noticia de ayer por la de hoy.",
+                "O fato aconteceu hoje, no fuso horário editorial (Buenos Aires). A edição da manhã também aceita fatos da noite anterior, a partir das 20:00, e às segundas-feiras de todo o domingo. A data do fato é guardada separadamente da data de publicação, para que uma publicação atrasada não faça a notícia de ontem passar pela de hoje.",
+                "事件发生在今天（以编辑时区布宜诺斯艾利斯时间为准）。早间版也接受前一天20:00之后的事件，周一则接受整个周日的事件。事件日期与发布日期分开保存，这样即使延迟发布，也无法把昨天的新闻冒充成今天的。",
               ),
               t(
                 "Every source is listed under the article with its publisher, a working https link, what kind of source it is, and the day it was read.",

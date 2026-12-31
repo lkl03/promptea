@@ -121,13 +121,29 @@ export type FreshnessOptions = {
 /**
  * v2.1.5 — the day whose morning edition an event belongs to: the next day when
  * it happened at or after 20:00 (editorial time), otherwise the day itself.
+ * v2.1.8 — a Sunday always belongs to Monday, with or without a time: the
+ * morning routine does not run on Sundays and that evening is the week-ahead.
  * Reads no clock, so the idempotency key and the freshness guard agree on it.
  */
 export function morningEditionDay(eventDate: EditorialDate, eventAt?: string | null): EditorialDate {
+  if (new Date(`${eventDate}T00:00:00Z`).getUTCDay() === 0) return addDays(eventDate, 1);
   if (!eventAt) return eventDate;
   const at = new Date(eventAt);
   if (Number.isNaN(at.getTime()) || editorialDate(at) !== eventDate) return eventDate;
   return Number(editorialTime(at).slice(0, 2)) >= MORNING_WINDOW_START_HOUR ? addDays(eventDate, 1) : eventDate;
+}
+
+/**
+ * v2.1.8 — the day that keys a payload (document id and idempotency key). A
+ * disclosed late story keeps its event date, like in every other edition.
+ */
+export function payloadKeyDay(p: {
+  edition: BlogEdition;
+  eventDate: EditorialDate;
+  eventAt?: string | null;
+  allowBackdate?: boolean;
+}): EditorialDate {
+  return p.edition === "daily-morning" && !p.allowBackdate ? morningEditionDay(p.eventDate, p.eventAt) : p.eventDate;
 }
 
 /**
@@ -169,8 +185,9 @@ export function checkFreshness(
   if (delta === 0) return { ok: true, today, backdated: false, daysStale: 0 };
 
   // v2.1.5: the morning edition also covers the evening before, from 20:00, and
-  // only with the time of the event. The page shows the real event date.
-  if (o.edition === "daily-morning" && morningEditionDay(eventDate, o.eventAt) === today) {
+  // only with the time of the event. v2.1.8: on Mondays, all of Sunday. The page
+  // shows the real event date. A declared backdate goes through the rules below.
+  if (o.edition === "daily-morning" && !o.allowBackdate && morningEditionDay(eventDate, o.eventAt) === today) {
     return { ok: true, today, backdated: false, daysStale: delta };
   }
 

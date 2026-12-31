@@ -35,7 +35,7 @@ import {
   editionIdempotencyKey,
   editorialDate,
   isEditorialDate,
-  morningEditionDay,
+  payloadKeyDay,
   recapWindow,
   weekAheadWindow,
 } from "@/lib/blog/dates";
@@ -189,7 +189,8 @@ export const PublishPayloadSchema = z
   .object({
     /**
      * Must be `<editionPrefix>:<eventDate>`; cross-checked in superRefine. A
-     * morning story about the evening before is keyed by the day it runs.
+     * morning story about the evening before (on Mondays, about Sunday) is keyed
+     * by the day it runs.
      */
     idempotencyKey: z.string().trim().min(10).max(64),
     routineRunId: trimmed(4, 100),
@@ -200,7 +201,8 @@ export const PublishPayloadSchema = z
     eventDate: EditorialDateSchema,
     /**
      * v2.1.5 — when the event happened, ISO with offset. Only the morning edition
-     * uses it: it is what proves that yesterday's event came after 20:00.
+     * uses it: it is what proves that yesterday's event came after 20:00. Not
+     * needed on Mondays, when all of Sunday counts (v2.1.8).
      */
     eventAt: z.iso.datetime({ offset: true }).nullish(),
 
@@ -258,8 +260,7 @@ export const PublishPayloadSchema = z
   })
   .superRefine((v, ctx) => {
     // --- idempotency key must be derived from the edition + event date -------
-    const keyDay = v.edition === "daily-morning" ? morningEditionDay(v.eventDate, v.eventAt) : v.eventDate;
-    const expectedKey = editionIdempotencyKey(keyDay, v.edition);
+    const expectedKey = editionIdempotencyKey(payloadKeyDay(v), v.edition);
     if (v.idempotencyKey !== expectedKey) {
       ctx.addIssue({
         code: "custom",

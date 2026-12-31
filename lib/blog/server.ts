@@ -27,7 +27,7 @@ import {
   isPubliclyVisible,
 } from "@/lib/domain";
 import type { ArticleLang, BlogEdition } from "@/lib/domain";
-import { editionDocId, editorialDate, morningEditionDay } from "@/lib/blog/dates";
+import { editionDocId, editorialDate, payloadKeyDay } from "@/lib/blog/dates";
 import { readingMinutes } from "@/lib/blog/render";
 import type {
   ArticleCard,
@@ -488,8 +488,7 @@ export async function publishPost(
   // recap and a breaking daily story without either overwriting the other.
   // v2.1.5: a morning story about the evening before lives in the document of the
   // morning it runs; keyed by event date it would collide with yesterday's.
-  const keyDay = payload.edition === "daily-morning" ? morningEditionDay(payload.eventDate, payload.eventAt) : payload.eventDate;
-  const docId = editionDocId(keyDay, payload.edition);
+  const docId = editionDocId(payloadKeyDay(payload), payload.edition);
   const ref = db.collection(COLLECTION).doc(docId);
   const slugIndex = slugIndexFor(payload);
   const now = meta.publishedAtDate ?? new Date();

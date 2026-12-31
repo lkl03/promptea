@@ -565,6 +565,12 @@
     "resources": "Resources"
   },
   "changelog": {
+    "v218": {
+      "released": "Released: 2026-12-28",
+      "items": [
+        "AI Daily: on Mondays, the morning edition now covers all of Sunday. Sunday evening's edition looks at the week ahead, so that day's news had no edition to go to."
+      ]
+    },
     "v217": {
       "released": "Released: 2026-12-27",
       "items": [

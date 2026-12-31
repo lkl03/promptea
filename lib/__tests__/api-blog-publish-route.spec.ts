@@ -2,7 +2,7 @@
 // same-day freshness guard, idempotency outcomes, and the secret-safety
 // contract. lib/blog/server.ts is fully mocked, so no Firestore is touched.
 
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { createHmac, randomUUID } from "crypto";
 
@@ -311,8 +311,15 @@ describe("API /api/internal/blog/publish", () => {
   // --- v2.1.5: the morning edition and the evening before -------------------
 
   describe("a morning story about last night", () => {
-    const today = editorialDate();
+    // Fixed Tuesday, 09:10 in Buenos Aires: Mondays have their own rule (v2.1.8).
+    const today = "2026-12-22";
     const yesterday = addDays(today, -1);
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["Date"], now: new Date(`${today}T12:10:00Z`) });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
     const night = (over: Record<string, unknown> = {}) =>
       makePayload({
         edition: "daily-morning",
@@ -352,6 +359,19 @@ describe("API /api/internal/blog/publish", () => {
         expect(res.status).toBe(400);
         expect(JSON.stringify(await res.json())).toContain("eventAt");
       }
+    });
+
+    test("v2.1.8: on Monday, any Sunday event passes under Monday's key, with or without a time", async () => {
+      vi.setSystemTime(new Date("2026-12-28T12:10:00Z"));
+      const sunday = (over: Record<string, unknown> = {}) =>
+        night({ eventDate: "2026-12-27", eventAt: undefined, idempotencyKey: editionIdempotencyKey("2026-12-28", "daily-morning"), ...over });
+      expect((await POST(signedRequest(sunday()))).status).toBe(201);
+      expect((await POST(signedRequest(sunday({ eventAt: "2026-12-27T11:50:00-03:00" })))).status).toBe(201);
+
+      const saturday = sunday({ eventDate: "2026-12-26", idempotencyKey: editionIdempotencyKey("2026-12-26", "daily-morning") });
+      const res = await POST(signedRequest(saturday));
+      expect(res.status).toBe(422);
+      expect(((await res.json()) as { error: string }).error).toBe("stale_event");
     });
   });
 

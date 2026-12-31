@@ -254,14 +254,29 @@ describe("lib/blog/server — idempotency", () => {
   });
 
   test("v2.1.5: last night's story is stored under the morning it runs, next to yesterday's edition", async () => {
-    const yesterday = addDays(TODAY, -1);
+    // Fixed Tuesday: on a Monday, all of Sunday belongs to that morning (v2.1.8).
+    const day = "2026-12-22";
+    const yesterday = addDays(day, -1);
     const morning = (over: Record<string, unknown>) => payload({ edition: "daily-morning", eventDate: yesterday, ...over });
     await publishPost(morning({ canonicalSlug: "yesterday-morning", locales: { en: content("yesterday-morning"), es: content("ayer-a-la-manana") } }), {});
     const res = await publishPost(morning({ eventAt: `${yesterday}T22:30:00-03:00` }), {});
 
-    expect(res).toMatchObject({ outcome: "published", id: editionDocId(TODAY, "daily-morning") });
+    expect(res).toMatchObject({ outcome: "published", id: editionDocId(day, "daily-morning") });
     expect(store.size).toBe(2);
-    expect(store.get(editionDocId(TODAY, "daily-morning"))).toMatchObject({ eventDate: yesterday, eventAt: `${yesterday}T22:30:00-03:00` });
+    expect(store.get(editionDocId(day, "daily-morning"))).toMatchObject({ eventDate: yesterday, eventAt: `${yesterday}T22:30:00-03:00` });
+  });
+
+  test("v2.1.8: a Sunday story is stored under Monday, and a disclosed late one under its own date", async () => {
+    const sunday = "2026-12-27";
+    const morning = (over: Record<string, unknown>) => payload({ edition: "daily-morning", eventDate: sunday, ...over });
+    expect(await publishPost(morning({}), {})).toMatchObject({ outcome: "published", id: editionDocId("2026-12-28", "daily-morning") });
+    const late = morning({
+      canonicalSlug: "late-story",
+      locales: { en: content("late-story"), es: content("nota-tardia") },
+      allowBackdate: true,
+      backdateReason: "It surfaced late, after the edition.",
+    });
+    expect(await publishPost(late, {})).toMatchObject({ outcome: "published", id: editionDocId(sunday, "daily-morning") });
   });
 
   test("a retry never overwrites the published content", async () => {

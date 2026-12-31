@@ -12,7 +12,11 @@ A set of prompt and AI tools with an AI news desk. Since v2.0 the homepage (`/[l
 
 Available in English, Spanish, Brazilian Portuguese and Simplified Chinese (`/en`, `/es`, `/pt` since v1.8.2, `/zh` since v1.8.7). AI Daily and the newsletter are written in English and Spanish. Voice dictation in both modes.
 
-## Latest update — v2.1.7 (2026-12-27)
+## Latest update — v2.1.8 (2026-12-28)
+
+**On Mondays, the AI Daily morning edition covers all of Sunday,** whose evening edition looks at the week ahead. See **Same-day freshness** below.
+
+## v2.1.7 (2026-12-27)
 
 **One copy of the community MCP list, and an alert that does not call an empty morning a failure.** The `/mcps` pages and the sitemap share one cached list. The routine alert treats the optional AI Daily morning slot separately. See **Routine health and alert** below.
 
@@ -203,7 +207,7 @@ A bilingual editorial section with two reader-facing sections, each with its own
 
 **Same-day freshness.** The *event* date is tracked separately from the publication timestamp precisely so it can be checked: `eventDate` must equal today in `America/Argentina/Buenos_Aires` (`EDITORIAL_TIMEZONE`, `lib/blog/dates.ts`), and the publish endpoint rejects anything else, apart from the morning window below. If the publication timestamp were the only date, a delayed or re-run publication would silently pass yesterday's news off as today's. Nothing eligible means nothing is published — an empty day is a valid outcome, not a failure. A post-dated event is refused for every edition, always.
 
-**The morning window (v2.1.5).** The `daily-morning` edition also takes an event from the evening before, from 20:00 (`MORNING_WINDOW_START_HOUR`), because the evening edition has already run by then. The payload must carry `eventAt`, the time of the event with its offset; without it, or before 20:00, the endpoint answers `stale_event`. `eventDate` stays the real day and the page shows it next to the publication date. The document id and the idempotency key use the morning the story runs (`morningEditionDay`), and so does the newsletter (`editionDayOf`).
+**The morning window (v2.1.5, Mondays since v2.1.8).** The `daily-morning` edition also takes an event from the evening before, from 20:00 (`MORNING_WINDOW_START_HOUR`), because the evening edition has already run by then. The payload must carry `eventAt`, the time of the event with its offset; without it, or before 20:00, the endpoint answers `stale_event`. On a Monday it takes any event of Sunday, with or without `eventAt`, because Sunday's evening edition is the week-ahead. `eventDate` stays the real day and the page shows it next to the publication date. The document id and the idempotency key use the morning the story runs (`morningEditionDay`, `payloadKeyDay`), and so does the newsletter (`editionDayOf`).
 
 **Backdating (the one override, and it is disclosed).** A `daily` story about an earlier event can be published, but only deliberately: the payload must set `allowBackdate` **and** carry a non-empty `backdateReason`, and the event may be at most `MAX_BACKDATE_DAYS` (14) days old — beyond that `checkFreshness` returns `backdate_too_old`. The reason, the event date and the publication date are all rendered on the article, so a late story is never passed off as same-day news. Weekly editions cannot be backdated at all: they are dated the day they run, so their event date must be exactly today. **The automated routine must never set `allowBackdate`** — it stays a same-day publisher, and the override exists for a human deciding, on the record, that a late-surfacing story is worth running.
 
