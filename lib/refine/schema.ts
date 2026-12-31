@@ -8,6 +8,7 @@
 import { z } from "zod";
 import { COMPLEXITIES, FALLBACK_REASONS, LANGS, REFINEMENT_STRATEGIES } from "@/lib/domain";
 import type { Complexity, EnginePath, FallbackReason, Lang, RefinementStrategy } from "@/lib/domain";
+import type { ReviewItem } from "./review";
 
 /** What the refinement LLM must return (validated with Zod before use). */
 export const AdaptiveLlmResponseSchema = z.object({
@@ -16,6 +17,10 @@ export const AdaptiveLlmResponseSchema = z.object({
   keyImprovements: z.array(z.string().min(1).max(300)).max(6).default([]),
   assumptions: z.array(z.string().min(1).max(300)).max(4).default([]),
   followUpQuestions: z.array(z.string().min(1).max(300)).max(3).default([]),
+  // v2.2.0: observations about THIS prompt. Deliberately loose here: a clumsy
+  // review must never cost the visitor the rewrite. lib/refine/review.ts
+  // (sanitizeReview) checks every item against the prompt and bounds it.
+  review: z.unknown().optional(),
 });
 
 export type AdaptiveLlmResponse = z.infer<typeof AdaptiveLlmResponseSchema>;
@@ -27,6 +32,13 @@ export type RefinementResult = {
   keyImprovements: string[];
   assumptions: string[];
   followUpQuestions: string[];
+  /**
+   * v2.2.0: what is weak in this prompt, each item tied to a fragment of it
+   * (already checked against the prompt). Absent or empty without an LLM.
+   */
+  review?: ReviewItem[];
+  /** v2.2.0: how many of the visitor's answers this rewrite used. */
+  clarificationsUsed?: number;
   detected: {
     language: Lang;
     strategy: RefinementStrategy;
@@ -52,6 +64,8 @@ export const RefinementResultSchema = z.object({
   keyImprovements: z.array(z.string()),
   assumptions: z.array(z.string()),
   followUpQuestions: z.array(z.string()),
+  review: z.array(z.object({ quote: z.string(), issue: z.string(), fix: z.string() })).optional(),
+  clarificationsUsed: z.number().int().min(0).optional(),
   detected: z.object({
     language: z.enum(LANGS),
     strategy: z.enum(REFINEMENT_STRATEGIES),

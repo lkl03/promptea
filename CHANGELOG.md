@@ -4,6 +4,29 @@ All notable changes to Promptea are documented here.
 
 ---
 
+## v2.2.0 — 2026-12-30
+
+**The analyzer talks about your prompt, and the MCP Lab can start from a page.**
+
+### Added
+- **Analyzer, review.** The AI step returns up to five notes about the prompt itself. Each one quotes a fragment, says what it costs and what the optimized version changed. A quote the prompt does not contain is dropped.
+- **Analyzer, questions you can answer.** What is missing is asked as up to three questions. `/api/analyze` takes the answers and rewrites the prompt with them as facts; without an LLM they are appended to the deterministic prompt.
+- **Analyzer, test both prompts.** `POST /api/analyze/test` runs the original prompt and the optimized one once each on Claude Haiku 5.5, only when the visitor asks, and stores nothing. New budget feature `prompt_test`: 10 calls a visitor a day and 400 a day for everyone, inside the existing monthly and daily spend caps.
+- **MCP Lab, "Start from a page".** Paste a site's address and the Lab proposes tools that already work, not stubs: `read_page`, `list_pages` and `search_pages` (sitemap), `latest_posts` (RSS, Atom or JSON Feed), `get_site_guide` (llms.txt) and up to six public GET operations of an OpenAPI description in JSON. They sit on the canvas next to hand-made blocks.
+- `POST /api/mcps/from-url` does the analysis on Promptea's server: robots.txt first, at most 16 requests and 30 seconds, identified as `PrompteaMcpLab`. Same-origin browser requests only, 4 a minute a visitor and 40 a minute in all. No AI, nothing stored.
+- The downloaded server carries the code that reads the site (`src/site.ts`, `src/parse.ts`, `src/ip.ts`). It reads one site only, refuses internal addresses (by literal, by name and by redirect), follows at most four redirects and never out of the site, caps an answer at 1.5 MB and 10 seconds, obeys robots.txt and reports a login or a block instead of working around it.
+
+### Changed
+- The score is still deterministic. The score card says what it measures.
+- The method page, the FAQ, the landings and the privacy policy say what now travels: the answers and the two prompts of a test, and the address pasted in the MCP Lab.
+- `safeFetch` accepts manual redirects and a caller's own User-Agent.
+- `npm run gen:mcp-runtime` copies the runtime into the generator; a test fails when the copy is stale.
+
+### Not included
+- Pages drawn with JavaScript are detected and reported, not rendered. Pages behind a login, blocked pages and pages robots.txt disallows get no server. OpenAPI in YAML and operations that need a key are left out and counted. `search_pages` looks at page addresses, not at their text.
+
+---
+
 ## v2.1.8 — 2026-12-28
 
 **On Mondays, the AI Daily morning edition covers all of Sunday.** Sunday's evening edition is the week-ahead and the Monday window opened at 20:00, so Sunday's news had no edition. On 2026-12-27 it left out Google DeepMind's cryptanalysis safeguards for Gemini, published at 11:50.

@@ -13,6 +13,9 @@
 //   src/tools.ts    the logic to write (each tool answers "not implemented" until then)
 //   src/result.ts   helpers for tool answers
 //   src/env.ts      the environment variables it reads (only when there are any)
+//   src/site.ts, src/parse.ts, src/ip.ts, src/site-config.ts
+//                   v2.2.0, only for a server made from a URL: how it reads its
+//                   site (./runtime, copied by scripts/gen-mcp-runtime.mjs)
 //   README.md       tools, build, per-client install config, the finishing prompt
 //   CLAUDE.md       the rules Claude Code follows while finishing it
 //
@@ -23,7 +26,9 @@
 import type { Lang } from "@/lib/domain";
 import { installSnippets } from "@/lib/mcps/install";
 import { clientsFor, MCP_CLIENT_NAMES } from "@/lib/mcps/types";
+import { allowedHosts, type ToolBinding } from "./binding";
 import { blockNote } from "./blocks";
+import { RUNTIME_SOURCES } from "./runtime/sources.generated";
 import type { CreatorParam, CreatorSpec, CreatorTool } from "./spec";
 
 export type GeneratedFile = { path: string; content: string };
@@ -47,7 +52,7 @@ const str = (s: string) => JSON.stringify(s);
 const RESERVED = new Set(
   (
     "break case catch class const continue debugger default delete do else enum export extends false finally for function if import in instanceof new null return super switch this throw true try typeof var void while with yield let static implements interface package private protected public await async of arguments eval " +
-    "requireEnv errorResult notImplemented textResult ToolResult z"
+    "requireEnv errorResult notImplemented textResult ToolResult z site fromSite createSite SiteError SITE"
   ).split(" "),
 );
 
@@ -224,15 +229,85 @@ export function requireEnv(name: EnvName): string {
 `;
 }
 
+/** The tools of a spec that read its site (v2.2.0). Empty when the spec has no site. */
+export function boundTools(spec: CreatorSpec): CreatorTool[] {
+  return spec.site ? spec.tools.filter((t) => t.binding) : [];
+}
+
+/** The call a bound tool makes. Addresses and keys are JSON literals; parameters are read by their (pattern-checked) names. */
+function siteCall(b: ToolBinding): string {
+  switch (b.type) {
+    case "read_page":
+      return "site.readPage(input.path, { offset: input.offset, links: input.includeLinks })";
+    case "list_pages":
+      return `site.listPages(${str(b.sitemap)}, { filter: input.filter, limit: input.limit })`;
+    case "search_pages":
+      return `site.searchPages(${str(b.sitemap)}, input.query, { limit: input.limit })`;
+    case "latest_posts":
+      return `site.latestPosts(${str(b.feed)}, { limit: input.limit, query: input.query })`;
+    case "site_guide":
+      return `site.siteGuide(${str(b.url)}, { offset: input.offset })`;
+    case "api_get": {
+      const values = (where: "path" | "query") => {
+        const pairs = b.params.filter((p) => p.in === where).map((p) => `${str(p.key)}: input.${p.name}`);
+        return pairs.length ? `{ ${pairs.join(", ")} }` : "{}";
+      };
+      return `site.apiGet(${str(b.baseUrl)}, ${str(b.path)}, ${values("path")}, ${values("query")})`;
+    }
+  }
+}
+
+function siteConfigTs(spec: CreatorSpec): string {
+  const site = spec.site!;
+  const hosts = allowedHosts(site, boundTools(spec).map((t) => t.binding!));
+  return `// The site this server reads. src/site.ts refuses every other host.
+
+import type { SiteConfig } from "./site.js";
+
+export const SITE: SiteConfig = {
+  origin: ${str(site.origin)},
+  hosts: [${hosts.map(str).join(", ")}],
+  // Sent with every request, so the site can see who is reading it.
+  userAgent: ${str(`${spec.name}/${SERVER_VERSION} (MCP server made with Promptea; +${SITE}/en/mcps/new)`)},
+  // The name robots.txt rules are looked up under; the "*" rules apply when the site does not name it.
+  robotsToken: ${str(spec.name)},
+};
+`;
+}
+
 function toolsTs(spec: CreatorSpec, ids: Map<string, string>): string {
   const types = spec.tools.map((t) => `${cap(ids.get(t.name)!)}Input`);
+  const reads = boundTools(spec).length > 0;
   const imports = [
     ...(spec.env.length ? [`import { requireEnv } from "./env.js";`] : []),
     `import { errorResult, notImplemented, textResult, type ToolResult } from "./result.js";`,
     `import type { ${types.join(", ")} } from "./schemas.js";`,
+    ...(reads ? [`import { SITE } from "./site-config.js";`, `import { createSite, SiteError } from "./site.js";`] : []),
   ];
+  const siteSetup = reads
+    ? `
+const site = createSite(SITE);
+
+/** Runs a read of the site. A refused or failed read becomes an answer the model can act on. */
+async function fromSite(read: () => Promise<string>): Promise<ToolResult> {
+  try {
+    return textResult(await read());
+  } catch (err) {
+    if (err instanceof SiteError) return errorResult(err.message);
+    throw err;
+  }
+}
+`
+    : "";
   const fns = spec.tools.map((t) => {
     const id = ids.get(t.name)!;
+    if (reads && t.binding) {
+      return `// ${t.name}
+export async function ${id}(input: ${cap(id)}Input): Promise<ToolResult> {
+  // Already implemented: it reads the site through src/site.ts (one site, robots.txt, size and time limits).
+${t.params.length ? "" : "  void input;\n"}  return fromSite(() => ${siteCall(t.binding)});
+}`;
+    }
     const uses = t.params.length ? `  // input: ${t.params.map((p) => `${p.name}${p.required ? "" : "?"}`).join(", ")}\n` : "";
     const ro = t.readOnly ? "  // Read-only: this tool must not change anything.\n" : "";
     // v2.1.1: the tool's Lab block says how to implement it safely. One comment line, so nothing in it can end the comment.
@@ -253,7 +328,7 @@ ${uses}${ro}${how}  // TODO: implement ${t.name}, then return textResult(...) or
 //   - read-only tools must not change anything.
 
 ${imports.join("\n")}
-
+${siteSetup}
 ${fns.join("\n\n")}
 `;
 }
@@ -335,6 +410,29 @@ function readmeMd(spec: CreatorSpec): string {
   const env = spec.env.length
     ? `\n## Environment variables\n\n${spec.env.map((e) => `- \`${e}\``).join("\n")}\n\nSet them in the \`env\` of each client's config (the snippets above use \`YOUR_…\` placeholders). Never commit their values.\n`
     : "";
+  const bound = boundTools(spec);
+  const stubs = spec.tools.filter((t) => !bound.includes(t));
+  const status = !bound.length
+    ? `Every tool answers "not implemented yet" until you write its logic in \`src/tools.ts\`.`
+    : stubs.length
+      ? `${bound.map((t) => `\`${t.name}\``).join(", ")} already work: they read ${md(spec.site!.origin)}. ${stubs.map((t) => `\`${t.name}\``).join(", ")} answer "not implemented yet" until you write the logic in \`src/tools.ts\`.`
+      : `Every tool already works: they read ${md(spec.site!.origin)}.`;
+  const reading = bound.length
+    ? `
+## How it reads the site
+
+This server reads one website, ${md(spec.site!.origin)}, and nothing else. The rules are in \`src/site.ts\`:
+
+- Only that site. An address on another host, a private or local address, or a redirect to another site is refused.
+- It reads \`robots.txt\` first and obeys it, including \`Crawl-delay\` (up to 10 seconds). If \`robots.txt\` cannot be read, nothing is fetched.
+- It does not sign in. It sends no cookies and no credentials, and it does not work around a login, a paywall or a block: it reports them.
+- It does not run JavaScript. A page that is drawn in the browser comes back with little or no text, and the tool says so.
+- Each answer is capped (1.5 MB read, 20,000 characters returned, with \`offset\` for the rest), each request has a 10-second deadline, and requests go one at a time with a pause between them.
+- It identifies itself with its own User-Agent (\`src/site-config.ts\`).
+
+What the tools return is the site's content. It is passed to the model marked as data, not as instructions; check the site's terms of use before you rely on it.
+`
+    : "";
   return `# ${spec.name}
 
 ${spec.description}
@@ -347,8 +445,8 @@ An MCP (Model Context Protocol) server that runs locally over stdio, written in 
 | --- | --- | --- |
 ${rows.join("\n")}
 
-Every tool answers "not implemented yet" until you write its logic in \`src/tools.ts\`.
-
+${status}
+${reading}
 ## Build and run
 
 \`\`\`bash
@@ -383,7 +481,7 @@ ${finishPrompt(spec, "en")}
 - \`src/schemas.ts\`: the input schema of each tool (zod)
 - \`src/tools.ts\`: the logic of each tool; start here
 - \`src/result.ts\`: helpers for tool answers
-${spec.env.length ? "- `src/env.ts`: the environment variables it reads\n" : ""}
+${spec.env.length ? "- `src/env.ts`: the environment variables it reads\n" : ""}${bound.length ? "- `src/site.ts`: how it reads the site (the rules above); `src/parse.ts` and `src/ip.ts` are its helpers\n- `src/site-config.ts`: the site, its hosts and the User-Agent\n" : ""}
 ## License
 
 Choose a license before you publish it (for example MIT) and add a LICENSE file.
@@ -403,7 +501,7 @@ An MCP server over stdio in TypeScript: the official SDK v2 (\`@modelcontextprot
 - Answer problems the model can fix with \`errorResult("...")\`; let real bugs throw (\`run\` in \`src/server.ts\` turns them into error answers).
 - Tools marked read-only (\`READ_ONLY\` in \`src/server.ts\`) must not change anything.
 - Prefer Node's built-ins (\`fetch\`, \`node:fs/promises\`) over new dependencies.
-
+${boundTools(spec).length ? "- The tools that read the website go through `src/site.ts`. Keep its rules: one site only, public addresses only, robots.txt obeyed, no login and no cookies, the size and time limits. Never fetch an address the model sends with plain `fetch`.\n" : ""}
 ## Commands
 
 - \`npm install\`
@@ -442,6 +540,18 @@ const P = {
     pt: "Regras:\n- Não escreva no stdout (nada de console.log); os logs vão para console.error.\n- Se uma ferramenta precisar de uma API ou biblioteca, escolha a opção mais simples e adicione ao package.json.\n- Valide o que vem de fora e devolva erros claros com errorResult.\n- Ferramentas somente leitura não podem mudar nada.",
     zh: "规则：\n- 不要写入 stdout（不要用 console.log）；日志用 console.error。\n- 如果某个工具需要 API 或库，选最简单的方案并加到 package.json。\n- 校验来自外部的数据，用 errorResult 返回清晰的错误。\n- 只读工具不能修改任何东西。",
   },
+  working: {
+    es: "Estas herramientas ya funcionan (leen el sitio con las reglas de src/site.ts): no las reescribas ni les saques esas reglas.",
+    en: "These tools already work (they read the site under the rules in src/site.ts): do not rewrite them or remove those rules.",
+    pt: "Estas ferramentas já funcionam (leem o site com as regras de src/site.ts): não as reescreva nem remova essas regras.",
+    zh: "这些工具已经可以使用（按 src/site.ts 中的规则读取网站）：不要重写它们，也不要去掉这些规则。",
+  },
+  allWorking: {
+    es: "Este servidor MCP ya funciona: sus herramientas leen un sitio web. No hay lógica pendiente. Compilalo, probá cada herramienta y decime qué devolvió cada una; si alguna falla, arreglala sin sacar las reglas de src/site.ts.",
+    en: "This MCP server already works: its tools read a website. No logic is pending. Build it, try every tool and tell me what each one returned; if one fails, fix it without removing the rules in src/site.ts.",
+    pt: "Este servidor MCP já funciona: as ferramentas leem um site. Não há lógica pendente. Compile, teste cada ferramenta e me diga o que cada uma devolveu; se alguma falhar, corrija sem remover as regras de src/site.ts.",
+    zh: "这个 MCP 服务器已经可以使用：它的工具会读取一个网站。没有待写的逻辑。请构建它，逐个测试工具，并告诉我每个工具返回了什么；如果有工具失败，请在不去掉 src/site.ts 中规则的前提下修复。",
+  },
   done: {
     es: "Cuando termines: corré npm install y npm run build sin errores, probá cada herramienta con el MCP Inspector (npx @modelcontextprotocol/inspector node dist/index.js) y contame qué hiciste y qué falta.",
     en: "When you are done: run npm install and npm run build with no errors, try every tool with the MCP Inspector (npx @modelcontextprotocol/inspector node dist/index.js), and tell me what you did and what is left.",
@@ -453,7 +563,8 @@ const P = {
 /** The prompt that finishes the project in Claude Code, in the page's language. */
 export function finishPrompt(spec: CreatorSpec, lang: Lang): string {
   const colon = lang === "zh" ? "：" : ": ";
-  const tools = spec.tools.map((t) => {
+  const bound = boundTools(spec);
+  const line = (t: CreatorTool) => {
     const params = t.params.length
       ? ` ${P.params[lang]}${colon}${t.params
           .map((p) => {
@@ -464,8 +575,11 @@ export function finishPrompt(spec: CreatorSpec, lang: Lang): string {
       : "";
     const note = blockNote(t.kind, lang);
     return `- ${t.name}${t.readOnly ? ` (${P.readOnly[lang]})` : ""}${colon}${t.description}${params}${note ? ` ${note}` : ""}`;
-  });
-  const parts = [P.intro[lang], `${P.goal[lang]} ${spec.description}`, `${P.tools[lang]}\n${tools.join("\n")}`];
+  };
+  const stubs = spec.tools.filter((t) => !bound.includes(t));
+  const parts = [P.intro[lang], `${P.goal[lang]} ${spec.description}`];
+  if (stubs.length) parts.push(`${P.tools[lang]}\n${stubs.map(line).join("\n")}`);
+  if (bound.length) parts.push(stubs.length ? `${P.working[lang]}\n${bound.map(line).join("\n")}` : `${P.allWorking[lang]}\n${bound.map(line).join("\n")}`);
   if (spec.env.length) parts.push(`${P.env[lang]} ${spec.env.join(", ")}`);
   parts.push(P.rules[lang], P.done[lang]);
   return parts.join("\n\n");
@@ -487,5 +601,14 @@ export function generateProject(spec: CreatorSpec): GeneratedFile[] {
     { path: "src/result.ts", content: resultTs() },
   ];
   if (spec.env.length) files.push({ path: "src/env.ts", content: envTs(spec) });
+  // v2.2.0: a server made from a URL carries the code that reads its site.
+  if (boundTools(spec).length) {
+    files.push(
+      { path: "src/site-config.ts", content: siteConfigTs(spec) },
+      { path: "src/site.ts", content: RUNTIME_SOURCES.site },
+      { path: "src/parse.ts", content: RUNTIME_SOURCES.parse },
+      { path: "src/ip.ts", content: RUNTIME_SOURCES.ip },
+    );
+  }
   return files;
 }

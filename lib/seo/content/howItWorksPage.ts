@@ -545,10 +545,10 @@ export function howItWorksDoc(lang: Locale): PageDoc {
             type: "ul",
             items: [
               t(
-                `It writes prompts for ${models.length} current models in ${families} AI families, checked against each provider's own documentation (last on ${verified}). It does not run the models.`,
-                `Escribe prompts para ${models.length} modelos vigentes de ${families} familias de IA, verificados contra la documentación de cada proveedor (por última vez el ${verified}). No ejecuta los modelos.`,
-                `Ele escreve prompts para ${models.length} modelos atuais de ${families} famílias de IA, verificados na documentação de cada provedor (pela última vez em ${verified}). Ele não executa os modelos.`,
-                `它为${families}个AI系列中的${models.length}个当前模型编写提示词，这些模型均对照各提供商自己的文档核实（最近一次核实于${verified}）。它不运行这些模型。`,
+                `It writes prompts for ${models.length} current models in ${families} AI families, checked against each provider's own documentation (last on ${verified}). It does not run your prompt on them: the optional test of both prompts runs on Claude Haiku 5.5 only.`,
+                `Escribe prompts para ${models.length} modelos vigentes de ${families} familias de IA, verificados contra la documentación de cada proveedor (por última vez el ${verified}). No ejecuta tu prompt en ellos: la prueba opcional de los dos prompts corre solo en Claude Haiku 5.5.`,
+                `Ele escreve prompts para ${models.length} modelos atuais de ${families} famílias de IA, verificados na documentação de cada provedor (pela última vez em ${verified}). Ele não executa o seu prompt neles: o teste opcional dos dois prompts roda apenas no Claude Haiku 5.5.`,
+                `它为${families}个AI系列中的${models.length}个当前模型编写提示词，这些模型均对照各提供商自己的文档核实（最近一次核实于${verified}）。它不会在这些模型上运行你的提示词：可选的“测试两个提示词”只在Claude Haiku 5.5上运行。`,
               ),
               t(
                 `Beyond the purpose you pick, the engine detects ${TASK_TYPES.length} task types (for example debugging, data extraction or customer support) and adapts its rules to them.`,
@@ -1093,19 +1093,19 @@ export function howItWorksDoc(lang: Locale): PageDoc {
       {
         q: t("Does a high score guarantee a better answer?", "¿Un puntaje alto garantiza una mejor respuesta?", "Uma pontuação alta garante uma resposta melhor?", "评分高就能保证得到更好的回答吗？"),
         a: t(
-          "No. The score measures how completely a prompt is specified (goal, context, limits, output format, checkability, safety). It does not run the prompt and it cannot predict the quality of a model's answer. Use it to find gaps, then test the prompt with your model.",
-          "No. El puntaje mide qué tan completo está un prompt (objetivo, contexto, límites, formato de salida, verificabilidad, seguridad). No ejecuta el prompt y no puede predecir la calidad de la respuesta de un modelo. Usalo para encontrar huecos y después probá el prompt con tu modelo.",
-          "Não. A pontuação mede o quanto um prompt está completamente especificado (objetivo, contexto, limites, formato de saída, verificabilidade, segurança). Ela não executa o prompt e não consegue prever a qualidade da resposta de um modelo. Use-a para encontrar lacunas e depois teste o prompt com o seu modelo.",
-          "不能。评分衡量的是提示词描述得是否完整（目标、上下文、限制、输出格式、可验证性、安全性）。它不会运行提示词，也无法预测模型回答的质量。用它找出遗漏，然后再用你的模型测试这条提示词。",
+          "No. The score measures how completely a prompt is specified (goal, context, limits, output format, checkability, safety). The score itself does not run the prompt and cannot predict the quality of a model's answer. To see the difference, press “Test both prompts” in the result: your original prompt and the optimized one are run once each on Claude Haiku 5.5 and the two answers are shown side by side. That is one run on one model, so test the prompt with your own model too.",
+          "No. El puntaje mide qué tan completo está un prompt (objetivo, contexto, límites, formato de salida, verificabilidad, seguridad). El puntaje en sí no ejecuta el prompt y no puede predecir la calidad de la respuesta de un modelo. Para ver la diferencia, usá «Probar los dos prompts» en el resultado: tu prompt original y el optimizado corren una vez cada uno en Claude Haiku 5.5 y las dos respuestas se muestran lado a lado. Es una sola corrida en un solo modelo, así que probá el prompt también con tu modelo.",
+          "Não. A pontuação mede o quanto um prompt está completamente especificado (objetivo, contexto, limites, formato de saída, verificabilidade, segurança). A pontuação em si não executa o prompt e não consegue prever a qualidade da resposta de um modelo. Para ver a diferença, use “Testar os dois prompts” no resultado: o seu prompt original e o otimizado rodam uma vez cada no Claude Haiku 5.5, e as duas respostas aparecem lado a lado. É uma única execução em um único modelo, então teste o prompt também com o seu modelo.",
+          "不能。评分衡量的是提示词描述得是否完整（目标、上下文、限制、输出格式、可验证性、安全性）。评分本身不会运行提示词，也无法预测模型回答的质量。想看差别，可以在结果中点击“测试两个提示词”：原始提示词和优化后的提示词各在Claude Haiku 5.5上运行一次，两个回答并排显示。这只是在一个模型上运行一次，所以也请用你自己的模型测试这条提示词。",
         ),
       },
       {
         q: t("Which AI models does Promptea support?", "¿Qué modelos de IA soporta Promptea?", "Com quais modelos de IA o Promptea é compatível?", "Promptea支持哪些AI模型？"),
         a: t(
-          `It writes prompts for ${familyList}, with ${models.length} current models in its registry (verified against the providers' own documentation, last on ${verified}). Promptea optimizes prompts for these models; it does not run them.`,
-          `Escribe prompts para ${familyList}, con ${models.length} modelos vigentes en su registro (verificados contra la documentación oficial de cada proveedor, por última vez el ${verified}). Promptea optimiza prompts para esos modelos; no los ejecuta.`,
-          `Ele escreve prompts para ${familyList}, com ${models.length} modelos atuais no registro (verificados na documentação dos próprios provedores, pela última vez em ${verified}). O Promptea otimiza prompts para esses modelos; ele não os executa.`,
-          `它为${familyList}编写提示词，模型注册表中收录了${models.length}个当前模型（均对照各提供商自己的文档核实，最近一次核实于${verified}）。Promptea为这些模型优化提示词，但不运行它们。`,
+          `It writes prompts for ${familyList}, with ${models.length} current models in its registry (verified against the providers' own documentation, last on ${verified}). Promptea optimizes prompts for these models; it does not run them, except for the optional test of both prompts, which uses Claude Haiku 5.5.`,
+          `Escribe prompts para ${familyList}, con ${models.length} modelos vigentes en su registro (verificados contra la documentación oficial de cada proveedor, por última vez el ${verified}). Promptea optimiza prompts para esos modelos; no los ejecuta, salvo en la prueba opcional de los dos prompts, que usa Claude Haiku 5.5.`,
+          `Ele escreve prompts para ${familyList}, com ${models.length} modelos atuais no registro (verificados na documentação dos próprios provedores, pela última vez em ${verified}). O Promptea otimiza prompts para esses modelos; ele não os executa, a não ser no teste opcional dos dois prompts, que usa o Claude Haiku 5.5.`,
+          `它为${familyList}编写提示词，模型注册表中收录了${models.length}个当前模型（均对照各提供商自己的文档核实，最近一次核实于${verified}）。Promptea为这些模型优化提示词，但不运行它们；唯一的例外是可选的“测试两个提示词”，它使用Claude Haiku 5.5。`,
         ),
       },
       {

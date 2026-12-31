@@ -15,6 +15,11 @@ export type AnalyzeResponse = Omit<AnalyzeResult, "meta"> & {
     refinement?: RefinementResult;
     /** v1.8.0: optional LLM second opinion — advisory only, never replaces `score`. */
     judge?: JudgeResult;
+    /**
+     * v2.2.0: "test both prompts" can be offered for this analysis (text
+     * request, no attachments, Claude configured, same-origin browser).
+     */
+    promptTest?: boolean;
     adaptiveEngine?: string | null;
     adaptiveFallback?: boolean;
     adaptiveReason?: string;

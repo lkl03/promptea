@@ -93,6 +93,15 @@ export type SafeFetchOptions = {
   accept?: string;
   maxBytes?: number;
   timeoutMs?: number;
+  /**
+   * v2.2.0: "manual" returns a 3xx answer as it is instead of following it, so a
+   * caller that has a rule of its own per hop (robots.txt, in lib/mcps/fromUrl)
+   * can apply it before the next request. The next URL still has to go through
+   * safeFetch, which vets it like any other.
+   */
+  redirect?: "follow" | "manual";
+  /** v2.2.0: the name the request goes out under, when it is not the Agent-Ready scanner's. */
+  userAgent?: string;
   resolve?: Resolver;
   transport?: Transport;
 };
@@ -249,7 +258,7 @@ export async function safeFetch(input: string | URL, opts: SafeFetchOptions = {}
         url,
         address,
         method: opts.method ?? "GET",
-        headers: { ...REQUEST_HEADERS, accept: opts.accept ?? "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5" },
+        headers: { ...REQUEST_HEADERS, ...(opts.userAgent ? { "user-agent": opts.userAgent } : {}), accept: opts.accept ?? "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5" },
         maxBytes,
         signal,
       });
@@ -259,7 +268,7 @@ export async function safeFetch(input: string | URL, opts: SafeFetchOptions = {}
       throw new SafeFetchError("network", err instanceof Error ? err.message : undefined);
     }
 
-    if (res.status >= 300 && res.status < 400 && res.headers.location) {
+    if (opts.redirect !== "manual" && res.status >= 300 && res.status < 400 && res.headers.location) {
       if (hop >= FETCH_LIMITS.maxRedirects) throw new SafeFetchError("too_many_redirects");
       let next: URL;
       try {

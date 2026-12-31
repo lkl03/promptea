@@ -12,16 +12,16 @@ export const LAB = {
   title: { es: "MCP Lab: armá tu servidor MCP con bloques", en: "MCP Lab: build your MCP server with blocks", pt: "MCP Lab: monte seu servidor MCP com blocos", zh: "MCP Lab：用积木搭建你的MCP服务器" },
   heading: { es: "MCP Lab", en: "MCP Lab", pt: "MCP Lab", zh: "MCP Lab" },
   lede: {
-    es: "Arrastrá bloques al canvas, ajustá cada uno y mirá en vivo el código y cómo lo va a ver tu IA. Al final descargás un servidor en TypeScript listo para terminar en Claude Code.",
-    en: "Drag blocks onto the canvas, tune each one and watch the code and what your AI will see update live. At the end you download a TypeScript server ready to finish in Claude Code.",
-    pt: "Arraste blocos para o canvas, ajuste cada um e veja ao vivo o código e como a sua IA vai enxergá-lo. No final você baixa um servidor em TypeScript pronto para terminar no Claude Code.",
-    zh: "把积木拖到画布上，调整每一块，实时查看代码以及你的AI将看到的样子。最后下载一个TypeScript服务器，可在Claude Code中完成。",
+    es: "Arrastrá bloques al canvas o pegá la dirección de un sitio para sumar herramientas que ya lo leen. Ajustá cada uno y mirá en vivo el código y cómo lo va a ver tu IA. Al final descargás un servidor en TypeScript listo para terminar en Claude Code.",
+    en: "Drag blocks onto the canvas, or paste a site's address to add tools that already read it. Tune each one and watch the code and what your AI will see update live. At the end you download a TypeScript server ready to finish in Claude Code.",
+    pt: "Arraste blocos para o canvas ou cole o endereço de um site para somar ferramentas que já o leem. Ajuste cada um e veja ao vivo o código e como a sua IA vai enxergá-lo. No final você baixa um servidor em TypeScript pronto para terminar no Claude Code.",
+    zh: "把积木拖到画布上，或粘贴一个网站的地址，添加已经能读取它的工具。调整每一块，实时查看代码以及你的AI将看到的样子。最后下载一个TypeScript服务器，可在Claude Code中完成。",
   },
   metaDescription: {
-    es: "MCP Lab de Promptea: armá un servidor MCP arrastrando bloques (leer archivo, llamar API, buscar, base de datos), con vista previa en vivo del código. Gratis, se genera en tu navegador.",
-    en: "Promptea's MCP Lab: build an MCP server by dragging blocks (read a file, call an API, search, database), with a live preview of the code. Free, generated in your browser.",
-    pt: "MCP Lab do Promptea: monte um servidor MCP arrastando blocos (ler arquivo, chamar API, buscar, banco de dados), com prévia ao vivo do código. Grátis, gerado no seu navegador.",
-    zh: "Promptea的MCP Lab：拖动积木（读取文件、调用API、搜索、数据库）搭建MCP服务器，实时预览代码。免费，在你的浏览器中生成。",
+    es: "MCP Lab de Promptea: armá un servidor MCP arrastrando bloques o pegando la dirección de un sitio, con vista previa en vivo del código. Gratis.",
+    en: "Promptea's MCP Lab: build an MCP server by dragging blocks or by pasting a site's address, with a live preview of the code. Free.",
+    pt: "MCP Lab do Promptea: monte um servidor MCP arrastando blocos ou colando o endereço de um site, com prévia ao vivo do código. Grátis.",
+    zh: "Promptea的MCP Lab：拖动积木或粘贴网站地址来搭建MCP服务器，实时预览代码。免费。",
   },
 
   // ── Guide (the mascot) ────────────────────────────────────────────────────

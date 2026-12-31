@@ -195,4 +195,25 @@ describe("safeFetch", () => {
     await expect(safeFetch("https://rebind.example.org/", { ...net.opts, resolve: resolverOf({ "rebind.example.org": ["127.0.0.1"] }) })).rejects.toMatchObject({ code: "blocked_address" });
     expect(net.calls).toHaveLength(0);
   });
+
+  it("v2.2.0: with redirect \"manual\" a 3xx comes back as it is, so the caller can apply its own rule per hop", async () => {
+    const net = fakeNet(
+      { "https://example.com/": { status: 302, headers: { location: "http://169.254.169.254/latest/meta-data/" } } },
+      { "example.com": ["93.184.216.34"] },
+    );
+    const res = await safeFetch("https://example.com/", { ...net.opts, redirect: "manual" });
+    expect(res).toMatchObject({ status: 302, url: "https://example.com/", redirects: [] });
+    expect(res.headers.location).toBe("http://169.254.169.254/latest/meta-data/");
+    expect(net.calls).toHaveLength(1);
+    // The next hop still has to pass the same door.
+    await expect(safeFetch(res.headers.location!, { ...net.opts, redirect: "manual" })).rejects.toMatchObject({ code: "blocked_address" });
+    expect(net.calls).toHaveLength(1);
+  });
+
+  it("v2.2.0: a caller may send its own User-Agent, and nothing else changes", async () => {
+    const net = fakeNet({ "https://example.com/": { status: 200, body: "ok" } }, { "example.com": ["93.184.216.34"] });
+    await safeFetch("https://example.com/", { ...net.opts, userAgent: "PrompteaMcpLab/1.0 (+https://www.promptea.me/en/mcps/new)" });
+    expect(net.calls[0].headers["user-agent"]).toBe("PrompteaMcpLab/1.0 (+https://www.promptea.me/en/mcps/new)");
+    expect(Object.keys(net.calls[0].headers).sort()).toEqual(["accept", "accept-encoding", "accept-language", "user-agent"]);
+  });
 });

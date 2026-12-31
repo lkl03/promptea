@@ -15,10 +15,12 @@ import { useId, useState, type KeyboardEvent } from "react";
 
 import { pick, type Lang } from "@/lib/domain";
 import { finishPrompt, stubAnswer, toolTitle, type GeneratedFile } from "@/lib/mcps/creator/generate";
+import { siteHost } from "@/lib/mcps/creator/binding";
 import { exampleArgs } from "@/lib/mcps/creator/lab";
 import type { CreatorSpec } from "@/lib/mcps/creator/spec";
 import { fill, MC } from "../copy";
 import { MCC } from "../creatorCopy";
+import { FU } from "./fromUrlCopy";
 import { LAB } from "./labCopy";
 
 export type LabResult = { spec: CreatorSpec; files: GeneratedFile[] };
@@ -146,11 +148,21 @@ export default function LabPreview({ lang, result, stale, onInteract }: { lang: 
                 <pre className="rs-prompt mcp-code lab-code" tabIndex={0} aria-label={pick(lang, LAB.simCall)}>
                   <code>{call}</code>
                 </pre>
-                <h3 className="lab-sub">{pick(lang, LAB.simAnswer)}</h3>
-                <pre className="rs-prompt mcp-code lab-code" data-tone="warn" tabIndex={0} aria-label={pick(lang, LAB.simAnswer)}>
-                  <code>{stubAnswer(tool.name)}</code>
-                </pre>
-                <p className="lab-hint">{pick(lang, LAB.simAnswerNote)}</p>
+                {tool.binding && result.spec.site ? (
+                  <>
+                    <h3 className="lab-sub">{pick(lang, FU.simAnswer)}</h3>
+                    <p className="lab-sim-live">{fill(pick(lang, FU.simAnswerText), { host: siteHost(result.spec.site.origin) ?? "" })}</p>
+                    <p className="lab-hint">{pick(lang, FU.simAnswerNote)}</p>
+                  </>
+                ) : (
+                  <>
+                    <h3 className="lab-sub">{pick(lang, LAB.simAnswer)}</h3>
+                    <pre className="rs-prompt mcp-code lab-code" data-tone="warn" tabIndex={0} aria-label={pick(lang, LAB.simAnswer)}>
+                      <code>{stubAnswer(tool.name)}</code>
+                    </pre>
+                    <p className="lab-hint">{pick(lang, LAB.simAnswerNote)}</p>
+                  </>
+                )}
               </div>
             ) : null}
           </div>

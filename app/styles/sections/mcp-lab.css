@@ -1026,3 +1026,204 @@
     }
   }
 }
+/* v2.2.0 — "Start from a page": the address, what was found on the site and the
+   tools proposed for it. One column on a phone, two from 760px. */
+@layer components {
+  .fu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-radius: 20px;
+    min-width: 0;
+  }
+  .fu-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .fu-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .fu-field {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .fu-go {
+    align-self: stretch;
+    justify-content: center;
+  }
+  .fu-privacy {
+    margin: 0;
+    max-width: 75ch;
+  }
+  .fu-status:empty {
+    display: none;
+  }
+  .fu-problem {
+    margin: 0;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid color-mix(in oklab, var(--warning) 55%, transparent);
+    border-radius: 12px;
+    background: color-mix(in oklab, var(--warning) 12%, transparent);
+    color: var(--ink);
+    font-size: 0.92rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .fu-result {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .fu-found,
+  .fu-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .fu-tools legend {
+    padding: 0;
+  }
+  .fu-sources,
+  .fu-tool-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fu-source {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    column-gap: 0.5rem;
+    align-items: start;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+  .fu-source-mark {
+    grid-row: 1 / span 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.05rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--ink-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .fu-source[data-state="found"] .fu-source-mark {
+    border-color: transparent;
+    background: var(--mint-soft);
+    color: var(--mint-ink);
+  }
+  .fu-source[data-state="blocked"] .fu-source-mark,
+  .fu-source[data-state="limited"] .fu-source-mark {
+    border-color: color-mix(in oklab, var(--warning) 70%, transparent);
+    color: var(--ink);
+  }
+  .fu-source-name {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .fu-source-state {
+    grid-column: 2;
+    color: var(--ink-muted);
+    overflow-wrap: anywhere;
+  }
+  .fu-source[data-state="missing"] .fu-source-name {
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+  .fu-tool {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.65rem;
+    align-items: start;
+    min-height: 44px;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--k, var(--line));
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .fu-tool:has(input:checked) {
+    background: color-mix(in oklab, var(--k, var(--ink)) 9%, transparent);
+  }
+  .fu-tool:has(input:focus-visible) {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .fu-tool input {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-top: 0.15rem;
+    accent-color: var(--ink);
+  }
+  .fu-tool-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+  .fu-tool-name {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .fu-tool-desc,
+  .fu-tool-warn,
+  .fu-note,
+  .lab-sim-live {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: var(--ink-muted);
+    overflow-wrap: anywhere;
+  }
+  .fu-tool-warn {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .lab-sim-live {
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--ink);
+  }
+  .fu-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.25rem;
+  }
+  @media (min-width: 760px) {
+    .fu {
+      padding: 1.25rem;
+    }
+    .fu-form {
+      flex-direction: row;
+      align-items: flex-end;
+    }
+    .fu-go {
+      align-self: flex-end;
+    }
+    .fu-result {
+      grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+  }
+}

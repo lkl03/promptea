@@ -106,7 +106,39 @@
     "analysisReady": "分析完成",
     "savedToLibrary": "已保存到你的提示词库（仅限此浏览器）。",
     "openLibrary": "打开提示词库",
-    "shareResult": "分享结果"
+    "shareResult": "分享结果",
+    "scoreScope": "评分衡量的是需求写得是否完整，并不代表回答的质量。",
+    "scoreScopeTest": "想看回答的差别，可以在下方测试两个提示词。",
+    "reviewTitle": "这个提示词留下的空白",
+    "reviewLead": "每条意见都指向你提示词中的一处，并说明它会让回答差在哪里。",
+    "reviewMissing": "缺少",
+    "reviewChange": "改动：",
+    "clarifyTitle": "回答问题，用你的信息重写提示词",
+    "clarifyLead": "这些是提示词里没有给出的信息。想回答哪条就回答哪条。",
+    "clarifyAnswerLabel": "你的回答",
+    "clarifyButton": "用我的回答重写",
+    "clarifyPending": "正在重写…",
+    "clarifyDone": "已用你的回答重写提示词",
+    "clarifyUsedTitle": "已写入提示词",
+    "clarifyError": "暂时无法重写，请稍后再试。",
+    "clarifyRateLimited": "请求过于频繁，请等一分钟再试。",
+    "clarifyPrivacy": "开启 AI 时，你的回答会随提示词一起发送给 Groq 或 Anthropic，不会被保存。",
+    "testTitle": "测试两个提示词",
+    "testLead": "原始提示词和优化后的提示词各在同一个模型上运行一次，方便你对比回答。",
+    "testNotice": "在 Claude Haiku 5.5 上运行，不带文件和工具，回答最多约 250 词。它展示的是重写带来的差别，并不预测你所选的 AI 会怎么回答。两个提示词都会发送给 Anthropic，不会保存任何内容。",
+    "testButton": "测试两个",
+    "testAgain": "再测一次",
+    "testPending": "正在运行两个提示词…",
+    "testOriginal": "使用你的原始提示词",
+    "testImproved": "使用优化后的提示词",
+    "testTruncated": "为便于对比已截短。",
+    "testNoAi": "测试暂时不可用。",
+    "testBudget": "今天的测试次数已全部用完，明天恢复。",
+    "testQuota": "你今天的测试次数已用完，明天恢复。",
+    "testBusy": "模型没有及时回应，请稍后再试。",
+    "testRefused": "模型拒绝回答这个提示词。",
+    "testTooLong": "回答超出了测试的篇幅。",
+    "testError": "测试未能完成。"
   },
   "mode": {
     "improveLabel": "优化提示词",
@@ -565,6 +597,15 @@
     "resources": "资源"
   },
   "changelog": {
+    "v220": {
+      "released": "发布日期：2026-12-30",
+      "items": [
+        "分析器：反馈现在针对你的提示词本身。最多五条意见，每条引用一段原文，说明它的代价以及优化版本改了什么。",
+        "分析器：缺少的信息会以问题的形式提出，你可以当场回答，提示词会根据你的回答重写。",
+        "分析器：一个按钮即可在Claude Haiku 5.5上分别运行原始提示词和优化后的提示词，并排显示两个回答。评分不变：仍然不使用AI计算。",
+        "MCP Lab：粘贴一个网站的地址，它会推荐已经能读取该网站的工具：页面、站点地图、订阅源、llms.txt或公开API。只读，遵守robots.txt，不进入需要登录的页面。"
+      ]
+    },
     "v218": {
       "released": "发布日期：2026-12-28",
       "items": [

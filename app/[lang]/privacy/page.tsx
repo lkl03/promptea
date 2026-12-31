@@ -130,6 +130,27 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
           </li>
         </ul>
 
+        {/* v2.2.0: the MCP Lab can read a site to propose tools; say what is fetched, as whom, and that nothing is kept. */}
+        <h2>{pick(lang, { es: "MCP Lab: servidor a partir de una página", en: "MCP Lab: a server from a page", pt: "MCP Lab: servidor a partir de uma página", zh: "MCP Lab：从网页生成服务器" })}</h2>
+        <ul>
+          <li>
+            {pick(lang, {
+              es: "Cuando pegás la dirección de un sitio en el MCP Lab, nuestro servidor pide hasta 16 archivos públicos de ese sitio (su robots.txt primero, la página, el sitemap, el feed, llms.txt y la descripción de su API si la publica) para proponerte herramientas. Se identifica como PrompteaMcpLab, obedece el robots.txt del sitio y no entra a páginas con login ni esquiva bloqueos. No guardamos la dirección ni lo que leímos, y no interviene ninguna IA.",
+              en: "When you paste a site's address in the MCP Lab, our server fetches up to 16 public files from that site (its robots.txt first, the page, the sitemap, the feed, llms.txt and the description of its API if it publishes one) to propose tools. It identifies itself as PrompteaMcpLab, obeys the site's robots.txt and does not enter pages behind a login or work around blocks. We do not store the address or what we read, and no AI is involved.",
+              pt: "Quando você cola o endereço de um site no MCP Lab, o nosso servidor busca até 16 arquivos públicos desse site (o robots.txt primeiro, a página, o sitemap, o feed, o llms.txt e a descrição da API, se o site publicar uma) para propor ferramentas. Ele se identifica como PrompteaMcpLab, obedece ao robots.txt do site e não entra em páginas com login nem contorna bloqueios. Não guardamos o endereço nem o que lemos, e nenhuma IA participa.",
+              zh: "当你在MCP Lab中粘贴某个网站的地址时，我们的服务器会从该网站获取最多16个公开文件（首先是robots.txt，然后是页面、站点地图、订阅源、llms.txt，以及网站公开的API说明），用来为你推荐工具。它以PrompteaMcpLab的身份标识自己，遵守该网站的robots.txt，不进入需要登录的页面，也不绕过任何拦截。我们不保存该地址，也不保存读取到的内容，整个过程不使用AI。",
+            })}
+          </li>
+          <li>
+            {pick(lang, {
+              es: "El servidor que descargás corre en tu computadora, no en Promptea: cuando lo usás, es tu equipo el que le pide las páginas al sitio, con las mismas reglas (solo ese sitio, robots.txt, sin login). Promptea no ve esos pedidos ni sus respuestas.",
+              en: "The server you download runs on your computer, not on Promptea: when you use it, your machine is the one that requests pages from the site, under the same rules (that site only, robots.txt, no login). Promptea does not see those requests or their answers.",
+              pt: "O servidor que você baixa roda no seu computador, não no Promptea: quando você o usa, é a sua máquina que pede as páginas ao site, com as mesmas regras (só esse site, robots.txt, sem login). O Promptea não vê esses pedidos nem as respostas.",
+              zh: "你下载的服务器运行在你自己的电脑上，而不是Promptea上：使用它时，是你的设备按同样的规则（仅限该网站、遵守robots.txt、不登录）向网站请求页面。Promptea看不到这些请求及其响应。",
+            })}
+          </li>
+        </ul>
+
         {/* v1.8.9: the analyzer's optional rewrite (Groq / Claude) was never described here; the Prompt flow uses Claude. */}
         <h2>{pick(lang, { es: "Funciones con IA (Claude y Groq)", en: "AI features (Claude and Groq)", pt: "Recursos com IA (Claude e Groq)", zh: "AI功能（Claude和Groq）" })}</h2>
         <ul>
@@ -139,6 +160,23 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
               en: "When AI is on, the text of your prompt (in the analyzer) or your task (in the Prompt flow) is sent to Anthropic (Claude) or Groq only to generate the answer. Promptea does not store that text: the result goes back to your browser.",
               pt: "Quando a IA está ativa, o texto do seu prompt (no analisador) ou da sua tarefa (no Fluxo de prompts) é enviado à Anthropic (Claude) ou ao Groq apenas para gerar a resposta. O Promptea não guarda esse texto: o resultado volta para o seu navegador.",
               zh: "启用AI时，你的提示词（在分析器中）或任务（在提示词流程中）的文本会发送给Anthropic（Claude）或Groq，仅用于生成回答。Promptea不会存储这些文本：结果会返回到你的浏览器。",
+            })}
+          </li>
+          {/* v2.2.0: answers to the analyzer's questions, and the test of both prompts. */}
+          <li>
+            {pick(lang, {
+              es: "Si respondés las preguntas que te hace el analizador, tus respuestas viajan junto con el prompt, al mismo proveedor y con el mismo fin, y tampoco se guardan.",
+              en: "If you answer the questions the analyzer asks, your answers travel with the prompt, to the same provider and for the same purpose, and are not stored either.",
+              pt: "Se você responder às perguntas que o analisador faz, as suas respostas seguem junto com o prompt, para o mesmo provedor e com a mesma finalidade, e também não são guardadas.",
+              zh: "如果你回答了分析器提出的问题，你的回答会随提示词一起发送给同一家提供商，用途相同，同样不会被保存。",
+            })}
+          </li>
+          <li>
+            {pick(lang, {
+              es: "«Probar los dos prompts» corre solo cuando apretás el botón: tu prompt original y el optimizado se envían a Anthropic (Claude Haiku 5.5), que responde cada uno una vez. Las dos respuestas vuelven a tu navegador; Promptea no guarda ni los prompts ni las respuestas.",
+              en: "“Test both prompts” runs only when you press the button: your original prompt and the optimized one are sent to Anthropic (Claude Haiku 5.5), which answers each of them once. Both answers go back to your browser; Promptea stores neither the prompts nor the answers.",
+              pt: "“Testar os dois prompts” só roda quando você aperta o botão: o seu prompt original e o otimizado são enviados à Anthropic (Claude Haiku 5.5), que responde a cada um deles uma vez. As duas respostas voltam para o seu navegador; o Promptea não guarda nem os prompts nem as respostas.",
+              zh: "“测试两个提示词”只在你点击按钮时运行：原始提示词和优化后的提示词会发送给Anthropic（Claude Haiku 5.5），由它各回答一次。两个回答会返回到你的浏览器；Promptea既不保存提示词，也不保存回答。",
             })}
           </li>
           <li>

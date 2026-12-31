@@ -13,6 +13,7 @@
 import { z } from "zod";
 
 import { cleanText, ENV_NAME_RE } from "@/lib/mcps/schema";
+import { BindingSchema, SiteSchema, bindingUrls, paramsMatchBinding, sameSite, siteHost, type SiteSpec, type ToolBinding } from "./binding";
 
 export const PARAM_TYPES = ["string", "number", "integer", "boolean", "enum", "string[]"] as const;
 export type ParamType = (typeof PARAM_TYPES)[number];
@@ -64,6 +65,8 @@ export type CreatorTool = {
   params: CreatorParam[];
   /** v2.1.1: the Lab block the tool started from; carries its implementation note into the project. */
   kind?: BlockKind;
+  /** v2.2.0: what the tool reads from the server's site. A tool with one is generated working, not as a stub. */
+  binding?: ToolBinding;
 };
 
 export type CreatorSpec = {
@@ -71,6 +74,8 @@ export type CreatorSpec = {
   description: string;
   tools: CreatorTool[];
   env: string[];
+  /** v2.2.0: the website the server was made for (lib/mcps/fromUrl). Needed by every tool with a binding. */
+  site?: SiteSpec;
 };
 
 const text = (max: number, min = 0) =>
@@ -102,10 +107,14 @@ export const CreatorToolSchema = z
     readOnly: z.boolean(),
     params: z.array(ParamSchema).max(L.params),
     kind: z.enum(BLOCK_KINDS).optional(),
+    binding: BindingSchema.optional(),
   })
   .superRefine((t, ctx) => {
     const names = t.params.map((p) => p.name);
     if (new Set(names).size !== names.length) ctx.addIssue({ code: "custom", path: ["params"], message: "duplicate_params" });
+    // A tool that reads a site only reads: it is never offered as one that changes things.
+    if (t.binding && !t.readOnly) ctx.addIssue({ code: "custom", path: ["readOnly"], message: "binding_is_read_only" });
+    if (t.binding && !paramsMatchBinding(t.binding, t.params)) ctx.addIssue({ code: "custom", path: ["binding"], message: "binding_params_mismatch" });
   });
 
 export const CreatorSpecSchema = z
@@ -114,8 +123,16 @@ export const CreatorSpecSchema = z
     description: text(L.description, 1),
     tools: z.array(CreatorToolSchema).min(1).max(L.tools),
     env: z.array(z.string().trim().regex(ENV_NAME_RE)).max(L.env),
+    site: SiteSchema.optional(),
   })
   .superRefine((s, ctx) => {
+    // v2.2.0: bound tools need the site, and every address they read must belong to it.
+    const originHost = s.site ? siteHost(s.site.origin) : null;
+    s.tools.forEach((t, i) => {
+      if (!t.binding) return;
+      if (!originHost) ctx.addIssue({ code: "custom", path: ["tools", i, "binding"], message: "binding_needs_site" });
+      else if (bindingUrls(t.binding).some((u) => !sameSite(siteHost(u) ?? "", originHost))) ctx.addIssue({ code: "custom", path: ["tools", i, "binding"], message: "binding_other_site" });
+    });
     const names = s.tools.map((t) => t.name);
     if (new Set(names).size !== names.length) ctx.addIssue({ code: "custom", path: ["tools"], message: "duplicate_tools" });
     if (new Set(s.env).size !== s.env.length) ctx.addIssue({ code: "custom", path: ["env"], message: "duplicate_env" });

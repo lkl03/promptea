@@ -115,9 +115,9 @@ describe("caps from env", () => {
     expect(l.dailyCapMicros).toBe(6_000_000);
     // v2.0.0: flow_step (regenerate / split one flow step) has its own quota.
     // v2.1.0: mcp_tools (MCP creator suggestions) has its own, small quota.
-    expect(l.userDailyRequests).toEqual({ flow: 12, refine: 40, report: 6, flow_step: 30, mcp_tools: 5 });
+    expect(l.userDailyRequests).toEqual({ flow: 12, refine: 40, report: 6, flow_step: 30, mcp_tools: 5, prompt_test: 10 });
     // …and a cap for everyone together, so it can never spend the day the other features share.
-    expect(l.featureDailyRequests).toEqual({ mcp_tools: 300 });
+    expect(l.featureDailyRequests).toEqual({ mcp_tools: 300, prompt_test: 400 });
     expect(budgetLimits({ AI_MCP_TOOLS_DAILY_LIMIT: "25" }).featureDailyRequests.mcp_tools).toBe(25);
     expect(budgetLimits({ AI_MCP_TOOLS_DAILY_LIMIT: "lots" }).featureDailyRequests.mcp_tools).toBe(300);
   });

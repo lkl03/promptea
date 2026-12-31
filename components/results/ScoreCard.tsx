@@ -188,6 +188,14 @@ export default function ScoreCard({
         <div className="az-kicker">{dict.quality}</div>
         <p className="font-title text-xl font-normal leading-snug tracking-[-0.02em] text-ink sm:text-[1.4rem]">{headline}</p>
 
+        {/* v2.2.0: what the number is, said next to the number. */}
+        {dict.scoreScope ? (
+          <p className="text-xs leading-relaxed text-ink-faint" data-score-scope>
+            {dict.scoreScope}
+            {result.meta.promptTest === true && dict.scoreScopeTest ? ` ${dict.scoreScopeTest}` : ""}
+          </p>
+        ) : null}
+
         {explainBullets.length > 0 && (
           <ul className="space-y-1.5 text-sm text-ink-muted">
             {explainBullets.map((line) => (

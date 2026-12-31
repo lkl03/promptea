@@ -106,7 +106,39 @@
     "analysisReady": "Análise pronta",
     "savedToLibrary": "Salvo na sua biblioteca (somente neste navegador).",
     "openLibrary": "Abrir biblioteca",
-    "shareResult": "Compartilhar resultado"
+    "shareResult": "Compartilhar resultado",
+    "scoreScope": "A pontuação mede o quanto o pedido está completo. Ela não diz se a resposta vai sair boa.",
+    "scoreScopeTest": "Para ver isso, teste os dois prompts mais abaixo.",
+    "reviewTitle": "O que este prompt deixa em aberto",
+    "reviewLead": "Cada observação aponta um trecho do seu prompt e diz o que ele custa na resposta.",
+    "reviewMissing": "Falta",
+    "reviewChange": "Mudança:",
+    "clarifyTitle": "Responda e o prompt é reescrito com os seus dados",
+    "clarifyLead": "São os dados que o prompt não traz. Responda as que quiser.",
+    "clarifyAnswerLabel": "Sua resposta",
+    "clarifyButton": "Reescrever com minhas respostas",
+    "clarifyPending": "Reescrevendo…",
+    "clarifyDone": "Prompt reescrito com as suas respostas",
+    "clarifyUsedTitle": "Já está no prompt",
+    "clarifyError": "Não foi possível reescrever agora. Tente de novo em instantes.",
+    "clarifyRateLimited": "Muitos pedidos seguidos. Espere um minuto e tente de novo.",
+    "clarifyPrivacy": "Com a IA ativa, suas respostas seguem com o prompt para a Groq ou a Anthropic. Elas não são guardadas.",
+    "testTitle": "Testar os dois prompts",
+    "testLead": "Seu prompt original e o otimizado rodam uma vez cada, no mesmo modelo, para você comparar as respostas.",
+    "testNotice": "Roda no Claude Haiku 5.5, sem arquivos nem ferramentas, com respostas de até umas 250 palavras. Mostra a diferença que a reescrita faz; não prevê o que a IA que você escolheu vai responder. Os dois prompts são enviados à Anthropic e nada é guardado.",
+    "testButton": "Testar os dois",
+    "testAgain": "Testar de novo",
+    "testPending": "Rodando os dois prompts…",
+    "testOriginal": "Com o seu prompt original",
+    "testImproved": "Com o prompt otimizado",
+    "testTruncated": "Cortada para a comparação.",
+    "testNoAi": "O teste não está disponível agora.",
+    "testBudget": "Os testes de hoje acabaram para todos. Volta amanhã.",
+    "testQuota": "Você já usou os testes de hoje. Volta amanhã.",
+    "testBusy": "O modelo não respondeu a tempo. Tente de novo em instantes.",
+    "testRefused": "O modelo se recusou a responder a este prompt.",
+    "testTooLong": "A resposta não coube no espaço do teste.",
+    "testError": "Não foi possível concluir o teste."
   },
   "mode": {
     "improveLabel": "Melhorar prompt",
@@ -565,6 +597,15 @@
     "resources": "Recursos"
   },
   "changelog": {
+    "v220": {
+      "released": "Publicado: 2026-12-30",
+      "items": [
+        "Analisador: o retorno agora fala do seu prompt. Até cinco observações que citam um trecho, dizem o que ele custa e o que mudou na versão otimizada.",
+        "Analisador: o que falta vira perguntas que você responde ali mesmo. O prompt é reescrito com as suas respostas.",
+        "Analisador: um botão testa o prompt original e o otimizado no Claude Haiku 5.5 e mostra as duas respostas lado a lado. A pontuação não muda: continua sendo calculada sem IA.",
+        "MCP Lab: cole o endereço de um site e ele propõe ferramentas que já funcionam para lê-lo: as páginas, o sitemap, o feed, o llms.txt ou a API pública. É somente leitura, respeita o robots.txt e não entra em páginas com login."
+      ]
+    },
     "v218": {
       "released": "Publicado: 2026-12-28",
       "items": [

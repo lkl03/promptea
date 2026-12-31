@@ -13,6 +13,10 @@ import { APP_VERSION } from "@/lib/version";
 import { clientKey, createRateLimiter } from "@/lib/rateLimit";
 import { isSameOrigin } from "@/lib/agentReady/http";
 import { isBotUserAgent } from "@/lib/telemetry/bots";
+import { appendClarifications, sanitizeClarifications } from "@/lib/refine/review";
+import { detectPromptLanguage } from "@/lib/refine/language";
+import { hasAnthropicKey } from "@/lib/ai/claude";
+import { budgetLimits } from "@/lib/ai/budget";
 
 export const runtime = "nodejs";
 
@@ -80,6 +84,9 @@ export async function POST(req: NextRequest) {
 
   const { prompt, target, lang: bodyLang, sessionId, purpose, attachments: rawAttachments, format: rawFormat, modelId: rawModelId } =
     parsed.data;
+  // v2.2.0: answers to the follow-up questions of a previous analysis of this
+  // same prompt. They only change the rewrite, never the score of the original.
+  const clarifications = sanitizeClarifications(parsed.data.clarifications);
 
   const lang = inferLang(req, bodyLang);
   const format = rawFormat === "json" ? "json" : "checklist";
@@ -117,11 +124,18 @@ export async function POST(req: NextRequest) {
     llmAllowed,
   }).catch(() => null);
 
+  // v2.2.0: the answers go into the deterministic prompt first, so they survive
+  // every fallback (no key, quota, timeout, quality gate).
+  const deterministicPrompt =
+    clarifications.length > 0 && result.optimizedPrompt
+      ? appendClarifications(result.optimizedPrompt, clarifications, detectPromptLanguage(prompt, lang).lang)
+      : result.optimizedPrompt;
+
   let refinement: RefinementResult | null = null;
-  if (result.optimizedPrompt && result.meta.routing) {
+  if (deterministicPrompt && result.meta.routing) {
     refinement = await refinePromptAdaptive({
       originalPrompt: prompt,
-      deterministicPrompt: result.optimizedPrompt,
+      deterministicPrompt,
       target,
       modelId,
       modelNote: modelNoteForTarget(target, lang, modelId),
@@ -137,6 +151,7 @@ export async function POST(req: NextRequest) {
       alreadyOptimized: result.meta.alreadyOptimized === true,
       userKey: callerKey,
       llmAllowed,
+      clarifications,
     }).catch(() => null);
   }
   const judge = await judgePromise;
@@ -164,7 +179,9 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  upsertAnalysisEvent({
+  // v2.2.0: a rewrite with answers is the same prompt analyzed again, so it is
+  // not counted twice in the anonymous statistics.
+  if (clarifications.length === 0) upsertAnalysisEvent({
     analysisId,
     sessionId: String(sessionId ?? "anon"),
     projectId: process.env.FIREBASE_PROJECT_ID ?? null,
@@ -194,13 +211,13 @@ export async function POST(req: NextRequest) {
   });
 
   const adaptiveUsed = Boolean(refinement && refinement.execution.engine === "adaptive");
-  const finalOptimizedPrompt = adaptiveUsed && refinement ? refinement.optimizedPrompt : result.optimizedPrompt;
+  const finalOptimizedPrompt = adaptiveUsed && refinement ? refinement.optimizedPrompt : deterministicPrompt;
 
   // v1.8.0: before → after. The engine already scored its deterministic
   // prompt; re-score only when the adaptive rewrite replaced it.
   let optimizedScore = result.meta.optimizedScore ?? result.score;
   let optimizedBreakdown = result.meta.optimizedBreakdown ?? result.meta.scoreBreakdown;
-  if (adaptiveUsed && refinement) {
+  if ((adaptiveUsed && refinement) || clarifications.length > 0) {
     const after = scoreOptimizedPrompt({
       optimizedPrompt: finalOptimizedPrompt,
       originalPrompt: prompt,
@@ -212,7 +229,7 @@ export async function POST(req: NextRequest) {
     });
     // Diagnostics only: the heuristic rubric can under-rate natural prose,
     // so a lower score never rejects the rewrite — it is surfaced instead.
-    if (after.score + 15 < optimizedScore && !refinement.quality.warnings.includes("score_regression")) {
+    if (adaptiveUsed && refinement && after.score + 15 < optimizedScore && !refinement.quality.warnings.includes("score_regression")) {
       refinement.quality.warnings.push("score_regression");
     }
     optimizedScore = after.score;
@@ -234,6 +251,15 @@ export async function POST(req: NextRequest) {
       })),
       refinement: refinement ?? undefined,
       judge: judge ?? undefined,
+      // v2.2.0: whether the page may offer "test both prompts". A text model
+      // cannot run an image prompt, and it cannot see the attached files.
+      promptTest:
+        llmAllowed &&
+        hasAnthropicKey() &&
+        budgetLimits().enabled &&
+        (result.meta.purpose ?? purpose) !== "image" &&
+        result.meta.routing?.strategy !== "image_generation" &&
+        attachments.length === 0,
       // Back-compat flags consumed by the existing client:
       adaptiveEngine: refinement?.execution.engine === "adaptive" ? (refinement.execution.provider ?? "groq") : null,
       adaptiveFallback: refinement ? refinement.execution.engine !== "adaptive" : true,

@@ -106,7 +106,39 @@
     "analysisReady": "Analysis ready",
     "savedToLibrary": "Saved to your library (this browser only).",
     "openLibrary": "Open library",
-    "shareResult": "Share result"
+    "shareResult": "Share result",
+    "scoreScope": "The score measures how complete the request is. It does not tell you whether the answer will be good.",
+    "scoreScopeTest": "To see that, test both prompts below.",
+    "reviewTitle": "What this prompt leaves open",
+    "reviewLead": "Each note points at a part of your own prompt and says what it costs you in the answer.",
+    "reviewMissing": "Missing",
+    "reviewChange": "Change:",
+    "clarifyTitle": "Answer, and the prompt is rewritten with your details",
+    "clarifyLead": "These are the details the prompt does not give. Answer the ones you want.",
+    "clarifyAnswerLabel": "Your answer",
+    "clarifyButton": "Rewrite with my answers",
+    "clarifyPending": "Rewriting…",
+    "clarifyDone": "Prompt rewritten with your answers",
+    "clarifyUsedTitle": "Already in the prompt",
+    "clarifyError": "The rewrite did not go through. Try again in a moment.",
+    "clarifyRateLimited": "Too many requests in a row. Wait a minute and try again.",
+    "clarifyPrivacy": "With AI on, your answers travel with the prompt to Groq or Anthropic. They are not stored.",
+    "testTitle": "Test both prompts",
+    "testLead": "Your original prompt and the optimized one are run once each, on the same model, so you can compare the answers.",
+    "testNotice": "Runs on Claude Haiku 5.5, with no files or tools and answers of about 250 words at most. It shows the difference the rewrite makes; it does not predict what the AI you chose will answer. Both prompts are sent to Anthropic and nothing is stored.",
+    "testButton": "Test both",
+    "testAgain": "Test again",
+    "testPending": "Running both prompts…",
+    "testOriginal": "With your original prompt",
+    "testImproved": "With the optimized prompt",
+    "testTruncated": "Cut short for the comparison.",
+    "testNoAi": "The test is not available right now.",
+    "testBudget": "Today's tests have run out for everyone. It comes back tomorrow.",
+    "testQuota": "You have used today's tests. It comes back tomorrow.",
+    "testBusy": "The model did not answer in time. Try again in a moment.",
+    "testRefused": "The model declined to answer this prompt.",
+    "testTooLong": "The answer did not fit in the space of the test.",
+    "testError": "The test could not be completed."
   },
   "mode": {
     "improveLabel": "Improve Prompt",
@@ -565,6 +597,15 @@
     "resources": "Resources"
   },
   "changelog": {
+    "v220": {
+      "released": "Released: 2026-12-30",
+      "items": [
+        "Analyzer: the feedback is now about your prompt. Up to five notes that quote a fragment, say what it costs you and what changed in the optimized version.",
+        "Analyzer: what is missing is asked as questions you can answer right there. The prompt is rewritten with your answers.",
+        "Analyzer: a button runs the original prompt and the optimized one on Claude Haiku 5.5 and shows both answers side by side. The score does not change: it is still calculated without AI.",
+        "MCP Lab: paste a site's address and it proposes tools that already work to read it: its pages, the sitemap, the feed, llms.txt or its public API. Read-only, it follows robots.txt and does not enter pages behind a login."
+      ]
+    },
     "v218": {
       "released": "Released: 2026-12-28",
       "items": [

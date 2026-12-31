@@ -9,6 +9,7 @@
 
 import type { Lang } from "@/lib/domain";
 import { ENV_NAME_RE } from "@/lib/mcps/schema";
+import { siteHost, type ToolBinding } from "./binding";
 import { BLOCKS, blockTool, guessKind, uniqueToolName } from "./blocks";
 import { CREATOR_LIMITS, CreatorSpecSchema, PACKAGE_NAME_RE, type BlockKind, type CreatorSpec, type CreatorTool, type ParamType } from "./spec";
 
@@ -25,8 +26,14 @@ export type ToolRow = {
   description: string;
   readOnly: boolean;
   params: ParamRow[];
+  /**
+   * v2.2.0: what the tool reads from the draft's site. A row with one is
+   * generated working; its parameters and "read-only" are fixed, because the
+   * generated code reads them by name.
+   */
+  binding?: ToolBinding;
 };
-export type Draft = { name: string; description: string; env: string[]; tools: ToolRow[] };
+export type Draft = { name: string; description: string; env: string[]; tools: ToolRow[]; /** v2.2.0: the website the bound tools read. */ site?: { origin: string } };
 
 export const EMPTY_DRAFT: Draft = { name: "", description: "", env: [], tools: [] };
 
@@ -44,6 +51,7 @@ function rowFromTool(t: CreatorTool, fromBlock: boolean): ToolRow {
     description: t.description,
     readOnly: t.readOnly,
     params: t.params.map((p) => ({ key: newKey(), name: p.name, type: p.type, description: p.description, required: p.required, values: (p.values ?? []).join(", ") })),
+    ...(t.binding ? { binding: t.binding } : {}),
   };
 }
 
@@ -93,6 +101,32 @@ export function mergeSuggestion(d: Draft, s: Pick<CreatorSpec, "name" | "descrip
   return { draft: { name: d.name || s.name, description: d.description || s.description, env: mergeEnv(d.env, s.env), tools }, added };
 }
 
+/** v2.2.0 — a tool as the spec takes it, without the fields a report adds to it. */
+export function plainTool(tool: CreatorTool): CreatorTool {
+  const { name, description, readOnly, params, kind, binding } = tool;
+  return { name, description, readOnly, params, ...(kind ? { kind } : {}), ...(binding ? { binding } : {}) };
+}
+
+/**
+ * v2.2.0 — the draft with the tools proposed for a website (lib/mcps/fromUrl)
+ * added. A server reads ONE site: when the draft already has tools of another
+ * site, those are taken out first (`replaced`). Hand-made blocks stay. The name
+ * and the description are only filled when they are empty.
+ */
+export function applySite(d: Draft, s: { origin: string; name: string; description: string; tools: readonly CreatorTool[] }): { draft: Draft; added: number; replaced: number } {
+  const sameSite = d.site?.origin === s.origin;
+  const kept = sameSite ? d.tools : d.tools.filter((t) => !t.binding);
+  const replaced = d.tools.length - kept.length;
+  // The same reading twice (the site analysed again) is not added again.
+  const have = new Set(kept.flatMap((t) => (t.binding ? [JSON.stringify(t.binding)] : [])));
+  const fresh = s.tools.filter((t) => t.binding && !have.has(JSON.stringify(t.binding)));
+  const merged = mergeSuggestion({ ...d, tools: kept }, { name: s.name, description: s.description, tools: fresh, env: [] });
+  return { draft: { ...merged.draft, site: { origin: s.origin } }, added: merged.added, replaced };
+}
+
+/** The host the draft's bound tools read, or "". */
+export const draftSiteHost = (d: Draft): string => (d.site && d.tools.some((t) => t.binding) ? (siteHost(d.site.origin) ?? "") : "");
+
 /** The tool at `from` moved to `to`. */
 export function moveTool(d: Draft, from: number, to: number): Draft {
   if (from === to || from < 0 || to < 0 || from >= d.tools.length || to >= d.tools.length) return d;
@@ -104,15 +138,18 @@ export function moveTool(d: Draft, from: number, to: number): Draft {
 
 /** What the spec schema checks, from the draft. */
 export function toRaw(d: Draft) {
+  const bound = Boolean(d.site) && d.tools.some((t) => t.binding);
   return {
     name: d.name.trim(),
     description: d.description,
     env: d.env,
+    ...(bound ? { site: d.site } : {}),
     tools: d.tools.map((t) => ({
       name: t.name.trim(),
       description: t.description,
       readOnly: t.readOnly,
       ...(t.fromBlock ? { kind: t.kind } : {}),
+      ...(bound && t.binding ? { binding: t.binding } : {}),
       params: t.params.map((p) => ({
         name: p.name.trim(),
         type: p.type,
